@@ -6,6 +6,17 @@ import type { Message } from '@ember-joinery/primitives/i18n'
  * slider's). An argument (`@label`, `@closeLabel`) still beats each one.
  */
 export const messages = {
+  appShellSkipToMain: { id: 'joinery.app-shell.skipToMain', message: 'Skip to main content' },
+  appShellSidebarLabel: {
+    id: 'joinery.app-shell.sidebarLabel',
+    message: 'Main',
+    description: "The name of an app shell's navigation landmark.",
+  },
+  appShellAsideLabel: {
+    id: 'joinery.app-shell.asideLabel',
+    message: 'Details',
+    description: "The name of an app shell's aside landmark.",
+  },
   breadcrumbLabel: {
     id: 'joinery.breadcrumb.styledLabel',
     message: 'breadcrumb',

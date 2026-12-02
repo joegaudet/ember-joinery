@@ -1,0 +1,93 @@
+import { click } from '@ember/test-helpers'
+import { Harness } from './harness.ts'
+
+function text(element: Element | null): string {
+  return (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Drives an `<AppShell>` from `@ember-joinery/ember`: reaches its regions, reads how it is laid
+ * out, and follows its skip link.
+ *
+ *   const shell = new AppShellHarness()
+ *   assert.strictEqual(shell.layout, 'default')
+ *   await shell.skipToMain()
+ *   assert.true(shell.mainHasFocus)
+ *
+ * The shell wraps the app, so the parts inside it still belong to the components around them;
+ * its own regions are found by their `data-jn-app-shell-*` attributes. A page object can extend
+ * this class and declare the app's components with `@child`.
+ */
+export class AppShellHarness extends Harness {
+  static override component = 'app-shell'
+
+  #query(region: string): HTMLElement | null {
+    return this.element.querySelector<HTMLElement>(`:scope > [data-jn-app-shell-${region}]`)
+  }
+
+  #region(region: string): HTMLElement {
+    const element = this.#query(region)
+    if (!element) throw new Error(`Joinery harness: no ${region} in ${this}`)
+    return element
+  }
+
+  /** Its `@layout`: `default` (the header over the sidebar) or `alt` (the sidebar full height). */
+  get layout(): string | null {
+    return this.element.getAttribute('data-layout')
+  }
+
+  /** Whether it fills the window and only its content scrolls. */
+  get isFullscreen(): boolean {
+    return this.element.hasAttribute('data-fullscreen')
+  }
+
+  /** The header. Throws when it has none. */
+  get header(): HTMLElement {
+    return this.#region('header')
+  }
+
+  /** The sidebar region. Throws when it has none. */
+  get sidebar(): HTMLElement {
+    return this.#region('sidebar')
+  }
+
+  /** The content, a `<main>`. Throws when it has none. */
+  get main(): HTMLElement {
+    return this.#region('main')
+  }
+
+  /** The aside. Throws when it has none. */
+  get aside(): HTMLElement {
+    return this.#region('aside')
+  }
+
+  /** The footer. Throws when it has none. */
+  get footer(): HTMLElement {
+    return this.#region('footer')
+  }
+
+  /** Whether it has the region: `header`, `sidebar`, `main`, `aside` or `footer`. */
+  has(region: 'header' | 'sidebar' | 'main' | 'aside' | 'footer'): boolean {
+    return this.#query(region) !== null
+  }
+
+  /** The skip link. Throws when it has none. */
+  get skipLink(): HTMLAnchorElement {
+    return this.#region('skip-link') as HTMLAnchorElement
+  }
+
+  /** The skip link's text, or `''` when the shell has none. */
+  get skipLinkLabel(): string {
+    return text(this.#query('skip-link'))
+  }
+
+  /** Whether focus is on the content, as after the skip link. */
+  get mainHasFocus(): boolean {
+    return this.element.ownerDocument.activeElement === this.#query('main')
+  }
+
+  /** Follows the skip link, which moves focus to the content. */
+  async skipToMain(): Promise<void> {
+    await click(this.#region('skip-link'))
+  }
+}

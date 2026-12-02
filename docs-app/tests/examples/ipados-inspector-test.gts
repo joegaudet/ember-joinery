@@ -47,6 +47,29 @@ class Storyboard extends InspectorHarness {
   get shot(): ToggleGroupHarness {
     return new ToggleGroupHarness({ within: this.pane! })
   }
+
+  /** The storyboard: the `main` landmark of the document. */
+  get storyboard(): HTMLElement | null {
+    return this.content.querySelector('main')
+  }
+
+  /** Takes away the request for glass of the element around the example. */
+  dropGlass(): void {
+    this.element.parentElement!.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-inspector]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | ipados-inspector', function (hooks) {
@@ -59,7 +82,7 @@ module('Example | ipados-inspector', function (hooks) {
     assert.true(inspector.isOpen)
     assert.dom(inspector.pane).hasTagName('aside')
     assert.strictEqual(inspector.label, 'Frame')
-    assert.dom('main', inspector.content).hasAttribute('aria-label', 'Storyboard')
+    assert.dom(inspector.storyboard).hasAttribute('aria-label', 'Storyboard')
     assert.strictEqual(inspector.bar.title, 'Harbour lights')
     assert.dom(inspector.bar.titleElement).hasTagName('h1')
     assert.true(inspector.bar.isSticky)
@@ -96,20 +119,8 @@ module('Example | ipados-inspector', function (hooks) {
   })
 
   test('on a phone: the inspector is a sheet', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="ipados-inspector"
-          @title="ipados-inspector"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-inspector]'))
-    const inspector = new Storyboard({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ipados-inspector')
+    const inspector = new Storyboard({ within: page })
     await waitUntil(() => inspector.isCompact)
     assert.false(inspector.isOpen, 'closed at the start')
     const trigger = inspector.trigger!
@@ -159,7 +170,7 @@ module('Example | ipados-inspector', function (hooks) {
     for (const material of [inspector.bar.element, inspector.pane!]) {
       assert.true(getComputedStyle(material, '::before').backdropFilter.includes('blur'))
     }
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    inspector.dropGlass()
     assert.strictEqual(getComputedStyle(inspector.bar.element, '::before').content, 'none')
     assert.strictEqual(getComputedStyle(inspector.pane!, '::before').content, 'none', 'opaque')
     await a11yAudit()

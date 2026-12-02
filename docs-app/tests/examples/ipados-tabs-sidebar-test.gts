@@ -35,6 +35,24 @@ class Larder extends AppShellHarness {
   async open(name: string): Promise<void> {
     await click(this.links.find(link => link.dataset['recipe'] === name)!)
   }
+
+  /** Takes away the request for glass of the element around the example. */
+  dropGlass(): void {
+    this.element.parentElement!.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-app-shell-footer]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | ipados-tabs-sidebar', function (hooks) {
@@ -53,7 +71,7 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     assert.deepEqual(shell.tabs.labels, ['Today', 'Recipes', 'Plans', 'Shopping'])
     assert.strictEqual(shell.tabs.current, 'Today')
     assert.strictEqual(shell.showSidebar.label, 'Show sidebar')
-    const capsule = shell.tabs.element.querySelector('[data-slot="tab-bar-surface"]')!
+    const capsule = shell.tabs.part('surface')
     const button = shell.showSidebar.element.getBoundingClientRect()
     assert.true(button.right <= capsule.getBoundingClientRect().left, 'the button is beside it')
     assert.strictEqual(shell.page.title, 'Today')
@@ -136,20 +154,7 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
   })
 
   test('on a phone: the tab bar is at the bottom, and a recipe has a back button', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="ipados-tabs-sidebar"
-          @title="ipados-tabs-sidebar"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-app-shell-footer]'))
-    const page = frame()!.contentDocument!.body
+    const page = await phoneFrame('ipados-tabs-sidebar')
     const shell = new Larder({ within: page })
     const stack = new NavigationStackHarness({ within: page })
     assert.false(shell.has('header'), 'no capsule at the top')
@@ -210,14 +215,14 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     const shell = new Larder()
     const blurs = (element: Element) =>
       getComputedStyle(element, '::before').backdropFilter.includes('blur')
-    const capsule = shell.tabs.element.querySelector('[data-slot="tab-bar-surface"]')!
+    const capsule = shell.tabs.part('surface')
     assert.true(blurs(capsule))
     assert.true(blurs(shell.showSidebar.element.parentElement!))
     assert.strictEqual(getComputedStyle(shell.header, '::before').content, 'none', 'a clear header')
     await a11yAudit()
     await shell.showSidebar.click()
     assert.true(blurs(shell.sidebar))
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    shell.dropGlass()
     assert.strictEqual(getComputedStyle(shell.sidebar, '::before').content, 'none', 'opaque')
     await a11yAudit()
   })

@@ -38,3 +38,6 @@ packages/cli/registry/
 # The components test-app copies in with the CLI, for the copied-components tests.
 test-app/app/joinery/
 test-app/joinery.json
+# The guide's shells, copied into test-app for the demo and the stories (scripts/copy-shells.mjs).
+test-app/app/shells/
+test-app/app/stories/shells/

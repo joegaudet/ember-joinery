@@ -1,13 +1,15 @@
 import { module, test } from 'qunit'
 import { setupApplicationTest } from 'test-app/tests/helpers'
-import { currentURL, visit } from '@ember/test-helpers'
+import { currentURL, find, visit } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
   BreadcrumbHarness,
   CardHarness,
   DialogHarness,
+  DropdownMenuHarness,
   SidebarHarness,
 } from '@ember-joinery/test-support'
+import { SHELLS, demo, shellGroups } from 'test-app/components/demo/shells'
 import { ChartHarness } from '@ember-joinery/chart/test-support'
 import { DataTableHarness } from '@ember-joinery/data-table/test-support'
 
@@ -130,4 +132,83 @@ module('Application | the live demo', function (hooks) {
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_INITIALS)
   })
+})
+
+module('Application | the live demo | shells', function (hooks) {
+  setupApplicationTest(hooks)
+  hooks.afterEach(() => (demo.glass = false))
+
+  const root = () => find('[data-jn-demo]')!
+  const mains = () => root().querySelectorAll('main').length
+
+  test('the switcher lists the dashboard, glass, and every shell by family', async function (assert) {
+    await visit('/')
+    const menu = new DropdownMenuHarness('shells')
+    await menu.open()
+    assert.deepEqual(
+      menu.labels,
+      shellGroups().map(group => group.family),
+      'a group for each family that has shells',
+    )
+    assert.deepEqual(menu.items.slice(0, 2), ['Dashboard', 'Glass'])
+    assert.strictEqual(menu.items.length, SHELLS.length + 2, 'and an item for each shell')
+    assert.strictEqual(menu.item('Dashboard').getAttribute('aria-current'), 'page')
+    const [first] = SHELLS
+    assert.ok(
+      menu.itemElements.some(item => item.getAttribute('href') === `/shells/${first}`),
+      'each shell is a link to its route',
+    )
+    await a11yAudit(ALL_BUT_CONTRAST)
+    await a11yAudit(BUT_THE_INITIALS)
+  })
+
+  test('a shell takes the place of the dashboard, and the switcher goes back', async function (assert) {
+    const [first] = SHELLS
+    await visit(`/shells/${first}`)
+    assert.strictEqual(currentURL(), `/shells/${first}`)
+    assert.false(new SidebarHarness('demo').exists, 'the dashboard is gone')
+    assert.strictEqual(mains(), 1, "the screen has one main: the shell's")
+
+    const menu = new DropdownMenuHarness('shells')
+    await menu.open()
+    assert.strictEqual(menu.item('Dashboard').getAttribute('aria-current'), null)
+    await menu.select('Dashboard')
+    assert.strictEqual(currentURL(), '/')
+    assert.true(new SidebarHarness('demo').exists, 'the dashboard is back')
+  })
+
+  test('Glass asks for glass on the whole demo', async function (assert) {
+    await visit('/shells/web-sidebar')
+    assert.dom(root()).doesNotHaveAttribute('data-jn-material')
+    const menu = new DropdownMenuHarness('shells')
+    await menu.open()
+    assert.false(menu.isChecked('Glass'))
+    await menu.select('Glass')
+    assert.dom(root()).hasAttribute('data-jn-material', 'glass')
+    const bar = root().querySelector('.jn-material')!
+    assert.true(
+      getComputedStyle(bar, '::before').backdropFilter.includes('blur'),
+      "a shell's bar is then glass",
+    )
+    await menu.open()
+    assert.true(menu.isChecked('Glass'))
+  })
+
+  test('an address with no shell says so', async function (assert) {
+    await visit('/shells/no-such-shell')
+    assert.dom('[data-demo-shell-missing="no-such-shell"]').exists()
+    assert.strictEqual(mains(), 1)
+    await a11yAudit()
+  })
+
+  for (const name of SHELLS) {
+    test(`/shells/${name} renders the guide's shell, laid out by Tailwind's utilities`, async function (assert) {
+      await visit(`/shells/${name}`)
+      assert.dom('[data-demo-shell-missing]').doesNotExist()
+      assert.strictEqual(mains(), 1, 'one main')
+      assert.ok(root().querySelector('h1'), 'and a heading')
+      const main = root().querySelector('main')!
+      assert.ok(main.getBoundingClientRect().height > 0, 'which is on the screen')
+    })
+  }
 })

@@ -17,6 +17,9 @@ export default tseslint.config(
       '.claude/**',
       'docs/**',
       'examples/**',
+      // The guide's shells, copied in by scripts/copy-shells.mjs: docs-app lints the originals.
+      'test-app/app/shells/**',
+      'test-app/app/stories/shells/**',
       'test-app/config/**',
       'docs-app/config/**',
       '**/*.cjs',

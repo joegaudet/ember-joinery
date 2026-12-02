@@ -723,6 +723,11 @@ Pages), a repository setting only the maintainer can change. When a change touch
 site shows (packages, components, arguments, an API used in a snippet), update `docs/site/` in
 the same PR.
 
+The demo also shows each of the guide's shells, at `/shells/<name>`, in place of the dashboard:
+the copies `scripts/copy-shells.mjs` writes (see "Stories"), so a new shell shows there with
+nothing to list. A button in the corner of every screen, the demo's `ShellSwitcher`, lists them
+by family and turns glass on for the demo's root.
+
 The demo is the guide's dashboard block (`docs-app/app/examples/dashboard-01`), with its
 settings block (`sidebar-13`) over it at `/settings`, copied into `test-app/app/components/demo`
 as an app copies a block in. `scripts/demo-blocks.test.mjs` fails when a copy differs from the
@@ -747,6 +752,12 @@ also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render wi
 
 - A new component gets a story: `name: 'Joinery/<Name>'`, controls for its arguments, actions for
   its callbacks. Use inline styles, not Tailwind utilities: the stories page does not compile them.
+- Each of the guide's shells has a story too, under `Shells/<family>`. Do not write one:
+  `scripts/copy-shells.mjs` copies every shell from `docs-app/app/examples` into
+  `test-app/app/shells` and writes its story into `test-app/app/stories/shells` (both
+  gitignored) each time the test app builds, typechecks or tests. A shell lays itself out with
+  Tailwind's utilities, so its story renders it in the demo's root (`[data-jn-demo]`), where
+  `test-app/app/styles/demo.css` compiles them.
 - Where a component keeps upstream's colours below AA (see `upstream-contrast/`), its story lists
   the same elements in `parameters.a11y.known`, with the reason.
 

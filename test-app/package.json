@@ -9,13 +9,14 @@
     "./*": "./app/*"
   },
   "scripts": {
-    "build": "vite build",
-    "build:demo": "JOINERY_DEMO=1 vite build --outDir ../docs/site/demo --emptyOutDir",
-    "start": "vite",
+    "build": "pnpm copy:shells && vite build",
+    "build:demo": "pnpm copy:shells && JOINERY_DEMO=1 vite build --outDir ../docs/site/demo --emptyOutDir",
+    "start": "pnpm copy:shells && vite",
     "typecheck": "pnpm copy && ember-tsc --noEmit",
     "test": "pnpm copy && vite build --mode development && testem ci --port 0",
-    "copy": "ember-joinery add --all --overwrite --silent",
-    "build:jig": "JIG_BUILD=1 vite build"
+    "copy": "ember-joinery add --all --overwrite --silent && pnpm copy:shells",
+    "copy:shells": "node ../scripts/copy-shells.mjs",
+    "build:jig": "pnpm copy:shells && JIG_BUILD=1 vite build"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",

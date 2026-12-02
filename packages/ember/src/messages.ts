@@ -28,6 +28,13 @@ export const messages = {
   comboboxRemove: { id: 'joinery.combobox.remove', message: 'Remove' },
   dialogClose: { id: 'joinery.dialog.close', message: 'Close' },
   documentFileDropLabel: { id: 'joinery.document-file-drop.label', message: 'Drop files anywhere' },
+  inspectorLabel: {
+    id: 'joinery.inspector.label',
+    message: 'Inspector',
+    description: "The name of an inspector's pane, and of the sheet it becomes in a narrow layout.",
+  },
+  inspectorResize: { id: 'joinery.inspector.resize', message: 'Resize the inspector' },
+  inspectorToggle: { id: 'joinery.inspector.toggle', message: 'Toggle Inspector' },
   paginationLabel: {
     id: 'joinery.pagination.label',
     message: 'pagination',
@@ -49,4 +56,29 @@ export const messages = {
   },
   sidebarToggle: { id: 'joinery.sidebar.toggle', message: 'Toggle Sidebar' },
   spinnerLabel: { id: 'joinery.spinner.label', message: 'Loading' },
+  splitViewBack: { id: 'joinery.split-view.back', message: 'Back' },
+  splitViewContentLabel: {
+    id: 'joinery.split-view.contentLabel',
+    message: 'Content',
+    description: "The name of a split view's middle column, the list.",
+  },
+  splitViewDetailLabel: {
+    id: 'joinery.split-view.detailLabel',
+    message: 'Detail',
+    description: "The name of a split view's last column.",
+  },
+  splitViewResizeContent: {
+    id: 'joinery.split-view.resizeContent',
+    message: 'Resize the content',
+  },
+  splitViewResizeSidebar: {
+    id: 'joinery.split-view.resizeSidebar',
+    message: 'Resize the sidebar',
+  },
+  splitViewSidebarLabel: {
+    id: 'joinery.split-view.sidebarLabel',
+    message: 'Sidebar',
+    description: "The name of a split view's first column.",
+  },
+  splitViewToggleSidebar: { id: 'joinery.split-view.toggleSidebar', message: 'Toggle Sidebar' },
 } satisfies Record<string, Message>

@@ -139,14 +139,9 @@ Keys are shown, not used: a `Kbd` takes no focus and lets presses through
   Where it matters, give the key a name: `<Kbd aria-label="Command">⌘</Kbd>`.
 - Upstream's colours, `--muted-foreground` on `--muted`, give about 4.3:1 in the default light
   theme (from 3.9:1 in Olive to 4.5:1 in Mauve), under the 4.5:1 WCAG AA asks of the keys'
-  12px text. Joinery keeps upstream's colours, and its tests audit everything around the keys.
-  To meet AA, darken the keys' text in your CSS, which wins over Joinery's:
-
-  ```css
-  .jn-kbd:not([data-slot='tooltip-content'] *) {
-    color: color-mix(in oklab, var(--muted-foreground), var(--foreground) 20%);
-  }
-  ```
+  12px text. Joinery's keys add a fifth of `--foreground` to that colour, which gives 4.5:1 or
+  more in every base colour, light and dark. A key in a tooltip keeps the tooltip's colours.
+  The tests audit the keys in all 14 themes.
 
 ## Testing
 

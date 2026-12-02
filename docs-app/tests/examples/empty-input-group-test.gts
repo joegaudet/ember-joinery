@@ -5,12 +5,6 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { EmptyHarness, InputGroupHarness, KbdHarness } from '@ember-joinery/test-support'
 import EmptyInputGroup from 'docs-app/examples/empty-input-group'
 
-/** The audit, but for Kbd's keys, whose upstream colours fall short of AA (see the Kbd page). */
-const BUT_THE_KEYS = {
-  include: [['#ember-testing-container']],
-  exclude: [['[data-slot="kbd"]']],
-}
-
 module('Example | empty-input-group', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -24,6 +18,6 @@ module('Example | empty-input-group', function (hooks) {
     assert.dom('a[href="#"]').hasText('Contact support')
     await search.fillIn('pricing')
     assert.strictEqual(search.value, 'pricing')
-    await a11yAudit(BUT_THE_KEYS)
+    await a11yAudit()
   })
 })

@@ -5,16 +5,6 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ButtonHarness, KbdHarness } from '@ember-joinery/test-support'
 import KbdButton from 'docs-app/examples/kbd-button'
 
-/**
- * The audit, but for the contrast of the key's own text: upstream's keys draw
- * `--muted-foreground` on `--muted`, under the 4.5:1 WCAG AA asks of 12px text (see the Kbd
- * page's Accessibility notes). The button around it is audited.
- */
-const BUT_THE_KEYS = {
-  include: [['#ember-testing-container']],
-  exclude: [['[data-slot="kbd"]']],
-}
-
 module('Example | kbd-button', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -35,6 +25,6 @@ module('Example | kbd-button', function (hooks) {
       'none',
       'a press on the key is a press on the button',
     )
-    await a11yAudit(BUT_THE_KEYS)
+    await a11yAudit()
   })
 })

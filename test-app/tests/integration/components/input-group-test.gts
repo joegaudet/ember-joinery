@@ -29,12 +29,6 @@ import {
 
 const px = (value: string) => Number.parseFloat(value)
 
-/** The audit, but for Kbd's keys, whose upstream colours fall short of AA (see the Kbd page). */
-const BUT_THE_KEYS = {
-  include: [['#ember-testing-container']],
-  exclude: [['[data-slot="kbd"]']],
-}
-
 module('Integration | components | input-group', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -510,6 +504,6 @@ module('Integration | components | input-group', function (hooks) {
     assert.ok(end.right <= control.left, 'inline-end: on the left')
     assert.strictEqual(getComputedStyle(group.addon('inline-start')).paddingRight, '8px', 'ps-2')
     assert.strictEqual(px(getComputedStyle(group.control).paddingRight), 6, 'ps-1.5')
-    await a11yAudit(BUT_THE_KEYS)
+    await a11yAudit()
   })
 })

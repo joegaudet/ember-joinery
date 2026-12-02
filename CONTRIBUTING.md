@@ -387,9 +387,9 @@ and the modifier, RTL (in a `DirectionProvider`, checking that logical sides fli
 harness's own members. Every test ends in `a11yAudit()`.
 
 **Upstream's colours and AA.** Where upstream's own colours fall short of WCAG AA's 4.5:1 for
-small text in its light themes (Kbd's keys, `--muted-foreground` on `--muted`; the destructive
-Badge, `--destructive` on its own tint), Joinery keeps them: the component's page says so in its
-Accessibility notes, with the CSS that meets AA, and the audits leave out only those elements
+small text in its light themes (the destructive Badge, `--destructive` on its own tint), Joinery
+keeps them: the component's page says so in its Accessibility notes, with the CSS that meets AA,
+and the audits leave out only those elements
 (`a11yAudit({ include: [['#ember-testing-container']], exclude: [[selector]] })` in a test that
 needs it, and a file in `docs-app/tests/acceptance/upstream-contrast/` for the guide's pages
 test), so everything around them is still checked. Better still, leave them out of the

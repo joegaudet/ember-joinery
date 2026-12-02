@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { getRootElement, render } from '@ember/test-helpers'
+import { htmlSafe } from '@ember/template'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Command } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
@@ -11,16 +12,20 @@ import {
   KbdGroupHarness,
   KbdHarness,
 } from '@ember-joinery/test-support'
+import mauve from '@ember-joinery/ember/themes/mauve.css?raw'
+import mist from '@ember-joinery/ember/themes/mist.css?raw'
+import neutral from '@ember-joinery/ember/themes/neutral.css?raw'
+import olive from '@ember-joinery/ember/themes/olive.css?raw'
+import stone from '@ember-joinery/ember/themes/stone.css?raw'
+import taupe from '@ember-joinery/ember/themes/taupe.css?raw'
+import zinc from '@ember-joinery/ember/themes/zinc.css?raw'
 
-/**
- * The audit, but for the contrast of the keys' own text: upstream's Kbd draws
- * `--muted-foreground` on `--muted`, 4.34:1 in the default theme, under the 4.5:1 WCAG AA asks
- * of its 12px text (the Kbd page's Accessibility notes say how an app can darken it). Everything
- * around the keys is audited.
- */
-const BUT_THE_KEYS = {
-  include: [['#ember-testing-container']],
-  exclude: [['[data-slot="kbd"]']],
+const THEMES = { mauve, mist, neutral, olive, stone, taupe, zinc }
+
+/** A theme's tokens, light (`:root`) or dark (`.dark`), as declarations for a `style`. */
+function tokens(css: string, block: ':root' | '.dark'): string {
+  const start = css.indexOf(`${block} {`)
+  return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start))
 }
 
 /** A rendered length in pixels. */
@@ -68,7 +73,7 @@ module('Integration | components | kbd', function (hooks) {
     assert.deepEqual(bold.keys, ['Ctrl', 'B'])
     assert.strictEqual(bold.label, 'Ctrl + B')
     assert.strictEqual(bold.kbds.length, 2)
-    await a11yAudit(BUT_THE_KEYS)
+    await a11yAudit()
   })
 
   test('its style sheet sizes and colours it, without Tailwind', async function (assert) {
@@ -93,7 +98,11 @@ module('Integration | components | kbd', function (hooks) {
     assert.strictEqual(key.fontStyle, 'normal')
     assert.strictEqual(key.borderTopLeftRadius, '6px', "rounded-sm: the theme's --radius × 0.6")
     assert.strictEqual(key.backgroundColor, color('var(--muted)'), 'bg-muted')
-    assert.strictEqual(key.color, color('var(--muted-foreground)', 'color'))
+    assert.strictEqual(
+      key.color,
+      color('color-mix(in oklab, var(--muted-foreground), var(--foreground) 20%)', 'color'),
+      "upstream's text-muted-foreground, with a fifth of --foreground for AA",
+    )
     assert.strictEqual(key.pointerEvents, 'none')
     assert.strictEqual(key.userSelect, 'none')
     assert.ok(px(getComputedStyle(new KbdHarness('word').element).width) > 20, 'w-fit grows')
@@ -109,7 +118,28 @@ module('Integration | components | kbd', function (hooks) {
     assert.strictEqual(group.display, 'inline-flex')
     assert.strictEqual(group.alignItems, 'center')
     assert.strictEqual(group.columnGap, '4px', 'gap-1')
-    await a11yAudit(BUT_THE_KEYS)
+    await a11yAudit()
+  })
+
+  test('its keys meet WCAG AA, 4.5:1, in every base colour, light and dark', async function (assert) {
+    const themes = Object.entries(THEMES).flatMap(([name, css]) =>
+      (['light', 'dark'] as const).map(mode => ({
+        name: `${name}-${mode}`,
+        style: htmlSafe(
+          `${tokens(css, mode === 'light' ? ':root' : '.dark')}; background: var(--background); padding: 4px`,
+        ),
+      })),
+    )
+    await render(
+      <template>
+        {{#each themes as |theme|}}
+          <div style={{theme.style}}><Kbd @name={{theme.name}}>Ctrl</Kbd></div>
+        {{/each}}
+      </template>,
+    )
+    assert.strictEqual(themes.length, 14)
+    await a11yAudit({ include: [['#ember-testing-container']] }, { runOnly: ['color-contrast'] })
+    assert.ok(true, 'axe finds no colour-contrast violation')
   })
 
   test('it takes attributes, and @as renders another tag', async function (assert) {
@@ -127,7 +157,7 @@ module('Integration | components | kbd', function (hooks) {
       .hasAttribute('title', 'Escape')
     assert.dom(new KbdHarness('span').element).hasTagName('span').hasClass('jn-kbd')
     assert.dom(new KbdGroupHarness('group').element).hasTagName('span').hasClass('jn-kbd-group')
-    await a11yAudit(BUT_THE_KEYS)
+    await a11yAudit()
   })
 
   test('keyboard: keys are shown, not used, so they take no focus or presses', async function (assert) {
@@ -143,7 +173,7 @@ module('Integration | components | kbd', function (hooks) {
       'none',
       'a press goes to what is under it',
     )
-    await a11yAudit(BUT_THE_KEYS)
+    await a11yAudit()
   })
 
   test('in a Button, it takes an icon’s side, and right to left the inline end is the left', async function (assert) {
@@ -176,6 +206,6 @@ module('Integration | components | kbd', function (hooks) {
       ctrl!.element.getBoundingClientRect().left > b!.element.getBoundingClientRect().left,
       'right to left, the first key is on the right',
     )
-    await a11yAudit(BUT_THE_KEYS)
+    await a11yAudit()
   })
 })

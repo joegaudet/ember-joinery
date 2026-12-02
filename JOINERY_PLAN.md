@@ -12,6 +12,10 @@ listed under "Autonomous execution".
 
 Deviations from the intake, and why:
 
+- **Kbd's keys meet WCAG AA** (changes the "Upstream's colours and WCAG AA" item for Kbd; Joe's
+  ask, 2026-12-02). A key's text is `--muted-foreground` with a fifth of `--foreground` in it,
+  4.5:1 or more in every base colour, light and dark. Upstream's 3.9:1 to 4.5:1 fell short. A key
+  in a tooltip keeps the tooltip's colours. The destructive Badge still keeps upstream's colours.
 - **Stateful primitives run on Switchyard statecharts** (extends decisions 3 and 5; agreed with
   Joe on 2026-11-22, who asked for it as one PR). `@ember-joinery/primitives`, and the add-ons
   whose components keep state of their own (file upload, power calendar, code block), depend on
@@ -659,7 +663,8 @@ workspace.
 
 - **Upstream's colours and WCAG AA.** In shadcn's light themes, two of upstream's parts fall
   short of the 4.5:1 AA asks of small text: Kbd's keys (`--muted-foreground` on `--muted`, 3.9:1
-  to 4.5:1 across the base colours) and the destructive Badge (`--destructive` on its own 10%
+  to 4.5:1 across the base colours; Joinery darkens them now, see the deviations above) and the
+  destructive Badge (`--destructive` on its own 10%
   tint, about 4:1). Joinery keeps upstream's colours, documents the CSS that meets AA on each
   page, and audits everything around those elements (see "Upstream's colours and AA" in
   CONTRIBUTING.md). Whether Joinery should darken them instead, at a cost in fidelity, is Joe's

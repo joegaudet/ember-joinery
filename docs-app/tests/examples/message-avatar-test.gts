@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'docs-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { AvatarHarness, MessageHarness } from '@ember-joinery/test-support'
@@ -26,7 +26,7 @@ module('Example | message-avatar', function (hooks) {
       assert.true(message.hasAvatar)
       const avatar = message.find(AvatarHarness)
       assert.true(avatar.isLoaded || avatar.isError)
-      assert.strictEqual(getComputedStyle(message.avatar).alignSelf, 'flex-end')
+      assert.strictEqual(flexAlignment(getComputedStyle(message.avatar).alignSelf), 'flex-end')
     }
     const row = question!.element.getBoundingClientRect()
     assert.strictEqual(

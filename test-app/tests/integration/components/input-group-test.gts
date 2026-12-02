@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { rendering } from 'test-app/tests/helpers/rendering'
 import { finishTransitions, shadowReach } from 'test-app/tests/helpers/shadow'
 import { click, render, rerender, settled } from '@ember/test-helpers'
@@ -163,7 +163,10 @@ module('Integration | components | input-group', function (hooks) {
     const box = comment.control.getBoundingClientRect()
     assert.ok(top.bottom <= box.top, 'block-start: above')
     assert.ok(bottom.top >= box.bottom, 'block-end: below')
-    assert.strictEqual(getComputedStyle(comment.addon('block-end')).justifyContent, 'flex-start')
+    assert.strictEqual(
+      flexAlignment(getComputedStyle(comment.addon('block-end')).justifyContent),
+      'flex-start',
+    )
     assert.strictEqual(Math.round(bottom.width), Math.round(box.width), 'w-full')
 
     await click(comment.addon('block-start'))

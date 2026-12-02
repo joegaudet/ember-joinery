@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'docs-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { MessageHarness } from '@ember-joinery/test-support'
@@ -20,7 +20,7 @@ module('Example | message-header-footer', function (hooks) {
     assert.strictEqual(mine!.headerText, '')
     assert.strictEqual(mine!.footerText, 'Read Yesterday')
     assert.strictEqual(
-      getComputedStyle(mine!.footer).justifyContent,
+      flexAlignment(getComputedStyle(mine!.footer).justifyContent),
       'flex-end',
       'the footer follows the message to the end',
     )

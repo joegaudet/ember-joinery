@@ -48,6 +48,16 @@ export const messages = {
   paginationPrevious: { id: 'joinery.pagination.previous', message: 'Previous' },
   paginationNext: { id: 'joinery.pagination.next', message: 'Next' },
   paginationMore: { id: 'joinery.pagination.more', message: 'More pages' },
+  pullToRefreshRefreshing: {
+    id: 'joinery.pull-to-refresh.refreshing',
+    message: 'Refreshing',
+    description: 'Announced when a pull to refresh starts.',
+  },
+  pullToRefreshUpdated: {
+    id: 'joinery.pull-to-refresh.updated',
+    message: 'Updated',
+    description: 'Announced when a pull to refresh ends.',
+  },
   sheetClose: { id: 'joinery.sheet.close', message: 'Close' },
   sidebarMobileTitle: { id: 'joinery.sidebar.mobileTitle', message: 'Sidebar' },
   sidebarMobileDescription: {
@@ -81,4 +91,20 @@ export const messages = {
     description: "The name of a split view's first column.",
   },
   splitViewToggleSidebar: { id: 'joinery.split-view.toggleSidebar', message: 'Toggle Sidebar' },
+  tabBarBadge: {
+    id: 'joinery.tab-bar.badge',
+    message: '{count} new',
+    description: "What a tab bar item's badge says: {count} is its number or text.",
+  },
+  tabBarBadgeDot: {
+    id: 'joinery.tab-bar.badgeDot',
+    message: 'New',
+    description: "What a tab bar item's dot says.",
+  },
+  tabBarLabel: {
+    id: 'joinery.tab-bar.label',
+    message: 'Tabs',
+    description: "The name of a tab bar's navigation landmark.",
+  },
+  tabBarSearch: { id: 'joinery.tab-bar.search', message: 'Search' },
 } satisfies Record<string, Message>

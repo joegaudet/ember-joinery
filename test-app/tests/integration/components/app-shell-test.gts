@@ -198,7 +198,10 @@ module('Integration | components | app-shell', function (hooks) {
       .hasAttribute('data-material-blending', 'behind-window')
       .hasAttribute('aria-label', 'Sections')
     assert.dom(shell.aside).doesNotHaveClass('jn-material')
-    assert.dom(shell.footer).doesNotHaveClass('jn-material').doesNotHaveAttribute('data-scroll-edge')
+    assert
+      .dom(shell.footer)
+      .doesNotHaveClass('jn-material')
+      .doesNotHaveAttribute('data-scroll-edge')
     await a11yAudit()
   })
 

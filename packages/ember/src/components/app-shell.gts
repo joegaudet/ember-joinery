@@ -191,11 +191,11 @@ export default class AppShell extends Component<AppShellSignature> {
       ...attributes
     >
       {{#unless (isFalse @skipLink)}}
-        <a
-          href="#{{this.mainId}}"
-          data-jn-app-shell-skip-link
-          {{on "click" this.skip}}
-        >{{if @skipLinkLabel @skipLinkLabel (t messages.appShellSkipToMain)}}</a>
+        <a href="#{{this.mainId}}" data-jn-app-shell-skip-link {{on "click" this.skip}}>{{if
+            @skipLinkLabel
+            @skipLinkLabel
+            (t messages.appShellSkipToMain)
+          }}</a>
       {{/unless}}
       {{yield
         (hash

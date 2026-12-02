@@ -92,7 +92,9 @@ module('Integration | materials', function (hooks) {
       </template>,
     )
     const blur = (name: string) =>
-      parseFloat(/blur\(([\d.]+)px\)/.exec(getComputedStyle(find(name), '::before').backdropFilter)![1]!)
+      parseFloat(
+        /blur\(([\d.]+)px\)/.exec(getComputedStyle(find(name), '::before').backdropFilter)![1]!,
+      )
     assert.deepEqual(THICKNESSES.map(blur), [12, 20, 30, 40], 'thicker blurs more')
     assert.strictEqual(blur('sidebar'), 40, 'a sidebar blurs as a thick material')
     assert.strictEqual(blur('popover'), 20, 'a popover as a thin one')
@@ -176,10 +178,7 @@ module('Integration | materials', function (hooks) {
         const text = composite(getComputedStyle(element).color)
         for (const backdrop of BACKDROPS) {
           const ratio = contrast(text, composite(backdrop, fill))
-          assert.ok(
-            ratio >= 4.5,
-            `${scheme} ${material} over ${backdrop}: ${ratio.toFixed(2)}:1`,
-          )
+          assert.ok(ratio >= 4.5, `${scheme} ${material} over ${backdrop}: ${ratio.toFixed(2)}:1`)
         }
       }
     }

@@ -120,7 +120,10 @@
   padding-inline-end: var(--jn-safe-right);
 }
 
-:where([data-layout='alt'] > [data-jn-app-shell-sidebar], [data-layout='alt'] > [data-jn-app-shell-aside]) {
+:where(
+  [data-layout='alt'] > [data-jn-app-shell-sidebar],
+  [data-layout='alt'] > [data-jn-app-shell-aside]
+) {
   inset-block-start: 0;
   max-height: 100vh;
   max-height: 100dvh;
@@ -159,11 +162,17 @@
   scroll-padding-block: var(--jn-app-shell-top) var(--jn-app-shell-bottom);
 }
 
-:where([data-fullscreen] > [data-jn-app-shell-header], [data-fullscreen] > [data-jn-app-shell-footer]) {
+:where(
+  [data-fullscreen] > [data-jn-app-shell-header],
+  [data-fullscreen] > [data-jn-app-shell-footer]
+) {
   position: relative;
 }
 
-:where([data-fullscreen] > [data-jn-app-shell-sidebar], [data-fullscreen] > [data-jn-app-shell-aside]) {
+:where(
+  [data-fullscreen] > [data-jn-app-shell-sidebar],
+  [data-fullscreen] > [data-jn-app-shell-aside]
+) {
   position: relative;
   inset-block-start: auto;
   align-self: stretch;

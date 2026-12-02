@@ -8,6 +8,7 @@ import { translate } from '@ember-joinery/primitives/i18n'
 import { messages } from '../../messages.ts'
 import { copyMachine } from '../../-private/copy-machine.ts'
 
+/** What a code block's copy button (`<b.CopyButton>`) takes, and the Button `...attributes` goes on. */
 export interface CodeBlockCopyButtonSignature {
   Args: {
     /** The text it copies. Required. */

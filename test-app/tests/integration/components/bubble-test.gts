@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { render, settled } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { LinkTo } from '@ember/routing'
@@ -222,12 +222,12 @@ module('Integration | components | bubble', function (hooks) {
     const mine = new BubbleHarness('mine')
     assert.strictEqual(mine.align, 'end')
     assert.strictEqual(
-      getComputedStyle(mine.element).alignSelf,
+      flexAlignment(getComputedStyle(mine.element).alignSelf),
       'flex-end',
       'data-[align=end]:self-end',
     )
     assert.strictEqual(
-      getComputedStyle(mine.content).alignSelf,
+      flexAlignment(getComputedStyle(mine.content).alignSelf),
       'flex-end',
       'group-data-[align=end]/bubble:self-end',
     )
@@ -250,7 +250,7 @@ module('Integration | components | bubble', function (hooks) {
     const inside = new MessageHarness('row').find(BubbleHarness)
     assert.strictEqual(inside.align, 'start', 'its own @align is left alone')
     assert.strictEqual(
-      getComputedStyle(inside.element).alignSelf,
+      flexAlignment(getComputedStyle(inside.element).alignSelf),
       'flex-end',
       "group-data-[align=end]/message:self-end: the message's side wins",
     )

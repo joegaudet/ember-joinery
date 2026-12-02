@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { type Rendering, rendering as renderingOf } from 'test-app/tests/helpers/rendering'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -218,7 +218,7 @@ module('Integration | components | tabs', function (hooks) {
       notifications!.getBoundingClientRect().width,
       'w-full: every tab as wide as the list',
     )
-    assert.strictEqual(getComputedStyle(account!).justifyContent, 'flex-start')
+    assert.strictEqual(flexAlignment(getComputedStyle(account!).justifyContent), 'flex-start')
     const line = getComputedStyle(account!, '::after')
     assert.strictEqual(line.width, '2px', 'w-0.5: the line runs down the side')
     assert.strictEqual(line.right, '-4px', '-end-1: on the inline end')

@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -187,7 +187,7 @@ module('Integration | components | alert-dialog', function (hooks) {
     )
     assert.strictEqual(footer.display, 'flex')
     assert.strictEqual(footer.flexDirection, 'row')
-    assert.strictEqual(footer.justifyContent, 'flex-end')
+    assert.strictEqual(flexAlignment(footer.justifyContent), 'flex-end')
     await normal.close()
 
     const small = new AlertDialogHarness('sm')

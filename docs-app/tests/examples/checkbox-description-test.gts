@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'docs-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { CheckboxHarness, FieldHarness } from '@ember-joinery/test-support'
@@ -19,7 +19,7 @@ module('Example | checkbox-description', function (hooks) {
       field.description,
       'By clicking this checkbox, you agree to the terms and conditions.',
     )
-    assert.strictEqual(getComputedStyle(field.element).alignItems, 'flex-start')
+    assert.strictEqual(flexAlignment(getComputedStyle(field.element).alignItems), 'flex-start')
     await terms.toggle()
     assert.false(terms.isChecked)
     await a11yAudit()

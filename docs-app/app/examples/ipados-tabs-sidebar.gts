@@ -130,7 +130,7 @@ export default class IpadosTabsSidebar extends Component {
               @placement="top"
               @current={{this.screen}}
               @onNavigate={{this.navigate}}
-              class="-mt-(--jn-safe-top) w-full self-start"
+              class="w-full self-start"
             />
           </shell.Header>
         {{/if}}

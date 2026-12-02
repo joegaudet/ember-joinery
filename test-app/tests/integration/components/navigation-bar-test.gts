@@ -192,6 +192,29 @@ module('Integration | components | navigation-bar', function (hooks) {
     await a11yAudit()
   })
 
+  test('a large title over content that does not overflow: the large title is the one title on show', async function (assert) {
+    await render(
+      <template>
+        <div style="height: 300px; overflow: auto">
+          <NavigationBar @largeTitle={{true}} as |bar|>
+            <bar.Title>Contacts</bar.Title>
+          </NavigationBar>
+          <NavigationBarLargeTitle>Contacts</NavigationBarLargeTitle>
+          <p>Nobody yet.</p>
+        </div>
+      </template>,
+    )
+    const bar = new NavigationBarHarness()
+    await frames()
+    assert.strictEqual(
+      style(bar.titleElement!).opacity,
+      '0',
+      'nothing scrolls, so the inline title never shows over the large one',
+    )
+    assert.strictEqual(style(bar.element).getPropertyValue('--jn-navigation-bar-reveal'), '0')
+    await a11yAudit()
+  })
+
   test('it works in a fullscreen app shell, where the content scrolls under it', async function (assert) {
     await render(
       <template>
@@ -216,6 +239,36 @@ module('Integration | components | navigation-bar', function (hooks) {
     await frames()
     assert.ok(Math.abs(box(bar.element).top - box(shell.main).top) <= 1, 'the bar sticks')
     assert.strictEqual(style(bar.titleElement!).opacity, '1')
+    await a11yAudit()
+  })
+
+  test("under a fullscreen app shell's header, the bar stops below the header", async function (assert) {
+    await render(
+      <template>
+        <AppShell @fullscreen={{true}} as |shell|>
+          <shell.Header @as="div">Window</shell.Header>
+          <shell.Main>
+            <NavigationBar as |bar|>
+              <bar.Title>Ada</bar.Title>
+            </NavigationBar>
+            <div style="height: 3000px">Details</div>
+          </shell.Main>
+        </AppShell>
+      </template>,
+    )
+    const shell = new AppShellHarness()
+    const bar = new NavigationBarHarness()
+    assert.strictEqual(
+      style(bar.element).top,
+      style(shell.header).height,
+      "the bar's sticky offset is the header's height",
+    )
+    shell.main.scrollTop = 500
+    await frames()
+    assert.ok(
+      Math.abs(box(bar.element).top - box(shell.header).bottom) <= 1,
+      'scrolled, the bar is under the header, not behind it',
+    )
     await a11yAudit()
   })
 

@@ -74,6 +74,11 @@
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     :where(.jn-navigation-bar[data-large-title]) {
+      /*
+       * Where the content does not overflow, the scroll timeline is inactive and the animation
+       * sets nothing: the bar then stays clear, and the large title is the one title on show.
+       */
+      --jn-navigation-bar-reveal: 0;
       background-color: color-mix(
         in oklab,
         var(--jn-material-color) calc(var(--jn-navigation-bar-reveal) * 100%),
@@ -105,4 +110,18 @@
   to {
     --jn-navigation-bar-reveal: 1;
   }
+}
+
+/*
+ * In an app shell's content: the content scrolls under the shell's header, so the bar stops
+ * below that header. Without a header the room is 0.
+ */
+:where(
+  [data-jn-app-shell-main] > .jn-navigation-bar,
+  [data-jn-app-shell-main]
+    > [data-jn-navigation-stack]
+    > [data-jn-navigation-stack-content]
+    > .jn-navigation-bar
+) {
+  inset-block-start: var(--jn-app-shell-top, 0px);
 }

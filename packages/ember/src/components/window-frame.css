@@ -121,3 +121,18 @@
 [data-jn-window-frame-sidebar] [data-jn-title-bar] {
   --jn-material-color: transparent;
 }
+
+/*
+ * Native vibrancy (`data-jn-material="native"`): the window draws the blur behind the sidebar,
+ * so the frame behind the sidebar is clear, and the body has the page's colour. These rules
+ * have a weight, to beat the frame's own.
+ */
+[data-jn-material='native'] [data-jn-window-frame]:not([data-variant='hud']) {
+  background-color: transparent;
+}
+
+[data-jn-material='native']
+  [data-jn-window-frame]:not([data-variant='hud'])
+  > [data-jn-window-frame-body] {
+  background-color: var(--background);
+}

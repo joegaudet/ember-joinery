@@ -264,6 +264,11 @@
   padding-block-end: var(--tab-bar-gap);
 }
 
+/* In an app shell's header: the header already keeps clear of the top safe area. */
+:where([data-jn-app-shell-header] > .jn-tab-bar[data-placement='top']) {
+  padding-block-start: var(--tab-bar-gap);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :where(.jn-tab-bar-surface, .jn-tab-bar-search) {
     transition: none;

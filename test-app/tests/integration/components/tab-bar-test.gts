@@ -457,6 +457,32 @@ module('Integration | components | tab-bar', function (hooks) {
     await a11yAudit()
   })
 
+  test("at the top of an app shell's header, it adds no second safe-area padding", async function (assert) {
+    await render(
+      <template>
+        <AppShell style="--jn-safe-top: 40px" as |shell|>
+          <shell.Header @material={{false}} @scrollEdge="none">
+            <TabBar @placement="top" as |bar|>
+              <bar.Item @href="#home" @current={{true}}>
+                <Icon @icon={{House}} /><span>Home</span>
+              </bar.Item>
+              <bar.Item @href="#inbox"><Icon @icon={{Inbox}} /><span>Inbox</span></bar.Item>
+            </TabBar>
+          </shell.Header>
+          <shell.Main>Content</shell.Main>
+        </AppShell>
+      </template>,
+    )
+    const header = new AppShellHarness().header
+    assert.strictEqual(style(header).paddingTop, '40px', 'the header keeps clear of the safe area')
+    assert.strictEqual(
+      style(new TabBarHarness().element).paddingTop,
+      '8px',
+      'so the bar adds only its gap',
+    )
+    await a11yAudit()
+  })
+
   test('Tab moves through its links, and focus shows a ring', async function (assert) {
     await render(
       <template>

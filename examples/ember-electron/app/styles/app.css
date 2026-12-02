@@ -10,15 +10,6 @@
 @import '@ember-joinery/ember/tailwind.css';
 
 /*
- * Native vibrancy: the window draws the blur behind the sidebar, so each element behind the
- * sidebar must be clear. The frame has the page's colour, thus the app makes it clear and
- * gives that colour to the body of the window (`bg-background` in the template).
- */
-html[data-jn-material='native'] [data-jn-window-frame] {
-  background-color: transparent;
-}
-
-/*
  * On Windows the window's controls are an overlay at the right of the title bar. The title
  * bar keeps their width clear. The width is 0 where the window has no overlay.
  */

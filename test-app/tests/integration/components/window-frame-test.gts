@@ -291,6 +291,37 @@ module('Integration | components | window-frame', function (hooks) {
     await a11yAudit()
   })
 
+  test("native vibrancy: the frame is clear behind its sidebar, and its body has the page's colour", async function (assert) {
+    await render(
+      <template>
+        <div data-jn-material="native">
+          <WindowFrame @name="native" @fill={{true}} as |frame|>
+            <frame.Sidebar>Folders</frame.Sidebar>
+            <frame.Body>Notes</frame.Body>
+          </WindowFrame>
+        </div>
+        <WindowFrame @name="plain" as |frame|>
+          <frame.Body>Notes</frame.Body>
+        </WindowFrame>
+      </template>,
+    )
+    const clear = 'rgba(0, 0, 0, 0)'
+    const native = new WindowFrameHarness('native')
+    const background = (element: Element) => getComputedStyle(element).backgroundColor
+    assert.strictEqual(background(native.element), clear, 'the window shows through the frame')
+    assert.strictEqual(
+      getComputedStyle(native.sidebar, '::before').backdropFilter,
+      'none',
+      'and through the sidebar, which draws no blur of its own',
+    )
+    assert.notStrictEqual(background(native.body), clear, 'the body is opaque')
+    assert.notStrictEqual(
+      background(new WindowFrameHarness('plain').element),
+      clear,
+      'a frame outside it keeps its colour',
+    )
+  })
+
   test('right to left, the sidebar is on the right', async function (assert) {
     await render(
       <template>

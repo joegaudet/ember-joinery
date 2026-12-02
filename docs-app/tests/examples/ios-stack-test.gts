@@ -30,8 +30,35 @@ class Shell extends AppShellHarness {
 
   /** The names of the buttons in the bar, the back button first. */
   get actions(): string[] {
-    return this.bar.findAll(ButtonHarness).map(button => button.label)
+    return this.barButtons.map(button => button.label)
   }
+
+  /** The buttons in the bar, the back button first. */
+  get barButtons(): ButtonHarness[] {
+    return this.bar.findAll(ButtonHarness)
+  }
+  /** The number of `main` landmarks in the shell. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the shell. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | ios-stack', function (hooks) {
@@ -46,8 +73,8 @@ module('Example | ios-stack', function (hooks) {
     assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
     assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
     assert.strictEqual(frame.borderRightWidth, '1px')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
     assert.strictEqual(app.stack.depth, 0)
     assert.strictEqual(app.bar.title, 'Trails')
@@ -70,7 +97,7 @@ module('Example | ios-stack', function (hooks) {
     await app.row('Mill Bridge').click()
     assert.strictEqual(app.stack.depth, 2)
     assert.strictEqual(app.bar.title, 'Mill Bridge')
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
     await app.stack.back()
     assert.strictEqual(app.stack.depth, 1)
@@ -83,16 +110,9 @@ module('Example | ios-stack', function (hooks) {
   })
 
   test('on a phone: the column fills the screen, a row pushes a screen and Back returns', async function (assert) {
-    await render(
-      <template>
-        <Example @name="ios-stack" @title="ios-stack" @block={{true}} @blockHeight={{760}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-    const view = frame()!.contentWindow!
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ios-stack')
+    const view = page.ownerDocument.defaultView!
+    const app = new Shell({ within: page })
     assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
     assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
     const row = app.row('Cedar Hollow Loop')
@@ -102,7 +122,7 @@ module('Example | ios-stack', function (hooks) {
     assert.strictEqual(app.stack.depth, 1)
     assert.strictEqual(app.bar.title, 'Cedar Hollow Loop')
     assert.ok(app.stack.backButton!.getBoundingClientRect().height >= 44, 'and so is Back')
-    for (const button of app.bar.findAll(ButtonHarness)) {
+    for (const button of app.barButtons) {
       assert.ok(button.element.getBoundingClientRect().width >= 44, `${button.label} is 44px`)
     }
 

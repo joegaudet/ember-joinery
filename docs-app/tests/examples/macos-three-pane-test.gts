@@ -4,6 +4,7 @@ import { click, find, focus, render, triggerKeyEvent, waitUntil } from '@ember/t
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
+  ButtonHarness,
   InputHarness,
   SplitViewHarness,
   TitleBarHarness,
@@ -32,6 +33,11 @@ class Shell extends WindowFrameHarness {
     return this.links.find(link => text(link) === name)!
   }
 
+  /** Opens a mailbox with its link. */
+  async openMailbox(name: string): Promise<void> {
+    await click(this.link(name))
+  }
+
   /** The list of messages: a listbox. */
   get list(): HTMLElement {
     return this.view.content.querySelector<HTMLElement>('[role="listbox"]')!
@@ -41,9 +47,39 @@ class Shell extends WindowFrameHarness {
     return [...this.list.querySelectorAll<HTMLElement>('[role="option"]')]
   }
 
+  /** The subject of each message in the list, in order. */
+  get subjects(): string[] {
+    return this.options.map(option => text(option.querySelector('[data-subject]')))
+  }
+
+  /** The option of the selected message. */
+  get selectedOption(): HTMLElement | null {
+    return this.list.querySelector<HTMLElement>('[aria-selected="true"]')
+  }
+
   /** The subject of the selected message. */
   get selected(): string {
-    return text(this.list.querySelector('[aria-selected="true"] [data-subject]'))
+    return text(this.selectedOption?.querySelector('[data-subject]'))
+  }
+
+  /** The option that the list says is active, by its `aria-activedescendant`. */
+  get activeDescendant(): string | null {
+    return this.list.getAttribute('aria-activedescendant')
+  }
+
+  /** Moves focus to the list. */
+  async focusList(): Promise<void> {
+    await focus(this.list)
+  }
+
+  /** Presses a key in the list. */
+  async pressInList(key: 'ArrowDown' | 'ArrowUp' | 'Home' | 'End'): Promise<void> {
+    await triggerKeyEvent(this.list, 'keydown', key)
+  }
+
+  /** Selects a message with a click on its option. */
+  async pick(index: number): Promise<void> {
+    await click(this.options[index]!)
   }
 
   /** The subject of the message that the detail shows. */
@@ -56,17 +92,49 @@ class Shell extends WindowFrameHarness {
     return new InputHarness({ within: this.bar.trailing! })
   }
 
+  /** An action of the toolbar, by its name. */
+  tool(label: string): ButtonHarness {
+    return this.toolbar.findAll(ButtonHarness).find(button => button.label === label)!
+  }
+
   /** The back button of the column that a phone shows. Each column after the first has one. */
-  get back(): HTMLElement {
-    return [...this.view.element.querySelectorAll<HTMLElement>('[data-jn-split-view-back]')].find(
-      button => button.getClientRects().length > 0,
-    )!
+  get back(): ButtonHarness {
+    return this.view
+      .findAll(ButtonHarness)
+      .find(
+        button =>
+          button.element.hasAttribute('data-jn-split-view-back') &&
+          button.element.getClientRects().length > 0,
+      )!
   }
 
   /** The button in the title bar that hides and shows the mailboxes. */
-  get sidebarButton(): HTMLElement {
-    return this.bar.leading!.querySelector<HTMLElement>('button')!
+  get sidebarButton(): ButtonHarness {
+    return new ButtonHarness({ within: this.bar.leading! })
   }
+
+  /** The number of `main` landmarks in the window. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the window. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | macos-three-pane', function (hooks) {
@@ -83,8 +151,8 @@ module('Example | macos-three-pane', function (hooks) {
     assert.true(app.titleBar.contains(app.bar.element), 'the title bar is across the window')
     assert.deepEqual(app.view.columnNames, ['sidebar', 'content', 'detail'])
     assert.strictEqual(app.view.separators.length, 2, 'the columns are resizable')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
     assert.deepEqual(app.links.map(text), ['Inbox', 'Flagged', 'Drafts', 'Sent', 'Archive', 'Bin'])
     assert.dom(app.link('Inbox')).hasAttribute('aria-current', 'page')
@@ -96,74 +164,59 @@ module('Example | macos-three-pane', function (hooks) {
     assert.strictEqual(app.selected, 'Harbour schedule for week 24')
     assert.strictEqual(app.subject, 'Harbour schedule for week 24')
 
-    await focus(app.list)
-    await triggerKeyEvent(app.list, 'keydown', 'ArrowDown')
+    await app.focusList()
+    await app.pressInList('ArrowDown')
     assert.strictEqual(
       app.selected,
       'Invoice 2041 is due',
       'the down arrow selects the next message',
     )
     assert.strictEqual(app.subject, 'Invoice 2041 is due', 'the detail follows the selection')
-    assert.strictEqual(
-      app.list.getAttribute('aria-activedescendant'),
-      app.list.querySelector('[aria-selected="true"]')!.id,
-    )
-    await triggerKeyEvent(app.list, 'keydown', 'ArrowUp')
+    assert.strictEqual(app.activeDescendant, app.selectedOption!.id)
+    await app.pressInList('ArrowUp')
     assert.strictEqual(app.selected, 'Harbour schedule for week 24')
-    await triggerKeyEvent(app.list, 'keydown', 'End')
+    await app.pressInList('End')
     assert.strictEqual(app.options.at(-1)!.getAttribute('aria-selected'), 'true')
 
     await app.search.fillIn('invoice')
     assert.strictEqual(app.options.length, 1, 'the search field filters the messages')
     await app.search.fillIn('')
 
-    await click(app.options[1]!)
-    await click(app.toolbar.controls[2]!)
+    await app.pick(1)
+    await app.tool('Archive').click()
     assert.strictEqual(app.options.length, 11, 'Archive takes the message from the mailbox')
-    await click(app.link('Archive'))
+    await app.openMailbox('Archive')
     assert.strictEqual(app.bar.title, 'Archive')
     assert.true(app.options.map(text).some(option => option.includes('Invoice 2041 is due')))
 
-    await click(app.sidebarButton)
+    await app.sidebarButton.click()
     assert.strictEqual(app.view.visibility, 'double-column')
     assert.deepEqual(app.view.columnNames, ['content', 'detail'])
-    assert.dom(app.sidebarButton).hasAttribute('aria-expanded', 'false')
+    assert.dom(app.sidebarButton.element).hasAttribute('aria-expanded', 'false')
     await a11yAudit()
   })
 
   test('on a phone: a column at a time, from the mailboxes to a message and back', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="macos-three-pane"
-          @title="macos-three-pane"
-          @block={{true}}
-          @blockHeight={{760}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('macos-three-pane')
+    const app = new Shell({ within: page })
     await waitUntil(() => app.view.isCompact)
     assert.deepEqual(app.view.columnNames, ['sidebar'])
     assert.ok(app.link('Sent').getBoundingClientRect().height >= 44, 'a touch target of 44px')
 
-    await click(app.link('Sent'))
+    await app.openMailbox('Sent')
     assert.deepEqual(app.view.columnNames, ['content'], 'a mailbox shows its messages')
     assert.strictEqual(app.bar.title, 'Sent')
-    const second = text(app.options[1]!.querySelector('[data-subject]'))
-    await click(app.options[1]!)
+    const second = app.subjects[1]
+    await app.pick(1)
     assert.deepEqual(app.view.columnNames, ['detail'], 'a message shows its text')
     assert.strictEqual(app.subject, second)
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.back.getBoundingClientRect().height >= 44)
-    assert.ok(app.back.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    await waitUntil(() => app.back.element.getBoundingClientRect().height >= 44)
+    assert.ok(app.back.element.getBoundingClientRect().height >= 44, 'a touch target of 44px')
 
-    await click(app.back)
+    await app.back.click()
     assert.strictEqual(app.view.compactColumn, 'content')
-    await click(app.back)
+    await app.back.click()
     assert.strictEqual(app.view.compactColumn, 'sidebar')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()

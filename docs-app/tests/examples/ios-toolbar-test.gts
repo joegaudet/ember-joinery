@@ -5,6 +5,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
+  ButtonHarness,
   InputHarness,
   ItemHarness,
   NavigationBarHarness,
@@ -31,10 +32,32 @@ class Shell extends AppShellHarness {
     return this.rows.find(row => row.title === sender)!
   }
 
-  /** A control of the toolbar, by its name. */
-  tool(label: string): HTMLElement {
-    return this.tools.controls[this.tools.labels.indexOf(label)]!
+  /** A button of the toolbar, by its name. */
+  tool(label: string): ButtonHarness {
+    return this.tools.findAll(ButtonHarness).find(button => button.label === label)!
   }
+  /** The number of `main` landmarks in the shell. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the shell. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | ios-toolbar', function (hooks) {
@@ -48,8 +71,8 @@ module('Example | ios-toolbar', function (hooks) {
     assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
     assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
     assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
     assert.strictEqual(app.bar.title, 'Inbox')
     assert.strictEqual(app.bar.largeTitle, 'Inbox')
@@ -66,10 +89,10 @@ module('Example | ios-toolbar', function (hooks) {
       ['Fennel & Rye Bakery'],
     )
     await app.search.clear()
-    await click(app.tool('Unread only'))
-    assert.dom(app.tool('Unread only')).hasAttribute('aria-pressed', 'true')
+    await app.tool('Unread only').click()
+    assert.dom(app.tool('Unread only').element).hasAttribute('aria-pressed', 'true')
     assert.strictEqual(app.rows.length, 4)
-    await click(app.tool('Unread only'))
+    await app.tool('Unread only').click()
 
     await app.row('Ines Okafor').click()
     assert.strictEqual(app.stack.depth, 1)
@@ -89,23 +112,16 @@ module('Example | ios-toolbar', function (hooks) {
     await app.tools.press('ArrowRight')
     assert.strictEqual(app.tools.focusedLabel, 'Delete', 'one tab stop, and the arrow keys')
 
-    await click(app.tool('Archive'))
+    await app.tool('Archive').click()
     assert.strictEqual(app.stack.depth, 0, 'the message goes, and the list returns')
     assert.strictEqual(app.rows.length, 11)
     await a11yAudit()
   })
 
   test('on a phone: the toolbar stays at the bottom, a message pushes a screen and Back returns', async function (assert) {
-    await render(
-      <template>
-        <Example @name="ios-toolbar" @title="ios-toolbar" @block={{true}} @blockHeight={{760}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-    const view = frame()!.contentWindow!
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ios-toolbar')
+    const view = page.ownerDocument.defaultView!
+    const app = new Shell({ within: page })
     assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
     assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
     const bottom = app.footer.getBoundingClientRect().bottom
@@ -138,8 +154,8 @@ module('Example | ios-toolbar', function (hooks) {
     )
     const app = new Shell()
     await app.row('Ines Okafor').click()
-    const first = app.tool('Archive').getBoundingClientRect()
-    const last = app.tool('Forward').getBoundingClientRect()
+    const first = app.tool('Archive').element.getBoundingClientRect()
+    const last = app.tool('Forward').element.getBoundingClientRect()
     assert.ok(first.left >= last.right, 'the first action is on the right of the last')
     const back = app.stack.backButton!.getBoundingClientRect()
     const title = app.bar.titleElement!.getBoundingClientRect()

@@ -4,6 +4,7 @@ import { click, find, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
+  ButtonHarness,
   InputHarness,
   SplitViewHarness,
   TitleBarHarness,
@@ -30,10 +31,48 @@ class Shell extends WindowFrameHarness {
     return this.links.find(link => text(link) === name)!
   }
 
+  /** Opens a folder with its link. */
+  async openFolder(name: string): Promise<void> {
+    await click(this.link(name))
+  }
+
+  /** The labels of the groups of the source list, in order. */
+  get groupLabels(): string[] {
+    return [...this.view.sidebar.querySelectorAll('[data-group-label]')].map(text)
+  }
+
+  /** A button of the title bar, by its name. */
+  action(label: string): ButtonHarness {
+    return this.bar.findAll(ButtonHarness).find(button => button.label === label)!
+  }
+
+  /** The number of `main` landmarks in the window. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the window. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+
   /** The titles of the notes that the content area shows. */
   get notes(): string[] {
     return [...this.view.detail.querySelectorAll('article h2')].map(text)
   }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | macos-sidebar', function (hooks) {
@@ -49,14 +88,11 @@ module('Example | macos-sidebar', function (hooks) {
     assert.true(app.isFill, 'the window is the viewport')
     assert.deepEqual(app.view.columnNames, ['sidebar', 'detail'])
     assert.strictEqual(app.view.sidebar.tagName, 'NAV')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
     assert.strictEqual(app.bar.controls, 'none')
 
-    assert.deepEqual([...app.view.sidebar.querySelectorAll('[data-group-label]')].map(text), [
-      'Library',
-      'Folders',
-    ])
+    assert.deepEqual(app.groupLabels, ['Library', 'Folders'])
     assert.deepEqual(app.links.map(text), [
       'All notes',
       'Favourites',
@@ -72,13 +108,13 @@ module('Example | macos-sidebar', function (hooks) {
     assert.strictEqual(app.bar.title, 'All notes')
     assert.strictEqual(app.notes.length, 14)
 
-    await click(app.link('Meetings'))
+    await app.openFolder('Meetings')
     assert.strictEqual(app.bar.title, 'Meetings')
     assert.dom(app.link('Meetings')).hasAttribute('aria-current', 'page')
     assert.dom(app.link('All notes')).doesNotHaveAttribute('aria-current')
     assert.deepEqual(app.notes, ['Weekly planning', 'Design review', 'Budget call'])
 
-    await click(app.bar.trailing!.querySelector('[aria-label="New note"]')!)
+    await app.action('New note').click()
     assert.strictEqual(app.notes[0], 'Untitled note', 'the action adds a note to the folder')
 
     await app.filter.fillIn('tra')
@@ -94,25 +130,13 @@ module('Example | macos-sidebar', function (hooks) {
   })
 
   test('on a phone: the source list is the first screen, and Back returns to it', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="macos-sidebar"
-          @title="macos-sidebar"
-          @block={{true}}
-          @blockHeight={{760}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('macos-sidebar')
+    const app = new Shell({ within: page })
     await waitUntil(() => app.view.isCompact)
     assert.deepEqual(app.view.columnNames, ['sidebar'], 'one column at a time')
     assert.ok(app.link('Meetings').getBoundingClientRect().height >= 44, 'a touch target of 44px')
 
-    await click(app.link('Meetings'))
+    await app.openFolder('Meetings')
     assert.deepEqual(app.view.columnNames, ['detail'], 'a link shows its folder')
     assert.strictEqual(app.bar.title, 'Meetings')
     // The button's size has a transition, so the frame's new width takes a moment to show.

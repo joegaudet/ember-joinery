@@ -4,6 +4,7 @@ import { click, find, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
+  ButtonHarness,
   InspectorHarness,
   StatusBarHarness,
   TabsHarness,
@@ -27,9 +28,33 @@ class Shell extends InspectorHarness {
     return new TabsHarness({ within: this.pane! })
   }
 
-  zoom(label: string): HTMLElement {
-    return this.status.element.querySelector<HTMLElement>(`[aria-label="${label}"]`)!
+  /** A button of the status bar, by its name. */
+  zoom(label: string): ButtonHarness {
+    return this.status.findAll(ButtonHarness).find(button => button.label === label)!
   }
+
+  /** The number of `main` landmarks in the shell. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the shell. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-inspector]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | macos-inspector', function (hooks) {
@@ -59,8 +84,8 @@ module('Example | macos-inspector', function (hooks) {
       'Insert image',
       'Insert table',
     ])
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
     assert.true(app.isOpen)
     assert.deepEqual(app.tabs.tabValues, ['format', 'arrange'])
@@ -72,9 +97,9 @@ module('Example | macos-inspector', function (hooks) {
     assert.true(app.frame.has('status-bar'))
     assert.ok(/^\d+ words$/.test(app.status.items[0]!), 'the word count')
     assert.strictEqual(app.status.items[1], '100%')
-    await click(app.zoom('Zoom in'))
+    await app.zoom('Zoom in').click()
     assert.strictEqual(app.status.items[1], '110%', 'the zoom control changes the zoom')
-    await click(app.zoom('Zoom out'))
+    await app.zoom('Zoom out').click()
     assert.strictEqual(app.status.items[1], '100%')
 
     await app.toggle()
@@ -86,20 +111,8 @@ module('Example | macos-inspector', function (hooks) {
   })
 
   test('on a phone: the inspector is a sheet, opened from the title bar', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="macos-inspector"
-          @title="macos-inspector"
-          @block={{true}}
-          @blockHeight={{760}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-inspector]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('macos-inspector')
+    const app = new Shell({ within: page })
     await waitUntil(() => app.isCompact)
     assert.false(app.isOpen, 'a sheet, closed')
     // The button's size has a transition, so the frame's new width takes a moment to show.

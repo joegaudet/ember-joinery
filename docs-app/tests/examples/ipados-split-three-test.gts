@@ -4,6 +4,7 @@ import { click, find, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
+  ButtonHarness,
   NavigationBarHarness,
   SplitViewHarness,
   ToggleGroupHarness,
@@ -66,13 +67,35 @@ class Helpdesk extends SplitViewHarness {
   }
 
   /** The back button of a column. A compact view renders each column, and shows one. */
-  backButtonIn(column: 'content' | 'detail'): HTMLElement {
-    return this.column(column).querySelector<HTMLElement>('[data-jn-split-view-back]')!
+  backButtonIn(column: 'content' | 'detail'): ButtonHarness {
+    const own = this.column(column)
+    return this.findAll(ButtonHarness).find(
+      button =>
+        own.contains(button.element) && button.element.hasAttribute('data-jn-split-view-back'),
+    )!
   }
 
   get messages(): HTMLElement[] {
     return [...this.element.querySelectorAll<HTMLElement>('[data-message]')]
   }
+
+  /** Takes away the request for glass of the element around the example. */
+  dropGlass(): void {
+    this.element.parentElement!.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | ipados-split-three', function (hooks) {
@@ -168,20 +191,8 @@ module('Example | ipados-split-three', function (hooks) {
   })
 
   test('on a phone: a stack of three screens, with a back button', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="ipados-split-three"
-          @title="ipados-split-three"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-    const view = new Helpdesk({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ipados-split-three')
+    const view = new Helpdesk({ within: page })
     await waitUntil(() => view.isCompact)
     assert.strictEqual(view.compactColumn, 'sidebar', 'the queues first')
     assert.false(view.modes.exists, 'the modes are for a wide view')
@@ -196,12 +207,12 @@ module('Example | ipados-split-three', function (hooks) {
     assert.strictEqual(view.detailBar.title, 'Add a second workspace')
     const back = view.backButtonIn('detail')
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    await waitUntil(() => back.getBoundingClientRect().height >= 44)
-    assert.true(back.getBoundingClientRect().width >= 44, 'a touch target')
+    await waitUntil(() => back.element.getBoundingClientRect().height >= 44)
+    assert.true(back.element.getBoundingClientRect().width >= 44, 'a touch target')
 
-    await click(back)
+    await back.click()
     assert.strictEqual(view.compactColumn, 'content', 'back to the list')
-    await click(view.backButtonIn('content'))
+    await view.backButtonIn('content').click()
     assert.strictEqual(view.compactColumn, 'sidebar', 'back to the queues')
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
@@ -232,7 +243,7 @@ module('Example | ipados-split-three', function (hooks) {
     for (const material of [view.sidebar, view.listBar.element, view.detailBar.element]) {
       assert.true(getComputedStyle(material, '::before').backdropFilter.includes('blur'))
     }
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    view.dropGlass()
     assert.strictEqual(getComputedStyle(view.sidebar, '::before').content, 'none', 'opaque')
     assert.strictEqual(getComputedStyle(view.detailBar.element, '::before').content, 'none')
     await a11yAudit()

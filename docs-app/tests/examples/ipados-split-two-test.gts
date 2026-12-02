@@ -43,6 +43,24 @@ class Greenhouse extends SplitViewHarness {
       plant => plant.dataset['plant']!,
     )
   }
+
+  /** Takes away the request for glass of the element around the example. */
+  dropGlass(): void {
+    this.element.parentElement!.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | ipados-split-two', function (hooks) {
@@ -98,20 +116,8 @@ module('Example | ipados-split-two', function (hooks) {
   })
 
   test('on a phone: one column at a time, and a back button', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="ipados-split-two"
-          @title="ipados-split-two"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-    const view = new Greenhouse({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ipados-split-two')
+    const view = new Greenhouse({ within: page })
     await waitUntil(() => view.isCompact)
     assert.strictEqual(view.compactColumn, 'sidebar', 'the collections first')
     assert.strictEqual(view.backButton, null)
@@ -156,7 +162,7 @@ module('Example | ipados-split-two', function (hooks) {
     for (const bar of [view.sidebarBar.element, view.detailBar.element]) {
       assert.true(getComputedStyle(bar, '::before').backdropFilter.includes('blur'))
     }
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    view.dropGlass()
     assert.strictEqual(getComputedStyle(view.detailBar.element, '::before').content, 'none')
     await a11yAudit()
   })

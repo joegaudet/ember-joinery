@@ -16,6 +16,7 @@ on:
       - 'test-app/index.html'
       - 'test-app/public/**'
       - 'docs-app/**'
+      - 'test-app/jig/**'
       - 'packages/*/src/**'
       - 'scripts/gen-*.mjs'
       - 'scripts/site-css.mjs'
@@ -49,6 +50,7 @@ jobs:
       - run: pnpm site:css
       - run: pnpm demo:build
       - run: pnpm guide:build
+      - run: pnpm stories:build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

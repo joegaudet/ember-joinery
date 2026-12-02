@@ -11,6 +11,9 @@ testem.log
 tmp/
 docs/site/demo/
 docs/site/guide/
+# The stories page (Jig), built from test-app by `pnpm stories:build`.
+docs/site/stories/
+test-app/dist-jig/
 docs/site/404.html
 # Joinery's compiled CSS, copied in for the site by scripts/site-css.mjs (`pnpm site:css`).
 docs/site/joinery/

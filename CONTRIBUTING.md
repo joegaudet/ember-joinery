@@ -738,6 +738,18 @@ template is the demo, so an application test with routes of its own registers it
 `template:application`. `test-app/tests/application/demo-test.gts` drives the demo with
 harnesses.
 
+## Stories
+
+Each component has a story in `test-app/app/stories/`, shown with
+[Jig](https://joegaudet.com/jig/). `pnpm start` serves them at http://localhost:4200/jig/, and
+`pnpm stories:build` builds them into `docs/site/stories/`, which Pages publishes. Each story is
+also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render with no error.
+
+- A new component gets a story: `name: 'Joinery/<Name>'`, controls for its arguments, actions for
+  its callbacks. Use inline styles, not Tailwind utilities: the stories page does not compile them.
+- Where a component keeps upstream's colours below AA (see `upstream-contrast/`), its story lists
+  the same elements in `parameters.a11y.known`, with the reason.
+
 ## The example apps
 
 `examples/` holds an app for each way Joinery is consumed: `ember-vite-basic` (Vite and

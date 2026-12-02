@@ -19,6 +19,44 @@ const text = (element: Element) => (element.textContent ?? '').replace(/\s+/g, '
 class Shell extends TabsHarness {
   @child(WindowFrameHarness) declare frame: WindowFrameHarness
   @child(TitleBarHarness) declare bar: TitleBarHarness
+
+  /** The backdrop that the window is on. */
+  get backdrop(): HTMLElement {
+    return this.element.closest<HTMLElement>('[data-backdrop]')!
+  }
+
+  /** The icon of a tab. */
+  iconOf(value: string): SVGElement {
+    return this.trigger(value).querySelector('svg')!
+  }
+
+  /** The text of a tab, below its icon. */
+  textOf(value: string): HTMLElement {
+    return this.trigger(value).querySelector('span')!
+  }
+
+  /** The number of `main` landmarks in the window. */
+  get mainLandmarks(): number {
+    return this.frame.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the window. */
+  get topHeadings(): number {
+    return this.frame.element.querySelectorAll('h1').length
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-window-frame]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | macos-settings-tabs', function (hooks) {
@@ -36,10 +74,10 @@ module('Example | macos-settings-tabs', function (hooks) {
     assert.deepEqual(app.triggers.map(text), ['General', 'Appearance', 'Accounts', 'Advanced'])
     assert.strictEqual(app.selected, 'general')
     assert.true(app.frame.body.contains(app.panel), 'the pane is in the body')
-    assert.strictEqual(app.frame.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.frame.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
-    const backdrop = app.element.closest('[data-backdrop]')!.getBoundingClientRect()
+    const backdrop = app.backdrop.getBoundingClientRect()
     const frame = app.frame.element.getBoundingClientRect()
     assert.ok(
       Math.abs(frame.left + frame.right - backdrop.left - backdrop.right) < 4,
@@ -47,10 +85,8 @@ module('Example | macos-settings-tabs', function (hooks) {
     )
     const list = app.list.getBoundingClientRect()
     assert.ok(Math.abs(list.left + list.right - frame.left - frame.right) < 4, 'centred tabs')
-    const [icon, label] = [
-      app.trigger('general').querySelector('svg')!.getBoundingClientRect(),
-      app.trigger('general').querySelector('span')!.getBoundingClientRect(),
-    ]
+    const icon = app.iconOf('general').getBoundingClientRect()
+    const label = app.textOf('general').getBoundingClientRect()
     assert.ok(icon.bottom <= label.top + 1, 'the icon is over the label')
 
     const startup = new SwitchHarness({ within: app.panel! })
@@ -68,20 +104,7 @@ module('Example | macos-settings-tabs', function (hooks) {
   })
 
   test('on a phone: the window fills the screen', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="macos-settings-tabs"
-          @title="macos-settings-tabs"
-          @block={{true}}
-          @blockHeight={{760}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-window-frame]'))
-    const body = frame()!.contentDocument!.body
+    const body = await phoneFrame('macos-settings-tabs')
     const app = new Shell({ within: body })
     const rect = () => app.frame.element.getBoundingClientRect()
     await waitUntil(() => rect().width === body.clientWidth)

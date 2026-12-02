@@ -232,7 +232,7 @@ module('Integration | components | app-shell', function (hooks) {
         <SidebarProvider @name="nav" @cookieName={{false}} as |s|>
           <AppShell as |shell|>
             <shell.Header><s.Trigger /></shell.Header>
-            <shell.Sidebar>
+            <shell.Sidebar @material={{true}}>
               <s.Sidebar>
                 <s.Content>Links</s.Content>
               </s.Sidebar>
@@ -250,6 +250,11 @@ module('Integration | components | app-shell', function (hooks) {
       'the fixed sidebar starts below the header',
     )
     assert.ok(box(shell.main).left >= box(container).right - 1, 'and the content is beside it')
+    assert.strictEqual(
+      style(container.querySelector('.jn-sidebar-inner')!).backgroundColor,
+      'rgba(0, 0, 0, 0)',
+      "in a material region, the Sidebar's panel draws no fill over the material",
+    )
     await a11yAudit()
   })
 

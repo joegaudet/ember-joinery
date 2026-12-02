@@ -200,3 +200,12 @@
   bottom: var(--jn-app-shell-bottom);
   height: auto;
 }
+
+/*
+ * A material sidebar region with Joinery's Sidebar in it: the region is the material, so the
+ * Sidebar's own panel draws no fill over it.
+ */
+[data-jn-app-shell-sidebar].jn-material .jn-sidebar-inner,
+[data-jn-app-shell-aside].jn-material .jn-sidebar-inner {
+  background-color: transparent;
+}

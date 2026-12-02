@@ -24,11 +24,14 @@ export const SHELL_FAMILIES = { web: 'Web', macos: 'macOS', ipados: 'iPadOS', io
 
 /** Every shell the guide has, A–Z: each page of its Shells section that isn't a guide. */
 export function shellNames(repo = root) {
-  return readdirSync(join(repo, 'docs-app', 'app', 'templates', 'shells'))
-    .filter(name => name.endsWith('.md'))
-    .map(name => name.slice(0, -'.md'.length))
-    .filter(name => !SHELL_GUIDES.includes(name))
-    .sort()
+  return (
+    readdirSync(join(repo, 'docs-app', 'app', 'templates', 'shells'))
+      .filter(name => name.endsWith('.md'))
+      .map(name => name.slice(0, -'.md'.length))
+      // A shell's name is a file name in two folders this script writes: letters, digits and dashes.
+      .filter(name => /^[a-z0-9-]+$/.test(name) && !SHELL_GUIDES.includes(name))
+      .sort()
+  )
 }
 
 /** A shell's family, from its name: `macos-three-pane` is `macos`. */

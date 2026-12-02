@@ -8,8 +8,10 @@ const DIST = path.join(__dirname, '..', 'dist')
 // The built app has absolute asset paths (`/assets/…`) and the router uses the History API.
 // A `file://` page can do neither, so a custom protocol serves `dist/` from the root.
 const APP_ORIGIN = 'app://joinery'
-// `pnpm electron:dev` gives the URL of the Vite dev server.
-const devUrl = process.argv.find(arg => arg.startsWith('--dev-url='))?.slice('--dev-url='.length)
+// `pnpm electron:dev` gives the URL of the Vite dev server. A packaged app ignores the argument,
+// so nobody can point a release at another origin.
+const devArg = process.argv.find(arg => arg.startsWith('--dev-url='))?.slice('--dev-url='.length)
+const devUrl = app.isPackaged ? undefined : devArg
 const origin = devUrl ? new URL(devUrl).origin : APP_ORIGIN
 
 protocol.registerSchemesAsPrivileged([

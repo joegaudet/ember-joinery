@@ -11,7 +11,8 @@
  * Change VERSION when a file in `public/` changes: those names have no hash.
  */
 const VERSION = 'v1'
-const CACHE = `ember-pwa-${VERSION}`
+const CACHE_PREFIX = 'ember-pwa-'
+const CACHE = `${CACHE_PREFIX}${VERSION}`
 const PAGE = '/'
 const PUBLIC_FILES = ['/manifest.webmanifest', '/icon.svg', '/icon-maskable.svg']
 
@@ -30,13 +31,18 @@ async function cacheLoaded(urls) {
 
 async function dropOldCaches() {
   const names = await caches.keys()
-  await Promise.all(names.filter(name => name !== CACHE).map(name => caches.delete(name)))
+  // Only this app's caches: another app on the same origin keeps its own.
+  const old = names.filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE)
+  await Promise.all(old.map(name => caches.delete(name)))
 }
 
 async function networkFirst(request) {
   try {
     const response = await fetch(request)
-    if (response.ok) (await caches.open(CACHE)).put(PAGE, response.clone())
+    // Only the app's page is the offline page: a navigation to a file (an icon, the manifest)
+    // must not take its place.
+    const isPage = response.headers.get('content-type')?.startsWith('text/html')
+    if (response.ok && isPage) (await caches.open(CACHE)).put(PAGE, response.clone())
     return response
   } catch {
     // No network: each route of the app is the same page.

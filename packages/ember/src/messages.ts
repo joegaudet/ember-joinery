@@ -41,6 +41,16 @@ export const messages = {
   paginationPrevious: { id: 'joinery.pagination.previous', message: 'Previous' },
   paginationNext: { id: 'joinery.pagination.next', message: 'Next' },
   paginationMore: { id: 'joinery.pagination.more', message: 'More pages' },
+  pullToRefreshRefreshing: {
+    id: 'joinery.pull-to-refresh.refreshing',
+    message: 'Refreshing',
+    description: 'Announced when a pull to refresh starts.',
+  },
+  pullToRefreshUpdated: {
+    id: 'joinery.pull-to-refresh.updated',
+    message: 'Updated',
+    description: 'Announced when a pull to refresh ends.',
+  },
   sheetClose: { id: 'joinery.sheet.close', message: 'Close' },
   sidebarMobileTitle: { id: 'joinery.sidebar.mobileTitle', message: 'Sidebar' },
   sidebarMobileDescription: {

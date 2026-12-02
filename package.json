@@ -22,6 +22,7 @@
     "parity": "node scripts/parity.mjs",
     "demo:build": "pnpm --filter test-app run build:demo",
     "guide:build": "pnpm --filter docs-app run build",
+    "stories:build": "pnpm --filter test-app run build:jig && rm -rf docs/site/stories && cp -R test-app/dist-jig docs/site/stories",
     "guide:start": "pnpm --filter docs-app start",
     "site:css": "node scripts/site-css.mjs",
     "site:screenshots": "node scripts/site-screenshots.mjs",

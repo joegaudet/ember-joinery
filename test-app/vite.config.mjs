@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import { extensions, classicEmberSupport, ember } from '@embroider/vite'
 import { babel } from '@rollup/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
+import { jig } from '@jig-ts/vite'
 
 /**
  * `JOINERY_ANCHOR_FALLBACK=1` at build time forces the Floating UI fallback in place of CSS
@@ -32,6 +33,8 @@ export default defineConfig({
   // Exposes the build's JOINERY_* flags to app code as import.meta.env.JOINERY_*.
   envPrefix: ['VITE_', 'JOINERY_'],
   plugins: [
+    // The stories page: `pnpm start` serves it at /jig/, `pnpm build:jig` builds it to dist-jig.
+    jig(),
     classicEmberSupport(),
     ember(),
     // The demo's layout utilities (app/styles/demo.css), scoped to the demo.

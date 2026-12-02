@@ -17,15 +17,48 @@ import { Example } from 'docs-app/components/example'
 
 const texts = (links: Iterable<Element>) => [...links].map(link => link.textContent?.trim())
 
+/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
+  return frame()!.contentDocument!.body
+}
+
 /** The shell, as a page object: the frame, its page, the phone's menu and the user menu. */
 class Shell extends AppShellHarness {
   @child(PageHarness) declare page: PageHarness
   @child(SheetHarness) declare menu: SheetHarness
   @child(DropdownMenuHarness) declare user: DropdownMenuHarness
 
+  /** The cards of the page. */
+  get cards(): CardHarness[] {
+    return this.page.findAll(CardHarness)
+  }
+
+  /** The number of `<main>` and of `<h1>` elements in the shell. */
+  count(tag: 'main' | 'h1'): number {
+    return this.element.querySelectorAll(tag).length
+  }
+
   /** The primary navigation, in the header. */
   get nav(): HTMLElement {
     return this.header.querySelector<HTMLElement>('nav[aria-label="Primary"]')!
+  }
+
+  /** The links of the primary navigation. */
+  get navLinks(): HTMLAnchorElement[] {
+    return [...this.nav.querySelectorAll<HTMLAnchorElement>('a')]
+  }
+
+  /** The links of the navigation in the phone's menu. */
+  get menuLinks(): HTMLAnchorElement[] {
+    return [...this.menu.content!.querySelectorAll<HTMLAnchorElement>('nav a')]
   }
 
   /** A link of the primary navigation, by its text. */
@@ -45,13 +78,13 @@ module('Example | web-stacked', function (hooks) {
     assert.false(app.isFullscreen, 'the page scrolls')
     assert.strictEqual(getComputedStyle(app.header).position, 'sticky')
     assert.dom(app.header).includesText('Fernway')
-    assert.deepEqual(texts(app.nav.querySelectorAll('a')), ['Home', 'Projects', 'Team', 'Billing'])
+    assert.deepEqual(texts(app.navLinks), ['Home', 'Projects', 'Team', 'Billing'])
     assert.dom(app.link('Home')).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.count('main'), 1)
+    assert.strictEqual(app.count('h1'), 1)
 
     assert.strictEqual(app.page.title, 'Home')
-    assert.strictEqual(app.page.findAll(CardHarness).length, 9, 'a grid of cards')
+    assert.strictEqual(app.cards.length, 9, 'a grid of cards')
     assert.strictEqual(getComputedStyle(app.page.element).maxWidth, '1152px', 'max-w-6xl')
     assert.strictEqual(getComputedStyle(app.footer).position, 'static', 'the footer does not stick')
     assert.dom(app.footer).doesNotHaveClass('jn-material')
@@ -69,16 +102,9 @@ module('Example | web-stacked', function (hooks) {
   })
 
   test('on a phone: a menu button opens a sheet with the same links', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-stacked" @title="web-stacked" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
-    const view = frame()!.contentWindow!
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('web-stacked')
+    const view = page.ownerDocument.defaultView!
+    const app = new Shell({ within: page })
     assert.strictEqual(view.getComputedStyle(app.nav).display, 'none', 'no link row')
     assert.strictEqual(app.menu.trigger.getAttribute('aria-label'), 'Open menu')
     assert.ok(app.menu.trigger.getBoundingClientRect().height >= 44, 'a touch target of 44px')
@@ -86,8 +112,7 @@ module('Example | web-stacked', function (hooks) {
 
     await app.menu.open()
     assert.true(app.menu.isOpen)
-    const links = app.menu.content!.querySelectorAll('nav a')
-    assert.deepEqual(texts(links), ['Home', 'Projects', 'Team', 'Billing'])
+    assert.deepEqual(texts(app.menuLinks), ['Home', 'Projects', 'Team', 'Billing'])
     await click(app.link('Projects', app.menu.content!))
     await waitUntil(() => !app.menu.isOpen)
     assert.strictEqual(app.page.title, 'Projects', 'a link closes the sheet and shows its screen')

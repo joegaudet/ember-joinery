@@ -6,6 +6,7 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   BreadcrumbHarness,
+  ButtonHarness,
   CardHarness,
   CommandDialogHarness,
   DropdownMenuHarness,
@@ -18,12 +19,43 @@ import {
 import WebSidebar from 'docs-app/examples/web-sidebar'
 import { Example } from 'docs-app/components/example'
 
+/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
+  return frame()!.contentDocument!.body
+}
+
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
 class Shell extends SidebarHarness {
   @child(AppShellHarness) declare frame: AppShellHarness
   @child(PageHarness) declare page: PageHarness
   @child(BreadcrumbHarness) declare breadcrumb: BreadcrumbHarness
   @child(CommandDialogHarness) declare search: CommandDialogHarness
+
+  /** The cards of the page. */
+  get cards(): CardHarness[] {
+    return this.page.findAll(CardHarness)
+  }
+
+  /** The number of `<main>` and of `<h1>` elements in the shell. */
+  count(tag: 'main' | 'h1'): number {
+    return this.element.querySelectorAll(tag).length
+  }
+
+  /** A button of the header, by the start of its accessible name. */
+  headerButton(label: string): ButtonHarness {
+    const buttons = this.frame.findAll(ButtonHarness)
+    return buttons.find(
+      button => this.frame.header.contains(button.element) && button.label.startsWith(label),
+    )!
+  }
 
   /** The workspace switcher, in the sidebar's header. */
   get workspace(): DropdownMenuHarness {
@@ -46,8 +78,8 @@ module('Example | web-sidebar', function (hooks) {
     assert.true(app.frame.isFullscreen)
     assert.true(app.frame.sidebar.contains(app.container), 'the Sidebar is in the sidebar region')
     assert.true(app.frame.header.contains(app.trigger), 'the trigger is in the header')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.count('main'), 1)
+    assert.strictEqual(app.count('h1'), 1)
 
     assert.deepEqual(app.groupLabels, ['Operations', 'Account'])
     assert.deepEqual(app.menuButtonLabels.slice(1, -1), [
@@ -65,7 +97,7 @@ module('Example | web-sidebar', function (hooks) {
     assert.strictEqual(app.page.title, 'Overview')
     assert.strictEqual(app.breadcrumb.current, 'Overview')
     assert.deepEqual(
-      app.page.findAll(CardHarness).map(card => card.description),
+      app.cards.map(card => card.description),
       ['In transit', 'Delivered today', 'Delayed', 'On-time rate'],
     )
 
@@ -121,23 +153,15 @@ module('Example | web-sidebar', function (hooks) {
     assert.false(app.search.isOpen)
     assert.strictEqual(app.page.title, 'Shipments')
 
-    await click(app.frame.header.querySelector('[data-search]')!)
+    await app.headerButton('Search').click()
     assert.true(app.search.isOpen, 'the search button opens it too')
     await app.search.pressEscape()
-    assert.dom(app.frame.header.querySelector('[aria-label="Notifications"]')).exists()
+    assert.dom(app.headerButton('Notifications').element).exists()
     await a11yAudit()
   })
 
   test('on a phone: the sidebar is a sheet, opened from the header', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-sidebar" @title="web-sidebar" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const app = new Shell({ within: await phoneFrame('web-sidebar') })
     await waitUntil(() => app.isMobile)
     assert.false(app.isOpen, 'a sheet, closed')
     // The button's size has a transition, so the frame's new width takes a moment to show.

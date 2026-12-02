@@ -5,6 +5,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
+  ButtonHarness,
   InputHarness,
   SplitViewHarness,
   TextareaHarness,
@@ -16,6 +17,19 @@ import WebMail from 'docs-app/examples/web-mail'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null | undefined) => element?.textContent?.trim() ?? ''
+
+/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
+  return frame()!.contentDocument!.body
+}
 
 /** The shell, as a page object: the frame is its root. */
 class Shell extends AppShellHarness {
@@ -30,9 +44,18 @@ class Shell extends AppShellHarness {
     return text(this.header.querySelector('h1'))
   }
 
+  /** The number of `<main>` and of `<h1>` elements in the shell. */
+  count(tag: 'main' | 'h1'): number {
+    return this.element.querySelectorAll(tag).length
+  }
+
   /** The links of the first column: the folders, then the labels. */
   get mailboxes(): HTMLElement[] {
     return [...this.split.sidebar.querySelectorAll<HTMLElement>('a')]
+  }
+
+  get mailboxTitles(): string[] {
+    return this.mailboxes.map(link => text(link.querySelector('[data-title]')))
   }
 
   mailbox(title: string): HTMLElement {
@@ -57,6 +80,16 @@ class Shell extends AppShellHarness {
   get subject(): string {
     return text(this.split.detail.querySelector('[data-subject]'))
   }
+
+  /** The button that sends the reply. */
+  get send(): ButtonHarness {
+    return this.split.findAll(ButtonHarness).find(button => button.text === 'Send')!
+  }
+
+  /** The status line under the reply. */
+  get replyStatus(): HTMLElement {
+    return this.split.detail.querySelector<HTMLElement>('[role="status"]')!
+  }
 }
 
 module('Example | web-mail', function (hooks) {
@@ -67,17 +100,23 @@ module('Example | web-mail', function (hooks) {
     const app = new Shell()
     assert.true(app.isFullscreen)
     assert.dom(app.header).includesText('Postbox')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.count('main'), 1)
+    assert.strictEqual(app.count('h1'), 1)
     assert.strictEqual(app.title, 'Inbox')
 
     assert.false(app.split.isCompact)
     assert.deepEqual(app.split.columnNames, ['sidebar', 'content', 'detail'])
     assert.strictEqual(app.split.separators.length, 2, 'each line between two columns moves')
-    assert.deepEqual(
-      app.mailboxes.map(link => text(link.querySelector('[data-title]'))),
-      ['Inbox', 'Drafts', 'Sent', 'Archive', 'Trash', 'Work', 'Travel', 'Receipts'],
-    )
+    assert.deepEqual(app.mailboxTitles, [
+      'Inbox',
+      'Drafts',
+      'Sent',
+      'Archive',
+      'Trash',
+      'Work',
+      'Travel',
+      'Receipts',
+    ])
     assert.dom(app.mailbox('Inbox')).hasAttribute('aria-current', 'page')
     assert.dom(app.mailbox('Inbox')).includesText('3', 'the folder shows its unread count')
 
@@ -106,8 +145,8 @@ module('Example | web-mail', function (hooks) {
     assert.ok(app.split.widthOf('content') > before, 'the arrow keys move a divider')
 
     await app.reply.fillIn('Thank you.')
-    await click(app.split.detail.querySelector('button[type="submit"]')!)
-    assert.dom(app.split.detail.querySelector('[role="status"]')).includesText('Reply sent')
+    await app.send.click()
+    assert.dom(app.replyStatus).includesText('Reply sent')
     await a11yAudit()
   })
 
@@ -149,15 +188,7 @@ module('Example | web-mail', function (hooks) {
   })
 
   test('on a phone: a stack of the mailboxes, the messages and the message', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-mail" @title="web-mail" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const app = new Shell({ within: await phoneFrame('web-mail') })
     await waitUntil(() => app.split.isCompact)
     assert.strictEqual(app.split.compactColumn, 'sidebar', 'the mailboxes are the first screen')
     assert.strictEqual(app.split.backButton, null)

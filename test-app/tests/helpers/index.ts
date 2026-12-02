@@ -40,4 +40,14 @@ function setupTest(hooks: NestedHooks, options?: SetupTestOptions) {
   // Additional setup for unit tests can be done here.
 }
 
-export { setupApplicationTest, setupRenderingTest, setupTest }
+/**
+ * A computed alignment value (`align-items`, `justify-content`, `align-self`, `justify-self`),
+ * with the name that all Chrome versions agree on. For `flex-start` and `flex-end` in the CSS,
+ * Chrome 158 reports `flow-start` and `flow-end`. Older versions report `flex-start` and
+ * `flex-end`. All other values stay as they are.
+ */
+function flexAlignment(value: string): string {
+  return value.replace(/\bflow-(start|end)\b/, 'flex-$1')
+}
+
+export { flexAlignment, setupApplicationTest, setupRenderingTest, setupTest }

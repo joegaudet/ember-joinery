@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { rendering } from 'test-app/tests/helpers/rendering'
 import { click, find, render, rerender } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
@@ -354,7 +354,11 @@ module('Integration | components | field', function (hooks) {
       input.offsetWidth < 300,
       "@md/field-group:*:w-auto: the input's own w-full gives way to its content's width",
     )
-    assert.strictEqual(style(field.element).alignItems, 'flex-start', 'beside its content')
+    assert.strictEqual(
+      flexAlignment(style(field.element).alignItems),
+      'flex-start',
+      'beside its content',
+    )
     state.width = 400
     await rerender()
     assert.strictEqual(style(field.element).flexDirection, 'column', 'under 28rem it stacks')
@@ -547,7 +551,7 @@ module('Integration | components | field', function (hooks) {
     await click(sync.labelElement!)
     assert.false(checkbox.isChecked, 'a press on its label toggles its checkbox')
     assert.strictEqual(
-      style(sync.element).alignItems,
+      flexAlignment(style(sync.element).alignItems),
       'flex-start',
       'has-[>[data-slot=field-content]]:items-start',
     )

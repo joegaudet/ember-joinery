@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'docs-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ButtonHarness, MessageHarness } from '@ember-joinery/test-support'
@@ -29,7 +29,7 @@ module('Example | message-actions', function (hooks) {
     assert.strictEqual(retry.size, 'icon-xs')
     assert.dom(mine!.footer).includesText('Failed to send')
     assert.strictEqual(getComputedStyle(mine!.footer).columnGap, '8px', 'gap-2')
-    assert.strictEqual(getComputedStyle(mine!.footer).justifyContent, 'flex-end')
+    assert.strictEqual(flexAlignment(getComputedStyle(mine!.footer).justifyContent), 'flex-end')
     await a11yAudit()
   })
 })

@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -124,7 +124,7 @@ module('Integration | components | message', function (hooks) {
 
     const avatar = getComputedStyle(message.avatar)
     assert.strictEqual(px(avatar.minWidth), 32, 'min-w-8')
-    assert.strictEqual(avatar.alignSelf, 'flex-end', 'at the bottom of the row')
+    assert.strictEqual(flexAlignment(avatar.alignSelf), 'flex-end', 'at the bottom of the row')
     assert.strictEqual(avatar.flexShrink, '0')
     assert.strictEqual(avatar.overflow, 'hidden')
     assert.strictEqual(avatar.translate, 'none', 'without a footer, it stays put')
@@ -196,19 +196,19 @@ module('Integration | components | message', function (hooks) {
     const avatar = message.avatar.getBoundingClientRect()
     assert.strictEqual(Math.round(avatar.right), Math.round(row.right), 'the avatar at the end')
     const [bubble] = message.bubbles
-    assert.strictEqual(getComputedStyle(bubble!.element).alignSelf, 'flex-end')
+    assert.strictEqual(flexAlignment(getComputedStyle(bubble!.element).alignSelf), 'flex-end')
     assert.ok(
       Math.round(bubble!.element.getBoundingClientRect().right) <= Math.round(avatar.left),
       'the bubble beside it, at the end of the content',
     )
     assert.strictEqual(
-      getComputedStyle(message.footer).justifyContent,
+      flexAlignment(getComputedStyle(message.footer).justifyContent),
       'flex-end',
       'group-data-[align=end]/message:justify-end',
     )
-    assert.strictEqual(getComputedStyle(message.footer).alignSelf, 'flex-end')
+    assert.strictEqual(flexAlignment(getComputedStyle(message.footer).alignSelf), 'flex-end')
     assert.strictEqual(
-      getComputedStyle(message.header).alignSelf,
+      flexAlignment(getComputedStyle(message.header).alignSelf),
       'flex-end',
       'every part of the content, the header too: *:data-slot:self-end',
     )

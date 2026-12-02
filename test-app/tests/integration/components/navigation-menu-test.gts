@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import type { TOC } from '@ember/component/template-only'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { rendering } from 'test-app/tests/helpers/rendering'
 import { render, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -311,7 +311,7 @@ module('Integration | components | navigation-menu', function (hooks) {
     assert.strictEqual(style.display, 'flex')
     assert.strictEqual(style.height, '6px', 'h-1.5')
     assert.strictEqual(style.overflow, 'hidden')
-    assert.strictEqual(style.alignItems, 'flex-end', 'items-end')
+    assert.strictEqual(flexAlignment(style.alignItems), 'flex-end', 'items-end')
     assert.strictEqual(indicator.offsetTop, nav.list.parentElement!.offsetHeight, 'top-full')
     assert.strictEqual(indicator.offsetWidth, start.trigger.offsetWidth, 'as wide as the trigger')
     const arrow = indicator.querySelector('.jn-navigation-menu-indicator-arrow')!

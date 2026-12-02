@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'docs-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
@@ -40,7 +40,7 @@ module('Example | field-checkbox', function (hooks) {
     )
     assert.true(sync.find(CheckboxHarness).isChecked)
     assert.strictEqual(
-      getComputedStyle(sync.element).alignItems,
+      flexAlignment(getComputedStyle(sync.element).alignItems),
       'flex-start',
       'beside a description, the checkbox sits at the top',
     )

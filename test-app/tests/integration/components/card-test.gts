@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { rendering } from 'test-app/tests/helpers/rendering'
 import { render } from '@ember/test-helpers'
 import { LinkTo } from '@ember/routing'
@@ -138,7 +138,7 @@ module('Integration | components | card', function (hooks) {
     const action = getComputedStyle(card.action)
     assert.strictEqual(action.gridColumnStart, '2')
     assert.strictEqual(action.gridRowStart, '1')
-    assert.strictEqual(action.justifySelf, 'flex-end', 'justify-self-end')
+    assert.strictEqual(flexAlignment(action.justifySelf), 'flex-end', 'justify-self-end')
     assert.strictEqual(getComputedStyle(card.part('title')).fontWeight, '500', 'font-medium')
     assert.notStrictEqual(
       getComputedStyle(card.part('description')).color,

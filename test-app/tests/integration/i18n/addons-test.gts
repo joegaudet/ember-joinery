@@ -70,8 +70,9 @@ module('Integration | i18n | add-ons', function (hooks) {
           <PhoneInput aria-label="⟦phone⟧" />
           <label>⟦mobile⟧ <PhoneInput /></label>
           <PowerCalendar @defaultValue={{MARCH_4}} />
-          <PowerCalendarMultiple />
-          <PowerCalendarRange />
+          {{! A fixed month: with no value, a calendar shows the month of today. }}
+          <PowerCalendarMultiple @defaultCenter={{MARCH_4}} />
+          <PowerCalendarRange @defaultCenter={{MARCH_4}} />
           <DateRangePicker @name="range" @defaultValue={{RANGE}} />
           <DatePicker @name="empty" />
           <RichTextEditor @label="⟦body⟧" />

@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'test-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'test-app/tests/helpers'
 import { click, render, settled } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
@@ -192,7 +192,7 @@ module('Integration | components | dialog', function (hooks) {
     const footer = getComputedStyle(content.querySelector('[data-slot="dialog-footer"]')!)
     assert.strictEqual(footer.display, 'flex')
     assert.strictEqual(footer.flexDirection, 'row', 'sm:flex-row')
-    assert.strictEqual(footer.justifyContent, 'flex-end', 'sm:justify-end')
+    assert.strictEqual(flexAlignment(footer.justifyContent), 'flex-end', 'sm:justify-end')
     assert.strictEqual(footer.marginLeft, '-16px', 'it reaches the edges: -mx-4')
     assert.strictEqual(footer.borderTopWidth, '1px')
     assert.strictEqual(getComputedStyle(dialog.title!).fontSize, '16px', 'text-base')

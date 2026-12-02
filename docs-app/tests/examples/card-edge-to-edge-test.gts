@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { setupRenderingTest } from 'docs-app/tests/helpers'
+import { flexAlignment, setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ButtonHarness, CardHarness, child } from '@ember-joinery/test-support'
@@ -40,7 +40,7 @@ module('Example | card-edge-to-edge', function (hooks) {
     assert.strictEqual(card.decline.variant, 'outline')
     assert.strictEqual(card.accept.label, 'Accept')
     assert.strictEqual(card.accept.variant, 'default')
-    assert.strictEqual(getComputedStyle(card.footer).justifyContent, 'flex-end')
+    assert.strictEqual(flexAlignment(getComputedStyle(card.footer).justifyContent), 'flex-end')
     await a11yAudit()
   })
 })

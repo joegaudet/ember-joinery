@@ -28,6 +28,10 @@ on a headless primitives layer, and each with a test harness.
   section.
 - **Blocks:** shadcn's login, signup, dashboard and settings blocks, as tested guide pages to
   copy into your app, and a live demo built from them.
+- **Application shells:** 32 full layouts to copy into your app, for web SaaS apps and in the
+  structure of macOS, iPadOS and iOS apps, each with a phone layout. Their bars and panes are
+  materials, which turn to glass when your app asks. They work in a PWA and in Electron or
+  Tauri; see the guide's [Shells](https://joegaudet.com/ember-joinery/guide/shells/index.md).
 - **Own the code, as with shadcn:** `npx ember-joinery add dialog` copies a component's source
   into your app, and running it again updates the copy.
 - **Opt-in add-ons** for the heavy parts: charts, carousel, data table, code block, file uploads,

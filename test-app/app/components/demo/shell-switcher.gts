@@ -26,7 +26,7 @@ export default class ShellSwitcher extends Component {
   /** The shell the demo shows, or `undefined` on the dashboard. */
   get current(): string | undefined {
     const route = this.router.currentRoute
-    return route?.name === 'shell' ? (route.params['name'] as string) : undefined
+    return route?.name === 'shell' ? (route.params?.['name'] as string | undefined) : undefined
   }
 
   isCurrent = (name: string): boolean => this.current === name

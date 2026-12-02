@@ -170,6 +170,9 @@ in it, and a `Toolbar` in a part keeps its own keys.
   `<section>`, such as a [Window Frame](/components/window-frame.md), it is not a landmark.
 - The title is a heading. Use `@as` to give it the level that the page needs, and give its `id`
   to the Window Frame's `@titleId` to name the window.
+- In an [App Shell](/components/app-shell.md)'s header, make the region a `<div>`
+  (`<shell.Header @as="div">`). The bar is the `<header>`, and two banners, one in the other,
+  fail an accessibility audit.
 - `TrafficLights` is decorative and has `aria-hidden="true"`.
 - The inactive look keeps the theme's `--muted-foreground` text colour, which has enough
   contrast.

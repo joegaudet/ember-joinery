@@ -258,11 +258,9 @@ module('Integration | components | navigation-bar', function (hooks) {
     )
     const shell = new AppShellHarness()
     const bar = new NavigationBarHarness()
-    assert.strictEqual(
-      style(bar.element).top,
-      style(shell.header).height,
-      "the bar's sticky offset is the header's height",
-    )
+    // The shell's content has the header's height as its scroll padding, and a sticky element
+    // stops at the scroll padding: the bar needs no offset of its own.
+    assert.strictEqual(style(bar.element).top, '0px')
     shell.main.scrollTop = 500
     await frames()
     assert.ok(

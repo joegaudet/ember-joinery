@@ -14,11 +14,3 @@
   --app-shell-footer-height: 3.0625rem;
   --app-shell-header-height: env(titlebar-area-height, 2.375rem);
 }
-
-/*
- * The shell's content scrolls below its header. A navigation bar in the content must stop
- * below that header. Without a header the value is 0.
- */
-.jn-navigation-bar {
-  inset-block-start: var(--jn-app-shell-top);
-}

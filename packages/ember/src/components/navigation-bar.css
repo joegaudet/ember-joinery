@@ -111,17 +111,3 @@
     --jn-navigation-bar-reveal: 1;
   }
 }
-
-/*
- * In an app shell's content: the content scrolls under the shell's header, so the bar stops
- * below that header. Without a header the room is 0.
- */
-:where(
-  [data-jn-app-shell-main] > .jn-navigation-bar,
-  [data-jn-app-shell-main]
-    > [data-jn-navigation-stack]
-    > [data-jn-navigation-stack-content]
-    > .jn-navigation-bar
-) {
-  inset-block-start: var(--jn-app-shell-top, 0px);
-}

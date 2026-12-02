@@ -136,7 +136,9 @@ module('Application | the live demo', function (hooks) {
 
 module('Application | the live demo | shells', function (hooks) {
   setupApplicationTest(hooks)
-  hooks.afterEach(() => (demo.glass = false))
+  hooks.afterEach(() => {
+    demo.glass = false
+  })
 
   const root = () => find('[data-jn-demo]')!
   const mains = () => root().querySelectorAll('main').length

@@ -311,12 +311,11 @@ overlay = navigator.windowControlsOverlay
 [data-jn-app-shell] {
   --app-shell-header-height: env(titlebar-area-height, 2.375rem);
 }
-
-/* A navigation bar in the content stops below the shell's header. */
-.jn-navigation-bar {
-  inset-block-start: var(--jn-app-shell-top);
-}
 ```
+
+A [Navigation Bar](/components/navigation-bar.md) in the content stops below the shell's header
+with no more CSS: the content has the header's height as its scroll padding, and a sticky bar
+stops there.
 
 The header region is a `<div>` here, because the Title Bar is a `<header>` itself. Only
 Chromium on a desktop has the overlay. For a window with no browser at all, see

@@ -65,13 +65,17 @@ macOS full-height sidebar does. The window's controls are then over the sidebar:
 no radius, no border and no shadow.
 
 ```gts
-<WindowFrame @fill={{true}} aria-label="Mail" as |frame|>
+<WindowFrame @fill={{true}} as |frame|>
   <frame.TitleBar>
     <TitleBar @controls="start" as |bar|>…</TitleBar>
   </frame.TitleBar>
-  <frame.Body>{{outlet}}</frame.Body>
+  <frame.Body><main>{{outlet}}</main></frame.Body>
 </WindowFrame>
 ```
+
+Do not name a frame that holds the page's `<main>`. A `<section>` with a name is a region
+landmark, and a `<main>` must not be inside another landmark. The app's root frame thus has no
+`@titleId` and no `aria-label`.
 
 ## Settings window
 
@@ -161,8 +165,10 @@ through the controls that you put in it.
 
 ## Accessibility
 
-- The frame is a `<section>`, named by its title (`@titleId`) or by `aria-label`. It is not a
-  dialog: it is not modal.
+- The frame is a `<section>`. Name a window that is in the page (a mock window, a panel, a HUD)
+  by its title (`@titleId`) or by `aria-label`. Do not name the frame that is the root of the
+  app and holds its `<main>`: the name makes it a region landmark around the main one. It is
+  not a dialog: it is not modal.
 - A `<header>` and a `<footer>` in a `<section>` are not page landmarks, so two windows in one
   page do not make two banners.
 - A body that scrolls and has no control in it cannot get focus from the keyboard. Give such a

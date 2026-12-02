@@ -53,10 +53,32 @@ class Shell extends AppShellHarness {
   action(label: string): ButtonHarness {
     return this.bar.findAll(ButtonHarness).find(button => button.label === label)!
   }
+  /** The number of `main` landmarks in the shell. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the shell. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
+  }
 }
 
 const texts = (elements: Element[]) => elements.map(element => element.textContent?.trim())
 const refreshed = (app: Shell) => waitUntil(() => !app.pull.isRefreshing, { timeout: 3000 })
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
+  return frame()!.contentDocument!.body
+}
 
 module('Example | ios-list', function (hooks) {
   setupRenderingTest(hooks)
@@ -69,8 +91,8 @@ module('Example | ios-list', function (hooks) {
     assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
     assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
     assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
     assert.strictEqual(app.bar.title, 'Notifications')
     assert.strictEqual(app.bar.largeTitle, 'Notifications')
@@ -125,16 +147,9 @@ module('Example | ios-list', function (hooks) {
   })
 
   test('on a phone: the list fills the screen, and a pull refreshes it', async function (assert) {
-    await render(
-      <template>
-        <Example @name="ios-list" @title="ios-list" @block={{true}} @blockHeight={{760}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-    const view = frame()!.contentWindow!
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ios-list')
+    const view = page.ownerDocument.defaultView!
+    const app = new Shell({ within: page })
     assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
     assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
     assert.ok(app.main.scrollHeight > app.main.clientHeight, 'the list scrolls')

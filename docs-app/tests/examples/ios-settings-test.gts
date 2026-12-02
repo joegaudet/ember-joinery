@@ -45,6 +45,28 @@ class Shell extends AppShellHarness {
   get groups(): (string | null)[] {
     return [...this.main.querySelectorAll('section')].map(group => group.getAttribute('aria-label'))
   }
+  /** The number of `main` landmarks in the shell. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the shell. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
+  return frame()!.contentDocument!.body
 }
 
 module('Example | ios-settings', function (hooks) {
@@ -58,8 +80,8 @@ module('Example | ios-settings', function (hooks) {
     assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
     assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
     assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
     assert.strictEqual(app.bar.title, 'Settings')
     assert.strictEqual(app.bar.largeTitle, 'Settings')
@@ -119,16 +141,9 @@ module('Example | ios-settings', function (hooks) {
   })
 
   test('on a phone: the groups fill the screen, a row pushes a screen and Back returns', async function (assert) {
-    await render(
-      <template>
-        <Example @name="ios-settings" @title="ios-settings" @block={{true}} @blockHeight={{760}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-    const view = frame()!.contentWindow!
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ios-settings')
+    const view = page.ownerDocument.defaultView!
+    const app = new Shell({ within: page })
     assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
     assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
     assert.ok(app.main.scrollHeight > app.main.clientHeight, 'the groups scroll')
@@ -141,7 +156,8 @@ module('Example | ios-settings', function (hooks) {
     assert.strictEqual(app.stack.depth, 1)
     assert.strictEqual(app.bar.title, 'Appearance')
     assert.ok(app.stack.backButton!.getBoundingClientRect().height >= 44, 'Back is 44px')
-    await click(app.find(RadioGroupHarness).items[2]!)
+    const appearance = app.find(RadioGroupHarness)
+    await appearance.choose(appearance.options[2]!)
 
     await app.stack.back()
     assert.strictEqual(app.stack.depth, 0)

@@ -30,10 +30,32 @@ class Shell extends AppShellHarness {
   row(title: string): ItemHarness {
     return this.rows.find(row => row.title === title)!
   }
+  /** The number of `main` landmarks in the shell. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the shell. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
+  }
 }
 
 const scrolled = (element: Element) =>
   new Promise(resolve => element.addEventListener('scroll', resolve, { once: true }))
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
+  return frame()!.contentDocument!.body
+}
 
 module('Example | ios-tabs', function (hooks) {
   setupRenderingTest(hooks)
@@ -46,8 +68,8 @@ module('Example | ios-tabs', function (hooks) {
     assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
     assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
     assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
 
     assert.true(app.footer.contains(app.tabs.element), 'the tab bar is in the footer')
     assert.dom(app.footer).doesNotHaveClass('jn-material', 'the capsule is the material')
@@ -108,16 +130,9 @@ module('Example | ios-tabs', function (hooks) {
   })
 
   test('on a phone: the tab bar changes the screen, a row pushes a screen and Back returns', async function (assert) {
-    await render(
-      <template>
-        <Example @name="ios-tabs" @title="ios-tabs" @block={{true}} @blockHeight={{760}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-    const view = frame()!.contentWindow!
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ios-tabs')
+    const view = page.ownerDocument.defaultView!
+    const app = new Shell({ within: page })
     assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
     assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
     for (const item of [...app.tabs.items, app.tabs.search!]) {

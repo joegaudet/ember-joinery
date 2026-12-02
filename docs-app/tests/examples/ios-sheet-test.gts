@@ -26,6 +26,11 @@ class Shell extends AppShellHarness {
     return this.main.querySelector<HTMLElement>('[aria-label="Map"]')!
   }
 
+  /** The pins of the map. */
+  get pins(): ButtonHarness[] {
+    return all(ButtonHarness, this.map).filter(pin => pin.isPressed !== undefined)
+  }
+
   /** A pin of the map, by the name of its place. */
   pin(name: string): ButtonHarness {
     return button(this.map, name)
@@ -44,6 +49,15 @@ class Shell extends AppShellHarness {
   /** The rows of the sheet: one for each place. */
   get rows(): ItemHarness[] {
     return all(ItemHarness, this.sheet.content!)
+  }
+  /** The number of `main` landmarks in the shell. */
+  get mainLandmarks(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `h1` headings in the shell. */
+  get topHeadings(): number {
+    return this.element.querySelectorAll('h1').length
   }
 }
 
@@ -66,6 +80,19 @@ function button(within: Element, label: string): ButtonHarness {
 
 const top = (element: Element) => element.getBoundingClientRect().top
 
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[aria-label="Map"]'))
+  return frame()!.contentDocument!.body
+}
+
 module('Example | ios-sheet', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -77,10 +104,10 @@ module('Example | ios-sheet', function (hooks) {
     assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
     assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
     assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainLandmarks, 1)
+    assert.strictEqual(app.topHeadings, 1)
     assert.strictEqual(app.bar.title, 'Nearby')
-    assert.strictEqual(app.map.querySelectorAll('[aria-pressed]').length, 10, 'ten pins')
+    assert.strictEqual(app.pins.length, 10, 'ten pins')
     assert.dom(app.sheet.trigger).hasText('Show places')
     assert.false(app.sheet.isOpen)
     await a11yAudit()
@@ -147,16 +174,9 @@ module('Example | ios-sheet', function (hooks) {
   })
 
   test('on a phone: the sheet rests near half of the screen, then at all of it', async function (assert) {
-    await render(
-      <template>
-        <Example @name="ios-sheet" @title="ios-sheet" @block={{true}} @blockHeight={{760}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[aria-label="Map"]'))
-    const view = frame()!.contentWindow!
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('ios-sheet')
+    const view = page.ownerDocument.defaultView!
+    const app = new Shell({ within: page })
     assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
     assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
     assert.ok(app.sheet.trigger.getBoundingClientRect().height >= 44, 'a 44px target')

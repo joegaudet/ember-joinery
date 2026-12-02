@@ -49,4 +49,20 @@ export const messages = {
   },
   sidebarToggle: { id: 'joinery.sidebar.toggle', message: 'Toggle Sidebar' },
   spinnerLabel: { id: 'joinery.spinner.label', message: 'Loading' },
+  tabBarBadge: {
+    id: 'joinery.tab-bar.badge',
+    message: '{count} new',
+    description: "What a tab bar item's badge says: {count} is its number or text.",
+  },
+  tabBarBadgeDot: {
+    id: 'joinery.tab-bar.badgeDot',
+    message: 'New',
+    description: "What a tab bar item's dot says.",
+  },
+  tabBarLabel: {
+    id: 'joinery.tab-bar.label',
+    message: 'Tabs',
+    description: "The name of a tab bar's navigation landmark.",
+  },
+  tabBarSearch: { id: 'joinery.tab-bar.search', message: 'Search' },
 } satisfies Record<string, Message>

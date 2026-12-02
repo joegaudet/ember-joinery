@@ -28,6 +28,7 @@ export const messages = {
   comboboxRemove: { id: 'joinery.combobox.remove', message: 'Remove' },
   dialogClose: { id: 'joinery.dialog.close', message: 'Close' },
   documentFileDropLabel: { id: 'joinery.document-file-drop.label', message: 'Drop files anywhere' },
+  navigationStackBack: { id: 'joinery.navigation-stack.back', message: 'Back' },
   paginationLabel: {
     id: 'joinery.pagination.label',
     message: 'pagination',

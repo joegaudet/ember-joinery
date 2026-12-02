@@ -28,6 +28,13 @@ export const messages = {
   comboboxRemove: { id: 'joinery.combobox.remove', message: 'Remove' },
   dialogClose: { id: 'joinery.dialog.close', message: 'Close' },
   documentFileDropLabel: { id: 'joinery.document-file-drop.label', message: 'Drop files anywhere' },
+  inspectorLabel: {
+    id: 'joinery.inspector.label',
+    message: 'Inspector',
+    description: "The name of an inspector's pane, and of the sheet it becomes in a narrow layout.",
+  },
+  inspectorResize: { id: 'joinery.inspector.resize', message: 'Resize the inspector' },
+  inspectorToggle: { id: 'joinery.inspector.toggle', message: 'Toggle Inspector' },
   paginationLabel: {
     id: 'joinery.pagination.label',
     message: 'pagination',

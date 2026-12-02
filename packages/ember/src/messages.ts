@@ -35,6 +35,7 @@ export const messages = {
   },
   inspectorResize: { id: 'joinery.inspector.resize', message: 'Resize the inspector' },
   inspectorToggle: { id: 'joinery.inspector.toggle', message: 'Toggle Inspector' },
+  navigationStackBack: { id: 'joinery.navigation-stack.back', message: 'Back' },
   paginationLabel: {
     id: 'joinery.pagination.label',
     message: 'pagination',

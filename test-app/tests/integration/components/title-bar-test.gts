@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { render, settled } from '@ember/test-helpers'
+import { getRootElement, render, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, TitleBar, Toolbar } from '@ember-joinery/ember'
 import {
+  ButtonHarness,
   TitleBarHarness,
   ToolbarHarness,
   pseudoTranslator,
@@ -19,8 +20,21 @@ const region = (element: Element) => style(element).getPropertyValue('-webkit-ap
 
 /** The test container is drawn scaled: a measured distance divided by this is a CSS length. */
 function scale(): number {
-  const container = document.getElementById('ember-testing')!
+  const container = getRootElement() as HTMLElement
   return container.getBoundingClientRect().width / container.offsetWidth
+}
+
+/** A title bar: a page object, with the button in its leading part and its mock controls. */
+class Bar extends TitleBarHarness {
+  /** The button in the leading part. */
+  get leadingButton(): ButtonHarness {
+    return new ButtonHarness({ within: this.leading! })
+  }
+
+  /** The circles of the mock window controls: close, minimize and zoom. */
+  get lights(): Element[] {
+    return [...this.trafficLights!.children]
+  }
 }
 
 module('Integration | components | title-bar', function (hooks) {
@@ -146,10 +160,10 @@ module('Integration | components | title-bar', function (hooks) {
         </section>
       </template>,
     )
-    const drag = new TitleBarHarness('drag')
+    const drag = new Bar('drag')
     assert.true(drag.isDraggable)
     assert.strictEqual(region(drag.element), 'drag')
-    assert.strictEqual(region(drag.leading!.querySelector('button')!), 'no-drag')
+    assert.strictEqual(region(drag.leadingButton.element), 'no-drag')
     assert.strictEqual(region(drag.trailing!), 'no-drag')
 
     const fixed = new TitleBarHarness('fixed')
@@ -160,7 +174,7 @@ module('Integration | components | title-bar', function (hooks) {
     await tab()
     assert.strictEqual(
       document.activeElement,
-      drag.leading!.querySelector('button'),
+      drag.leadingButton.element,
       'Tab goes to its first control: the bar itself takes no focus',
     )
     await a11yAudit()
@@ -251,8 +265,8 @@ module('Integration | components | title-bar', function (hooks) {
       </template>,
     )
     const bar = new TitleBarHarness('window')
-    const forced = new TitleBarHarness('forced')
-    const active = new TitleBarHarness('active')
+    const forced = new Bar('forced')
+    const active = new Bar('active')
 
     window.dispatchEvent(new Event('blur'))
     await settled()
@@ -271,8 +285,8 @@ module('Integration | components | title-bar', function (hooks) {
       style(active.titleElement).color,
       'an inactive title is dimmed',
     )
-    const [close] = forced.trafficLights!.children
-    const [activeClose] = active.trafficLights!.children
+    const [close] = forced.lights
+    const [activeClose] = active.lights
     assert.notStrictEqual(
       style(close!).backgroundColor,
       style(activeClose!).backgroundColor,
@@ -290,14 +304,14 @@ module('Integration | components | title-bar', function (hooks) {
         </TitleBar>
       </template>,
     )
-    const bar = new TitleBarHarness()
+    const bar = new Bar()
     const lights = bar.trafficLights!
     assert.dom(lights).hasAttribute('aria-hidden', 'true')
-    assert.strictEqual(lights.children.length, 3)
-    assert.strictEqual(style(lights.children[0]!).width, '12px')
-    assert.strictEqual(style(lights.children[0]!).borderTopLeftRadius, '9999px')
+    assert.strictEqual(bar.lights.length, 3)
+    assert.strictEqual(style(bar.lights[0]!).width, '12px')
+    assert.strictEqual(style(bar.lights[0]!).borderTopLeftRadius, '9999px')
     assert.strictEqual(
-      new Set([...lights.children].map(light => style(light).backgroundColor)).size,
+      new Set(bar.lights.map(light => style(light).backgroundColor)).size,
       3,
       'close, minimize and zoom each have a colour',
     )

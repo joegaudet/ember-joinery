@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { render, scrollTo } from '@ember/test-helpers'
+import { getRootElement, render, scrollTo } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { LinkTo } from '@ember/routing'
@@ -22,7 +22,7 @@ const style = (element: Element) => getComputedStyle(element)
 
 /** How much the test container is drawn scaled down: a rendered box is that much smaller. */
 function scale(): number {
-  const container = document.querySelector<HTMLElement>('#ember-testing')!
+  const container = getRootElement() as HTMLElement
   return container.getBoundingClientRect().width / container.offsetWidth
 }
 
@@ -44,6 +44,45 @@ function focusRule(rules: Iterable<CSSRule | CSSStyleSheet>): CSSStyleRule | und
 /** A rendered length in CSS pixels. */
 const px = (length: number) => Math.round((length / scale()) * 100) / 100
 
+/** The test's two scroll containers beside the bar, `#other` and `#main`. */
+function scrollers(): { other: HTMLElement; main: HTMLElement } {
+  const root = getRootElement()
+  return {
+    other: root.querySelector<HTMLElement>('#other')!,
+    main: root.querySelector<HTMLElement>('#main')!,
+  }
+}
+
+/** A tab bar: a page object, with the parts of its items and the scroll container around it. */
+class Bar extends TabBarHarness {
+  /** The label element of the item at this index. */
+  labelElement(index: number): HTMLElement {
+    return this.items[index]!.querySelector('span')!
+  }
+
+  /** The badge of the item with this label. */
+  badge(label: string): HTMLElement | undefined {
+    const item = this.item(label)
+    return this.parts('badge').find(part => item.contains(part))
+  }
+
+  /** The visually hidden text of the badge of the item with this label. */
+  badgeLabel(label: string): HTMLElement | undefined {
+    const item = this.item(label)
+    return this.parts('badge-label').find(part => item.contains(part))
+  }
+
+  /** The icon of the search item. */
+  get searchIcon(): SVGElement | null {
+    return this.search!.querySelector('svg')
+  }
+
+  /** The test's scroll container around the bar, `#scroller`. */
+  get scroller(): HTMLElement {
+    return this.element.closest<HTMLElement>('#scroller')!
+  }
+}
+
 module('Integration | components | tab-bar', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -59,7 +98,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new TabBarHarness('main')
+    const bar = new Bar('main')
     assert
       .dom(bar.element)
       .hasTagName('nav')
@@ -102,7 +141,7 @@ module('Integration | components | tab-bar', function (hooks) {
     assert.strictEqual(style(surface).height, '49px', '3.0625rem, with no safe area')
     assert.strictEqual(px(box(surface).width), px(box(bar.element).width), 'the full width')
     assert.strictEqual(style(home!).flexDirection, 'column', 'the icon is over the label')
-    assert.strictEqual(style(home!.querySelector('span')!).fontSize, '10px')
+    assert.strictEqual(style(bar.labelElement(0)).fontSize, '10px')
     for (const item of bar.items) {
       assert.ok(px(box(item).width) >= 44 && px(box(item).height) >= 44, 'a 44px touch target')
     }
@@ -126,7 +165,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     assert.strictEqual(bar.label, 'Sections')
     assert.strictEqual(bar.current, null)
     await bar.select('Inbox')
@@ -151,7 +190,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     assert.deepEqual(bar.labels, ['Home', 'Inbox', 'Settings', 'More'])
     const [home, inbox, settings, more] = bar.items
     assert.dom(home).hasTagName('button').hasAttribute('aria-current', 'page')
@@ -188,23 +227,22 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     assert.deepEqual(bar.labels, ['Home', 'Inbox', 'Chat', 'Settings'], 'a badge is not the label')
     assert.strictEqual(bar.badgeOf('Home'), null)
     assert.strictEqual(bar.badgeOf('Inbox'), '3')
     assert.strictEqual(bar.badgeOf('Chat'), '99+')
     assert.strictEqual(bar.badgeOf('Settings'), '', 'a dot')
 
-    const [, inbox, chat, settings] = bar.items
-    const badge = inbox!.querySelector('[data-test-jn-part="badge"]')!
+    const badge = bar.badge('Inbox')!
     assert.dom(badge).hasAttribute('aria-hidden', 'true').hasClass('jn-tab-bar-badge')
     assert.strictEqual(style(badge).position, 'absolute')
-    assert.dom('[data-test-jn-part="badge-label"]', inbox).hasText('3 new')
-    assert.dom('[data-test-jn-part="badge-label"]', chat).hasText('Many unread')
-    assert.dom('[data-test-jn-part="badge-label"]', settings).hasText('New')
-    assert.dom('[data-test-jn-part="badge"]', settings).hasAttribute('data-dot')
+    assert.dom(bar.badgeLabel('Inbox')).hasText('3 new')
+    assert.dom(bar.badgeLabel('Chat')).hasText('Many unread')
+    assert.dom(bar.badgeLabel('Settings')).hasText('New')
+    assert.dom(bar.badge('Settings')).hasAttribute('data-dot')
     assert.strictEqual(
-      style(inbox!.querySelector('[data-test-jn-part="badge-label"]')!).position,
+      style(bar.badgeLabel('Inbox')!).position,
       'absolute',
       'the text is visually hidden',
     )
@@ -226,7 +264,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </div>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     const surface = bar.part('surface')
     const search = bar.search!
     const accessory = bar.accessory!
@@ -244,7 +282,7 @@ module('Integration | components | tab-bar', function (hooks) {
       .hasAttribute('aria-label', 'Search')
       .hasClass('jn-tab-bar-search')
       .hasClass('jn-material')
-    assert.dom('svg', search).exists()
+    assert.dom(bar.searchIcon).exists()
     assert.deepEqual(bar.labels, ['Home', 'Inbox'], 'the search is not one of the items')
     assert.ok(box(search).left >= box(surface).right, 'the search is beside the capsule')
     assert.strictEqual(px(box(search).width), 56, 'a circle as tall as the bar')
@@ -269,7 +307,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     const search = bar.search!
     assert.dom(search).hasTagName('button').hasAttribute('type', 'button')
     assert.dom(search).hasAttribute('aria-label', 'Find').doesNotHaveClass('jn-material')
@@ -301,13 +339,13 @@ module('Integration | components | tab-bar', function (hooks) {
         </div>
       </template>,
     )
-    const bar = new TabBarHarness()
-    const label = bar.items[0]!.querySelector('span')!
+    const bar = new Bar()
+    const label = bar.labelElement(0)
     const wide = px(box(bar.part('surface')).width)
-    await scrollTo('#scroller', 0, 100)
-    await scrollTo('#scroller', 0, 104)
+    await scrollTo(bar.scroller, 0, 100)
+    await scrollTo(bar.scroller, 0, 104)
     assert.false(bar.isMinimized, 'not for less than the threshold')
-    await scrollTo('#scroller', 0, 300)
+    await scrollTo(bar.scroller, 0, 300)
     assert.true(bar.isMinimized)
     assert.dom(bar.element).hasAttribute('data-minimized')
     assert.deepEqual(changes, [true])
@@ -323,7 +361,7 @@ module('Integration | components | tab-bar', function (hooks) {
     assert.ok(Math.abs(box(bar.accessory!).top - box(surface).top) <= 1, 'in the same row')
     await a11yAudit()
 
-    await scrollTo('#scroller', 0, 200)
+    await scrollTo(bar.scroller, 0, 200)
     assert.false(bar.isMinimized, 'scrolling up clears it')
     assert.deepEqual(changes, [true, false])
   })
@@ -344,14 +382,15 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new TabBarHarness()
-    state.scroller = document.querySelector<HTMLElement>('#main')!
+    const bar = new Bar()
+    const { other, main } = scrollers()
+    state.scroller = main
     const wide = px(box(bar.part('surface')).width)
-    await scrollTo('#other', 0, 50)
-    await scrollTo('#other', 0, 300)
+    await scrollTo(other, 0, 50)
+    await scrollTo(other, 0, 300)
     assert.false(bar.isMinimized, 'another scroll container does nothing')
-    await scrollTo('#main', 0, 50)
-    await scrollTo('#main', 0, 300)
+    await scrollTo(main, 0, 50)
+    await scrollTo(main, 0, 300)
     assert.true(bar.isMinimized)
     for (const animation of bar.element.getAnimations({ subtree: true })) animation.finish()
     assert.strictEqual(style(bar.part('surface')).height, '44px')
@@ -369,9 +408,10 @@ module('Integration | components | tab-bar', function (hooks) {
         </div>
       </template>,
     )
-    await scrollTo('#scroller', 0, 50)
-    await scrollTo('#scroller', 0, 300)
-    assert.false(new TabBarHarness().isMinimized)
+    const bar = new Bar()
+    await scrollTo(bar.scroller, 0, 50)
+    await scrollTo(bar.scroller, 0, 300)
+    assert.false(bar.isMinimized)
   })
 
   test('@minimized controls it', async function (assert) {
@@ -396,14 +436,14 @@ module('Integration | components | tab-bar', function (hooks) {
         </div>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     assert.true(bar.isMinimized)
-    await scrollTo('#scroller', 0, 300)
-    await scrollTo('#scroller', 0, 100)
+    await scrollTo(bar.scroller, 0, 300)
+    await scrollTo(bar.scroller, 0, 100)
     assert.deepEqual(asked, [false], 'it asks')
     assert.true(bar.isMinimized, 'and stays as the caller says')
     state.minimized = false
-    await scrollTo('#scroller', 0, 100)
+    await scrollTo(bar.scroller, 0, 100)
     assert.false(bar.isMinimized)
   })
 
@@ -418,7 +458,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     const surface = bar.part('surface')
     assert.strictEqual(bar.placement, 'top')
     assert.strictEqual(bar.variant, 'floating', 'a top bar is always the capsule')
@@ -450,7 +490,7 @@ module('Integration | components | tab-bar', function (hooks) {
       </template>,
     )
     const footer = new AppShellHarness().footer
-    const surface = new TabBarHarness().part('surface')
+    const surface = new Bar().part('surface')
     assert.strictEqual(px(box(surface).width), px(box(footer).width), "the footer's width")
     assert.strictEqual(px(box(surface).height), px(box(footer).height), 'and its height')
     assert.strictEqual(style(footer).height, '49px')
@@ -475,11 +515,7 @@ module('Integration | components | tab-bar', function (hooks) {
     )
     const header = new AppShellHarness().header
     assert.strictEqual(style(header).paddingTop, '40px', 'the header keeps clear of the safe area')
-    assert.strictEqual(
-      style(new TabBarHarness().element).paddingTop,
-      '8px',
-      'so the bar adds only its gap',
-    )
+    assert.strictEqual(style(new Bar().element).paddingTop, '8px', 'so the bar adds only its gap')
     await a11yAudit()
   })
 
@@ -493,7 +529,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     await tab()
     assert.strictEqual(document.activeElement, bar.items[0])
     await tab()
@@ -521,7 +557,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </DirectionProvider>
       </template>,
     )
-    const bar = new TabBarHarness()
+    const bar = new Bar()
     const [first, second] = bar.items
     assert.ok(box(first!).left >= box(second!).right - 1, 'the first item is on the right')
     assert.ok(box(bar.search!).right <= box(second!).left, 'the search is on the left')
@@ -555,15 +591,15 @@ module('Integration | components | tab-bar', function (hooks) {
         </DirectionProvider>
       </template>,
     )
-    const bar = new TabBarHarness('bar')
+    const bar = new Bar('bar')
     assert.strictEqual(style(bar.part('surface')).paddingLeft, '40px')
     assert.strictEqual(style(bar.part('surface')).paddingRight, '0px')
     assert.strictEqual(style(bar.accessory!).paddingLeft, '56px')
     assert.strictEqual(style(bar.accessory!).paddingRight, '16px')
-    const floating = new TabBarHarness('floating')
+    const floating = new Bar('floating')
     assert.strictEqual(style(floating.element).paddingLeft, '56px')
     assert.strictEqual(style(floating.element).paddingRight, '16px')
-    const footer = new TabBarHarness('footer')
+    const footer = new Bar('footer')
     assert.strictEqual(style(footer.element).marginLeft, '-40px', "over the footer's own room")
     assert.strictEqual(style(footer.element).marginRight, '0px')
     await a11yAudit()

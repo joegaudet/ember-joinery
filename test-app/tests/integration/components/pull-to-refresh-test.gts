@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { click, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -39,6 +39,34 @@ class Refresh {
   }
 }
 
+/** A pull to refresh: a page object, with what the tests put in it and around it. */
+class Feed extends PullToRefreshHarness {
+  /** The list in the content. */
+  get list(): HTMLElement | null {
+    return this.element.querySelector('ul')
+  }
+
+  /** The test's content block, `#content`. */
+  get content(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('#content')!
+  }
+
+  /** The test's own indicator block, `#mine`. */
+  get ownIndicator(): HTMLElement | null {
+    return this.element.querySelector('#mine')
+  }
+
+  /** The test's `<output>`, which shows the yielded state. */
+  get output(): HTMLOutputElement | null {
+    return this.element.querySelector('output')
+  }
+
+  /** The test's scroll container around it, `#outer`. */
+  get outer(): HTMLElement {
+    return this.element.closest<HTMLElement>('#outer')!
+  }
+}
+
 module('Integration | components | pull-to-refresh', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -50,7 +78,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         </PullToRefresh>
       </template>,
     )
-    const feed = new PullToRefreshHarness('feed')
+    const feed = new Feed('feed')
     assert
       .dom(feed.element)
       .hasTagName('div')
@@ -71,7 +99,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
     assert.strictEqual(style(feed.indicator).visibility, 'hidden', 'hidden while idle')
     assert.dom(feed.status).hasAttribute('role', 'status').hasAttribute('aria-live', 'polite')
     assert.strictEqual(style(feed.status).position, 'absolute', 'visually hidden')
-    assert.dom('ul', feed.element).exists('the content is inside')
+    assert.dom(feed.list).exists('the content is inside')
     await a11yAudit()
   })
 
@@ -86,7 +114,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         </PullToRefresh>
       </template>,
     )
-    const feed = new PullToRefreshHarness()
+    const feed = new Feed()
 
     await feed.pull(60)
     assert.strictEqual(refresh.calls, 0, '60px of finger is 30px of pull: under the threshold')
@@ -129,8 +157,8 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         </PullToRefresh>
       </template>,
     )
-    const feed = new PullToRefreshHarness()
-    const content = document.querySelector('#content')!
+    const feed = new Feed()
+    const content = feed.content
     const at = (y: number) => ({ clientX: 10, clientY: y, pointerType: 'touch' })
 
     await sendPointer(content, 'pointerdown', at(100))
@@ -141,10 +169,12 @@ module('Integration | components | pull-to-refresh', function (hooks) {
       '20px',
       'half the finger',
     )
-    assert.dom('#mine').hasText('pulling 0.5', 'the indicator block gets the state and progress')
+    assert
+      .dom(feed.ownIndicator)
+      .hasText('pulling 0.5', 'the indicator block gets the state and progress')
     await sendPointer(content, 'pointermove', at(200))
     assert.strictEqual(feed.state, 'armed')
-    assert.dom('#mine').hasText('armed 1')
+    assert.dom(feed.ownIndicator).hasText('armed 1')
     await sendPointer(content, 'pointermove', at(120))
     assert.strictEqual(feed.state, 'pulling', 'back under the threshold')
     await sendPointer(content, 'pointermove', at(90))
@@ -176,7 +206,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         </PullToRefresh>
       </template>,
     )
-    const feed = new PullToRefreshHarness()
+    const feed = new Feed()
     await feed.pull(300, { pointerType: 'mouse' })
     assert.strictEqual(calls, 0, 'a mouse does not pull')
     await feed.pull(300, { pointerType: 'pen' })
@@ -206,13 +236,13 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         </PullToRefresh>
       </template>,
     )
-    const feed = new PullToRefreshHarness()
+    const feed = new Feed()
     const button = new ButtonHarness('refresh')
-    await click(button.element)
+    await button.click()
     assert.strictEqual(refresh.calls, 1)
     assert.true(feed.isRefreshing)
     assert.dom(button.element).isDisabled()
-    assert.dom('output').hasText('refreshing')
+    assert.dom(feed.output).hasText('refreshing')
     assert.strictEqual(feed.announcement, 'Refreshing')
     await refresh.finish()
     assert.dom(button.element).isNotDisabled()
@@ -232,7 +262,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         </PullToRefresh>
       </template>,
     )
-    const feed = new PullToRefreshHarness()
+    const feed = new Feed()
     const failure = start().catch((error: Error) => error.message)
     await settled()
     assert.true(feed.isRefreshing)
@@ -255,7 +285,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         <PullToRefresh @onRefresh={{refresh.run}} style="height: 100px">Feed</PullToRefresh>
       </template>,
     )
-    const feed = new PullToRefreshHarness()
+    const feed = new Feed()
     await feed.pull(300)
     assert.true(feed.isRefreshing)
     await refresh.fail()
@@ -284,10 +314,10 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         <PullToRefresh @name="window" @onRefresh={{refresh}} @scroll="window">Short</PullToRefresh>
       </template>,
     )
-    const outer = document.querySelector<HTMLElement>('#outer')!
+    const feed = new Feed('element')
+    const outer = feed.outer
     state.scroller = outer
     await settled()
-    const feed = new PullToRefreshHarness('element')
     assert.dom(feed.element).hasAttribute('data-scroll', 'element')
     assert.strictEqual(style(feed.element).overflowY, 'visible', 'the root does not scroll')
     outer.scrollTop = 80
@@ -298,7 +328,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
     assert.strictEqual(calls, 1)
     assert.strictEqual(outer.style.overscrollBehaviorY, 'contain', 'it contains its overscroll')
 
-    const page = new PullToRefreshHarness('window')
+    const page = new Feed('window')
     assert.dom(page.element).hasAttribute('data-scroll', 'window')
     assert.strictEqual(style(page.element).overflowY, 'visible')
     assert.strictEqual(document.documentElement.style.overscrollBehaviorY, 'contain')
@@ -335,11 +365,11 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         {{/if}}
       </template>,
     )
-    await new PullToRefreshHarness().refresh()
+    await new Feed().refresh()
     state.shown = false
     await settled()
     await refresh.finish()
-    assert.dom('[data-jn-pull-to-refresh]').doesNotExist('and nothing fails')
+    assert.false(new Feed().exists, 'and nothing fails')
   })
 
   test('right to left, the indicator stays in the middle', async function (assert) {
@@ -354,7 +384,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
         </DirectionProvider>
       </template>,
     )
-    const feed = new PullToRefreshHarness()
+    const feed = new Feed()
     await feed.refresh()
     const root = feed.element.getBoundingClientRect()
     const indicator = feed.indicator.getBoundingClientRect()
@@ -376,7 +406,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
           <PullToRefresh @onRefresh={{refresh.run}} style="height: 100px">⟦feed⟧</PullToRefresh>
         </template>,
       )
-      const feed = new PullToRefreshHarness()
+      const feed = new Feed()
       await feed.refresh()
       assert.notStrictEqual(feed.announcement, '')
       assert.deepEqual(unlocalized(), [])
@@ -397,7 +427,7 @@ module('Integration | components | pull-to-refresh', function (hooks) {
           >⟦feed⟧</PullToRefresh>
         </template>,
       )
-      const feed = new PullToRefreshHarness()
+      const feed = new Feed()
       await feed.refresh()
       assert.strictEqual(feed.announcement, 'Loading mail')
       await refresh.finish()

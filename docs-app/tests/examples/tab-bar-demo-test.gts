@@ -1,9 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { TabBarHarness, tab } from '@ember-joinery/test-support'
 import TabBarDemo from 'docs-app/examples/tab-bar-demo'
+
+/** The heading of the section on show. It is beside the bar, not in it. */
+const sectionHeading = () => getRootElement().querySelector('h3')
 
 module('Example | tab-bar-demo', function (hooks) {
   setupRenderingTest(hooks)
@@ -17,7 +20,7 @@ module('Example | tab-bar-demo', function (hooks) {
     assert.strictEqual(bar.current, 'Home')
     await bar.select('Inbox')
     assert.strictEqual(bar.current, 'Inbox')
-    assert.dom('h3').hasText('Inbox')
+    assert.dom(sectionHeading()).hasText('Inbox')
     await a11yAudit()
   })
 

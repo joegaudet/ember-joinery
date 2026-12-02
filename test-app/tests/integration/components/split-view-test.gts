@@ -32,6 +32,26 @@ const nextFrame = async () => {
 
 const clearCookie = (name: string) => (document.cookie = `${name}=; path=/; max-age=0`)
 
+/** A split view: a page object, with the test's own buttons and the box around the view. */
+class View extends SplitViewHarness {
+  /** The test's button with the attribute `data-test-<name>`. */
+  button(name: string): HTMLElement {
+    const button = this.element.querySelector<HTMLElement>(`[data-test-${name}]`)
+    if (!button) throw new Error(`no button "${name}" in ${this}`)
+    return button
+  }
+
+  /** The first button in the sidebar. */
+  get sidebarButton(): HTMLElement {
+    return this.sidebar.querySelector('button')!
+  }
+
+  /** The test's box around the view, whose width the test changes. */
+  get box(): HTMLElement {
+    return this.element.closest<HTMLElement>('[data-test-box]')!
+  }
+}
+
 module('Integration | components | split-view', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -46,7 +66,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness('notes')
+    const view = new View('notes')
     assert
       .dom(view.element)
       .hasTagName('div')
@@ -108,7 +128,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.deepEqual(view.columnNames, ['sidebar', 'content', 'detail'])
     assert
       .dom(view.sidebar)
@@ -144,7 +164,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     await view.pressSeparator(0, 'ArrowRight')
     assert.ok(view.widthOf('sidebar') > 250, 'the right arrow makes the sidebar wider')
     await view.pressSeparator(0, 'End')
@@ -165,7 +185,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     const [separator] = view.separators
     assert.dom(separator).hasAttribute('aria-disabled', 'true').doesNotHaveAttribute('tabindex')
     assert.strictEqual(style(separator!).width, '1px')
@@ -194,9 +214,9 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.dom(view.sidebarToggle).hasText('Navigation')
-    view.sidebar.querySelector('button')!.focus()
+    view.sidebarButton.focus()
     await view.toggleSidebar()
     assert.strictEqual(view.visibility, 'detail-only', 'two columns: the toggle leaves the detail')
     assert.strictEqual(view.sidebarLayout, 'hidden')
@@ -205,8 +225,8 @@ module('Integration | components | split-view', function (hooks) {
     assert.ok(near(view.widthOf('detail'), 1000), 'the detail takes the width')
     assert.dom(view.sidebarToggle).hasAttribute('aria-expanded', 'false').isFocused()
 
-    await click('[data-test-all]')
-    assert.dom('[data-test-all]').hasText('all')
+    await click(view.button('all'))
+    assert.dom(view.button('all')).hasText('all')
     assert.deepEqual(view.columnNames, ['sidebar', 'detail'])
     assert.ok(near(view.widthOf('sidebar'), 256), 'the sidebar comes back at its width')
     assert.deepEqual(changes, ['detail-only', 'all'])
@@ -232,9 +252,9 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.deepEqual(view.columnNames, ['detail'])
-    await click('[data-test-double]')
+    await click(view.button('double'))
     assert.deepEqual(view.columnNames, ['content', 'detail'])
     assert.ok(near(view.widthOf('content'), 320), 'the content has its default width')
     await view.toggleSidebar()
@@ -267,7 +287,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     await view.toggleSidebar()
     assert.deepEqual(state.asked, ['detail-only'])
     assert.strictEqual(view.visibility, 'all', 'it does not change itself')
@@ -294,7 +314,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness('tight')
+    const view = new View('tight')
     assert.strictEqual(view.mode, 'overlay')
     assert.strictEqual(view.sidebarLayout, 'hidden')
     assert.strictEqual(view.backdrop, null)
@@ -330,7 +350,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.strictEqual(view.sidebarLayout, 'displaced')
     assert.ok(near(view.widthOf('sidebar'), 256))
     assert.ok(near(view.widthOf('detail'), 499), 'the detail keeps the width of the view')
@@ -353,7 +373,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    assert.strictEqual(new SplitViewHarness().sidebarLayout, 'tiled')
+    assert.strictEqual(new View().sidebarLayout, 'tiled')
   })
 
   test('compact: a narrow view shows one column at a time', async function (assert) {
@@ -384,7 +404,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.true(view.isCompact, '400px is less than 768px')
     assert.dom(view.element).hasAttribute('data-compact').doesNotHaveAttribute('data-sidebar')
     assert.strictEqual(view.compactColumn, 'sidebar')
@@ -394,16 +414,16 @@ module('Integration | components | split-view', function (hooks) {
     assert.strictEqual(view.sidebarToggle, null, 'a narrow view has no sidebar toggle')
     assert.strictEqual(view.backButton, null, 'the first column has no back button')
 
-    await click('[data-test-list]')
+    await click(view.button('list'))
     assert.deepEqual(view.columnNames, ['content'])
     assert.dom(view.backButton).hasTagName('button').hasText('Back')
-    await click('[data-test-open]')
+    await click(view.button('open'))
     assert.strictEqual(view.compactColumn, 'detail')
     assert.dom(view.detail).includesText('narrow')
     await view.back()
     assert.strictEqual(view.compactColumn, 'content', 'back goes to the column before')
     await view.showColumn('detail')
-    await click('[data-test-back]')
+    await click(view.button('back'))
     assert.strictEqual(view.compactColumn, 'content')
     await view.back()
     assert.strictEqual(view.compactColumn, 'sidebar')
@@ -422,7 +442,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.deepEqual(view.columnNames, ['detail'])
     assert.dom(view.backButton).hasText('Mailboxes')
     await view.back()
@@ -449,12 +469,12 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
-    await click('[data-test-list]')
+    const view = new View()
+    await click(view.button('list'))
     assert.strictEqual(document.activeElement, view.content, 'not the body')
     assert.dom(view.content).hasAttribute('tabindex', '-1', 'it is not a tab stop')
     assert.strictEqual(style(view.content).outlineStyle, 'none', 'no focus ring')
-    await click('[data-test-open]')
+    await click(view.button('open'))
     assert.strictEqual(document.activeElement, view.detail)
     await view.back()
     assert.strictEqual(document.activeElement, view.content, 'the back button went')
@@ -479,14 +499,14 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     state.list = false
     await settled()
     await view.back()
     assert.strictEqual(view.compactColumn, 'sidebar', 'back skips the content that went')
     assert.deepEqual(view.columnNames, ['sidebar'])
 
-    document.querySelector<HTMLElement>('[data-test-box]')!.style.width = '1000px'
+    view.box.style.width = '1000px'
     await nextFrame()
     await view.toggleSidebar()
     assert.strictEqual(view.visibility, 'detail-only', 'no content column to keep')
@@ -504,7 +524,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.strictEqual(view.backButton, null)
     await assert.rejects(view.back(), /no back button/)
   })
@@ -531,14 +551,14 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.true(view.isCompact)
     assert.strictEqual(view.compactColumn, 'detail')
     await view.back()
     assert.strictEqual(state.column, 'sidebar')
     assert.deepEqual(view.columnNames, ['sidebar'])
 
-    document.querySelector<HTMLElement>('[data-test-box]')!.style.width = '600px'
+    view.box.style.width = '600px'
     await nextFrame()
     assert.false(view.isCompact, '600px is not less than 500px')
     assert.deepEqual(view.columnNames, ['sidebar', 'detail'])
@@ -558,7 +578,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.deepEqual(splitViewStateFromCookie(), {}, 'nothing is kept before a change')
     await view.pressSeparator(0, 'End')
     assert.ok(near(splitViewStateFromCookie().sidebar!, 400))
@@ -603,7 +623,7 @@ module('Integration | components | split-view', function (hooks) {
         </DirectionProvider>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new View()
     assert.ok(box(view.sidebar).left >= box(view.detail).right, 'the sidebar is on the right')
     await view.pressSeparator(0, 'ArrowLeft')
     assert.ok(view.widthOf('sidebar') > 256, 'the left arrow makes the sidebar wider')

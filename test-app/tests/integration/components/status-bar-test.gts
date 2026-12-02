@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, StatusBar } from '@ember-joinery/ember'
 import {
+  ButtonHarness,
   StatusBarHarness,
   pseudoTranslator,
   setupTranslator,
@@ -14,6 +15,17 @@ import {
 
 const box = (element: Element) => element.getBoundingClientRect()
 const style = (element: Element) => getComputedStyle(element)
+
+/** The test's reference paragraph, which has the muted colour. It is beside the bar. */
+const reference = () => getRootElement().querySelector('#reference')!
+
+/** The bar: a page object, with the button in its trailing part. */
+class Bar extends StatusBarHarness {
+  /** The button in the trailing part. */
+  get trailingButton(): ButtonHarness {
+    return new ButtonHarness({ within: this.trailing! })
+  }
+}
 
 module('Integration | components | status-bar', function (hooks) {
   setupRenderingTest(hooks)
@@ -76,7 +88,7 @@ module('Integration | components | status-bar', function (hooks) {
     assert.strictEqual(bar.liveText, '')
     assert.deepEqual(bar.items, ['Ready'])
     assert.strictEqual(bar.leading, null)
-    assert.strictEqual(style(bar.element).color, style(document.getElementById('reference')!).color)
+    assert.strictEqual(style(bar.element).color, style(reference()).color)
     await a11yAudit()
   })
 
@@ -105,10 +117,7 @@ module('Integration | components | status-bar', function (hooks) {
       </template>,
     )
     await tab()
-    assert.strictEqual(
-      document.activeElement,
-      new StatusBarHarness().trailing!.querySelector('button'),
-    )
+    assert.strictEqual(document.activeElement, new Bar().trailingButton.element)
     await a11yAudit()
   })
 

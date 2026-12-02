@@ -2,8 +2,27 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { click, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { SplitViewHarness } from '@ember-joinery/test-support'
+import { ButtonHarness, SplitViewHarness } from '@ember-joinery/test-support'
 import SplitViewThreeColumn from 'docs-app/examples/split-view-three-column'
+
+/** The mail view: a page object, with its mailboxes and its messages. */
+class Mail extends SplitViewHarness {
+  /** The button of the mailbox with this name, in the sidebar. */
+  mailbox(name: string): ButtonHarness {
+    const mailbox = this.findAll(ButtonHarness).find(button => button.text === name)
+    if (!mailbox) throw new Error(`no mailbox "${name}"`)
+    return mailbox
+  }
+
+  /** Opens the message with this subject, from the list in the content column. */
+  async openMessage(subject: string): Promise<void> {
+    const message = [...this.content.querySelectorAll<HTMLElement>('li button')].find(button =>
+      button.textContent?.includes(subject),
+    )
+    if (!message) throw new Error(`no message "${subject}"`)
+    await click(message)
+  }
+}
 
 module('Example | split-view-three-column', function (hooks) {
   setupRenderingTest(hooks)
@@ -14,12 +33,12 @@ module('Example | split-view-three-column', function (hooks) {
         <div style="width: 1100px"><SplitViewThreeColumn /></div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new Mail()
 
     assert.deepEqual(view.columnNames, ['sidebar', 'content', 'detail'])
     assert.dom(view.sidebar).hasClass('jn-material')
     assert.dom(view.detail).includesText('Launch plan')
-    await click(view.content.querySelectorAll('li button')[1]!)
+    await view.openMessage('Invoice 1042')
     assert.dom(view.detail).includesText('Invoice 1042')
     await view.toggleSidebar()
     assert.strictEqual(view.visibility, 'double-column')
@@ -33,14 +52,14 @@ module('Example | split-view-three-column', function (hooks) {
         <div style="width: 400px"><SplitViewThreeColumn /></div>
       </template>,
     )
-    const view = new SplitViewHarness()
+    const view = new Mail()
 
     assert.true(view.isCompact)
     assert.deepEqual(view.columnNames, ['sidebar'])
-    await click(view.sidebar.querySelectorAll('button')[2]!)
+    await view.mailbox('Sent').click()
     assert.deepEqual(view.columnNames, ['content'])
     assert.dom(view.content).includesText('Sent')
-    await click(view.content.querySelectorAll('li button')[2]!)
+    await view.openMessage('Lunch on Friday')
     assert.deepEqual(view.columnNames, ['detail'])
     assert.dom(view.detail).includesText('Lunch on Friday')
     await view.back()

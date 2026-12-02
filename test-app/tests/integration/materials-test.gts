@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 
 const THICKNESSES = ['ultrathin', 'thin', 'regular', 'thick']
@@ -9,7 +9,9 @@ const MATERIALS = [...THICKNESSES, ...SURFACES]
 const BACKDROPS = ['#000', '#fff']
 const SCHEMES = ['light', 'dark']
 
-const find = (name: string) => document.querySelector<HTMLElement>(`[data-case="${name}"]`)!
+/** The test's element with this `data-case`. */
+const surface = (name: string) =>
+  getRootElement().querySelector<HTMLElement>(`[data-case="${name}"]`)!
 
 /** One pixel of `colors` painted over each other in turn, as the browser composites them. */
 function composite(...colors: string[]): [number, number, number] {
@@ -53,8 +55,8 @@ module('Integration | materials', function (hooks) {
         <div class="jn-material" data-jn-material="glass" data-case="own">Its own</div>
       </template>,
     )
-    const before = (name: string) => getComputedStyle(find(name), '::before')
-    const fill = (name: string) => getComputedStyle(find(name)).backgroundColor
+    const before = (name: string) => getComputedStyle(surface(name), '::before')
+    const fill = (name: string) => getComputedStyle(surface(name)).backgroundColor
     const clear = 'rgba(0, 0, 0, 0)'
 
     assert.notStrictEqual(fill('plain'), clear, 'opaque: the element has the fill')
@@ -66,7 +68,7 @@ module('Integration | materials', function (hooks) {
     assert.true(before('glass').backdropFilter.includes('saturate(1.8)'), 'and saturates it')
     assert.strictEqual(before('glass').pointerEvents, 'none', 'and takes no clicks')
     assert.strictEqual(
-      getComputedStyle(find('glass')).backdropFilter,
+      getComputedStyle(surface('glass')).backdropFilter,
       'none',
       'the element has no backdrop-filter of its own, so it contains no fixed descendants',
     )
@@ -93,13 +95,13 @@ module('Integration | materials', function (hooks) {
     )
     const blur = (name: string) =>
       parseFloat(
-        /blur\(([\d.]+)px\)/.exec(getComputedStyle(find(name), '::before').backdropFilter)![1]!,
+        /blur\(([\d.]+)px\)/.exec(getComputedStyle(surface(name), '::before').backdropFilter)![1]!,
       )
     assert.deepEqual(THICKNESSES.map(blur), [12, 20, 30, 40], 'thicker blurs more')
     assert.strictEqual(blur('sidebar'), 40, 'a sidebar blurs as a thick material')
     assert.strictEqual(blur('popover'), 20, 'a popover as a thin one')
     const token = (name: string) =>
-      getComputedStyle(find(name)).getPropertyValue('--jn-material-color').trim()
+      getComputedStyle(surface(name)).getPropertyValue('--jn-material-color').trim()
     const theme = (name: string) =>
       getComputedStyle(document.documentElement).getPropertyValue(name).trim()
     assert.strictEqual(token('sidebar'), theme('--sidebar'), "a sidebar's colour is the sidebar's")
@@ -116,11 +118,11 @@ module('Integration | materials', function (hooks) {
       </template>,
     )
     assert.notStrictEqual(
-      getComputedStyle(find('reduced')).backgroundColor,
+      getComputedStyle(surface('reduced')).backgroundColor,
       'rgba(0, 0, 0, 0)',
       'the element has the fill again',
     )
-    assert.strictEqual(getComputedStyle(find('reduced'), '::before').content, 'none')
+    assert.strictEqual(getComputedStyle(surface('reduced'), '::before').content, 'none')
   })
 
   test('native: a behind-window material draws nothing, so the window shows through', async function (assert) {
@@ -134,7 +136,7 @@ module('Integration | materials', function (hooks) {
         </div>
       </template>,
     )
-    const before = (name: string) => getComputedStyle(find(name), '::before')
+    const before = (name: string) => getComputedStyle(surface(name), '::before')
     assert.strictEqual(before('window').backgroundColor, 'rgba(0, 0, 0, 0)')
     assert.strictEqual(before('window').backdropFilter, 'none')
     assert.true(before('within').backdropFilter.includes('blur'), 'the rest stays glass')
@@ -147,8 +149,8 @@ module('Integration | materials', function (hooks) {
         <div class="jn-material" data-scroll-edge="soft" data-case="soft">Bar</div>
       </template>,
     )
-    assert.strictEqual(getComputedStyle(find('hard')).borderBottomWidth, '1px')
-    const fade = getComputedStyle(find('soft'), '::after')
+    assert.strictEqual(getComputedStyle(surface('hard')).borderBottomWidth, '1px')
+    const fade = getComputedStyle(surface('soft'), '::after')
     assert.strictEqual(fade.content, '""')
     assert.true(fade.backgroundImage.includes('linear-gradient'))
     assert.strictEqual(fade.height, '24px')
@@ -162,12 +164,12 @@ module('Integration | materials', function (hooks) {
         <div data-scroll-edge="soft" data-case="soft">Bar</div>
       </template>,
     )
-    assert.strictEqual(getComputedStyle(find('plain')).borderBottomWidth, '1px')
-    assert.strictEqual(getComputedStyle(find('plain')).borderTopWidth, '0px')
-    assert.strictEqual(getComputedStyle(find('top')).borderTopWidth, '1px', 'the line is on top')
-    assert.strictEqual(getComputedStyle(find('top')).borderBottomWidth, '0px')
+    assert.strictEqual(getComputedStyle(surface('plain')).borderBottomWidth, '1px')
+    assert.strictEqual(getComputedStyle(surface('plain')).borderTopWidth, '0px')
+    assert.strictEqual(getComputedStyle(surface('top')).borderTopWidth, '1px', 'the line is on top')
+    assert.strictEqual(getComputedStyle(surface('top')).borderBottomWidth, '0px')
     assert.strictEqual(
-      getComputedStyle(find('soft'), '::after').content,
+      getComputedStyle(surface('soft'), '::after').content,
       'none',
       'the fade has the colour of the material, so it needs one',
     )
@@ -192,7 +194,7 @@ module('Integration | materials', function (hooks) {
     )
     for (const scheme of SCHEMES) {
       for (const material of MATERIALS) {
-        const element = find(`${scheme}-${material}`)
+        const element = surface(`${scheme}-${material}`)
         const fill = getComputedStyle(element, '::before').backgroundColor
         const text = composite(getComputedStyle(element).color)
         for (const backdrop of BACKDROPS) {

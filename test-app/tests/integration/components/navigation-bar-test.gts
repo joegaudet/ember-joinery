@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -24,13 +24,24 @@ const style = (element: Element) => getComputedStyle(element)
 
 /** How much the test container is scaled: a measured distance divided by it is a CSS length. */
 function scale(): number {
-  const container = document.querySelector<HTMLElement>('#ember-testing')!
+  const container = getRootElement() as HTMLElement
   return box(container).width / container.offsetWidth
 }
 
 /** Two frames: a scroll-driven animation takes the new scroll position in the next frame. */
 const frames = () =>
   new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+
+/** The level-one headings in the test. */
+const headings = () => getRootElement().querySelectorAll('h1')
+
+/** A bar in a scroll container: a page object, with that container. */
+class ScrolledBar extends NavigationBarHarness {
+  /** The scroll container around the bar. */
+  get scroller(): HTMLElement {
+    return this.element.closest<HTMLElement>('[data-scroller]')!
+  }
+}
 
 module('Integration | components | navigation-bar', function (hooks) {
   setupRenderingTest(hooks)
@@ -158,7 +169,7 @@ module('Integration | components | navigation-bar', function (hooks) {
         </div>
       </template>,
     )
-    const bar = new NavigationBarHarness()
+    const bar = new ScrolledBar()
     assert.true(bar.hasLargeTitle)
     assert.dom(bar.element).hasAttribute('data-large-title')
     assert.strictEqual(bar.largeTitle, 'Contacts')
@@ -171,7 +182,7 @@ module('Integration | components | navigation-bar', function (hooks) {
     assert.strictEqual(style(large).fontSize, '34px')
     assert.strictEqual(style(large).lineHeight, '41px')
     assert.strictEqual(style(large).fontWeight, '700')
-    assert.strictEqual(document.querySelectorAll('#ember-testing h1').length, 1, 'one heading')
+    assert.strictEqual(headings().length, 1, 'one heading')
 
     assert.true(CSS.supports('animation-timeline: scroll()'), 'this browser has scroll timelines')
     const title = bar.titleElement!
@@ -180,7 +191,7 @@ module('Integration | components | navigation-bar', function (hooks) {
     const reveal = () => style(bar.element).getPropertyValue('--jn-navigation-bar-reveal')
     assert.strictEqual(reveal(), '0', 'and the bar has no fill and no edge')
 
-    const scroller = document.querySelector('[data-scroller]')!
+    const scroller = bar.scroller
     scroller.scrollTop = 200
     await frames()
     assert.strictEqual(style(title).opacity, '1', 'scrolled, the inline title shows')

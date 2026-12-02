@@ -16,6 +16,24 @@ const near = (actual: number, expected: number) => Math.abs(actual - expected) <
 
 const clearCookie = (name: string) => (document.cookie = `${name}=; path=/; max-age=0`)
 
+/** An inspector: a page object, with its title element and the test's own buttons. */
+class TestInspector extends InspectorHarness {
+  /** The pane's title element. */
+  get titleElement(): HTMLElement | null {
+    return this.pane?.querySelector('[data-jn-inspector-title]') ?? null
+  }
+
+  /** Clicks the test's Hide button in the pane, which calls `setOpen(false)`. */
+  async hide(): Promise<void> {
+    await click(this.pane!.querySelector('[data-test-hide]')!)
+  }
+
+  /** Clicks the test's Toggle button in the content, which calls `toggle`. */
+  async pressToggle(): Promise<void> {
+    await click(this.content.querySelector('[data-test-toggle]')!)
+  }
+}
+
 module('Integration | components | inspector', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -33,7 +51,7 @@ module('Integration | components | inspector', function (hooks) {
         </div>
       </template>,
     )
-    const inspector = new InspectorHarness('document')
+    const inspector = new TestInspector('document')
     assert
       .dom(inspector.element)
       .hasTagName('div')
@@ -46,7 +64,7 @@ module('Integration | components | inspector', function (hooks) {
     assert.strictEqual(inspector.label, 'Inspector')
     assert.strictEqual(inspector.title, 'Format')
     assert.dom(inspector.pane).hasTagName('aside').hasAttribute('aria-label', 'Inspector')
-    assert.dom(inspector.pane!.querySelector('[data-jn-inspector-title]')).hasTagName('h2')
+    assert.dom(inspector.titleElement).hasTagName('h2')
     assert.strictEqual(inspector.width, 288, '18rem')
     assert.ok(near(inspector.content.offsetWidth, 1000 - 288), 'the content takes the rest')
     assert.ok(box(inspector.pane!).left >= box(inspector.content).right - 1, 'the pane is after it')
@@ -83,10 +101,10 @@ module('Integration | components | inspector', function (hooks) {
         </div>
       </template>,
     )
-    const inspector = new InspectorHarness()
+    const inspector = new TestInspector()
     assert.dom(inspector.pane).hasAttribute('aria-label', 'Details').hasClass('mine')
     assert.dom(inspector.trigger).hasText('Details')
-    await click('[data-test-hide]')
+    await inspector.hide()
     assert.false(inspector.isOpen)
     assert.strictEqual(inspector.pane, null)
     assert.dom(inspector.content).includesText('is closed')
@@ -94,7 +112,7 @@ module('Integration | components | inspector', function (hooks) {
     assert.dom(inspector.trigger).hasAttribute('aria-expanded', 'false').isFocused()
     await inspector.open()
     assert.true(inspector.isOpen)
-    await click('[data-test-toggle]')
+    await inspector.pressToggle()
     assert.false(inspector.isOpen)
     await inspector.close()
     assert.deepEqual(changes, [false, true, false], 'close() does nothing to a closed pane')

@@ -9,6 +9,11 @@ import PageDemo from 'docs-app/examples/page-demo'
 class ContactsPage extends PageHarness {
   @child(ButtonHarness, { index: 0 }) declare back: ButtonHarness
   @child(ButtonHarness, { index: 1 }) declare add: ButtonHarness
+
+  /** The contacts: the list items in the body. */
+  get contacts(): HTMLElement[] {
+    return [...this.body.querySelectorAll<HTMLElement>('li')]
+  }
 }
 
 module('Example | page-demo', function (hooks) {
@@ -23,7 +28,7 @@ module('Example | page-demo', function (hooks) {
     assert.true(page.nav.contains(page.back.element), 'the back button is the nav')
     assert.strictEqual(page.add.label, 'Add contact')
     assert.true(page.actions.contains(page.add.element), 'the add button is an action')
-    assert.strictEqual(page.body.querySelectorAll('li').length, 3)
+    assert.strictEqual(page.contacts.length, 3)
     await a11yAudit()
   })
 })

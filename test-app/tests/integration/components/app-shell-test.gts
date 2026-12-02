@@ -15,6 +15,14 @@ import {
 const box = (element: Element) => element.getBoundingClientRect()
 const style = (element: Element) => getComputedStyle(element)
 
+/** A Sidebar: a page object, with the panel inside its container. */
+class Nav extends SidebarHarness {
+  /** The panel that draws the sidebar's fill (`data-slot="sidebar-inner"`). */
+  get inner(): HTMLElement {
+    return this.container!.querySelector<HTMLElement>('[data-slot="sidebar-inner"]')!
+  }
+}
+
 module('Integration | components | app-shell', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -273,7 +281,8 @@ module('Integration | components | app-shell', function (hooks) {
       </template>,
     )
     const shell = new AppShellHarness()
-    const container = new SidebarHarness('nav').container!
+    const nav = new Nav('nav')
+    const container = nav.container!
     assert.strictEqual(
       style(container).top,
       style(shell.header).height,
@@ -281,7 +290,7 @@ module('Integration | components | app-shell', function (hooks) {
     )
     assert.ok(box(shell.main).left >= box(container).right - 1, 'and the content is beside it')
     assert.strictEqual(
-      style(container.querySelector('.jn-sidebar-inner')!).backgroundColor,
+      style(nav.inner).backgroundColor,
       'rgba(0, 0, 0, 0)',
       "in a material region, the Sidebar's panel draws no fill over the material",
     )

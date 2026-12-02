@@ -361,6 +361,24 @@ module('Integration | components | title-bar', function (hooks) {
     await a11yAudit()
   })
 
+  test('right to left, the left safe area stays on the left', async function (assert) {
+    await render(
+      <template>
+        <DirectionProvider @dir="rtl">
+          <div style="--jn-safe-left: 40px; --jn-safe-right: 0px">
+            <TitleBar @controls="start" as |bar|>
+              <bar.Title>البريد</bar.Title>
+            </TitleBar>
+          </div>
+        </DirectionProvider>
+      </template>,
+    )
+    const bar = new TitleBarHarness()
+    assert.strictEqual(style(bar.element).paddingLeft, '52px', 'the inset and the safe area')
+    assert.strictEqual(style(bar.element).paddingRight, '78px', 'the controls inset only')
+    await a11yAudit()
+  })
+
   module('with the pseudo-locale', function (hooks) {
     setupTranslator(hooks, pseudoTranslator)
 

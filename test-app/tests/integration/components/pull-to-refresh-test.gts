@@ -242,6 +242,31 @@ module('Integration | components | pull-to-refresh', function (hooks) {
     assert.strictEqual(feed.announcement, '', 'it did not update')
   })
 
+  test('a refresh that fails after a pull is not an unhandled rejection', async function (assert) {
+    const refresh = new Refresh()
+    const unhandled: unknown[] = []
+    const record = (event: PromiseRejectionEvent) => {
+      event.preventDefault()
+      unhandled.push(event.reason)
+    }
+    window.addEventListener('unhandledrejection', record)
+    await render(
+      <template>
+        <PullToRefresh @onRefresh={{refresh.run}} style="height: 100px">Feed</PullToRefresh>
+      </template>,
+    )
+    const feed = new PullToRefreshHarness()
+    await feed.pull(300)
+    assert.true(feed.isRefreshing)
+    await refresh.fail()
+    // The browser reports an unhandled rejection in a task of its own.
+    await new Promise(resolve => setTimeout(resolve, 50))
+    window.removeEventListener('unhandledrejection', record)
+    assert.deepEqual(unhandled, [], 'the gesture has no caller, so the component takes it')
+    assert.strictEqual(feed.state, 'idle')
+    assert.strictEqual(feed.announcement, '', 'it did not update')
+  })
+
   test('@scroll="window" and @scrollElement pull at the top of another scroll container', async function (assert) {
     class State {
       @tracked scroller: HTMLElement | undefined

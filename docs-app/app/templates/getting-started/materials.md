@@ -68,6 +68,10 @@ A bar shows where content scrolls below it. `data-scroll-edge="hard"` is a line,
 window. `data-scroll-edge="soft"` fades the content out past the bar's edge, for a phone. A bar
 at the bottom adds `data-scroll-edge-side="top"`. Use one edge style in a view.
 
+The line of `hard` needs no material: an element with `data-scroll-edge="hard"` and no
+`jn-material` class has the line too. The fade of `soft` uses the colour of the material, so it
+shows only on a `jn-material` element.
+
 ## Rules for glass
 
 - Glass is for the navigation layer: bars, sidebars, sheets and menus. Content stays opaque.

@@ -125,11 +125,11 @@ export class SplitViewHarness extends Harness {
   /**
    * The back button, or `null` (only a narrow view past its first column has one). A narrow
    * view renders every column and hides all but one, so it is the button that shows: the one
-   * in the column on screen.
+   * in the column on screen. A button in a hidden column is not one the user can press.
    */
   get backButton(): HTMLElement | null {
     const buttons = this.#own('[data-jn-split-view-back]')
-    return buttons.find(button => button.getClientRects().length > 0) ?? buttons[0] ?? null
+    return buttons.find(button => button.getClientRects().length > 0) ?? null
   }
 
   /** Clicks the sidebar toggle. Throws when the view has none. */

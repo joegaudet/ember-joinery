@@ -92,7 +92,9 @@ The indicator is in the middle, so it is the same right to left.
 
 Its default block gets `{ refresh, isRefreshing, state }`, and its `indicator` block gets
 `{ state, progress }`. It takes attributes on its root `<div>`. When `@onRefresh` fails, the
-promise that `refresh` returns fails too, and the component announces nothing.
+promise that `refresh` returns fails too, and the component announces nothing. A pull has no
+caller, so the component takes the failure of a refresh that a pull started: handle the error
+in `@onRefresh`.
 
 ### Data attributes
 

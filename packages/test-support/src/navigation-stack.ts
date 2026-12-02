@@ -43,9 +43,14 @@ export class NavigationStackHarness extends Harness {
     return this.element.querySelector<HTMLElement>(':scope > [data-jn-navigation-stack-content]')!
   }
 
-  /** The back button, or `null` when the stack shows none. */
+  /** Its own back button, or `null` when the stack shows none: not one of a stack inside it. */
   get backButton(): HTMLElement | null {
-    return this.element.querySelector<HTMLElement>('[data-jn-navigation-stack-back]')
+    const root = this.element
+    return (
+      [...root.querySelectorAll<HTMLElement>('[data-jn-navigation-stack-back]')].find(
+        button => button.closest('[data-jn-navigation-stack]') === root,
+      ) ?? null
+    )
   }
 
   /** The back button's text, or `''` without one. */

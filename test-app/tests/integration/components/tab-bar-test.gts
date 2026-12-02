@@ -529,6 +529,46 @@ module('Integration | components | tab-bar', function (hooks) {
     await a11yAudit()
   })
 
+  test('right to left, the left safe area stays on the left', async function (assert) {
+    await render(
+      <template>
+        <DirectionProvider @dir="rtl">
+          <div style="--jn-safe-left: 40px; --jn-safe-right: 0px">
+            <TabBar @name="bar" as |bar|>
+              <bar.Accessory>يعمل الآن</bar.Accessory>
+              <bar.Item @href="#home" @current={{true}}>
+                <Icon @icon={{House}} /><span>الرئيسية</span>
+              </bar.Item>
+            </TabBar>
+            <TabBar @name="floating" @label="Floating" @variant="floating" as |bar|>
+              <bar.Item @href="#home"><Icon @icon={{House}} /><span>الرئيسية</span></bar.Item>
+            </TabBar>
+            <AppShell as |shell|>
+              <shell.Main>المحتوى</shell.Main>
+              <shell.Footer @material={{false}} @scrollEdge="none">
+                <TabBar @name="footer" @label="Footer" as |bar|>
+                  <bar.Item @href="#inbox"><Icon @icon={{Inbox}} /><span>الوارد</span></bar.Item>
+                </TabBar>
+              </shell.Footer>
+            </AppShell>
+          </div>
+        </DirectionProvider>
+      </template>,
+    )
+    const bar = new TabBarHarness('bar')
+    assert.strictEqual(style(bar.part('surface')).paddingLeft, '40px')
+    assert.strictEqual(style(bar.part('surface')).paddingRight, '0px')
+    assert.strictEqual(style(bar.accessory!).paddingLeft, '56px')
+    assert.strictEqual(style(bar.accessory!).paddingRight, '16px')
+    const floating = new TabBarHarness('floating')
+    assert.strictEqual(style(floating.element).paddingLeft, '56px')
+    assert.strictEqual(style(floating.element).paddingRight, '16px')
+    const footer = new TabBarHarness('footer')
+    assert.strictEqual(style(footer.element).marginLeft, '-40px', "over the footer's own room")
+    assert.strictEqual(style(footer.element).marginRight, '0px')
+    await a11yAudit()
+  })
+
   module('with the pseudo-locale', function (hooks) {
     setupTranslator(hooks, pseudoTranslator)
 

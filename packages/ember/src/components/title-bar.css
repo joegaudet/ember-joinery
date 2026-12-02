@@ -21,9 +21,15 @@
   column-gap: 0.5rem;
   min-width: 0;
   padding-block-start: var(--jn-safe-top);
-  padding-inline: calc(var(--jn-safe-left) + var(--jn-title-bar-start))
-    calc(var(--jn-safe-right) + var(--title-bar-inset));
+  /* The safe areas are physical sides. The insets are logical: the rule below swaps them. */
+  padding-left: calc(var(--jn-safe-left) + var(--jn-title-bar-start));
+  padding-right: calc(var(--jn-safe-right) + var(--title-bar-inset));
   color: var(--foreground);
+}
+
+:where([data-jn-title-bar]:dir(rtl)) {
+  padding-left: calc(var(--jn-safe-left) + var(--title-bar-inset));
+  padding-right: calc(var(--jn-safe-right) + var(--jn-title-bar-start));
 }
 
 :where([data-jn-title-bar][data-variant='unified-compact']) {

@@ -96,6 +96,7 @@ It takes attributes on its `<div role="toolbar">`, such as `aria-label`. It yiel
 | root      | `data-test-jn`     | `toolbar`                                    |
 | group     | `class`            | `jn-toolbar-group`                           |
 | separator | `class`            | `jn-toolbar-separator`                       |
+| separator | `aria-orientation` | `vertical` in a horizontal toolbar           |
 | spacer    | `class`            | `jn-toolbar-spacer`                          |
 | a third   | `class`            | `jn-toolbar-leading`, `-center`, `-trailing` |
 | a control | `tabindex`         | `0` on the tab stop, `-1` on the others      |

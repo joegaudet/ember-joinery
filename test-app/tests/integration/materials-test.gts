@@ -154,6 +154,25 @@ module('Integration | materials', function (hooks) {
     assert.strictEqual(fade.height, '24px')
   })
 
+  test('a hard scroll edge is a line without the material too', async function (assert) {
+    await render(
+      <template>
+        <div data-scroll-edge="hard" data-case="plain">Bar</div>
+        <div data-scroll-edge="hard" data-scroll-edge-side="top" data-case="top">Bar</div>
+        <div data-scroll-edge="soft" data-case="soft">Bar</div>
+      </template>,
+    )
+    assert.strictEqual(getComputedStyle(find('plain')).borderBottomWidth, '1px')
+    assert.strictEqual(getComputedStyle(find('plain')).borderTopWidth, '0px')
+    assert.strictEqual(getComputedStyle(find('top')).borderTopWidth, '1px', 'the line is on top')
+    assert.strictEqual(getComputedStyle(find('top')).borderBottomWidth, '0px')
+    assert.strictEqual(
+      getComputedStyle(find('soft'), '::after').content,
+      'none',
+      'the fade has the colour of the material, so it needs one',
+    )
+  })
+
   test('no material lets the text over it fall under 4.5:1, whatever is behind it', async function (assert) {
     await render(
       <template>

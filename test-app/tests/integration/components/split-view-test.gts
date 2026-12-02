@@ -429,6 +429,86 @@ module('Integration | components | split-view', function (hooks) {
     assert.strictEqual(view.compactColumn, 'sidebar')
   })
 
+  test('compact: focus goes to the column that shows when its own column hides', async function (assert) {
+    await render(
+      <template>
+        <div style="width: 400px; height: 300px">
+          <SplitView @cookieName={{false}} as |view|>
+            <view.Sidebar>
+              <button type="button" data-test-list {{on "click" (fn view.showColumn "content")}}>
+                Inbox
+              </button>
+            </view.Sidebar>
+            <view.Content>
+              <button type="button" data-test-open {{on "click" (fn view.showColumn "detail")}}>
+                Message
+              </button>
+            </view.Content>
+            <view.Detail><view.BackButton />Body</view.Detail>
+          </SplitView>
+        </div>
+      </template>,
+    )
+    const view = new SplitViewHarness()
+    await click('[data-test-list]')
+    assert.strictEqual(document.activeElement, view.content, 'not the body')
+    assert.dom(view.content).hasAttribute('tabindex', '-1', 'it is not a tab stop')
+    assert.strictEqual(style(view.content).outlineStyle, 'none', 'no focus ring')
+    await click('[data-test-open]')
+    assert.strictEqual(document.activeElement, view.detail)
+    await view.back()
+    assert.strictEqual(document.activeElement, view.content, 'the back button went')
+    await a11yAudit()
+  })
+
+  test('a leading column that the app stops rendering is not a column any more', async function (assert) {
+    class State {
+      @tracked list = true
+    }
+    const state = new State()
+    await render(
+      <template>
+        <div data-test-box style="width: 400px; height: 300px">
+          <SplitView @defaultCompactColumn="detail" @cookieName={{false}} as |view|>
+            <view.Sidebar>Links</view.Sidebar>
+            {{#if state.list}}
+              <view.Content>List</view.Content>
+            {{/if}}
+            <view.Detail><view.BackButton /><view.SidebarToggle />Body</view.Detail>
+          </SplitView>
+        </div>
+      </template>,
+    )
+    const view = new SplitViewHarness()
+    state.list = false
+    await settled()
+    await view.back()
+    assert.strictEqual(view.compactColumn, 'sidebar', 'back skips the content that went')
+    assert.deepEqual(view.columnNames, ['sidebar'])
+
+    document.querySelector<HTMLElement>('[data-test-box]')!.style.width = '1000px'
+    await nextFrame()
+    await view.toggleSidebar()
+    assert.strictEqual(view.visibility, 'detail-only', 'no content column to keep')
+  })
+
+  test('the harness has no back button when the only one is in a hidden column', async function (assert) {
+    await render(
+      <template>
+        <div style="width: 400px; height: 300px">
+          <SplitView @defaultCompactColumn="content" @cookieName={{false}} as |view|>
+            <view.Sidebar>Links</view.Sidebar>
+            <view.Content>List</view.Content>
+            <view.Detail><view.BackButton />Body</view.Detail>
+          </SplitView>
+        </div>
+      </template>,
+    )
+    const view = new SplitViewHarness()
+    assert.strictEqual(view.backButton, null)
+    await assert.rejects(view.back(), /no back button/)
+  })
+
   test('compact: a controlled @compactColumn, and @compactBreakpoint', async function (assert) {
     class State {
       @tracked column: SplitViewColumn = 'detail'

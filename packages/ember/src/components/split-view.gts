@@ -10,7 +10,7 @@ import { As, type TagName } from '@ember-joinery/primitives/as'
 import { controllable } from '@ember-joinery/primitives/controllable-state'
 import { idFor } from '@ember-joinery/primitives/id'
 import { t } from '@ember-joinery/primitives/i18n'
-import { part, type PartModifier } from '@ember-joinery/primitives/part'
+import { part, type PartModifier, type PartSpec } from '@ember-joinery/primitives/part'
 import {
   ResizableGroup,
   type ResizableLayoutMap,
@@ -97,6 +97,23 @@ const isSidebar = (column: SplitViewColumn): boolean => column === 'sidebar'
 
 const or = (value: number | undefined, fallback: number): number => value ?? fallback
 
+interface NeedSignature {
+  Args: { view: SplitView; column: 'sidebar' | 'content'; width: number }
+}
+
+/**
+ * Tells the view the width that a leading column needs. When the app stops rendering the
+ * column, it tells the view that the column needs no width, so the view has no such column.
+ */
+class Need extends Component<NeedSignature> {
+  willDestroy(): void {
+    super.willDestroy()
+    this.args.view.note(this.args.column, 0)
+  }
+
+  <template>{{@view.note @column @width}}</template>
+}
+
 export interface SplitViewLeadingSignature {
   Args: {
     /** Its name for assistive technology. Default `Sidebar`, or `Content` for the middle column. */
@@ -130,7 +147,7 @@ export interface SplitViewLeadingSignature {
  */
 const Leading: TOC<SplitViewLeadingSignature> = <template>
   {{#let (widthsOf @column) as |widths|}}
-    {{@view.note @column (or @defaultWidth widths.default)}}
+    <Need @view={{@view}} @column={{@column}} @width={{or @defaultWidth widths.default}} />
     {{#if (@view.shows @column)}}
       {{#if (@view.floats @column)}}
         <As
@@ -390,6 +407,9 @@ export default class SplitView extends Component<SplitViewSignature> {
   /** Whether the overlaid sidebar takes focus when it renders: only when the user opened it. */
   #focusSidebar = false
 
+  /** Whether focus was in the view when a compact view changed its column. */
+  #moveFocus = false
+
   get visibility(): SplitViewVisibility {
     return this.visibilityState.value
   }
@@ -483,7 +503,28 @@ export default class SplitView extends Component<SplitViewSignature> {
   }
 
   showColumn = (column: SplitViewColumn): void => {
+    const root = this.#root
+    this.#moveFocus =
+      this.isCompact &&
+      column !== this.compactColumn &&
+      !!root?.contains(root.ownerDocument.activeElement)
     this.columnState.set(column)
+  }
+
+  /**
+   * A compact view hides the column that had focus, and a back button can go. Focus then goes
+   * to the column that shows, so it is not lost to the body.
+   */
+  #focusColumn(column: SplitViewColumn): void {
+    if (!this.#moveFocus) return
+    this.#moveFocus = false
+    const active = this.#root?.ownerDocument.activeElement
+    // Focus is still on an element that shows: the user keeps it.
+    if (active && active !== active.ownerDocument.body && active.getClientRects().length) return
+    const target = this.#column(column)
+    if (!target) return
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+    target.focus({ preventScroll: true })
   }
 
   back = (): void => {
@@ -522,7 +563,13 @@ export default class SplitView extends Component<SplitViewSignature> {
   }
 
   /** @internal Measures the root (not the window), and hears Escape and the harness. */
-  setup: PartModifier = part(() => ({
+  setup: PartModifier = part(() => {
+    // The part runs again after each render that changes the column, when the column shows.
+    this.#focusColumn(this.compactColumn)
+    return this.#setup
+  })
+
+  #setup: PartSpec = {
     element: element => {
       this.#root = element
       const measure = () => {
@@ -550,7 +597,7 @@ export default class SplitView extends Component<SplitViewSignature> {
         this.toggleSidebar()
       },
     },
-  }))
+  }
 
   /** @internal The overlaid sidebar takes focus when the user opened it. */
   floating: PartModifier = part(() => ({

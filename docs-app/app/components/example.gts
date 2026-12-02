@@ -370,7 +370,6 @@ export class Example extends Component<ExampleSignature> {
                       data-block={{if @block "true"}}
                       data-style={{this.styleName}}
                       data-jn-material={{if this.glass "glass"}}
-                      data-jn-material={{if this.glass "glass"}}
                       dir={{this.dir}}
                       style={{this.tokens}}
                     >

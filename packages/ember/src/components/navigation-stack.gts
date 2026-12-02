@@ -13,6 +13,7 @@ import { ChevronLeft } from 'lucide'
 import { isUndefined } from '@sindresorhus/is'
 import { isRTL } from '@ember-joinery/primitives/direction'
 import { t } from '@ember-joinery/primitives/i18n'
+import { part, type PartModifier } from '@ember-joinery/primitives/part'
 import { findOwner } from '@ember-joinery/primitives/store'
 import Button from './button.gts'
 import Icon from './icon.gts'
@@ -159,7 +160,9 @@ export interface NavigationStackSignature {
  * Where the browser has View Transitions and the user did not ask for reduced motion, a change
  * of depth slides the old screen out and the new screen in. For that, the stack aborts the
  * transition and tries it again inside the view transition, so the browser can draw the old
- * screen first. `@animated={{false}}` leaves the transition alone, and so does a test.
+ * screen first. The root has `data-transitioning` only during that view transition, so a view
+ * transition of the app, or of a different stack, does not slide this stack.
+ * `@animated={{false}}` leaves the transition alone, and so does a test.
  *
  * It wraps the screens, so it is a wrapper for the harnesses (`data-test-jn-wrapper`), and its
  * elements are styled by `data-jn-navigation-stack-*` attributes.
@@ -167,6 +170,10 @@ export interface NavigationStackSignature {
 export default class NavigationStack extends Component<NavigationStackSignature> {
   #direction = new Direction()
   #swipeFrom: number | undefined
+  #root: HTMLElement | undefined
+
+  /** @internal Keeps the root, which has `data-transitioning` during a view transition. */
+  setup: PartModifier = part(() => ({ element: element => void (this.#root = element) }))
 
   constructor(owner: Owner, args: NavigationStackSignature['Args']) {
     super(owner, args)
@@ -220,6 +227,9 @@ export default class NavigationStack extends Component<NavigationStackSignature>
       return
     }
     running = true
+    // The CSS gives the content its view transition name, and the slide, only with this.
+    const element = this.#root
+    element?.setAttribute('data-transitioning', '')
     transition.abort()
     const viewTransition = document.startViewTransition(async () => {
       try {
@@ -231,7 +241,10 @@ export default class NavigationStack extends Component<NavigationStackSignature>
     })
     // `ready` rejects when the browser skips the animation (a hidden page): the change is done.
     viewTransition.ready.catch(() => {})
-    void viewTransition.finished.finally(() => (running = false))
+    void viewTransition.finished.finally(() => {
+      running = false
+      element?.removeAttribute('data-transitioning')
+    })
   }
 
   swipeStart = (event: PointerEvent): void => {
@@ -266,6 +279,7 @@ export default class NavigationStack extends Component<NavigationStackSignature>
       data-test-jn-wrapper
       data-test-jn-name={{@name}}
       ...attributes
+      {{this.setup}}
       {{on "pointerdown" this.swipeStart}}
       {{on "pointermove" this.swipeMove}}
       {{on "pointerup" this.swipeEnd}}

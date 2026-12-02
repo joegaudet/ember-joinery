@@ -162,8 +162,19 @@ module('Application | components | navigation-stack', function (hooks) {
         }
       })
 
+      // The attribute is there only while the stack's own view transition runs.
+      let marked = 0
+      const observer = new MutationObserver(() => {
+        if (stack.element.hasAttribute('data-transitioning')) marked++
+      })
+      observer.observe(stack.element, { attributeFilter: ['data-transitioning'] })
+      assert.dom(stack.element).doesNotHaveAttribute('data-transitioning')
+
       await click('[data-ada]')
       await arrives('/contacts/7')
+      observer.disconnect()
+      assert.strictEqual(marked, 1, 'the stack had the attribute during its view transition')
+      assert.dom(stack.element).doesNotHaveAttribute('data-transitioning', 'and not after it')
       assert.deepEqual(
         seen,
         ['contacts.contact.index', 'contacts.contact.index'],

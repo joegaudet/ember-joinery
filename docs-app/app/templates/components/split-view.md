@@ -206,6 +206,8 @@ Right to left, the left and right arrows swap.
   value, as the APG window splitter pattern.
 - The toggle has `aria-expanded` and `aria-controls`. When the sidebar closes with focus in it,
   focus moves to the element that opened it, or to a toggle outside it.
+- A narrow view hides the column that had focus when it shows a different column. Focus then
+  moves to the column that shows (it has `tabindex="-1"`, and no focus ring).
 - A compact view hides the columns it does not show from assistive technology.
 - The overlaid sidebar slides in only when the user did not ask for reduced motion.
 

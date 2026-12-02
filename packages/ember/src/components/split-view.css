@@ -29,8 +29,10 @@
   min-height: 0;
 }
 
+/* A column takes focus only from the view (it is not a control), so it shows no ring. */
 :where([data-jn-split-view-column]) {
   box-sizing: border-box;
+  outline: none;
 }
 
 /* What a column holds: a block that fills the column and scrolls. */

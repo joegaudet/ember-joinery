@@ -103,18 +103,25 @@ end, and a pop sends the old screen back there. Right to left, the directions mi
 browser without View Transitions the screens change with no animation.
 
 The browser must draw the old screen before the router changes it. Thus the stack aborts the
-transition and tries it again inside the view transition. Two results follow:
+transition and tries it again inside the view transition. These limits follow:
 
 - The promise of the first `transitionTo()` rejects with `TransitionAborted`. Do not `await` it
   for a push or a pop, or catch that error.
+- The new try is a new transition. The `data` that you put on the first transition is lost.
+- A slow `model` hook holds the old screen until it resolves. The router shows no loading
+  substate during that time, because the view transition waits for the new screen.
 - A `routeWillChange` listener sees the transition two times.
+
+`@animated={{false}}` avoids all of these limits: the stack leaves the transition alone.
 
 In a test the stack starts no view transition, because `settled()` cannot wait for the browser
 to start it. The screens change as in a browser without View Transitions.
 
-`@animated={{false}}` leaves the transition alone. A page can show only one animated stack at
-a time, because the view transition name must be unique. A stack with `@depth` does not start
-a view transition.
+The root has `data-transitioning` only while the stack's own view transition runs. The view
+transition name and the slide need that attribute. Thus, on a page with more than one stack,
+only the stack whose route changes animates, and a view transition that the app starts (for a
+theme change, for example) does not slide a stack. A stack with `@depth` does not start a view
+transition and never has the attribute.
 
 ## Edge swipe
 
@@ -167,6 +174,7 @@ when `canGoBack`), and attributes on its `<button>`.
 | root        | `data-direction`                   | `push` or `pop`                     |
 | root        | `data-edge-swipe`                  | present while the swipe is active   |
 | root        | `data-animated`                    | `false` with `@animated={{false}}`  |
+| root        | `data-transitioning`               | present during its view transition  |
 | root        | `data-test-jn`                     | `navigation-stack`                  |
 | root        | `data-test-jn-wrapper`             | present: it wraps the app's screens |
 | content     | `data-jn-navigation-stack-content` | present                             |
@@ -174,7 +182,7 @@ when `canGoBack`), and attributes on its `<button>`.
 
 ### CSS variables
 
-The stack has none. Its view transition name is `jn-navigation-stack`: style
+The stack has none. During its view transition its name is `jn-navigation-stack`: style
 `::view-transition-old(jn-navigation-stack)` and `::view-transition-new(jn-navigation-stack)`
 to change the animation.
 
@@ -215,7 +223,7 @@ assert.strictEqual(stack.direction, 'pop')
 | `depth`             | How many screens are below the current screen                        |
 | `canGoBack`         | Whether there is a screen to go back to                              |
 | `direction`         | `push` or `pop`                                                      |
-| `backButton`        | The back button, or `null`                                           |
+| `backButton`        | Its own back button, or `null`: not one of a stack inside it         |
 | `backLabel`         | The back button's text, or `''`                                      |
 | `back()`            | Clicks the back button                                               |
 | `swipeBack()`       | Swipes with a touch from the inline-start edge toward the inline end |

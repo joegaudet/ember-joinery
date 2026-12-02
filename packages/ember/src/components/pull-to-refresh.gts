@@ -159,7 +159,8 @@ export default class PullToRefresh extends Component<PullToRefreshSignature> {
     if (this.#startY === undefined) return
     const armed = this.state === 'armed'
     this.#cancel()
-    if (armed) void this.refresh()
+    // A pull has no caller to take a failure of `@onRefresh`, and `refresh` ends the state.
+    if (armed) this.refresh().catch(() => {})
   }
 
   #cancel = (): void => {

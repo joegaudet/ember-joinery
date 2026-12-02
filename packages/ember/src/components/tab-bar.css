@@ -23,7 +23,9 @@
 :where(.jn-tab-bar[data-variant='floating']) {
   --tab-bar-height: 3.5rem;
   padding-block-end: calc(var(--jn-safe-bottom) + var(--tab-bar-gap));
-  padding-inline: calc(var(--jn-safe-left) + 1rem) calc(var(--jn-safe-right) + 1rem);
+  /* The safe areas are physical sides: left is left in each text direction. */
+  padding-left: calc(var(--jn-safe-left) + 1rem);
+  padding-right: calc(var(--jn-safe-right) + 1rem);
   /* The room beside the capsule lets a press through to the content. */
   pointer-events: none;
 }
@@ -43,7 +45,8 @@
   align-items: stretch;
   block-size: calc(var(--jn-tab-bar-size) + var(--jn-safe-bottom));
   padding-block-end: var(--jn-safe-bottom);
-  padding-inline: var(--jn-safe-left) var(--jn-safe-right);
+  padding-left: var(--jn-safe-left);
+  padding-right: var(--jn-safe-right);
   transition: block-size 200ms ease;
 }
 
@@ -214,7 +217,9 @@
   inline-size: 100%;
   inline-size: 100cqi;
   min-block-size: 2.75rem;
-  padding-inline: calc(var(--jn-safe-left) + 1rem) calc(var(--jn-safe-right) + 1rem);
+  /* The safe areas are physical sides: left is left in each text direction. */
+  padding-left: calc(var(--jn-safe-left) + 1rem);
+  padding-right: calc(var(--jn-safe-right) + 1rem);
   border-block-start: 1px solid var(--border);
   color: var(--foreground);
   font-size: 0.875rem;
@@ -257,7 +262,8 @@
 :where([data-jn-app-shell-footer] > .jn-tab-bar) {
   flex: 1 1 0%;
   align-self: flex-start;
-  margin-inline: calc(var(--jn-safe-left) * -1) calc(var(--jn-safe-right) * -1);
+  margin-left: calc(var(--jn-safe-left) * -1);
+  margin-right: calc(var(--jn-safe-right) * -1);
 }
 
 :where([data-jn-app-shell-footer] > .jn-tab-bar[data-variant='floating']) {

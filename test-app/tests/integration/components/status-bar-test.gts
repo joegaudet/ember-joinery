@@ -128,6 +128,24 @@ module('Integration | components | status-bar', function (hooks) {
     await a11yAudit()
   })
 
+  test('right to left, the left safe area stays on the left', async function (assert) {
+    await render(
+      <template>
+        <DirectionProvider @dir="rtl">
+          <div style="--jn-safe-left: 40px; --jn-safe-right: 0px">
+            <StatusBar as |bar|>
+              <bar.Item>جاهز</bar.Item>
+            </StatusBar>
+          </div>
+        </DirectionProvider>
+      </template>,
+    )
+    const bar = new StatusBarHarness()
+    assert.strictEqual(style(bar.element).paddingLeft, '52px')
+    assert.strictEqual(style(bar.element).paddingRight, '12px')
+    await a11yAudit()
+  })
+
   module('with the pseudo-locale', function (hooks) {
     setupTranslator(hooks, pseudoTranslator)
 

@@ -49,6 +49,7 @@ module('Integration | components | toolbar', function (hooks) {
       .dom(toolbar.separators[0])
       .hasClass('jn-toolbar-separator')
       .hasAttribute('role', 'separator')
+      .hasAttribute('aria-orientation', 'vertical', 'the line in a row is vertical')
     assert.strictEqual(
       getComputedStyle(toolbar.element).display,
       'flex',
@@ -132,6 +133,9 @@ module('Integration | components | toolbar', function (hooks) {
     const toolbar = new ToolbarHarness()
     assert.strictEqual(toolbar.orientation, 'vertical')
     assert.strictEqual(toolbar.size, 'sm')
+    assert
+      .dom(toolbar.separators[0])
+      .doesNotHaveAttribute('aria-orientation', 'horizontal is the default of a separator')
     const [select, draw] = toolbar.controls
     assert.ok(box(draw!).top >= box(select!).bottom, 'the controls stack')
     await toolbar.focus()

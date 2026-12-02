@@ -9,7 +9,7 @@ import {
   type StaticPartSignature,
 } from '../-private/static-part.gts'
 import type { PartModifier } from '@ember-joinery/primitives/part'
-import type { ComponentLike } from '@glint/template'
+import type { ComponentLike, WithBoundArgs } from '@glint/template'
 
 /** Which way a toolbar runs, and so which arrow keys move along it. */
 export type ToolbarOrientation = 'horizontal' | 'vertical'
@@ -43,18 +43,26 @@ const Group: TOC<ToolbarGroupSignature> = <template>
 </template>
 
 export interface ToolbarSeparatorSignature {
+  Args: {
+    /** @internal Bound by the toolbar: the way the toolbar runs. */
+    orientation: ToolbarOrientation
+  }
   Element: HTMLDivElement
 }
 
+/** The line goes across the toolbar: vertical in a row. Horizontal is the role's default. */
 const Separator: TOC<ToolbarSeparatorSignature> = <template>
   <div
     role="separator"
+    aria-orientation={{if (isHorizontal @orientation) "vertical"}}
     class="jn-toolbar-separator"
     data-slot="toolbar-separator"
     data-test-jn-part="separator"
     ...attributes
   ></div>
 </template>
+
+const isHorizontal = (orientation: ToolbarOrientation): boolean => orientation === 'horizontal'
 
 const Spacer = staticPart(SPACER)
 const Leading = staticPart(LEADING)
@@ -73,8 +81,8 @@ export interface ToolbarParts {
   item: RovingFocus['item']
   /** Controls that belong together: a `role="group"`. Name it with `aria-label`. */
   Group: typeof Group
-  /** A line between groups: a `role="separator"`. */
-  Separator: typeof Separator
+  /** A line between groups: a `role="separator"`, across the way the toolbar runs. */
+  Separator: WithBoundArgs<typeof Separator, 'orientation'>
   /** Empty room that pushes what follows to the end. */
   Spacer: ComponentLike<StaticPartSignature>
   /** The start third: a back button, a sidebar toggle, the title. */
@@ -152,7 +160,7 @@ export default class Toolbar extends Component<ToolbarSignature> {
         (hash
           item=this.roving.item
           Group=Group
-          Separator=Separator
+          Separator=(component Separator orientation=this.orientation)
           Spacer=Spacer
           Leading=Leading
           Center=Center

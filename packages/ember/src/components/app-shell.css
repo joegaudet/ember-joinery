@@ -54,7 +54,10 @@
 :where([data-jn-app-shell-skip-link]) {
   position: absolute;
   inset-block-start: calc(var(--jn-safe-top) + 0.5rem);
-  inset-inline-start: calc(var(--jn-safe-left) + 0.5rem);
+  inset-inline-start: 0.5rem;
+  /* The safe areas are physical sides, so physical margins keep it clear of them. */
+  margin-left: var(--jn-safe-left);
+  margin-right: var(--jn-safe-right);
   z-index: 50;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-md);
@@ -84,7 +87,9 @@
   min-width: 0;
   height: var(--jn-app-shell-top);
   padding-block-start: var(--jn-safe-top);
-  padding-inline: var(--jn-safe-left) var(--jn-safe-right);
+  /* The safe areas are physical sides: left is left in each text direction. */
+  padding-left: var(--jn-safe-left);
+  padding-right: var(--jn-safe-right);
 }
 
 :where([data-jn-app-shell-footer]) {
@@ -97,7 +102,9 @@
   min-width: 0;
   height: var(--jn-app-shell-bottom);
   padding-block-end: var(--jn-safe-bottom);
-  padding-inline: var(--jn-safe-left) var(--jn-safe-right);
+  /* The safe areas are physical sides: left is left in each text direction. */
+  padding-left: var(--jn-safe-left);
+  padding-right: var(--jn-safe-right);
 }
 
 :where([data-jn-app-shell-sidebar], [data-jn-app-shell-aside]) {
@@ -112,12 +119,19 @@
 
 :where([data-jn-app-shell-sidebar]) {
   grid-area: sidebar;
-  padding-inline-start: var(--jn-safe-left);
 }
 
 :where([data-jn-app-shell-aside]) {
   grid-area: aside;
-  padding-inline-end: var(--jn-safe-right);
+}
+
+/* The pane at the left edge keeps clear of the left safe area, and the same at the right. */
+:where([data-jn-app-shell-sidebar]:dir(ltr), [data-jn-app-shell-aside]:dir(rtl)) {
+  padding-left: var(--jn-safe-left);
+}
+
+:where([data-jn-app-shell-sidebar]:dir(rtl), [data-jn-app-shell-aside]:dir(ltr)) {
+  padding-right: var(--jn-safe-right);
 }
 
 :where(

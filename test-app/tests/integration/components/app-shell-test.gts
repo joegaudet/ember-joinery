@@ -226,6 +226,36 @@ module('Integration | components | app-shell', function (hooks) {
     await a11yAudit()
   })
 
+  test('right to left, the left safe area stays on the left', async function (assert) {
+    await render(
+      <template>
+        <DirectionProvider @dir="rtl">
+          <div style="--jn-safe-left: 40px; --jn-safe-right: 0px">
+            <AppShell as |shell|>
+              <shell.Header>العنوان</shell.Header>
+              <shell.Sidebar><a href="#home">الرئيسية</a></shell.Sidebar>
+              <shell.Main>المحتوى</shell.Main>
+              <shell.Aside>تفاصيل</shell.Aside>
+              <shell.Footer>الحالة</shell.Footer>
+            </AppShell>
+          </div>
+        </DirectionProvider>
+      </template>,
+    )
+    const shell = new AppShellHarness()
+    for (const bar of [shell.header, shell.footer]) {
+      assert.strictEqual(style(bar).paddingLeft, '40px')
+      assert.strictEqual(style(bar).paddingRight, '0px')
+    }
+    assert.strictEqual(style(shell.aside).paddingLeft, '40px', 'the aside is on the left')
+    assert.strictEqual(style(shell.aside).paddingRight, '0px')
+    assert.strictEqual(style(shell.sidebar).paddingLeft, '0px', 'the sidebar is on the right')
+    assert.strictEqual(style(shell.sidebar).paddingRight, '0px')
+    assert.strictEqual(style(shell.skipLink).marginLeft, '40px')
+    assert.strictEqual(style(shell.skipLink).marginRight, '0px')
+    await a11yAudit()
+  })
+
   test("Joinery's Sidebar in the sidebar region starts under the header", async function (assert) {
     await render(
       <template>

@@ -178,13 +178,15 @@
 /*
  * A scroll edge: what a bar draws where content scrolls under it. `soft` fades the content out
  * past the bar's edge (the default on a phone); `hard` is a line (a desktop window's bars).
- * `data-scroll-edge-side="top"` is for a bar at the bottom, whose edge is its top.
+ * `data-scroll-edge-side="top"` is for a bar at the bottom, whose edge is its top. The line
+ * needs no material, so a bar that is not one keeps its line. The fade has the colour of the
+ * material, so it needs `.jn-material`.
  */
-:where(.jn-material[data-scroll-edge='hard']) {
+:where([data-scroll-edge='hard']) {
   border-block-end: 1px solid var(--border);
 }
 
-:where(.jn-material[data-scroll-edge='hard'][data-scroll-edge-side='top']) {
+:where([data-scroll-edge='hard'][data-scroll-edge-side='top']) {
   border-block-end: 0;
   border-block-start: 1px solid var(--border);
 }

@@ -54,11 +54,30 @@ module('Integration | components | navigation-stack', function (hooks) {
     assert.strictEqual(stack.direction, 'push')
     assert.strictEqual(stack.backButton, null, 'no back button on the first screen')
     assert.strictEqual(stack.backLabel, '')
+    assert.dom(stack.element).doesNotHaveAttribute('data-transitioning')
     assert.strictEqual(
       style(stack.content).viewTransitionName,
-      'jn-navigation-stack',
-      'the content has the view transition name',
+      'none',
+      'the content has the view transition name only while its own transition runs',
     )
+    await a11yAudit()
+  })
+
+  test('the back button of the harness is the one of this stack, not of a stack in it', async function (assert) {
+    await render(
+      <template>
+        <NavigationStack @name="outer" @depth={{0}} as |outer|>
+          <outer.BackButton />
+          <NavigationStack @name="inner" @depth={{1}} as |inner|>
+            <inner.BackButton @label="Inner back" />
+          </NavigationStack>
+        </NavigationStack>
+      </template>,
+    )
+    const outer = new NavigationStackHarness('outer')
+    assert.strictEqual(outer.backButton, null, 'the outer stack shows none')
+    assert.strictEqual(outer.backLabel, '')
+    assert.strictEqual(new NavigationStackHarness('inner').backLabel, 'Inner back')
     await a11yAudit()
   })
 

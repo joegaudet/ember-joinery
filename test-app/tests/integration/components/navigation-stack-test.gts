@@ -27,6 +27,14 @@ class Screens {
   }
 }
 
+/** A stack: a page object, with the icon of its back button. */
+class Stack extends NavigationStackHarness {
+  /** The icon of the back button. */
+  get backIcon(): SVGElement {
+    return this.backButton!.querySelector('svg')!
+  }
+}
+
 module('Integration | components | navigation-stack', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -123,9 +131,9 @@ module('Integration | components | navigation-stack', function (hooks) {
         </NavigationStack>
       </template>,
     )
-    const stack = new NavigationStackHarness('always')
+    const stack = new Stack('always')
     assert.strictEqual(stack.backLabel, 'Contacts')
-    const icon = stack.backButton!.querySelector('svg')!
+    const icon = stack.backIcon
     assert.dom(icon).hasClass('jn-rtl-flip').hasAttribute('aria-hidden', 'true')
     await tab()
     assert.strictEqual(document.activeElement, stack.backButton, 'Tab stops on it')
@@ -238,8 +246,8 @@ module('Integration | components | navigation-stack', function (hooks) {
         </DirectionProvider>
       </template>,
     )
-    const stack = new NavigationStackHarness()
-    assert.strictEqual(style(stack.backButton!.querySelector('svg')!).rotate, '180deg')
+    const stack = new Stack()
+    assert.strictEqual(style(stack.backIcon).rotate, '180deg')
 
     const { left, top } = stack.element.getBoundingClientRect()
     const init = { pointerType: 'touch', clientY: top + 10 }

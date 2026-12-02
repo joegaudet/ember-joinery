@@ -17,6 +17,24 @@ import {
 const box = (element: Element) => element.getBoundingClientRect()
 const style = (element: Element) => getComputedStyle(element)
 
+/** A frame: a page object, with the elements that the tests put in it. */
+class Frame extends WindowFrameHarness {
+  /** The first link in the sidebar. */
+  get sidebarLink(): HTMLAnchorElement | null {
+    return this.sidebar.querySelector('a')
+  }
+
+  /** The reference paragraph in the body, which has the muted colour. */
+  get reference(): HTMLElement {
+    return this.body.querySelector('#reference')!
+  }
+
+  /** The element in the body that has the inner radius. */
+  get inner(): HTMLElement {
+    return this.body.querySelector('#inner')!
+  }
+}
+
 module('Integration | components | window-frame', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -37,7 +55,7 @@ module('Integration | components | window-frame', function (hooks) {
         </WindowFrame>
       </template>,
     )
-    const frame = new WindowFrameHarness('mail')
+    const frame = new Frame('mail')
     assert
       .dom(frame.element)
       .hasTagName('section')
@@ -80,7 +98,7 @@ module('Integration | components | window-frame', function (hooks) {
     await tab()
     assert.strictEqual(
       document.activeElement,
-      frame.sidebar.querySelector('a'),
+      frame.sidebarLink,
       'Tab goes to the first control in it: the frame takes no focus',
     )
     await a11yAudit()
@@ -257,14 +275,14 @@ module('Integration | components | window-frame', function (hooks) {
       </template>,
     )
     const active = new WindowFrameHarness('active')
-    const inactive = new WindowFrameHarness('inactive')
+    const inactive = new Frame('inactive')
     assert.false(active.isInactive)
     assert.true(inactive.isInactive)
     assert.dom(inactive.element).hasAttribute('data-inactive')
     assert.notStrictEqual(style(inactive.element).boxShadow, style(active.element).boxShadow)
     assert.strictEqual(
       style(inactive.find(TitleBarHarness).titleElement).color,
-      style(document.getElementById('reference')!).color,
+      style(inactive.reference).color,
       'a title bar in an inactive frame is dimmed too',
     )
     await a11yAudit()
@@ -284,10 +302,10 @@ module('Integration | components | window-frame', function (hooks) {
         </WindowFrame>
       </template>,
     )
-    const frame = new WindowFrameHarness()
+    const frame = new Frame()
     assert.strictEqual(style(frame.element).borderTopLeftRadius, '20px')
     assert.strictEqual(style(frame.element).paddingTop, '4px')
-    assert.strictEqual(style(document.getElementById('inner')!).borderTopLeftRadius, '15px')
+    assert.strictEqual(style(frame.inner).borderTopLeftRadius, '15px')
     await a11yAudit()
   })
 

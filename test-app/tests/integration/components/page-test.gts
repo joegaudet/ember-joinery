@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Page } from '@ember-joinery/ember'
@@ -10,10 +10,18 @@ const box = (element: Element) => element.getBoundingClientRect()
 
 /** How much the test container is drawn scaled down: a rendered box is that much smaller. */
 function scale(): number {
-  const container = document.querySelector<HTMLElement>('#ember-testing')!
+  const container = getRootElement() as HTMLElement
   return container.getBoundingClientRect().width / container.offsetWidth
 }
 const style = (element: Element) => getComputedStyle(element)
+
+/** A page whose body holds a paragraph: a page object, with that paragraph. */
+class ParagraphPage extends PageHarness {
+  /** The first paragraph in the body. */
+  get paragraph(): HTMLElement {
+    return this.body.querySelector('p')!
+  }
+}
 
 module('Integration | components | page', function (hooks) {
   setupRenderingTest(hooks)
@@ -96,12 +104,12 @@ module('Integration | components | page', function (hooks) {
         </div>
       </template>,
     )
-    const page = new PageHarness()
+    const page = new ParagraphPage()
     assert.strictEqual(page.variant, 'settings')
     assert.strictEqual(style(page.body).maxWidth, '816px', '48rem and its insets')
     const middle = (element: Element) => (box(element).left + box(element).right) / 2
     assert.ok(Math.abs(middle(page.body) - middle(page.element)) < 1, 'centred')
-    const content = page.body.querySelector('p')!
+    const content = page.paragraph
     assert.ok(
       Math.abs(box(page.titleElement).left - box(content).left) < 1,
       'the title lines up with the content',

@@ -34,14 +34,14 @@ function contacts(owner: Owner): RouterService {
     'template:contacts/index',
     <template>
       <h1>Contacts</h1>
-      <LinkTo @route="contacts.contact" @model="7" data-ada>Ada</LinkTo>
+      <LinkTo @route="contacts.contact" @model="7">Ada</LinkTo>
     </template>,
   )
   owner.register(
     'template:contacts/contact/index',
     <template>
       <h1>Ada</h1>
-      <LinkTo @route="contacts.contact.edit" data-edit>Edit</LinkTo>
+      <LinkTo @route="contacts.contact.edit">Edit</LinkTo>
     </template>,
   )
   owner.register(
@@ -59,24 +59,43 @@ function contacts(owner: Owner): RouterService {
   return router
 }
 
+/** The contacts stack: a page object, with the screen's heading and its links. */
+class Contacts extends NavigationStackHarness {
+  static override named = 'contacts'
+
+  /** The heading of the screen on show. */
+  get heading(): HTMLElement | null {
+    return this.element.querySelector('h1')
+  }
+
+  /** Follows the link with this text on the screen on show. */
+  async follow(text: string): Promise<void> {
+    const link = [...this.element.querySelectorAll('a')].find(
+      candidate => candidate.textContent?.trim() === text,
+    )
+    if (!link) throw new Error(`no link "${text}" in ${this}`)
+    await click(link)
+  }
+}
+
 module('Application | components | navigation-stack', function (hooks) {
   setupApplicationTest(hooks)
 
   test('nested routes are the stack: links push, and back goes to the parent route', async function (assert) {
     contacts(this.owner)
     await visit('/contacts')
-    const stack = new NavigationStackHarness('contacts')
+    const stack = new Contacts()
     assert.strictEqual(stack.depth, 0, 'a trailing index does not count')
     assert.false(stack.canGoBack)
     assert.strictEqual(stack.backButton, null)
 
-    await click('[data-ada]')
+    await stack.follow('Ada')
     assert.strictEqual(currentURL(), '/contacts/7')
     assert.strictEqual(stack.depth, 1)
     assert.strictEqual(stack.direction, 'push')
     assert.strictEqual(stack.backLabel, 'Back')
 
-    await click('[data-edit]')
+    await stack.follow('Edit')
     assert.strictEqual(currentURL(), '/contacts/7/edit')
     assert.strictEqual(stack.depth, 2)
     assert.strictEqual(stack.direction, 'push')
@@ -89,14 +108,14 @@ module('Application | components | navigation-stack', function (hooks) {
     await stack.back()
     assert.strictEqual(currentURL(), '/contacts')
     assert.strictEqual(stack.depth, 0)
-    assert.dom('h1').hasText('Contacts')
+    assert.dom(stack.heading).hasText('Contacts')
     await a11yAudit()
   })
 
   test('a deep link still has a back, to the parent route and not to the history', async function (assert) {
     contacts(this.owner)
     await visit('/contacts/7/edit')
-    const stack = new NavigationStackHarness('contacts')
+    const stack = new Contacts()
     assert.strictEqual(stack.depth, 2)
     assert.true(stack.canGoBack)
     await stack.back()
@@ -107,7 +126,7 @@ module('Application | components | navigation-stack', function (hooks) {
   test('a route outside @root is depth 0', async function (assert) {
     contacts(this.owner)
     await visit('/about')
-    const stack = new NavigationStackHarness('contacts')
+    const stack = new Contacts()
     assert.strictEqual(stack.depth, 0)
     assert.false(stack.canGoBack)
     await a11yAudit()
@@ -154,7 +173,7 @@ module('Application | components | navigation-stack', function (hooks) {
       assert.true('startViewTransition' in document, 'this browser has View Transitions')
       const router = contacts(this.owner)
       await visit('/contacts')
-      const stack = new NavigationStackHarness('contacts')
+      const stack = new Contacts()
       const seen: string[] = []
       router.on('routeWillChange', transition => {
         if (transition.to && transition.to.name !== transition.from?.name) {
@@ -170,7 +189,7 @@ module('Application | components | navigation-stack', function (hooks) {
       observer.observe(stack.element, { attributeFilter: ['data-transitioning'] })
       assert.dom(stack.element).doesNotHaveAttribute('data-transitioning')
 
-      await click('[data-ada]')
+      await stack.follow('Ada')
       await arrives('/contacts/7')
       observer.disconnect()
       assert.strictEqual(marked, 1, 'the stack had the attribute during its view transition')
@@ -201,8 +220,8 @@ module('Application | components | navigation-stack', function (hooks) {
         },
       )
       await visit('/contacts/7')
-      const stack = new NavigationStackHarness('contacts')
-      await click('[data-edit]')
+      const stack = new Contacts()
+      await stack.follow('Edit')
       await arrives('/about')
       assert.strictEqual(stack.depth, 0, 'the redirect ends')
 

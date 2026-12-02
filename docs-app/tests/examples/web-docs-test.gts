@@ -19,13 +19,59 @@ const text = (element: Element | null) => (element?.textContent ?? '').replace(/
 const shown = (element: Element) =>
   element.ownerDocument.defaultView!.getComputedStyle(element).display !== 'none'
 
-const links = (within: Element) => [...within.querySelectorAll<HTMLAnchorElement>('a')]
+/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-app-shell-main] h1'))
+  return frame()!.contentDocument!.body
+}
 
 /** The documentation site, as a page object. */
 class Docs extends AppShellHarness {
   @child(SelectHarness) declare version: SelectHarness
   @child(CommandDialogHarness) declare search: CommandDialogHarness
   @child(SheetHarness) declare drawer: SheetHarness
+
+  /** The links in an element of the shell. */
+  links(within: Element): HTMLAnchorElement[] {
+    return [...within.querySelectorAll<HTMLAnchorElement>('a')]
+  }
+
+  /** The text of each link of the section tree. */
+  get treeLinks(): string[] {
+    return this.links(this.sidebar).map(text)
+  }
+
+  /** The section tree in the phone's sheet. */
+  get drawerTree(): HTMLElement {
+    return this.drawer.content!.querySelector<HTMLElement>('nav[aria-label="Documentation"]')!
+  }
+
+  /** The headings of the article. */
+  get headings(): string[] {
+    return [...this.main.querySelectorAll('article h2')].map(text)
+  }
+
+  /** The text of each link of the table of contents. */
+  get contents(): string[] {
+    return this.links(this.aside).map(text)
+  }
+
+  /** The links to the previous and the next page, under the article. */
+  get pager(): HTMLAnchorElement[] {
+    return this.links(this.main.querySelector('nav[aria-label="Pages"]')!)
+  }
+
+  /** Removes `data-jn-material` from the element around the shell that has it. */
+  dropMaterial(): void {
+    this.element.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
+  }
 
   get title(): string {
     return text(this.main.querySelector('h1'))
@@ -52,7 +98,7 @@ class Docs extends AppShellHarness {
   }
 
   async pick(label: string, within: Element = this.sidebar): Promise<void> {
-    await click(links(within).find(link => text(link) === label)!)
+    await click(this.links(within).find(link => text(link) === label)!)
   }
 }
 
@@ -69,31 +115,26 @@ module('Example | web-docs', function (hooks) {
       shell.groups.map(group => group.label),
       ['Get started', 'Guides', 'Reference'],
     )
-    assert.deepEqual(links(shell.sidebar).map(text).slice(0, 3), [
-      'Introduction',
-      'Installation',
-      'Quick start',
-    ])
+    assert.deepEqual(shell.treeLinks.slice(0, 3), ['Introduction', 'Installation', 'Quick start'])
     assert.strictEqual(shell.current, 'Introduction')
     assert.strictEqual(shell.title, 'Introduction')
 
     assert.strictEqual(shell.aside.tagName, 'NAV')
     assert.dom(shell.aside).hasAttribute('aria-label', 'On this page')
-    const headings = [...shell.main.querySelectorAll('article h2')].map(text)
-    assert.deepEqual(links(shell.aside).map(text), headings, 'a link for each heading')
+    const headings = shell.headings
+    assert.deepEqual(shell.contents, headings, 'a link for each heading')
     assert.strictEqual(shell.currentHeading, headings[0], 'the first heading is current')
     await shell.pick(headings[2]!, shell.aside)
     assert.strictEqual(shell.currentHeading, headings[2])
 
     await shell.groups[2]!.close()
-    assert.false(links(shell.sidebar).map(text).includes('Configuration'), 'the group collapses')
+    assert.false(shell.treeLinks.includes('Configuration'), 'the group collapses')
 
     await shell.pick('Installation')
     assert.strictEqual(shell.title, 'Installation')
     assert.strictEqual(shell.current, 'Installation')
-    const pager = shell.main.querySelector('nav[aria-label="Pages"]')!
-    assert.deepEqual(links(pager).map(text), ['Previous Introduction', 'Next Quick start'])
-    await click(links(pager)[1]!)
+    assert.deepEqual(shell.pager.map(text), ['Previous Introduction', 'Next Quick start'])
+    await click(shell.pager[1]!)
     assert.strictEqual(shell.title, 'Quick start')
     await a11yAudit()
   })
@@ -120,15 +161,7 @@ module('Example | web-docs', function (hooks) {
   })
 
   test('on a phone: a menu button opens the section tree in a sheet', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-docs" @title="web-docs" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-app-shell-main] h1'))
-    const shell = new Docs({ within: frame()!.contentDocument!.body })
+    const shell = new Docs({ within: await phoneFrame('web-docs') })
     assert.false(shown(shell.sidebar), 'no sidebar')
     assert.false(shown(shell.aside), 'no table of contents')
     assert.false(shell.drawer.isOpen)
@@ -136,8 +169,8 @@ module('Example | web-docs', function (hooks) {
 
     await shell.drawer.open()
     assert.true(shell.drawer.isOpen)
-    const tree = shell.drawer.content!.querySelector('nav[aria-label="Documentation"]')!
-    assert.true(links(tree).length >= 8, 'the same tree')
+    const tree = shell.drawerTree
+    assert.true(shell.links(tree).length >= 8, 'the same tree')
     await shell.pick('Theming', tree)
     assert.false(shell.drawer.isOpen, 'a link closes the sheet')
     assert.strictEqual(shell.title, 'Theming')
@@ -172,7 +205,7 @@ module('Example | web-docs', function (hooks) {
     for (const bar of [shell.header, shell.sidebar]) {
       assert.true(getComputedStyle(bar, '::before').backdropFilter.includes('blur'))
     }
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    shell.dropMaterial()
     assert.strictEqual(getComputedStyle(shell.header, '::before').content, 'none', 'opaque')
     await a11yAudit()
   })

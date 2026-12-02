@@ -5,6 +5,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
+  ButtonHarness,
   InputGroupHarness,
   InspectorHarness,
   MessageHarness,
@@ -17,7 +18,18 @@ import {
 import WebChat from 'docs-app/examples/web-chat'
 import { Example } from 'docs-app/components/example'
 
-const name = (link: Element) => link.querySelector('[data-name]')!.textContent!.trim()
+/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
+  return frame()!.contentDocument!.body
+}
 
 /** The shell, as a page object: the frame is its root. */
 class Shell extends AppShellHarness {
@@ -28,19 +40,38 @@ class Shell extends AppShellHarness {
   @child(NavigationStackHarness) declare stack: NavigationStackHarness
   @child(NavigationBarHarness) declare bar: NavigationBarHarness
 
+  /** The number of `<main>` and of `<h1>` elements in the shell. */
+  count(tag: 'main' | 'h1'): number {
+    return this.element.querySelectorAll(tag).length
+  }
+
+  /** The name of a conversation's link. */
+  name(link: Element): string {
+    return link.querySelector('[data-name]')!.textContent!.trim()
+  }
+
   /** The links of the conversations: in the sidebar, or in the first screen of the Chats tab. */
   get channels(): HTMLElement[] {
     const region = this.has('sidebar') ? this.sidebar : this.main
     return [...region.querySelectorAll<HTMLElement>('ul a')]
   }
 
+  get channelNames(): string[] {
+    return this.channels.map(link => this.name(link))
+  }
+
   channel(label: string): HTMLElement {
-    return this.channels.find(link => name(link) === label)!
+    return this.channels.find(link => this.name(link) === label)!
   }
 
   /** The bar of the conversation: its name and the inspector's trigger. */
   get conversationBar(): HTMLElement {
     return this.main.querySelector<HTMLElement>('[data-conversation-bar]')!
+  }
+
+  /** The heading of the conversation, in its bar. */
+  get conversationTitle(): HTMLElement {
+    return this.conversationBar.querySelector<HTMLElement>('h1')!
   }
 
   get messages(): MessageHarness[] {
@@ -49,7 +80,7 @@ class Shell extends AppShellHarness {
 
   async send(text: string): Promise<void> {
     await this.composer.fillIn(text)
-    await click(this.main.querySelector('form button[type="submit"]')!)
+    await this.composer.find(ButtonHarness).click()
     await this.scroller.settle()
   }
 }
@@ -63,10 +94,10 @@ module('Example | web-chat', function (hooks) {
     assert.true(app.isFullscreen)
     assert.dom(app.sidebar).hasAttribute('aria-label', 'Chats')
     assert.dom(app.sidebar).includesText('Lanternworks')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.count('main'), 1)
+    assert.strictEqual(app.count('h1'), 1)
 
-    assert.deepEqual(app.channels.map(name), [
+    assert.deepEqual(app.channelNames, [
       'general',
       'design',
       'support',
@@ -77,7 +108,7 @@ module('Example | web-chat', function (hooks) {
     ])
     assert.dom(app.channel('general')).hasAttribute('aria-current', 'page')
     assert.dom(app.channel('design')).includesText('3', 'a conversation shows its unread count')
-    assert.dom(app.conversationBar.querySelector('h1')).includesText('general')
+    assert.dom(app.conversationTitle).includesText('general')
 
     await app.scroller.settle()
     assert.strictEqual(app.scroller.label, 'Messages in general')
@@ -100,7 +131,7 @@ module('Example | web-chat', function (hooks) {
 
     await click(app.channel('design'))
     assert.dom(app.channel('design')).hasAttribute('aria-current', 'page')
-    assert.dom(app.conversationBar.querySelector('h1')).includesText('design')
+    assert.dom(app.conversationTitle).includesText('design')
     await app.scroller.settle()
     assert.strictEqual(app.messages.length, 5)
     assert.dom(app.inspector.pane).includesText('Members (3)')
@@ -111,15 +142,7 @@ module('Example | web-chat', function (hooks) {
   })
 
   test('on a phone: a tab bar, and the Chats tab is a stack', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-chat" @title="web-chat" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const app = new Shell({ within: await phoneFrame('web-chat') })
     assert.false(app.has('sidebar'), 'no sidebar')
     assert.true(app.footer.contains(app.tabs.element), 'the tab bar is in the footer')
     assert.deepEqual(app.tabs.labels, ['Chats', 'Mentions', 'Search', 'You'])
@@ -132,11 +155,11 @@ module('Example | web-chat', function (hooks) {
 
     await click(app.channel('support'))
     assert.strictEqual(app.stack.depth, 1, 'a conversation is on the stack')
-    assert.dom(app.conversationBar.querySelector('h1')).includesText('support')
+    assert.dom(app.conversationTitle).includesText('support')
     assert.strictEqual(app.stack.backLabel, 'Chats')
     await app.scroller.settle()
     assert.strictEqual(app.messages.length, 4)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.count('h1'), 1)
 
     await waitUntil(() => app.inspector.isCompact)
     assert.false(app.inspector.isOpen, 'the details are a sheet, closed')

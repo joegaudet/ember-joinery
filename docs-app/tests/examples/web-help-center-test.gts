@@ -9,6 +9,7 @@ import {
   BreadcrumbHarness,
   ButtonHarness,
   InputHarness,
+  ItemHarness,
   PageHarness,
   child,
 } from '@ember-joinery/test-support'
@@ -16,7 +17,19 @@ import WebHelpCenter from 'docs-app/examples/web-help-center'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-const links = (within: Element | null) => [...(within?.querySelectorAll<HTMLElement>('a') ?? [])]
+
+/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('nav[aria-label="Categories"] a'))
+  return frame()!.contentDocument!.body
+}
 
 /** The help center, as a page object: the home screen and a category's page. */
 class HelpCenter extends AppShellHarness {
@@ -25,18 +38,48 @@ class HelpCenter extends AppShellHarness {
   @child(PageHarness) declare page: PageHarness
   @child(BreadcrumbHarness) declare breadcrumb: BreadcrumbHarness
 
+  /** The links in an element of the shell. */
+  links(within: Element | null): HTMLElement[] {
+    return [...(within?.querySelectorAll<HTMLElement>('a') ?? [])]
+  }
+
   get title(): string {
     return text(this.main.querySelector('h1'))
   }
 
-  /** The category cards. */
-  get categories(): HTMLElement[] {
-    return links(this.main.querySelector('nav[aria-label="Categories"]'))
+  /** The category cards: the items of the "Categories" navigation. */
+  get categories(): ItemHarness[] {
+    const nav = this.main.querySelector('nav[aria-label="Categories"]')
+    return this.findAll(ItemHarness).filter(item => nav?.contains(item.element))
+  }
+
+  /** The live region that shows the results of the search. */
+  get results(): HTMLElement {
+    return this.main.querySelector<HTMLElement>('[data-help-results]')!
+  }
+
+  /** The links of the articles on a category's page. */
+  get pageArticles(): HTMLElement[] {
+    return this.links(this.page.body)
+  }
+
+  /** The product name, at the start of the header. */
+  get productName(): HTMLElement {
+    return this.header.querySelector<HTMLElement>('[data-help-product]')!
+  }
+
+  get contact(): ButtonHarness {
+    return new ButtonHarness({ within: this.header })
+  }
+
+  /** Removes `data-jn-material` from the element around the shell that has it. */
+  dropMaterial(): void {
+    this.element.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
   }
 
   /** The titles in a list of articles: `popular` or `results`. */
   articles(list: 'popular' | 'results'): string[] {
-    return links(this.main.querySelector(`[data-help-${list}]`)).map(text)
+    return this.links(this.main.querySelector(`[data-help-${list}]`)).map(text)
   }
 
   get back(): ButtonHarness {
@@ -44,7 +87,7 @@ class HelpCenter extends AppShellHarness {
   }
 
   async pick(category: string): Promise<void> {
-    await click(this.categories.find(card => text(card.querySelector('h3')) === category)!)
+    await this.categories.find(card => card.title === category)!.click()
   }
 }
 
@@ -55,16 +98,16 @@ module('Example | web-help-center', function (hooks) {
     await render(<template><WebHelpCenter /></template>)
     const shell = new HelpCenter()
     assert.strictEqual(getComputedStyle(shell.header).position, 'sticky')
-    assert.strictEqual(new ButtonHarness({ within: shell.header }).text, 'Contact support')
+    assert.strictEqual(shell.contact.text, 'Contact support')
     assert.false(shell.has('sidebar'), 'no sidebar')
     assert.strictEqual(getComputedStyle(shell.footer).position, 'static', 'a plain footer')
     assert.strictEqual(shell.title, 'How can we help?')
     assert.strictEqual(shell.search.label, 'Search the help center')
     assert.deepEqual(
-      shell.categories.map(card => text(card.querySelector('h3'))),
+      shell.categories.map(card => card.title),
       ['Get started', 'Account', 'Billing', 'Team', 'Integrations', 'Security'],
     )
-    const [first, second] = shell.categories.map(card => card.getBoundingClientRect())
+    const [first, second] = shell.categories.map(card => card.element.getBoundingClientRect())
     assert.strictEqual(first!.top, second!.top, 'a grid')
     assert.strictEqual(shell.articles('popular').length, 6)
 
@@ -79,7 +122,7 @@ module('Example | web-help-center', function (hooks) {
       'Change the address on an invoice',
     ])
     await shell.search.fillIn('zzz')
-    assert.dom('[data-help-results]', shell.main).hasText('No article matches “zzz”.')
+    assert.dom(shell.results).hasText('No article matches “zzz”.')
     await a11yAudit()
   })
 
@@ -91,7 +134,7 @@ module('Example | web-help-center', function (hooks) {
     assert.strictEqual(shell.title, 'Billing', 'the one h1')
     assert.deepEqual(shell.breadcrumb.items, ['Help center', 'Billing'])
     assert.strictEqual(shell.breadcrumb.current, 'Billing')
-    assert.true(links(shell.page.body).length >= 5, 'its articles')
+    assert.true(shell.pageArticles.length >= 5, 'its articles')
     await a11yAudit()
 
     await shell.breadcrumb.clickLink('Help center')
@@ -103,21 +146,8 @@ module('Example | web-help-center', function (hooks) {
   })
 
   test('on a phone: one column, and a category is a screen with a back button', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="web-help-center"
-          @title="web-help-center"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('nav[aria-label="Categories"] a'))
-    const shell = new HelpCenter({ within: frame()!.contentDocument!.body })
-    const [first, second] = shell.categories.map(card => card.getBoundingClientRect())
+    const shell = new HelpCenter({ within: await phoneFrame('web-help-center') })
+    const [first, second] = shell.categories.map(card => card.element.getBoundingClientRect())
     assert.strictEqual(first!.left, second!.left, 'one column')
     assert.true(second!.top > first!.top)
 
@@ -141,8 +171,8 @@ module('Example | web-help-center', function (hooks) {
       </template>,
     )
     const shell = new HelpCenter()
-    const name = shell.header.querySelector('[data-help-product]')!.getBoundingClientRect()
-    const contact = new ButtonHarness({ within: shell.header }).element.getBoundingClientRect()
+    const name = shell.productName.getBoundingClientRect()
+    const contact = shell.contact.element.getBoundingClientRect()
     assert.true(name.left >= contact.right)
     await a11yAudit()
   })
@@ -156,7 +186,7 @@ module('Example | web-help-center', function (hooks) {
     const shell = new HelpCenter()
     assert.true(getComputedStyle(shell.header, '::before').backdropFilter.includes('blur'))
     assert.dom(shell.footer).doesNotHaveClass('jn-material', 'the footer is content')
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    shell.dropMaterial()
     assert.strictEqual(getComputedStyle(shell.header, '::before').content, 'none', 'opaque')
     await a11yAudit()
   })

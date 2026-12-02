@@ -17,8 +17,18 @@ import {
 import WebRail from 'docs-app/examples/web-rail'
 import { Example } from 'docs-app/components/example'
 
-/** The text of a link, without the count at its end. */
-const label = (link: Element) => link.querySelector('span')!.textContent!.trim()
+/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
+  return frame()!.contentDocument!.body
+}
 
 /** The shell, as a page object: the frame is its root. */
 class Shell extends AppShellHarness {
@@ -26,6 +36,21 @@ class Shell extends AppShellHarness {
   @child(TabBarHarness) declare tabs: TabBarHarness
   @child(NavigationStackHarness) declare stack: NavigationStackHarness
   @child(NavigationBarHarness) declare bar: NavigationBarHarness
+
+  /** The number of `<main>` and of `<h1>` elements in the shell. */
+  count(tag: 'main' | 'h1'): number {
+    return this.element.querySelectorAll(tag).length
+  }
+
+  /** The items of the page. */
+  get items(): ItemHarness[] {
+    return this.page.findAll(ItemHarness)
+  }
+
+  /** The text of a link, without the count at its end. */
+  label(link: Element): string {
+    return link.querySelector('span')!.textContent!.trim()
+  }
 
   /** The rail: the list of the apps. */
   get rail(): HTMLElement {
@@ -47,8 +72,16 @@ class Shell extends AppShellHarness {
     return [...this.viewList.querySelectorAll<HTMLElement>('a')]
   }
 
+  get appLabels(): string[] {
+    return this.apps.map(link => this.label(link))
+  }
+
+  get viewLabels(): string[] {
+    return this.views.map(link => this.label(link))
+  }
+
   link(links: HTMLElement[], text: string): HTMLElement {
-    return links.find(link => label(link) === text)!
+    return links.find(link => this.label(link) === text)!
   }
 }
 
@@ -61,17 +94,17 @@ module('Example | web-rail', function (hooks) {
     assert.strictEqual(app.layout, 'alt', 'the rail runs the full height')
     assert.true(app.isFullscreen)
     assert.dom(app.header).includesText('Northwind Suite')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.count('main'), 1)
+    assert.strictEqual(app.count('h1'), 1)
 
-    assert.deepEqual(app.apps.map(label), ['Mail', 'Calendar', 'Files', 'Settings'])
+    assert.deepEqual(app.appLabels, ['Mail', 'Calendar', 'Files', 'Settings'])
     assert.dom(app.link(app.apps, 'Mail')).hasAttribute('aria-current', 'page')
     assert.ok(app.rail.getBoundingClientRect().width <= 64, 'the rail is narrow')
     assert.dom(app.viewList).hasAttribute('aria-label', 'Mail')
-    assert.deepEqual(app.views.map(label), ['Inbox', 'Drafts', 'Sent', 'Archive'])
+    assert.deepEqual(app.viewLabels, ['Inbox', 'Drafts', 'Sent', 'Archive'])
     assert.dom(app.link(app.views, 'Inbox')).hasAttribute('aria-current', 'page')
     assert.strictEqual(app.page.title, 'Inbox')
-    assert.strictEqual(app.page.findAll(ItemHarness).length, 14)
+    assert.strictEqual(app.items.length, 14)
 
     const tip = app.find(TooltipHarness)
     await tip.focus()
@@ -82,7 +115,7 @@ module('Example | web-rail', function (hooks) {
     assert.dom(app.link(app.apps, 'Files')).hasAttribute('aria-current', 'page')
     assert.dom(app.link(app.apps, 'Mail')).doesNotHaveAttribute('aria-current')
     assert.deepEqual(
-      app.views.map(label),
+      app.viewLabels,
       ['Recent', 'Shared with me', 'Trash'],
       'the second tier changes with the app',
     )
@@ -96,15 +129,7 @@ module('Example | web-rail', function (hooks) {
   })
 
   test('on a phone: the rail is a tab bar, and each tab opens on its views', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-rail" @title="web-rail" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const app = new Shell({ within: await phoneFrame('web-rail') })
     assert.false(app.has('sidebar'), 'no rail')
     assert.false(app.has('header'), 'no desktop header')
     assert.true(app.footer.contains(app.tabs.element), 'the tab bar is in the footer')
@@ -112,12 +137,12 @@ module('Example | web-rail', function (hooks) {
     assert.strictEqual(app.tabs.current, 'Mail')
     assert.strictEqual(app.bar.title, 'Mail')
     assert.strictEqual(app.stack.depth, 0)
-    assert.deepEqual(app.views.map(label), ['Inbox', 'Drafts', 'Sent', 'Archive'])
+    assert.deepEqual(app.viewLabels, ['Inbox', 'Drafts', 'Sent', 'Archive'])
 
     await app.tabs.select('Calendar')
     assert.strictEqual(app.tabs.current, 'Calendar')
     assert.strictEqual(app.bar.title, 'Calendar')
-    assert.deepEqual(app.views.map(label), ['Today', 'This week', 'Invitations'])
+    assert.deepEqual(app.viewLabels, ['Today', 'This week', 'Invitations'])
     const row = app.link(app.views, 'Today')
     assert.ok(row.getBoundingClientRect().height >= 44, 'a touch target of 44px')
 
@@ -125,8 +150,8 @@ module('Example | web-rail', function (hooks) {
     assert.strictEqual(app.stack.depth, 1, 'a view is on the stack')
     assert.strictEqual(app.bar.title, 'Today')
     assert.strictEqual(app.stack.backLabel, 'Calendar')
-    assert.strictEqual(app.page.findAll(ItemHarness).length, 5)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.items.length, 5)
+    assert.strictEqual(app.count('h1'), 1)
 
     await app.stack.back()
     assert.strictEqual(app.stack.depth, 0)

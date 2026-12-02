@@ -19,6 +19,19 @@ import { Example } from 'docs-app/components/example'
 
 const text = (element: Element) => element.textContent!.trim()
 
+/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
+  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
+  return frame()!.contentDocument!.body
+}
+
 /** The shell, as a page object: the frame is its root. */
 class Shell extends AppShellHarness {
   @child(PageHarness) declare page: PageHarness
@@ -26,6 +39,11 @@ class Shell extends AppShellHarness {
   @child(TabBarHarness) declare tabs: TabBarHarness
   @child(NavigationStackHarness) declare stack: NavigationStackHarness
   @child(NavigationBarHarness) declare bar: NavigationBarHarness
+
+  /** The number of `<main>` and of `<h1>` elements in the shell. */
+  count(tag: 'main' | 'h1'): number {
+    return this.element.querySelectorAll(tag).length
+  }
 
   /** The level-1 links, in the header. */
   get sections(): HTMLElement[] {
@@ -53,8 +71,8 @@ module('Example | web-mixed', function (hooks) {
     assert.true(app.isFullscreen)
     assert.dom(app.header).includesText('Tallybook')
     assert.true(app.header.contains(app.user.trigger), 'the user menu is in the header')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.count('main'), 1)
+    assert.strictEqual(app.count('h1'), 1)
 
     assert.deepEqual(app.sections.map(text), ['Projects', 'Billing', 'Team', 'Settings'])
     assert.dom(app.link(app.sections, 'Projects')).hasAttribute('aria-current', 'page')
@@ -86,15 +104,7 @@ module('Example | web-mixed', function (hooks) {
   })
 
   test('on a phone: a tab bar for the sections, and a stack in each tab', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-mixed" @title="web-mixed" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const app = new Shell({ within: await phoneFrame('web-mixed') })
     assert.false(app.has('header'), 'no desktop header')
     assert.false(app.has('sidebar'), 'no sidebar')
     assert.true(app.footer.contains(app.tabs.element), 'the tab bar is in the footer')
@@ -116,7 +126,7 @@ module('Example | web-mixed', function (hooks) {
     assert.strictEqual(app.bar.title, 'Invoices')
     assert.strictEqual(app.stack.backLabel, 'Billing')
     assert.strictEqual(app.page.find(TableHarness).rowCount, 6)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.count('h1'), 1)
 
     await app.stack.back()
     assert.strictEqual(app.stack.depth, 0)

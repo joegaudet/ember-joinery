@@ -78,6 +78,7 @@
           <li class="wide-only roomy-only"><a href="#testing">Testing</a></li>
           <li class="wide-only roomy-only"><a href="#formwright">Forms</a></li>
           <li><a href="#demo">Demo</a></li>
+          <li class="wide-only"><a href="#shells">Shells</a></li>
           <li><a href="guide/">Guide</a></li>
           <li><a href="https://github.com/joegaudet/ember-joinery">GitHub</a></li>
           <li>
@@ -1949,6 +1950,155 @@ export class EditProfile extends DialogHarness {
           </div>
           <iframe src="demo/" title="Joinery live demo: a dashboard" loading="lazy"></iframe>
         </div>
+      </section>
+
+      <section id="shells">
+        <p class="eyebrow">Shells</p>
+        <h2>
+          Application shells<a
+            class="section-link"
+            href="#shells"
+            aria-label="Link to “Application shells”"
+            >#</a
+          >
+        </h2>
+        <p>
+          A shell is a full application layout: the frame, the navigation and the place for each
+          screen. Joinery has 32, for web SaaS apps and in the structure of macOS, iPadOS and iOS
+          apps, in your theme. Copy one into your app from the
+          <a href="guide/shells/index.md">guide's Shells</a>, as you copy a block. Each one has a
+          phone layout, works right to left, and is tested with an axe audit.
+        </p>
+        <p>
+          The bars and panes are
+          <a href="guide/getting-started/materials.md">materials</a>: opaque by default, and glass
+          when your app sets <code>data-jn-material="glass"</code>. The shells keep clear of the
+          safe areas of a phone, and they work in a <a href="guide/shells/pwa.md">PWA</a> and in
+          <a href="guide/shells/electron-and-tauri.md">Electron or Tauri</a>, where the window's own
+          vibrancy shows through the sidebar. <a href="shells.html">See all 32 shells</a>.
+        </p>
+        <div class="shell-controls" role="group" aria-label="Shell preview">
+          <button
+            type="button"
+            class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+            data-slot="button"
+            data-variant="outline"
+            data-size="sm"
+            aria-pressed="false"
+            data-site-shell="web-sidebar"
+          >
+            Web
+          </button>
+          <button
+            type="button"
+            class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+            data-slot="button"
+            data-variant="outline"
+            data-size="sm"
+            aria-pressed="true"
+            data-site-shell="macos-three-pane"
+          >
+            macOS
+          </button>
+          <button
+            type="button"
+            class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+            data-slot="button"
+            data-variant="outline"
+            data-size="sm"
+            aria-pressed="false"
+            data-site-shell="ipados-split-three"
+          >
+            iPadOS
+          </button>
+          <button
+            type="button"
+            class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+            data-slot="button"
+            data-variant="outline"
+            data-size="sm"
+            aria-pressed="false"
+            data-site-shell="ios-tabs"
+          >
+            iOS
+          </button>
+          <button
+            type="button"
+            class="jn-button group/button jn-button-variant-outline jn-button-size-sm"
+            data-slot="button"
+            data-variant="outline"
+            data-size="sm"
+            aria-pressed="true"
+            data-site-shell-glass
+          >
+            Glass
+          </button>
+        </div>
+        <div class="demo-window">
+          <div class="chrome" aria-hidden="true">
+            <i></i><i></i><i></i><span data-site-shell-name>macos-three-pane</span>
+          </div>
+          <iframe
+            src="guide/parity/macos-three-pane?block=true&amp;material=glass"
+            title="A Joinery application shell"
+            loading="lazy"
+            data-site-shell-frame
+          ></iframe>
+        </div>
+        <ul class="component-groups">
+          <li>
+            <h3>Web</h3>
+            <p>
+              <a href="guide/shells/web-sidebar.md">Sidebar</a>,
+              <a href="guide/shells/web-header-sidebar.md">Header over sidebar</a>,
+              <a href="guide/shells/web-stacked.md">Stacked</a>,
+              <a href="guide/shells/web-mixed.md">Mixed</a>,
+              <a href="guide/shells/web-rail.md">Rail</a>,
+              <a href="guide/shells/web-list-detail.md">List and detail</a>,
+              <a href="guide/shells/web-mail.md">Mail</a>,
+              <a href="guide/shells/web-aside.md">Aside</a>,
+              <a href="guide/shells/web-chat.md">Chat</a>,
+              <a href="guide/shells/web-settings.md">Settings</a>,
+              <a href="guide/shells/web-auth-split.md">Split sign-in</a>,
+              <a href="guide/shells/web-onboarding.md">Onboarding</a>,
+              <a href="guide/shells/web-dashboard.md">Dashboard</a>,
+              <a href="guide/shells/web-canvas.md">Canvas</a>,
+              <a href="guide/shells/web-docs.md">Docs</a>,
+              <a href="guide/shells/web-help-center.md">Help center</a>
+            </p>
+          </li>
+          <li>
+            <h3>macOS</h3>
+            <p>
+              <a href="guide/shells/macos-sidebar.md">Sidebar</a>,
+              <a href="guide/shells/macos-three-pane.md">Three pane</a>,
+              <a href="guide/shells/macos-inspector.md">Inspector</a>,
+              <a href="guide/shells/macos-settings-tabs.md">Settings with tabs</a>,
+              <a href="guide/shells/macos-settings-sidebar.md">Settings with a sidebar</a>,
+              <a href="guide/shells/macos-document.md">Document</a>
+            </p>
+          </li>
+          <li>
+            <h3>iPadOS</h3>
+            <p>
+              <a href="guide/shells/ipados-split-two.md">Two-column split</a>,
+              <a href="guide/shells/ipados-split-three.md">Three-column split</a>,
+              <a href="guide/shells/ipados-tabs-sidebar.md">Tabs and sidebar</a>,
+              <a href="guide/shells/ipados-inspector.md">Inspector</a>
+            </p>
+          </li>
+          <li>
+            <h3>iOS</h3>
+            <p>
+              <a href="guide/shells/ios-stack.md">Stack</a>,
+              <a href="guide/shells/ios-tabs.md">Tabs</a>,
+              <a href="guide/shells/ios-toolbar.md">Toolbar</a>,
+              <a href="guide/shells/ios-list.md">List</a>,
+              <a href="guide/shells/ios-settings.md">Settings</a>,
+              <a href="guide/shells/ios-sheet.md">Sheet</a>
+            </p>
+          </li>
+        </ul>
       </section>
 
       <section id="guide">

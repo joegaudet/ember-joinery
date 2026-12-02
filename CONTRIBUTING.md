@@ -715,6 +715,13 @@ Components section links every component page and shows every shot the script ta
 Install section names every published package. So a new component page or package fails it until
 the site lists it.
 
+The Shells section (`#shells`) frames one of the guide's shells live, and `docs/site/shells.html`,
+the gallery, frames each one. A frame is the built guide's parity route with `?block=true`, which
+gives the shell the whole page (`&material=glass` and `&theme=dark` as the page's controls ask;
+`site.js` writes the address). `scripts/site.test.mjs` holds both to the guide: the section and
+the gallery link and frame every page of the guide's Shells section that is a shell, and say how
+many there are. So a new shell fails it until both list it.
+
 The live demo is `test-app/app`, built into `docs/site/demo/` by `pnpm demo:build`, and
 `pages.yml` copies Joinery's CSS in and builds the demo and the guide into `docs/site/`, then
 deploys it from `main` (CI's `site` job runs the same builds on every PR, so a break shows before

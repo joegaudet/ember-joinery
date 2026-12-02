@@ -142,6 +142,15 @@
 }
 
 /*
+ * Fullscreen, the content is what scrolls, so it is in the tab order for the keyboard to scroll
+ * it, and it shows where focus is.
+ */
+:where([data-fullscreen] > [data-jn-app-shell-main]:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/*
  * Fullscreen: the shell is the window, and only the content scrolls. The content's box runs
  * under the bars, padded by their heights, so a glass bar has the content behind it to blur.
  */

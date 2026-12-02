@@ -624,7 +624,7 @@ load on GitHub Pages). Its tests run in the same Chrome as the test app's.
   top layer, as a navigation menu's viewport does. `docs-app/tests/unit/preview-classes-test.ts`
   checks both against the inventory; the parity stages leave them out. The frame has Preview, Template
   and Test tabs and a copy button. Above the preview, switchers show it in any of the eight
-  styles, base colours and radii, light or dark, right to left, and in a 375, 768 or 1440px
+  styles, base colours and radii, light or dark, right to left, as glass (`data-jn-material="glass"` on the preview, for the materials), and in a 375, 768 or 1440px
   viewport (an `<iframe>` that wide, so the breakpoints respond). The guide loads every style,
   each scoped to the previews that pick it (`docs-app/joinery-css.mjs` builds that from the
   package's `dist/`, and what an app's sheet sets on `:root`, the radius scale, it sets on the

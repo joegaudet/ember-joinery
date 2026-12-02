@@ -50,6 +50,11 @@ export interface AppShellMainSignature {
   Args: {
     /** Set by the shell: the id its skip link goes to. */
     mainId: string
+    /**
+     * Set by the shell: whether the content is what scrolls. A scrolling region needs keyboard
+     * access, so it is then in the tab order (`tabindex="0"`), and the arrow keys scroll it.
+     */
+    scrolls?: boolean
   }
   Blocks: { default: [] }
   Element: HTMLElement
@@ -108,7 +113,7 @@ const Aside: TOC<AppShellPaneSignature> = <template>
 </template>
 
 const Main: TOC<AppShellMainSignature> = <template>
-  <main id={{@mainId}} tabindex="-1" data-jn-app-shell-main ...attributes>
+  <main id={{@mainId}} tabindex={{if @scrolls "0" "-1"}} data-jn-app-shell-main ...attributes>
     {{yield}}
   </main>
 </template>
@@ -120,7 +125,7 @@ export interface AppShellParts {
   /** The navigation beside the content: a `<nav>` named `Main`. */
   Sidebar: typeof Sidebar
   /** The content: the page's `<main>`, which the skip link goes to. */
-  Main: WithBoundArgs<typeof Main, 'mainId'>
+  Main: WithBoundArgs<typeof Main, 'mainId' | 'scrolls'>
   /** A pane after the content: an `<aside>` named `Details`. */
   Aside: typeof Aside
   /** The bar across the bottom: a `<footer>`, sticky, and a material. A phone's tab bar goes here. */
@@ -201,7 +206,7 @@ export default class AppShell extends Component<AppShellSignature> {
         (hash
           Header=Header
           Sidebar=Sidebar
-          Main=(component Main mainId=this.mainId)
+          Main=(component Main mainId=this.mainId scrolls=@fullscreen)
           Aside=Aside
           Footer=Footer
           mainId=this.mainId

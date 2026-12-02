@@ -1,0 +1,179 @@
+# App Shell
+
+The frame of an app: a header, a sidebar, the content, an aside and a footer, each a landmark.
+
+shadcn/ui has no app shell. This is Joinery's own, after Saas UI's and Mantine's `AppShell`. It
+is the base of the [Shells](/shells/index.md).
+
+<Example @name="app-shell-demo" @title="App Shell" @block={{true}} />
+
+## Installation
+
+```bash
+pnpm add @ember-joinery/ember
+```
+
+Or copy the source into your app, to change it as your own
+([Copy components](/getting-started/copy.md)):
+
+```bash
+npx ember-joinery add app-shell
+```
+
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
+component where you use it:
+
+```gts
+import { AppShell } from '@ember-joinery/ember'
+```
+
+## Usage
+
+```gts
+<AppShell as |shell|>
+  <shell.Header>Acme</shell.Header>
+  <shell.Sidebar>…</shell.Sidebar>
+  <shell.Main>{{outlet}}</shell.Main>
+</AppShell>
+```
+
+Render only the regions the app has. The shell is a grid: the header and the footer go across,
+and the sidebar, the content and the aside are between them. The page scrolls, and the bars
+stick to the top and the bottom of the window.
+
+The first element of the shell is a link, `Skip to main content`. It shows when it has focus,
+and it moves focus to `Main`.
+
+## Alt layout
+
+`@layout="alt"` runs the sidebar and the aside the full height of the shell. The header and the
+footer are then beside the sidebar, not over it.
+
+<Example @name="app-shell-alt" @title="Alt layout" @block={{true}} />
+
+## Fullscreen
+
+`@fullscreen={{true}}` makes the shell the size of the window. Only the content scrolls, and it
+scrolls under the bars, as in an installed app. Use it for a PWA or an Electron app. The bars
+are [materials](/getting-started/materials.md): where the app asks for glass, they blur the
+content behind them.
+
+<Example @name="app-shell-fullscreen" @title="Fullscreen" @block={{true}} />
+
+## With the Sidebar
+
+Put Joinery's [Sidebar](/components/sidebar.md) in the sidebar region. The `SidebarProvider`
+goes round the shell, so the header can hold the trigger. In the default layout, the fixed
+sidebar starts below the header. In the alt layout, it runs the full height.
+
+<Example @name="app-shell-sidebar" @title="With the Sidebar" @block={{true}} />
+
+## Safe areas
+
+The bars keep clear of the device's safe areas (the notch and the home indicator) with the
+`--jn-safe-top`, `--jn-safe-right`, `--jn-safe-bottom` and `--jn-safe-left` tokens. They are 0
+in a browser tab. For an installed app on a phone, add `viewport-fit=cover` to the page's
+viewport meta tag.
+
+## RTL
+
+It lays itself out right to left inside any element with `dir="rtl"` (see
+[Direction](/primitives/direction.md)): the sidebar is on the right and the aside on the left.
+
+## API Reference
+
+| Argument         | Type                 | Default                | What it does                                             |
+| ---------------- | -------------------- | ---------------------- | -------------------------------------------------------- |
+| `@layout`        | `"default" \| "alt"` | `default`              | `alt` runs the sidebar and the aside the full height     |
+| `@fullscreen`    | `boolean`            | `false`                | The shell fills the window, and only the content scrolls |
+| `@skipLink`      | `boolean`            | `true`                 | Whether it starts with a link that skips to the content  |
+| `@skipLinkLabel` | `string`             | `Skip to main content` | The skip link's text                                     |
+| `@name`          | `string`             |                        | Its name, for `AppShellHarness` (`data-test-jn-name`)    |
+
+It yields its regions and `mainId`, the id of `Main`.
+
+| Part      | Element    | Arguments                                                                     |
+| --------- | ---------- | ----------------------------------------------------------------------------- |
+| `Header`  | `<header>` | `@material` (default `true`), `@scrollEdge` (`hard`, `soft` or `none`), `@as` |
+| `Sidebar` | `<nav>`    | `@label` (default `Main`), `@material` (default `false`), `@as`               |
+| `Main`    | `<main>`   |                                                                               |
+| `Aside`   | `<aside>`  | `@label` (default `Details`), `@material` (default `false`), `@as`            |
+| `Footer`  | `<footer>` | `@material` (default `true`), `@scrollEdge` (`hard`, `soft` or `none`), `@as` |
+
+### Data attributes
+
+The shell wraps the app, so its elements have no `data-slot`: style them by these attributes.
+
+| Part      | Attribute                     | Value                               |
+| --------- | ----------------------------- | ----------------------------------- |
+| root      | `data-jn-app-shell`           |                                     |
+| root      | `data-layout`                 | its `@layout`                       |
+| root      | `data-fullscreen`             | present while `@fullscreen`         |
+| root      | `data-test-jn`                | `app-shell`                         |
+| skip link | `data-jn-app-shell-skip-link` |                                     |
+| header    | `data-jn-app-shell-header`    |                                     |
+| sidebar   | `data-jn-app-shell-sidebar`   |                                     |
+| main      | `data-jn-app-shell-main`      |                                     |
+| aside     | `data-jn-app-shell-aside`     |                                     |
+| footer    | `data-jn-app-shell-footer`    |                                     |
+| a bar     | `data-scroll-edge`            | `hard` or `soft`; absent for `none` |
+
+### CSS variables
+
+| Variable                    | Default  | What it sets                                                 |
+| --------------------------- | -------- | ------------------------------------------------------------ |
+| `--app-shell-header-height` | `3.5rem` | The header's height, without the top safe area               |
+| `--app-shell-footer-height` | `3.5rem` | The footer's height, without the bottom safe area            |
+| `--jn-app-shell-top`        | computed | The room the header takes, safe area included; 0 without one |
+| `--jn-app-shell-bottom`     | computed | The room the footer takes, safe area included; 0 without one |
+
+## Keyboard interactions
+
+| Key     | What it does                                                        |
+| ------- | ------------------------------------------------------------------- |
+| `Tab`   | From the top of the page, moves focus to the skip link and shows it |
+| `Enter` | On the skip link, moves focus to the content                        |
+
+## Accessibility
+
+- Each region is a landmark: `<header>`, `<nav>`, `<main>`, `<aside>` and `<footer>`. The
+  sidebar and the aside have names (`@label`), so two navigation landmarks on a page are
+  different to assistive technology.
+- A page has one `<main>`. Render `Main` one time.
+- The skip link satisfies WCAG 2.4.1 (Bypass Blocks). Keep it, unless the app has its own.
+- `Main` has `tabindex="-1"`, so the skip link can move focus to it. It shows no focus ring,
+  because it is not a control.
+- In fullscreen mode, `Main` is the region that scrolls. A region that scrolls must be in reach
+  of the keyboard, so it has `tabindex="0"` and shows a focus ring. The arrow keys then scroll
+  it.
+
+## Testing
+
+`AppShellHarness` from `@ember-joinery/test-support` drives a shell:
+
+```ts
+import { AppShellHarness } from '@ember-joinery/test-support'
+
+const shell = new AppShellHarness()
+assert.strictEqual(shell.layout, 'default')
+await shell.skipToMain()
+assert.true(shell.mainHasFocus)
+```
+
+| Member          | What it is                      |
+| --------------- | ------------------------------- |
+| `layout`        | Its `@layout`                   |
+| `isFullscreen`  | Whether it fills the window     |
+| `header`        | The header's element            |
+| `sidebar`       | The sidebar region's element    |
+| `main`          | The content's element           |
+| `aside`         | The aside's element             |
+| `footer`        | The footer's element            |
+| `has(region)`   | Whether it has that region      |
+| `skipLink`      | The skip link's element         |
+| `skipLinkLabel` | The skip link's text, or `''`   |
+| `mainHasFocus`  | Whether focus is on the content |
+| `skipToMain()`  | Follows the skip link           |
+
+The shell wraps the app, so the parts inside it belong to the components around them. Extend
+the harness and declare the app's components with `@child` to make a page object.

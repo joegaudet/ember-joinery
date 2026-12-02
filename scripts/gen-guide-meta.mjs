@@ -21,6 +21,7 @@ export const ALPHABETICAL_SECTIONS = [
   'primitives',
   'charts',
   'blocks',
+  'shells',
   'formwright',
   'reference',
 ]

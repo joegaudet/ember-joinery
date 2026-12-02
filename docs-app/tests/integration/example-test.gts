@@ -372,6 +372,20 @@ module('Integration | <Example>', function (hooks) {
     await a11yAudit()
   })
 
+  test('the Glass switch asks for glass on the preview, as an app does on its root', async function (assert) {
+    await render(<template><Example @name="materials-surfaces" /></template>)
+    assert.dom('.example-preview').doesNotHaveAttribute('data-jn-material')
+    assert.dom('[data-test-example-glass]').hasAria('pressed', 'false')
+
+    await click('[data-test-example-glass]')
+    assert.dom('.example-preview').hasAttribute('data-jn-material', 'glass')
+    assert.dom('[data-test-example-glass]').hasAria('pressed', 'true')
+
+    await click('[data-test-example-glass]')
+    assert.dom('.example-preview').doesNotHaveAttribute('data-jn-material')
+    await a11yAudit()
+  })
+
   test('the RTL switch lays the preview out right to left, and back', async function (assert) {
     await render(<template><Example @name="button-default" /></template>)
     assert.dom('.example-preview').doesNotHaveAttribute('dir')

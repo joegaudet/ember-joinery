@@ -121,6 +121,9 @@ module('Integration | components | app-shell', function (hooks) {
     assert.true(shell.isFullscreen)
     assert.strictEqual(style(shell.element).overflow, 'hidden', 'the shell does not scroll')
     assert.strictEqual(style(shell.main).overflowY, 'auto', 'the content does')
+    assert
+      .dom(shell.main)
+      .hasAttribute('tabindex', '0', 'so it is in the tab order, for the keyboard to scroll it')
     assert.ok(shell.main.scrollHeight > shell.main.clientHeight, 'and has more than fits')
     assert.ok(
       Math.abs(box(shell.main).top - box(shell.header).top) <= 1,

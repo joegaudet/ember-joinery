@@ -765,10 +765,11 @@ also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render wi
 
 `examples/` holds an app for each way Joinery is consumed: `ember-vite-basic` (Vite and
 Embroider), `ember-classic` (classic ember-cli with ember-auto-import 2), `ember-tailwind`
-(Vite with Tailwind CSS v4) and `ember-formwright` (Vite, with Joinery's inputs as Formwright
-controls). Each asks for the published version ranges, which the workspace
-overrides with the local packages, and each has a smoke test that `pnpm test:examples` and CI
-run.
+(Vite with Tailwind CSS v4), `ember-formwright` (Vite, with Joinery's inputs as Formwright
+controls), `ember-pwa` (an installable PWA with the phone shell) and `ember-electron` (the
+desktop shell in an Electron window). Each asks for the published version ranges, which the
+workspace overrides with the local packages, and each has a smoke test that
+`pnpm test:examples` and CI run.
 
 The Tailwind app declares `@layer theme, base, joinery, components, utilities;` before
 importing Tailwind: Joinery's layer above `base`, so preflight's resets don't undo its rules,
@@ -795,3 +796,17 @@ of Joinery's Input, Select, Switch and Checkbox in a Card. Its smoke test descri
 with Formwright's `FormHarness` and Joinery's field harnesses, declares it in a `CardHarness`
 with `@form`, and submits it: so Formwright's registry, Joinery's controls and both packages'
 harnesses build and work together in an app.
+
+`ember-pwa` is the phone shell as an installable PWA: a manifest, a small service worker with
+no library, and a fullscreen App Shell with a Tab Bar, a Navigation Stack on nested routes, a
+Pull To Refresh and a "Reduce transparency" setting. Its smoke test drives the shell with the
+harnesses, and it reads the built `index.html`, the manifest and the service worker. The app
+registers the service worker in a production build only, so no test runs with one.
+
+`ember-electron` is the desktop shell: a Window Frame with a Title Bar, a Split View, an
+Inspector and a Status Bar. `app/platform.js` chooses CSS glass in a browser and native
+vibrancy in Electron, and the smoke test runs the two branches in Chrome. `electron` is not a
+dependency, because each install would download its binary: the `electron` scripts get a
+pinned version with `pnpm dlx`. Its `test` script first runs `node --test` on
+`electron/main.cjs` with a stub in place of Electron, which holds the window's security
+options. No test starts Electron.

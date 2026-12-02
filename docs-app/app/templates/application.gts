@@ -151,6 +151,8 @@ export default class ApplicationTemplate extends Component {
           <a href={{SITE}} aria-current="page">Joinery</a>
           ·
           <a href="https://joegaudet.com/switchyard/">switchyard</a>
+          ·
+          <a href="https://joegaudet.com/jig/">Jig</a>
         </p>
       </footer>
     {{/if}}

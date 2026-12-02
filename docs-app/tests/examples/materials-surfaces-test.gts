@@ -1,15 +1,18 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import MaterialsSurfaces from 'docs-app/examples/materials-surfaces'
+
+/** The surfaces of the example, in order. */
+const materials = () => [...getRootElement().querySelectorAll<HTMLElement>('.jn-material')]
 
 module('Example | materials-surfaces', function (hooks) {
   setupRenderingTest(hooks)
 
   test('each surface is a material of its own colour', async function (assert) {
     await render(<template><MaterialsSurfaces /></template>)
-    const surfaces = [...document.querySelectorAll<HTMLElement>('.jn-material')]
+    const surfaces = materials()
     assert.deepEqual(
       surfaces.map(surface => surface.dataset['material']),
       ['bar', 'sidebar', 'sheet', 'popover', 'hud'],

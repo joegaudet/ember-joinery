@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { SwitchHarness } from '@ember-joinery/test-support'
 import MaterialsDemo from 'docs-app/examples/materials-demo'
 
-const materials = () => [...document.querySelectorAll<HTMLElement>('.jn-material')]
+/** The material elements of the example, in order. */
+const materials = () => [...getRootElement().querySelectorAll<HTMLElement>('.jn-material')]
 const blur = (element: HTMLElement) => getComputedStyle(element, '::before').backdropFilter
 
 module('Example | materials-demo', function (hooks) {

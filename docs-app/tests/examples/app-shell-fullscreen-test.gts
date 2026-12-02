@@ -5,12 +5,20 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { AppShellHarness } from '@ember-joinery/test-support'
 import AppShellFullscreen from 'docs-app/examples/app-shell-fullscreen'
 
+/** The photos app's shell: a page object, with the current tab of its footer. */
+class Photos extends AppShellHarness {
+  /** The tab in the footer that has `aria-current="page"`. */
+  get currentTab(): HTMLElement | null {
+    return this.footer.querySelector('[aria-current="page"]')
+  }
+}
+
 module('Example | app-shell-fullscreen', function (hooks) {
   setupRenderingTest(hooks)
 
   test('only the content scrolls, under glass bars', async function (assert) {
     await render(<template><AppShellFullscreen /></template>)
-    const shell = new AppShellHarness()
+    const shell = new Photos()
     assert.true(shell.isFullscreen)
     assert.dom(shell.element).hasAttribute('data-jn-material', 'glass')
     assert.strictEqual(getComputedStyle(shell.main).overflowY, 'auto')
@@ -22,9 +30,7 @@ module('Example | app-shell-fullscreen', function (hooks) {
         'the bar blurs what scrolls under it',
       )
     }
-    assert
-      .dom(shell.footer.querySelector('[aria-current="page"]'))
-      .hasText('Home', 'the current tab is marked')
+    assert.dom(shell.currentTab).hasText('Home', 'the current tab is marked')
     await a11yAudit()
   })
 })

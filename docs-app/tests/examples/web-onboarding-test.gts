@@ -17,6 +17,20 @@ import { Example } from 'docs-app/components/example'
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
 const style = (element: Element) => element.ownerDocument.defaultView!.getComputedStyle(element)
 
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const body = () =>
+    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
+  await waitUntil(() => body()?.querySelector('[data-onboarding-actions]'))
+  return body()!
+}
+
 /** The flow, as a page object: the step indicator, the step and the buttons. */
 class Onboarding extends AppShellHarness {
   @child(ProgressHarness) declare progress: ProgressHarness
@@ -38,6 +52,16 @@ class Onboarding extends AppShellHarness {
   /** The bar that holds Back, Skip and Continue. */
   get actions(): HTMLElement {
     return this.main.querySelector<HTMLElement>('[data-onboarding-actions]')!
+  }
+
+  /** The summary of the answers on the last step. */
+  get summary(): string {
+    return text(this.main.querySelector('dl'))
+  }
+
+  /** Takes away the glass that the test's wrapper asks for. */
+  removeGlass(): void {
+    this.element.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
   }
 
   button(name: 'back' | 'skip' | 'continue' | 'add-invite'): ButtonHarness {
@@ -85,7 +109,7 @@ module('Example | web-onboarding', function (hooks) {
     assert.strictEqual(text(flow.status), 'Step 4 of 4')
     assert.strictEqual(flow.progress.value, 100)
     assert.dom(flow.heading).hasText('You are all set')
-    const summary = text(flow.main.querySelector('dl'))
+    const summary = flow.summary
     assert.true(summary.includes('Fernbank Labs'))
     assert.true(summary.includes('1 invitation'))
     assert.true(summary.includes('Business'))
@@ -107,20 +131,8 @@ module('Example | web-onboarding', function (hooks) {
   })
 
   test('on a phone: the buttons are in a sticky bar at the bottom', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="web-onboarding"
-          @title="web-onboarding"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-onboarding-actions]'))
-    const flow = new Onboarding({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('web-onboarding')
+    const flow = new Onboarding({ within: page })
     assert.strictEqual(style(flow.actions).position, 'sticky')
     assert.dom(flow.actions).hasClass('jn-material')
     const bar = flow.actions.getBoundingClientRect()
@@ -167,7 +179,7 @@ module('Example | web-onboarding', function (hooks) {
       'none',
       'in a wide window the buttons are a plain row, which draws no glass',
     )
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    flow.removeGlass()
     assert.strictEqual(getComputedStyle(flow.header, '::before').content, 'none', 'opaque')
     await a11yAudit()
   })

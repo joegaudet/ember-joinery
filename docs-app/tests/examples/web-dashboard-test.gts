@@ -18,6 +18,20 @@ import {
 import WebDashboard from 'docs-app/examples/web-dashboard'
 import { Example } from 'docs-app/components/example'
 
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const body = () =>
+    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
+  await waitUntil(() => body()?.querySelector('[data-jn-page-title]'))
+  return body()!
+}
+
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
 class Shell extends SidebarHarness {
   @child(AppShellHarness) declare frame: AppShellHarness
@@ -37,9 +51,25 @@ class Shell extends SidebarHarness {
     return this.page.body.querySelector<HTMLElement>('[role="img"]')!
   }
 
+  /** The number of `<main>` landmarks in the shell. */
+  get mainCount(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `<h1>` headings in the shell. */
+  get h1Count(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+
   /** The region the table scrolls sideways in. */
   get activityRegion(): HTMLElement {
     return this.activity.element.closest<HTMLElement>('[role="region"]')!
+  }
+
+  /** The element that names the region, by its `aria-labelledby`. */
+  get activityName(): HTMLElement {
+    const id = this.activityRegion.getAttribute('aria-labelledby')!
+    return this.element.ownerDocument.getElementById(id)!
   }
 }
 
@@ -62,8 +92,8 @@ module('Example | web-dashboard', function (hooks) {
     ])
     assert.true(app.menuButton('Dashboard').isActive)
     assert.dom(app.menuButton('Dashboard').element).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainCount, 1)
+    assert.strictEqual(app.h1Count, 1)
 
     assert.strictEqual(app.page.title, 'Dashboard')
     assert.true(app.page.actions.contains(app.range.trigger), 'the date range is an action')
@@ -90,7 +120,7 @@ module('Example | web-dashboard', function (hooks) {
     assert.deepEqual(app.activity.columns, ['Event', 'Account', 'Plan', 'Date', 'Amount'])
     assert.strictEqual(app.activity.rowCount, 12)
     assert.dom(app.activityRegion).hasAria('labelledby', 'web-dashboard-activity')
-    assert.dom('#web-dashboard-activity').hasText('Recent activity', 'the region has a name')
+    assert.dom(app.activityName).hasText('Recent activity', 'the region has a name')
     assert.dom(app.activityRegion).hasAttribute('tabindex', '0')
 
     await app.range.open()
@@ -111,20 +141,8 @@ module('Example | web-dashboard', function (hooks) {
   })
 
   test('on a phone: the sidebar is a sheet, the cards stack, and the table scrolls sideways', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="web-dashboard"
-          @title="web-dashboard"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('web-dashboard')
+    const app = new Shell({ within: page })
     await waitUntil(() => app.isMobile)
     assert.false(app.isOpen, 'a sheet, closed')
     // The button's size has a transition, so the frame's new width takes a moment to show.

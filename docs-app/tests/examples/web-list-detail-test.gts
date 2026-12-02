@@ -15,7 +15,19 @@ import {
 import WebListDetail from 'docs-app/examples/web-list-detail'
 import { Example } from 'docs-app/components/example'
 
-const name = (row: Element) => row.querySelector('[data-name]')!.textContent!.trim()
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const body = () =>
+    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
+  await waitUntil(() => body()?.querySelector('[data-jn-split-view]'))
+  return body()!
+}
 
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
 class Shell extends SidebarHarness {
@@ -34,8 +46,23 @@ class Shell extends SidebarHarness {
     return [...this.split.sidebar.querySelectorAll<HTMLElement>('ul a')]
   }
 
+  /** The name of each contact in the list. */
+  get rowNames(): string[] {
+    return this.rows.map(row => row.querySelector('[data-name]')!.textContent!.trim())
+  }
+
   row(contact: string): HTMLElement {
-    return this.rows.find(row => name(row) === contact)!
+    return this.rows[this.rowNames.indexOf(contact)]!
+  }
+
+  /** The number of `<main>` landmarks in the shell. */
+  get mainCount(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `<h1>` headings in the shell. */
+  get h1Count(): number {
+    return this.element.querySelectorAll('h1').length
   }
 }
 
@@ -49,8 +76,8 @@ module('Example | web-list-detail', function (hooks) {
     assert.true(app.frame.isFullscreen)
     assert.true(app.frame.sidebar.contains(app.container), 'the Sidebar is in the sidebar region')
     assert.true(app.frame.header.contains(app.trigger), 'the trigger is in the header')
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainCount, 1)
+    assert.strictEqual(app.h1Count, 1)
     assert.strictEqual(app.title, 'Contacts')
 
     assert.deepEqual(app.menuButtonLabels, ['Contacts', 'Companies', 'Deals', 'Tasks'])
@@ -70,7 +97,7 @@ module('Example | web-list-detail', function (hooks) {
     assert.dom(app.row('Adele Fontaine')).doesNotHaveAttribute('aria-current')
 
     await app.search.fillIn('baltic')
-    assert.deepEqual(app.rows.map(name), ['Dmitri Volkov', 'Katya Sorokina'], 'the search filters')
+    assert.deepEqual(app.rowNames, ['Dmitri Volkov', 'Katya Sorokina'], 'the search filters')
     await app.search.clear()
 
     const before = app.split.widthOf('sidebar')
@@ -91,20 +118,8 @@ module('Example | web-list-detail', function (hooks) {
   })
 
   test('on a phone: the list, then the detail with a back button, and the sidebar is a sheet', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="web-list-detail"
-          @title="web-list-detail"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('web-list-detail')
+    const app = new Shell({ within: page })
     await waitUntil(() => app.isMobile && app.split.isCompact)
     assert.strictEqual(app.split.compactColumn, 'sidebar', 'the list is the first screen')
     assert.strictEqual(app.split.backButton, null)

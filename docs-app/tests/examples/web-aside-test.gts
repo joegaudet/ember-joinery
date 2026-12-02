@@ -5,6 +5,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
+  ButtonHarness,
   EmptyHarness,
   InspectorHarness,
   PageHarness,
@@ -16,6 +17,20 @@ import {
 import WebAside from 'docs-app/examples/web-aside'
 import { Example } from 'docs-app/components/example'
 
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const body = () =>
+    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
+  await waitUntil(() => body()?.querySelector('[data-jn-inspector]'))
+  return body()!
+}
+
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
 class Shell extends SidebarHarness {
   @child(AppShellHarness) declare frame: AppShellHarness
@@ -24,10 +39,19 @@ class Shell extends SidebarHarness {
   @child(TableHarness) declare table: TableHarness
   @child(SelectHarness, 'status') declare status: SelectHarness
 
+  /** The number of `<main>` landmarks in the shell. */
+  get mainCount(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `<h1>` headings in the shell. */
+  get h1Count(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+
   /** The button of a row, by the id of its order. */
-  order(id: string): HTMLElement {
-    const buttons = [...this.page.body.querySelectorAll<HTMLElement>('td button')]
-    return buttons.find(button => button.textContent?.trim() === id)!
+  order(id: string): ButtonHarness {
+    return this.page.findAll(ButtonHarness).find(button => button.text === id)!
   }
 }
 
@@ -46,8 +70,8 @@ module('Example | web-aside', function (hooks) {
       app.page.actions.contains(app.inspector.trigger),
       "the inspector's trigger is in the page header",
     )
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainCount, 1)
+    assert.strictEqual(app.h1Count, 1)
 
     assert.deepEqual(app.menuButtonLabels, ['Orders', 'Suppliers', 'Products', 'Reports'])
     assert.true(app.menuButton('Orders').isActive)
@@ -62,10 +86,10 @@ module('Example | web-aside', function (hooks) {
     assert.strictEqual(app.inspector.title, 'PO-3184', 'the first order, to start')
     assert.dom(app.inspector.pane).includesText('Marlow Foods')
 
-    await click(app.order('PO-3181'))
+    await app.order('PO-3181').click()
     assert.strictEqual(app.inspector.title, 'PO-3181', 'the inspector follows the selection')
     assert.dom(app.inspector.pane).includesText('Rheinwerk Steel')
-    assert.dom(app.order('PO-3181')).hasAttribute('aria-pressed', 'true')
+    assert.dom(app.order('PO-3181').element).hasAttribute('aria-pressed', 'true')
 
     assert.strictEqual(app.status.value, 'ordered')
     await app.status.select('shipped')
@@ -73,7 +97,7 @@ module('Example | web-aside', function (hooks) {
 
     await app.inspector.toggle()
     assert.false(app.inspector.isOpen, 'the trigger closes the pane')
-    await click(app.order('PO-3179'))
+    await app.order('PO-3179').click()
     assert.true(app.inspector.isOpen, 'a row opens it again')
     assert.strictEqual(app.inspector.title, 'PO-3179')
     await a11yAudit()
@@ -86,23 +110,16 @@ module('Example | web-aside', function (hooks) {
   })
 
   test('on a phone: the inspector is a sheet, and the sidebar is a sheet', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-aside" @title="web-aside" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-inspector]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('web-aside')
+    const app = new Shell({ within: page })
     await waitUntil(() => app.isMobile && app.inspector.isCompact)
     assert.false(app.inspector.isOpen, 'the inspector is a sheet, closed')
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.inspector.trigger!.getBoundingClientRect().height >= 44)
     assert.ok(app.inspector.trigger!.getBoundingClientRect().height >= 44, 'a 44px target')
-    assert.ok(app.order('PO-3182').getBoundingClientRect().height >= 44, 'a 44px target')
+    assert.ok(app.order('PO-3182').element.getBoundingClientRect().height >= 44, 'a 44px target')
 
-    await click(app.order('PO-3182'))
+    await app.order('PO-3182').click()
     await waitUntil(() => app.inspector.isOpen)
     assert.true(app.inspector.sheet.isOpen, 'a row opens the sheet')
     assert.strictEqual(app.inspector.title, 'PO-3182')

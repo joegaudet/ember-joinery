@@ -18,6 +18,20 @@ const text = (element: Element | null) => (element?.textContent ?? '').replace(/
 const shown = (element: Element) =>
   element.ownerDocument.defaultView!.getComputedStyle(element).display !== 'none'
 
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const body = () =>
+    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
+  await waitUntil(() => body()?.querySelector('[data-jn-app-shell-sidebar] a'))
+  return body()!
+}
+
 /** The shell, as a page object: its sub-navigation and the page it shows. */
 class Settings extends AppShellHarness {
   @child(PageHarness) declare page: PageHarness
@@ -37,6 +51,11 @@ class Settings extends AppShellHarness {
 
   async pick(label: string): Promise<void> {
     await click(this.links.find(link => text(link) === label)!)
+  }
+
+  /** Takes away the glass that the test's wrapper asks for. */
+  removeGlass(): void {
+    this.element.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
   }
 }
 
@@ -81,15 +100,8 @@ module('Example | web-settings', function (hooks) {
   })
 
   test('on a phone: the list of sections, then one page with a back button', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-settings" @title="web-settings" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-app-shell-sidebar] a'))
-    const shell = new Settings({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('web-settings')
+    const shell = new Settings({ within: page })
     assert.true(shown(shell.sidebar), 'the list of sections is the first screen')
     assert.false(shown(shell.main))
     assert.strictEqual(shell.sidebar.getBoundingClientRect().width, 375, 'at the full width')
@@ -131,7 +143,7 @@ module('Example | web-settings', function (hooks) {
     for (const bar of [shell.header, shell.sidebar]) {
       assert.true(getComputedStyle(bar, '::before').backdropFilter.includes('blur'))
     }
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    shell.removeGlass()
     assert.strictEqual(getComputedStyle(shell.header, '::before').content, 'none', 'opaque')
     await a11yAudit()
   })

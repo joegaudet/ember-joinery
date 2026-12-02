@@ -5,6 +5,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
+  ButtonHarness,
   DropdownMenuHarness,
   EmptyHarness,
   InputHarness,
@@ -16,6 +17,20 @@ import {
 import WebHeaderSidebar from 'docs-app/examples/web-header-sidebar'
 import { Example } from 'docs-app/components/example'
 
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const body = () =>
+    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
+  await waitUntil(() => body()?.querySelector('[data-jn-page-title]'))
+  return body()!
+}
+
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
 class Shell extends SidebarHarness {
   @child(AppShellHarness) declare frame: AppShellHarness
@@ -23,10 +38,26 @@ class Shell extends SidebarHarness {
   @child(InputHarness, 'search') declare search: InputHarness
   @child(DropdownMenuHarness) declare user: DropdownMenuHarness
 
-  /** The invoice buttons in the table, by their text. */
-  invoice(id: string): HTMLElement {
-    const buttons = [...this.page.body.querySelectorAll<HTMLElement>('td button')]
-    return buttons.find(button => button.textContent?.trim() === id)!
+  /** The number of `<main>` landmarks in the shell. */
+  get mainCount(): number {
+    return this.element.querySelectorAll('main').length
+  }
+
+  /** The number of `<h1>` headings in the shell. */
+  get h1Count(): number {
+    return this.element.querySelectorAll('h1').length
+  }
+
+  /** The button of an invoice in the table, by its id. */
+  invoice(id: string): ButtonHarness {
+    return this.page.findAll(ButtonHarness).find(button => button.text === id)!
+  }
+
+  /** The button that shows the search field on a phone ("Search", then "Close search"). */
+  get searchToggle(): ButtonHarness {
+    return this.frame
+      .findAll(ButtonHarness)
+      .find(button => ['Search', 'Close search'].includes(button.label))!
   }
 }
 
@@ -46,8 +77,8 @@ module('Example | web-header-sidebar', function (hooks) {
       getComputedStyle(app.frame.header).height,
       'the sidebar starts below the header',
     )
-    assert.strictEqual(app.element.querySelectorAll('main').length, 1)
-    assert.strictEqual(app.element.querySelectorAll('h1').length, 1)
+    assert.strictEqual(app.mainCount, 1)
+    assert.strictEqual(app.h1Count, 1)
 
     assert.deepEqual(app.groupLabels, ['Billing', 'Workspace'])
     assert.deepEqual(app.menuButtonLabels, ['Invoices', 'Customers', 'Payouts', 'Team', 'Settings'])
@@ -59,9 +90,9 @@ module('Example | web-header-sidebar', function (hooks) {
     assert.true(app.frame.has('aside'))
     assert.dom(app.frame.aside).hasAttribute('aria-label', 'Invoice details')
     assert.dom(app.frame.aside).includesText('INV-2041', 'the first invoice, to start')
-    await click(app.invoice('INV-2038'))
+    await app.invoice('INV-2038').click()
     assert.dom(app.frame.aside).includesText('INV-2038', 'the aside follows the selection')
-    assert.dom(app.invoice('INV-2038')).hasAttribute('aria-pressed', 'true')
+    assert.dom(app.invoice('INV-2038').element).hasAttribute('aria-pressed', 'true')
 
     await app.search.fillIn('quill')
     assert.strictEqual(app.page.find(TableHarness).rowCount, 2, 'the search filters the invoices')
@@ -83,20 +114,8 @@ module('Example | web-header-sidebar', function (hooks) {
   })
 
   test('on a phone: the sidebar is a sheet, and a button stands in for the search field', async function (assert) {
-    await render(
-      <template>
-        <Example
-          @name="web-header-sidebar"
-          @title="web-header-sidebar"
-          @block={{true}}
-          @blockHeight={{800}}
-        />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
-    const app = new Shell({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('web-header-sidebar')
+    const app = new Shell({ within: page })
     await waitUntil(() => app.isMobile)
     assert.false(app.isOpen, 'a sheet, closed')
     // The button's size has a transition, so the frame's new width takes a moment to show.
@@ -112,13 +131,14 @@ module('Example | web-header-sidebar', function (hooks) {
     await app.sheet.close()
     assert.false(app.isOpen)
 
-    const view = frame()!.contentWindow!
+    const view = page.ownerDocument.defaultView!
     assert.strictEqual(view.getComputedStyle(app.search.element).display, 'none')
-    const button = app.frame.header.querySelector<HTMLElement>('[data-search-toggle]')!
-    assert.dom(button).hasAttribute('aria-expanded', 'false')
-    await click(button)
+    const button = app.searchToggle
+    assert.true(app.frame.header.contains(button.element), 'the button is in the header')
+    assert.dom(button.element).hasAttribute('aria-expanded', 'false')
+    await button.click()
     assert.notStrictEqual(view.getComputedStyle(app.search.element).display, 'none')
-    assert.dom(button).hasAttribute('aria-expanded', 'true')
+    assert.dom(button.element).hasAttribute('aria-expanded', 'true')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })

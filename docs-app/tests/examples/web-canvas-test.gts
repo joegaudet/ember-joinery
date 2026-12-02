@@ -6,6 +6,7 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  CardHarness,
   DropdownMenuHarness,
   ToolbarHarness,
   child,
@@ -16,9 +17,28 @@ import { Example } from 'docs-app/components/example'
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
 const style = (element: Element) => element.ownerDocument.defaultView!.getComputedStyle(element)
 
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
+async function phoneFrame(name: string): Promise<HTMLElement> {
+  await render(
+    <template>
+      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
+    </template>,
+  )
+  await click('[data-test-example-width="375"]')
+  const body = () =>
+    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
+  await waitUntil(() => body()?.querySelector('[data-canvas-column]'))
+  return body()!
+}
+
 /** The workspace, as a page object: the board, its columns and the floating controls. */
 class Canvas extends AppShellHarness {
   @child(ToolbarHarness) declare tools: ToolbarHarness
+
+  /** The title of the board: the shell's one `<h1>`. */
+  get heading(): HTMLElement {
+    return this.header.querySelector('h1')!
+  }
 
   /** The region that scrolls. */
   get board(): HTMLElement {
@@ -36,15 +56,16 @@ class Canvas extends AppShellHarness {
   /** The titles of the cards in a column. */
   cards(column: string): string[] {
     const element = this.columns[this.columnNames.indexOf(column)]!
-    return [...element.querySelectorAll('[data-canvas-card] h3')].map(text)
+    return this.findAll(CardHarness)
+      .filter(card => element.contains(card.element))
+      .map(card => card.title)
   }
 
   /** The "Move to" menu of a card. */
   moveMenu(title: string): DropdownMenuHarness {
-    const card = [...this.board.querySelectorAll('[data-canvas-card]')].find(
-      element => text(element.querySelector('h3')) === title,
-    )!
-    return new DropdownMenuHarness({ within: card })
+    return this.findAll(CardHarness)
+      .find(card => card.title === title)!
+      .find(DropdownMenuHarness)
   }
 
   get zoom(): HTMLElement {
@@ -53,6 +74,11 @@ class Canvas extends AppShellHarness {
 
   button(name: string): ButtonHarness {
     return new ButtonHarness({ name, within: this })
+  }
+
+  /** Takes away the glass that the test's wrapper asks for. */
+  removeGlass(): void {
+    this.element.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
   }
 }
 
@@ -63,7 +89,7 @@ module('Example | web-canvas', function (hooks) {
     await render(<template><WebCanvas /></template>)
     const shell = new Canvas()
     assert.true(shell.isFullscreen)
-    assert.dom(shell.header.querySelector('h1')).hasText('Q3 launch board')
+    assert.dom(shell.heading).hasText('Q3 launch board')
     assert.strictEqual(style(shell.header).height, '48px', 'a compact header')
     assert.false(shell.has('sidebar'), 'it has no navigation')
 
@@ -106,15 +132,8 @@ module('Example | web-canvas', function (hooks) {
   })
 
   test('on a phone: the columns snap, and the toolbar is a bar at the bottom', async function (assert) {
-    await render(
-      <template>
-        <Example @name="web-canvas" @title="web-canvas" @block={{true}} @blockHeight={{800}} />
-      </template>,
-    )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-canvas-column]'))
-    const shell = new Canvas({ within: frame()!.contentDocument!.body })
+    const page = await phoneFrame('web-canvas')
+    const shell = new Canvas({ within: page })
     await waitUntil(() => shell.tools.orientation === 'horizontal')
     const bar = shell.tools.element.getBoundingClientRect()
     assert.true(bar.width > bar.height, 'a horizontal bar')
@@ -157,7 +176,7 @@ module('Example | web-canvas', function (hooks) {
     for (const bar of [shell.header, shell.tools.element, shell.zoom]) {
       assert.true(getComputedStyle(bar, '::before').backdropFilter.includes('blur'))
     }
-    find('[data-jn-material]')!.removeAttribute('data-jn-material')
+    shell.removeGlass()
     assert.strictEqual(getComputedStyle(shell.tools.element, '::before').content, 'none', 'opaque')
     await a11yAudit()
   })

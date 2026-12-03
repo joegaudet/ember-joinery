@@ -129,6 +129,26 @@ module('Integration | primitives | focus', function (hooks) {
     await a11yAudit()
   })
 
+  test("focusFirst and focusElement work in a frame, whose focus is its own document's", async function (assert) {
+    await render(
+      <template>
+        <iframe id="frame" title="A frame"></iframe>
+      </template>,
+    )
+    const frame = (byId('frame') as HTMLIFrameElement).contentDocument!
+    frame.body.innerHTML =
+      '<button id="one" type="button">One</button><button id="two" type="button">Two</button>'
+    const one = frame.getElementById('one')!
+    const two = frame.getElementById('two')!
+
+    assert.true(focusElement(one), 'an element of the frame takes focus')
+    assert.strictEqual(frame.activeElement, one)
+    assert.true(focusFirst([two]), 'focus moves on from the element focused in the frame')
+    assert.strictEqual(frame.activeElement, two)
+    assert.false(focusFirst([two, one]), 'and stops at the element focused there')
+    assert.strictEqual(frame.activeElement, two)
+  })
+
   test('focusFirst focuses the first candidate that takes focus, and stops at the focused one', async function (assert) {
     await render(
       <template>

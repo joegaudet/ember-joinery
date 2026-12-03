@@ -32,6 +32,24 @@ module('Acceptance | parity route', function (hooks) {
     await a11yAudit({ rules: { region: { enabled: false } } })
   })
 
+  test('material and block show a shell as an app does: as glass, on the whole page', async function (assert) {
+    await visit('/parity/app-shell-fullscreen?material=glass&block=true')
+    const stage = find('[data-parity]')!
+    assert.dom(stage).hasAttribute('data-jn-material', 'glass').hasAttribute('data-block', 'true')
+    assert.strictEqual(getComputedStyle(stage).padding, '0px', "the page is the example's")
+    assert.strictEqual(
+      stage.firstElementChild!.getBoundingClientRect().width,
+      stage.getBoundingClientRect().width,
+      'the shell fills it',
+    )
+
+    await visit('/parity/app-shell-fullscreen')
+    assert
+      .dom('[data-parity]')
+      .doesNotHaveAttribute('data-jn-material')
+      .doesNotHaveAttribute('data-block')
+  })
+
   test('theme, dir and align set the page up as the comparison asks', async function (assert) {
     await visit('/parity/introduction?theme=dark&dir=rtl&align=start')
     assert.dom(document.documentElement).hasClass('dark').doesNotHaveClass('light')

@@ -1020,6 +1020,12 @@
     align-items: flex-end;
   }
 
+  /* A whole screen, as an app shows a shell: the page is the example's, with no padding. */
+  .parity-stage[data-block='true'] {
+    display: block;
+    padding: 0;
+  }
+
   .parity-missing {
     margin: 2rem;
     color: var(--g-coral);

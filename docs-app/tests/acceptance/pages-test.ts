@@ -81,6 +81,7 @@ module('Acceptance | guide pages', function (hooks) {
       'primitives',
       'charts',
       'blocks',
+      'shells',
       'formwright',
       'reference',
     ]) {
@@ -136,7 +137,7 @@ module('Acceptance | guide pages', function (hooks) {
         .trim(),
     )
     assert.deepEqual(
-      sections.slice(0, 9),
+      sections.slice(0, 10),
       [
         'Getting Started',
         'Accessibility',
@@ -145,6 +146,7 @@ module('Acceptance | guide pages', function (hooks) {
         'Primitives',
         'Charts',
         'Blocks',
+        'Shells',
         'Formwright',
         'Reference',
       ],

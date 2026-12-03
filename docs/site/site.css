@@ -826,3 +826,61 @@ pre > code[class*='language-'] {
   font-weight: 600;
   text-decoration: none;
 }
+
+/* ---- the shells: the preview's controls, and the gallery page -------------------------- */
+
+.shell-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.shell-controls [aria-pressed='true'] {
+  border-color: var(--site-accent);
+}
+
+.demo-window iframe[data-site-shell-frame] {
+  height: min(760px, 80vh);
+  margin-inline: auto;
+  background: var(--background);
+}
+
+/* A phone's width: the frame is as wide as a phone, in the middle of its window. */
+.demo-window iframe[data-phone] {
+  width: 390px;
+  max-width: 100%;
+}
+
+.shells-page .page-head {
+  padding-top: var(--space-section);
+}
+
+.shells-page .page-head h1 {
+  margin: 0 0 0.75rem;
+}
+
+.shell-gallery {
+  display: grid;
+  gap: var(--space-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shell-gallery h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.shell-gallery h3 code {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.shell-gallery .demo-window iframe {
+  height: 640px;
+}

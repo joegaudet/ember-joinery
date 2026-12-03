@@ -624,7 +624,7 @@ load on GitHub Pages). Its tests run in the same Chrome as the test app's.
   top layer, as a navigation menu's viewport does. `docs-app/tests/unit/preview-classes-test.ts`
   checks both against the inventory; the parity stages leave them out. The frame has Preview, Template
   and Test tabs and a copy button. Above the preview, switchers show it in any of the eight
-  styles, base colours and radii, light or dark, right to left, and in a 375, 768 or 1440px
+  styles, base colours and radii, light or dark, right to left, as glass (`data-jn-material="glass"` on the preview, for the materials), and in a 375, 768 or 1440px
   viewport (an `<iframe>` that wide, so the breakpoints respond). The guide loads every style,
   each scoped to the previews that pick it (`docs-app/joinery-css.mjs` builds that from the
   package's `dist/`, and what an app's sheet sets on `:root`, the radius scale, it sets on the
@@ -715,6 +715,13 @@ Components section links every component page and shows every shot the script ta
 Install section names every published package. So a new component page or package fails it until
 the site lists it.
 
+The Shells section (`#shells`) frames one of the guide's shells live, and `docs/site/shells.html`,
+the gallery, frames each one. A frame is the built guide's parity route with `?block=true`, which
+gives the shell the whole page (`&material=glass` and `&theme=dark` as the page's controls ask;
+`site.js` writes the address). `scripts/site.test.mjs` holds both to the guide: the section and
+the gallery link and frame every page of the guide's Shells section that is a shell, and say how
+many there are. So a new shell fails it until both list it.
+
 The live demo is `test-app/app`, built into `docs/site/demo/` by `pnpm demo:build`, and
 `pages.yml` copies Joinery's CSS in and builds the demo and the guide into `docs/site/`, then
 deploys it from `main` (CI's `site` job runs the same builds on every PR, so a break shows before
@@ -722,6 +729,11 @@ the merge). The deploy needs the repository's Pages source set to "GitHub Action
 Pages), a repository setting only the maintainer can change. When a change touches anything the
 site shows (packages, components, arguments, an API used in a snippet), update `docs/site/` in
 the same PR.
+
+The demo also shows each of the guide's shells, at `/shells/<name>`, in place of the dashboard:
+the copies `scripts/copy-shells.mjs` writes (see "Stories"), so a new shell shows there with
+nothing to list. A button in the corner of every screen, the demo's `ShellSwitcher`, lists them
+by family and turns glass on for the demo's root.
 
 The demo is the guide's dashboard block (`docs-app/app/examples/dashboard-01`), with its
 settings block (`sidebar-13`) over it at `/settings`, copied into `test-app/app/components/demo`
@@ -747,6 +759,12 @@ also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render wi
 
 - A new component gets a story: `name: 'Joinery/<Name>'`, controls for its arguments, actions for
   its callbacks. Use inline styles, not Tailwind utilities: the stories page does not compile them.
+- Each of the guide's shells has a story too, under `Shells/<family>`. Do not write one:
+  `scripts/copy-shells.mjs` copies every shell from `docs-app/app/examples` into
+  `test-app/app/shells` and writes its story into `test-app/app/stories/shells` (both
+  gitignored) each time the test app builds, typechecks or tests. A shell lays itself out with
+  Tailwind's utilities, so its story renders it in the demo's root (`[data-jn-demo]`), where
+  `test-app/app/styles/demo.css` compiles them.
 - Where a component keeps upstream's colours below AA (see `upstream-contrast/`), its story lists
   the same elements in `parameters.a11y.known`, with the reason.
 
@@ -754,10 +772,11 @@ also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render wi
 
 `examples/` holds an app for each way Joinery is consumed: `ember-vite-basic` (Vite and
 Embroider), `ember-classic` (classic ember-cli with ember-auto-import 2), `ember-tailwind`
-(Vite with Tailwind CSS v4) and `ember-formwright` (Vite, with Joinery's inputs as Formwright
-controls). Each asks for the published version ranges, which the workspace
-overrides with the local packages, and each has a smoke test that `pnpm test:examples` and CI
-run.
+(Vite with Tailwind CSS v4), `ember-formwright` (Vite, with Joinery's inputs as Formwright
+controls), `ember-pwa` (an installable PWA with the phone shell) and `ember-electron` (the
+desktop shell in an Electron window). Each asks for the published version ranges, which the
+workspace overrides with the local packages, and each has a smoke test that
+`pnpm test:examples` and CI run.
 
 The Tailwind app declares `@layer theme, base, joinery, components, utilities;` before
 importing Tailwind: Joinery's layer above `base`, so preflight's resets don't undo its rules,
@@ -784,3 +803,17 @@ of Joinery's Input, Select, Switch and Checkbox in a Card. Its smoke test descri
 with Formwright's `FormHarness` and Joinery's field harnesses, declares it in a `CardHarness`
 with `@form`, and submits it: so Formwright's registry, Joinery's controls and both packages'
 harnesses build and work together in an app.
+
+`ember-pwa` is the phone shell as an installable PWA: a manifest, a small service worker with
+no library, and a fullscreen App Shell with a Tab Bar, a Navigation Stack on nested routes, a
+Pull To Refresh and a "Reduce transparency" setting. Its smoke test drives the shell with the
+harnesses, and it reads the built `index.html`, the manifest and the service worker. The app
+registers the service worker in a production build only, so no test runs with one.
+
+`ember-electron` is the desktop shell: a Window Frame with a Title Bar, a Split View, an
+Inspector and a Status Bar. `app/platform.js` chooses CSS glass in a browser and native
+vibrancy in Electron, and the smoke test runs the two branches in Chrome. `electron` is not a
+dependency, because each install would download its binary: the `electron` scripts get a
+pinned version with `pnpm dlx`. Its `test` script first runs `node --test` on
+`electron/main.cjs` with a stub in place of Electron, which holds the window's security
+options. No test starts Electron.

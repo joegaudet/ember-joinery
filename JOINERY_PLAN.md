@@ -12,6 +12,25 @@ listed under "Autonomous execution".
 
 Deviations from the intake, and why:
 
+- **Application shells, materials and the parts they need** (extends decisions 2 and 27; agreed
+  with Joe on 2026-12-02 through a 30-question intake, and built unattended at his request).
+  shadcn/ui has no application shells, so nothing here is ported and nothing has a parity
+  mapping. Tests and the axe audit are the gate for it, as for the Formwright add-ons.
+  - **Materials** (`packages/ember/src/css/materials.css`, in `joinery.css`): a thickness scale
+    and surface aliases for translucent bars and panes, opaque until the app sets
+    `data-jn-material="glass"`. They are frost and cross-browser highlights only. Refraction
+    needs an SVG filter in `backdrop-filter`, which only Chromium supports. Each material keeps
+    the theme's text at WCAG AA, and is opaque again for a user who asks for less transparency.
+    The same file has the safe-area and title bar tokens for PWAs and for Electron and Tauri.
+  - **New core components** in `@ember-joinery/ember`, each shipped whole but for the parity
+    mapping: App Shell, Page, Toolbar, Split View, Inspector, Title Bar, Status Bar, Window
+    Frame, Navigation Stack, Navigation Bar, Tab Bar and Pull To Refresh.
+  - **Shells** are a guide section of their own, after Blocks: whole application layouts for
+    web SaaS apps and in the structure of macOS, iPadOS and iOS apps, in Joinery's theme (no
+    Apple fonts, icons or colours). They are copied from the guide's Template tab, as blocks
+    are; the copy CLI does not carry them yet. Each shell's test also runs right to left, and
+    its strings are English, as a block's are.
+  - 1.0 was on npm before this work started, so it ships in 1.1.
 - **Stateful primitives run on Switchyard statecharts** (extends decisions 3 and 5; agreed with
   Joe on 2026-11-22, who asked for it as one PR). `@ember-joinery/primitives`, and the add-ons
   whose components keep state of their own (file upload, power calendar, code block), depend on

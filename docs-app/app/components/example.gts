@@ -101,6 +101,8 @@ export class Example extends Component<ExampleSignature> {
   @tracked radius = DEFAULT_THEME.radius
   @tracked dark = pageIsDark()
   @tracked rtl = this.args.dir === 'rtl'
+  /** Whether the preview asks for glass (`data-jn-material="glass"`), as an app's root does. */
+  @tracked glass = false
   /** The preview's viewport width, or `undefined` to fit the frame. */
   @tracked width: number | undefined
 
@@ -196,6 +198,8 @@ export class Example extends Component<ExampleSignature> {
   pickRadius = (event: Event) => (this.radius = Number((event.target as HTMLSelectElement).value))
   toggleDark = () => (this.dark = !this.dark)
   toggleRtl = () => (this.rtl = this.dir !== 'rtl')
+
+  toggleGlass = () => (this.glass = !this.glass)
   pickWidth = (value: number | undefined) => (this.width = value)
 
   label = (tab: Tab) => ({ preview: 'Preview', template: 'Template', test: 'Test' })[tab]
@@ -313,6 +317,12 @@ export class Example extends Component<ExampleSignature> {
             data-test-example-rtl
             {{on "click" this.toggleRtl}}
           >RTL</button>
+          <button
+            type="button"
+            aria-pressed={{if this.glass "true" "false"}}
+            data-test-example-glass
+            {{on "click" this.toggleGlass}}
+          >Glass</button>
           <div class="example-widths" role="group" aria-label="Width">
             <button
               type="button"
@@ -359,6 +369,7 @@ export class Example extends Component<ExampleSignature> {
                       data-full-width={{if @fullWidth "true"}}
                       data-block={{if @block "true"}}
                       data-style={{this.styleName}}
+                      data-jn-material={{if this.glass "glass"}}
                       dir={{this.dir}}
                       style={{this.tokens}}
                     >
@@ -375,6 +386,7 @@ export class Example extends Component<ExampleSignature> {
                   data-align={{if @align @align "center"}}
                   data-full-width={{if @fullWidth "true"}}
                   data-style={{this.styleName}}
+                  data-jn-material={{if this.glass "glass"}}
                   dir={{this.dir}}
                   style={{this.tokens}}
                 >

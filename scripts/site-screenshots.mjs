@@ -60,6 +60,29 @@ export const SHOTS = [
     example: 'rich-text-editor-demo',
     page: 'components/rich-text-editor',
   },
+  // Joinery's own, for application shells (the shells themselves are live on the page).
+  { name: 'toolbar', example: 'toolbar-demo', page: 'components/toolbar' },
+  {
+    name: 'window-frame',
+    example: 'window-frame-demo',
+    page: 'components/window-frame',
+    width: 800,
+  },
+  { name: 'split-view', example: 'split-view-demo', page: 'components/split-view', width: 800 },
+  {
+    name: 'navigation-bar',
+    example: 'navigation-bar-demo',
+    page: 'components/navigation-bar',
+    width: 480,
+  },
+  { name: 'tab-bar', example: 'tab-bar-demo', page: 'components/tab-bar', width: 480 },
+  {
+    name: 'materials',
+    example: 'materials-demo',
+    page: 'getting-started/materials',
+    width: 800,
+    fullWidth: true,
+  },
 ]
 
 /** A shot's window: its width (640 unless it says) and three quarters of that tall. */

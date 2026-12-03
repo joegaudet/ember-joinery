@@ -23,6 +23,8 @@ module('Example | page-demo', function (hooks) {
     await render(<template><PageDemo /></template>)
     const page = new ContactsPage()
     assert.strictEqual(page.title, 'Contacts')
+    // Under the guide page's own h1, and the theme builder's h3 cards, the title is an h2.
+    assert.strictEqual(page.titleElement.tagName, 'H2')
     assert.strictEqual(page.description, 'Everyone you have talked to.')
     assert.strictEqual(page.back.label, 'Back')
     assert.true(page.nav.contains(page.back.element), 'the back button is the nav')

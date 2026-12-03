@@ -12,7 +12,8 @@ const CONTACTS = ['Ada Lovelace', 'Grace Hopper', 'Katherine Johnson']
           <Icon @icon={{ArrowLeft}} class="jn-rtl-flip" />
         </Button>
       </page.Nav>
-      <page.Title>Contacts</page.Title>
+      {{! An h2: the page round it has its own h1. }}
+      <page.Title @as="h2">Contacts</page.Title>
       <page.Description>Everyone you have talked to.</page.Description>
       <page.Actions>
         <Button @size="sm"><Icon @icon={{Plus}} />Add contact</Button>

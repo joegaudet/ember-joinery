@@ -9,7 +9,7 @@ import type {
   HeaderContext,
   RowData,
   TableFeatures,
-} from '@tanstack/table-core'
+} from '@ember-lattice/core'
 
 /**
  * What a FlexRender reads of a cell, whatever its table's features: its column's definition and

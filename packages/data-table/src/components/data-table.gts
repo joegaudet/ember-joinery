@@ -1,9 +1,10 @@
 import Component from '@glimmer/component'
 import { hash } from '@ember/helper'
+import { LatticeGrid, type GridTable } from '@ember-lattice/ember'
 import { As, type TagName } from '@ember-joinery/primitives/as'
 import { idFor } from '@ember-joinery/primitives/id'
 import { part, type PartModifier } from '@ember-joinery/primitives/part'
-import type { RowData, Table, TableFeatures } from '@tanstack/table-core'
+import type { RowData, Table, TableFeatures } from '@ember-lattice/core'
 import FlexRender from './flex-render.gts'
 
 /** What `dt.head` reads of a header, whatever its table's features. */
@@ -119,9 +120,19 @@ export interface DataTableSignature<TFeatures extends TableFeatures, TData exten
     name?: string
     /** The tag to render. Default `div`. */
     as?: TagName
+    /**
+     * Without a block: the accessible name of the `LatticeGrid` it renders the table in. The
+     * grid needs `@ember-lattice/theme/lattice.css` and a parent with a height.
+     */
+    label?: string
+    /** Without a block: the grid's row height in px. Default: the theme's `--lt-row-height`. */
+    rowHeight?: number
   }
   Blocks: {
-    /** What goes around the table (a filter, the column menu, pagination) and the table. */
+    /**
+     * What goes around the table (a filter, the column menu, pagination) and the table. Without
+     * a block, it renders the table in a `LatticeGrid`.
+     */
     default: [DataTableParts<TFeatures, TData>]
   }
   Element: HTMLElement
@@ -142,6 +153,9 @@ export interface DataTableSignature<TFeatures extends TableFeatures, TData exten
  *     <Button {{dt.previousPage}} …>Previous</Button>
  *     <Button {{dt.nextPage}} …>Next</Button>
  *   </DataTable>
+ *
+ * Without a block, it renders the table in Lattice's virtual grid, `LatticeGrid`, with the
+ * APG grid keyboard: `<DataTable @table={{this.table}} @label="Payments" />`.
  */
 export default class DataTable<
   TFeatures extends TableFeatures,
@@ -149,6 +163,17 @@ export default class DataTable<
 > extends Component<DataTableSignature<TFeatures, TData>> {
   get id(): string {
     return idFor(this)
+  }
+
+  /** The table, as the grid reads it: the same table-core table, from the same engine. */
+  get grid(): GridTable {
+    return this.args.table as unknown as GridTable
+  }
+
+  get label(): string {
+    const { label } = this.args
+    if (!label) throw new Error('Joinery data table: give a @label to a <DataTable> with no block')
+    return label
   }
 
   <template>
@@ -160,18 +185,22 @@ export default class DataTable<
       data-test-jn-name={{@name}}
       ...attributes
     >
-      {{yield
-        (hash
-          table=@table
-          FlexRender=FlexRender
-          head=head
-          row=row
-          filter=filter
-          previousPage=previousPage
-          nextPage=nextPage
-          viewOptions=viewOptions
-        )
-      }}
+      {{#if (has-block)}}
+        {{yield
+          (hash
+            table=@table
+            FlexRender=FlexRender
+            head=head
+            row=row
+            filter=filter
+            previousPage=previousPage
+            nextPage=nextPage
+            viewOptions=viewOptions
+          )
+        }}
+      {{else}}
+        <LatticeGrid @table={{this.grid}} @label={{this.label}} @rowHeight={{@rowHeight}} />
+      {{/if}}
     </As>
   </template>
 }

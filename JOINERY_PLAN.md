@@ -12,6 +12,14 @@ listed under "Autonomous execution".
 
 Deviations from the intake, and why:
 
+- **The data table runs on Lattice** (changes decision 23 for Data Table; Lattice's plan,
+  decision 11, "one engine on the bench", agreed with Joe, 2026-12-02). `@ember-joinery/data-table`
+  depends on `@ember-lattice/core`, Lattice's port of TanStack Table v9's core (9.3.1), in place
+  of `@tanstack/table-core`, and re-exports it. Its API stays: `createTable()`, `tableState()`,
+  `FlexRender`, `DataTable` and `DataTableHarness`, and upstream's examples keep their `<table>`
+  markup, so parity holds. A `DataTable` with no block renders its table in Lattice's
+  `LatticeGrid` (`@ember-lattice/ember`, styled by `@ember-lattice/theme`), which
+  `GridHarness` from `@ember-lattice/test-support` tests.
 - **Kbd's keys meet WCAG AA** (changes the "Upstream's colours and WCAG AA" item for Kbd; Joe's
   ask, 2026-12-02). A key's text is `--muted-foreground` with a fifth of `--foreground` in it,
   4.5:1 or more in every base colour, light and dark. Upstream's 3.9:1 to 4.5:1 fell short. A key
@@ -558,7 +566,8 @@ StickyFooter, Link, ExternalLink, Heading, IncrementalEach and Shadowed. All the
 Each in its own package, with its example app in CI. Carousel's headless part, the `{{embla}}`
 modifier, ships in `@ember-joinery/carousel` rather than as a primitive, so `primitives` takes no
 Embla dependency. Upstream's Data Table is a guide, not a component, so `@ember-joinery/data-table`
-is what that guide builds with in Ember: `createTable()` (TanStack Table v9's `table-core` on
+is what that guide builds with in Ember: `createTable()` (TanStack Table v9's `table-core`, now
+Lattice's port of it, `@ember-lattice/core`, on
 reactivity bindings over autotracking, upstream's `useTable`), `FlexRender`, and `DataTable`, the
 element around a table whose yielded modifiers mark its parts for `DataTableHarness`.
 

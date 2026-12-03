@@ -1,3 +1,4 @@
+import '@harnessed-ts/should/register'
 import Application from 'docs-app/app'
 import config from 'docs-app/config/environment'
 import * as QUnit from 'qunit'

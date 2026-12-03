@@ -1,5 +1,13 @@
 # @ember-joinery/primitives
 
+## 1.1.0
+
+### Patch Changes
+
+- 9728270: `focusElement` and `focusFirst` read the focus of the element's own document. In a frame they
+  read the page's, so the arrow keys of a roving-focus group (a toolbar, tabs, a toggle group)
+  did not move focus there.
+
 ## 1.0.1
 
 ### Patch Changes

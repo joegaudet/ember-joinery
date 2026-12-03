@@ -1,5 +1,27 @@
 # @ember-joinery/data-table
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+- Updated dependencies [9728270]
+  - @ember-joinery/ember@1.1.0
+  - @ember-joinery/test-support@1.1.0
+  - @ember-joinery/primitives@1.1.0
+
 ## 1.0.1
 
 ### Patch Changes

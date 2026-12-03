@@ -5,7 +5,17 @@ component. Harnesses find components by their `data-test-jn-*` attributes, read 
 ARIA, and drive them the way a user does, with `@ember/test-helpers` (QUnit or Vitest).
 
 ```bash
-npm install --save-dev @ember-joinery/test-support
+npm install --save-dev @ember-joinery/test-support @harnessed-ts/should
+```
+
+Every harness is a [Harnessed](https://joegaudet.com/harnessed/guide/) `ComponentHarness`. Import
+`@harnessed-ts/should/register` once in `tests/test-helper.ts`, then assert with `should`:
+
+```ts
+await dialog.read('label').should.equal('Edit profile') // a getter, or a method with its arguments
+await dialog.isFocusedAt('trigger').should.be.true() // also textOf, attributeOf, classesOf, styleOf, boxOf
+await dialog.should.be.absent()
+await the(submitted).should.eql([['name', 'Ada']]) // a value the test keeps itself
 ```
 
 Full documentation: the Testing page of the guide at **https://joegaudet.com/ember-joinery/guide/**.

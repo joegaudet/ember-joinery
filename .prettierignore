@@ -27,3 +27,9 @@ packages/ember/src/components/sonner.css
 # Copied from vaul (see its header).
 packages/ember/src/components/vaul.css
 test-app/dist-jig/
+# The shared Ember Workbench footer: the kit and its copies, written by
+# scripts/workbench-footer/footer.mjs (a reformat makes its check fail).
+scripts/workbench-footer/
+docs/site/workbench-footer.css
+docs-app/app/styles/workbench-footer.css
+docs-app/app/components/workbench-footer.gts

@@ -2,20 +2,22 @@ import { Harness } from './harness.ts'
 
 /** Holds the values that `the()` asserts on. It drives no component. */
 class Value extends Harness {
-  of<T>(read: T | (() => T)): Promise<T> {
-    return Promise.resolve(typeof read === 'function' ? (read as () => T)() : read)
+  async of<T>(value: T): Promise<T> {
+    return value
   }
 }
 
-let value: Value | undefined
+let holder: Value | undefined
 
 /**
  * A value as a promise with a `should`, for state a test keeps itself (a form it submitted, a
- * callback it recorded). Give it a function to read the value again on each attempt.
+ * callback it recorded), or a value that a test computes from harness reads.
  *
  *   await the(submitted).should.eql([['name', 'Ada']])
+ *
+ * It takes a value, not a function: call a method first, `the(list.size())`.
  */
-export function the<T>(read: T | (() => T)): Promise<T> {
-  value ??= new Value()
-  return value.of(read)
+export function the<T>(value: T extends (...args: never[]) => unknown ? never : T): Promise<T> {
+  holder ??= new Value()
+  return holder.of(value as T)
 }

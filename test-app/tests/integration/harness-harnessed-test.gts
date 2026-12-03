@@ -119,9 +119,7 @@ module('Integration | test-support | Harness on Harnessed', function (hooks) {
   test('the() gives any value a should', async function (assert) {
     await the([1, 2]).should.eql([1, 2])
     await the('Bold').should.not.equal('Italic')
-    let count = 0
-    await the(() => ++count).should.equal(1)
-    assert.strictEqual(count, 1)
+    assert.strictEqual(await the(3), 3, 'it resolves to the value')
   })
 
   test('DocumentHarness reads the html and body elements', async function (assert) {

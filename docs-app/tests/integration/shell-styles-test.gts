@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { find, render } from '@ember/test-helpers'
 import type { ComponentLike } from '@glint/template'
 
 /*
@@ -56,7 +56,7 @@ module('Integration | shell styles', function (hooks) {
           <div class="guide-stage"><Shell /></div>
         </template>,
       )
-      assert.deepEqual(reliesOnPreflight(this.element.querySelector('.guide-stage')!), [])
+      assert.deepEqual(reliesOnPreflight(find('.guide-stage')!), [])
     })
   }
 })

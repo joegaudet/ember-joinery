@@ -18,7 +18,7 @@ export interface RecipeListSignature {
 /** The first screen of a section: its recipes, or an empty state. */
 const RecipeList: TOC<RecipeListSignature> = <template>
   {{#if @recipes.length}}
-    <ul class="m-0 list-none divide-y rounded-xl border p-0">
+    <ul class="m-0 list-none divide-y rounded-xl border p-0 border-border divide-border">
       {{#each @recipes as |recipe|}}
         <li>
           <a

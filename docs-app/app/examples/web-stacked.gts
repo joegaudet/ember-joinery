@@ -88,7 +88,7 @@ export default class WebStacked extends Component {
       <shell.Footer
         @material={{false}}
         @scrollEdge="none"
-        class="static h-auto border-t pt-6 pb-[calc(1.5rem+var(--jn-safe-bottom))]"
+        class="static h-auto border-t border-border pt-6 pb-[calc(1.5rem+var(--jn-safe-bottom))]"
       >
         <SiteFooter />
       </shell.Footer>

@@ -7,7 +7,10 @@ const ArticleList: TOC<{
   Args: { articles: string[] }
   Element: HTMLUListElement
 }> = <template>
-  <ul class="m-0 flex list-none flex-col divide-y rounded-lg border p-0" ...attributes>
+  <ul
+    class="m-0 flex list-none flex-col divide-y rounded-lg border p-0 border-border divide-border"
+    ...attributes
+  >
     {{#each @articles as |title|}}
       <li>
         <a

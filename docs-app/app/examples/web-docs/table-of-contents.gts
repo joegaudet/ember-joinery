@@ -15,7 +15,7 @@ const TableOfContents: TOC<{
   }
 }> = <template>
   <p class="m-0 mb-2 text-sm font-medium">On this page</p>
-  <ul class="m-0 flex list-none flex-col border-s p-0">
+  <ul class="m-0 flex list-none flex-col border-s p-0 border-border">
     {{#each @sections as |section|}}
       <li>
         <a

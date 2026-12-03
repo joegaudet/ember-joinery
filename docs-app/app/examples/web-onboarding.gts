@@ -110,7 +110,7 @@ export default class WebOnboarding extends Component {
           buttons is at the bottom, and it stays there (sticky) when the step is long.
         }}
         <form
-          class="mx-auto flex min-h-[calc(100dvh-var(--jn-app-shell-top))] w-full max-w-lg flex-col md:min-h-0 md:py-16"
+          class="mx-auto flex min-h-[calc(100dvh-var(--jn-app-shell-top))] w-full max-w-lg flex-col md:min-h-0 md:py-16 box-border"
           {{on "submit" this.next}}
         >
           <div class="flex flex-col gap-6 p-4 md:p-0">

@@ -40,7 +40,7 @@ export default class SiteHeader extends Component<SiteHeaderSignature> {
   setMenuOpen = (open: boolean) => (this.menuOpen = open)
 
   <template>
-    <div class="mx-auto flex w-full max-w-6xl items-center gap-2 px-4">
+    <div class="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 box-border">
       <Sheet @open={{this.menuOpen}} @onOpenChange={{this.setMenuOpen}} as |s|>
         <Button
           @variant="ghost"

@@ -22,7 +22,7 @@ import { INVOICES } from './data.ts'
     </Field>
   </AnnotatedSection>
   <AnnotatedSection @title="Invoices" @description="The last four invoices.">
-    <ul class="m-0 flex list-none flex-col divide-y p-0 text-sm">
+    <ul class="m-0 flex list-none flex-col divide-y p-0 text-sm divide-border">
       {{#each INVOICES as |invoice|}}
         <li class="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0">
           <span class="font-medium">{{invoice.id}}</span>

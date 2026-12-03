@@ -14,7 +14,9 @@ interface GroupSignature {
 export const Group: TOC<GroupSignature> = <template>
   <fieldset class="m-0 min-w-0 border-0 p-0">
     <legend class="px-1 pb-2 text-sm font-medium">{{@label}}</legend>
-    <div class="divide-y rounded-lg border bg-card text-card-foreground">{{yield}}</div>
+    <div
+      class="divide-y rounded-lg border bg-card text-card-foreground border-border divide-border"
+    >{{yield}}</div>
   </fieldset>
 </template>
 

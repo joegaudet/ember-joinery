@@ -54,7 +54,7 @@ export default class WebHelpCenter extends Component {
       <shell.Footer
         @material={{false}}
         @scrollEdge="none"
-        class="static h-auto flex-wrap justify-between gap-x-6 gap-y-2 border-t px-4 pt-4 pb-[calc(var(--jn-safe-bottom)+1rem)] text-sm"
+        class="static h-auto flex-wrap justify-between gap-x-6 gap-y-2 border-t border-border px-4 pt-4 pb-[calc(var(--jn-safe-bottom)+1rem)] text-sm"
       >
         <span>© 2026 Fernbank</span>
         <span class="flex gap-4">

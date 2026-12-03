@@ -6,7 +6,7 @@ import { watering, type Plant } from './data.ts'
 /** The detail's content: the plants of a collection, or an empty state. */
 const PlantList: TOC<{ Args: { plants: Plant[] } }> = <template>
   {{#if @plants.length}}
-    <ul class="m-0 list-none divide-y px-4 pb-[calc(var(--jn-safe-bottom)+1rem)]">
+    <ul class="m-0 list-none divide-y px-4 pb-[calc(var(--jn-safe-bottom)+1rem)] divide-border">
       {{#each @plants as |plant|}}
         <li class="flex min-h-14 items-center gap-3 py-2" data-plant={{plant.name}}>
           <span

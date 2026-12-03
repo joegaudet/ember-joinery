@@ -4,7 +4,7 @@ import { MEMBERS } from './data.ts'
 
 <template>
   <AnnotatedSection @title="Members" @description="6 of 8 seats are in use.">
-    <ul class="m-0 flex list-none flex-col divide-y p-0 text-sm">
+    <ul class="m-0 flex list-none flex-col divide-y p-0 text-sm divide-border">
       {{#each MEMBERS as |member|}}
         <li class="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0">
           <span class="flex min-w-0 flex-col">

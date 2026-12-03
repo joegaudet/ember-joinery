@@ -66,7 +66,7 @@ export default class WebSettings extends Component {
         @label="Settings"
         @material={{true}}
         class="{{if this.picked 'max-md:hidden'}}
-          h-full p-2 max-md:col-span-full md:w-56 md:border-e md:p-3"
+          h-full p-2 max-md:col-span-full md:w-56 md:border-e border-border md:p-3"
       >
         {{! Phone only: the list is a screen, so it has the title. }}
         <h1 class="m-0 px-3 py-2 text-lg font-semibold md:hidden">Settings</h1>

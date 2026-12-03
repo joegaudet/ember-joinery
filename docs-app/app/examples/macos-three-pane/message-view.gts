@@ -21,7 +21,7 @@ const MessageView: TOC<MessageViewSignature> = <template>
     ...attributes
   >
     {{#if @message}}
-      <header class="border-b pb-4">
+      <header class="border-b pb-4 border-border">
         <h2 class="m-0 text-lg font-semibold">{{@message.subject}}</h2>
         <p class="m-0 pt-2 text-sm font-medium">{{@message.from}}</p>
         <p class="m-0 text-xs text-muted-foreground">{{@message.address}}

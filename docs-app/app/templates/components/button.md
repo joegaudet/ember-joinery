@@ -214,7 +214,7 @@ import { ButtonHarness } from '@ember-joinery/test-support'
 
 const save = new ButtonHarness('save') // <Button @name="save">
 await save.click()
-assert.strictEqual(save.label, 'Save')
+await save.read('label').should.equal('Save')
 ```
 
 | Member       | What it is                                                                      |

@@ -132,7 +132,7 @@ import { ToolbarHarness } from '@ember-joinery/test-support'
 const toolbar = new ToolbarHarness('format') // <Toolbar @name="format">
 await toolbar.focus()
 await toolbar.press('ArrowRight')
-assert.strictEqual(toolbar.focusedLabel, 'Italic')
+await toolbar.read('focusedLabel').should.equal('Italic')
 ```
 
 | Member         | What it is                                  |

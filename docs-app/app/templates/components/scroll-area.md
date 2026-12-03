@@ -130,7 +130,7 @@ import { ScrollAreaHarness } from '@ember-joinery/test-support'
 
 const tags = new ScrollAreaHarness('tags') // <ScrollArea @name="tags">
 await tags.hover()
-assert.true(tags.isScrollbarVisible())
+await tags.read('isScrollbarVisible').should.be.true()
 await tags.scrollTo({ top: 200 })
 ```
 

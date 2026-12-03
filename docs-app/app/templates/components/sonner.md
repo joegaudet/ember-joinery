@@ -233,11 +233,11 @@ module('saving', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('it says so', async function (assert) {
+  test('it says so', async function () {
     await render(<template><SaveButton /><Toaster /></template>)
     await new ButtonHarness('save').click()
     const toast = new ToasterHarness().toast()
-    assert.strictEqual(toast.title, 'Saved')
+    await toast.read('title').should.equal('Saved')
     await toast.clickAction() // Undo
   })
 })

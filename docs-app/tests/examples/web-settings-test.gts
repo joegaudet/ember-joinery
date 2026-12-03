@@ -1,22 +1,40 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   InputHarness,
   PageHarness,
   SwitchHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebSettings from 'docs-app/examples/web-settings'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-const shown = (element: Element) =>
-  element.ownerDocument.defaultView!.getComputedStyle(element).display !== 'none'
+
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -25,11 +43,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-jn-app-shell-sidebar] a'))
-  return body()!
+  return new ExampleFrame().phoneBody('[data-jn-app-shell-sidebar] a')
 }
 
 /** The shell, as a page object: its sub-navigation and the page it shows. */
@@ -38,6 +52,11 @@ class Settings extends AppShellHarness {
 
   get links(): HTMLAnchorElement[] {
     return [...this.sidebar.querySelectorAll('a')]
+  }
+
+  /** The text of each link in the sub-navigation. */
+  get linkLabels(): string[] {
+    return this.links.map(text)
   }
 
   get current(): string {
@@ -62,89 +81,92 @@ class Settings extends AppShellHarness {
 module('Example | web-settings', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a header, the sub-navigation and a settings page', async function (assert) {
+  test('the desktop layout: a header, the sub-navigation and a settings page', async function () {
     await render(<template><WebSettings /></template>)
     const shell = new Settings()
-    assert.true(text(shell.header).includes('Back to app'))
-    assert.strictEqual(shell.sidebar.tagName, 'NAV')
-    assert.dom(shell.sidebar).hasAttribute('aria-label', 'Settings')
-    assert.deepEqual(shell.links.map(text), [
-      'Profile',
-      'Account',
-      'Notifications',
-      'Billing',
-      'Team',
-    ])
-    assert.strictEqual(shell.current, 'Profile')
-    assert.strictEqual(shell.page.variant, 'settings')
-    assert.strictEqual(shell.page.title, 'Profile')
-    assert.deepEqual(shell.sections, ['Public profile', 'Contact'])
+    await shell.textOf('header').should.include('Back to app')
+    await shell.tagNameOf('sidebar').should.equal('nav')
+    await shell.attributeOf('sidebar', 'aria-label').should.equal('Settings')
+    await shell
+      .read('linkLabels')
+      .should.eql(['Profile', 'Account', 'Notifications', 'Billing', 'Team'])
+    await shell.read('current').should.equal('Profile')
+    await shell.page.read('variant').should.equal('settings')
+    await shell.page.read('title').should.equal('Profile')
+    await shell.read('sections').should.eql(['Public profile', 'Contact'])
     const name = new InputHarness({ within: shell.page })
-    assert.strictEqual(name.label, 'Name')
-    assert.strictEqual(name.value, 'Ada Okafor')
-    assert.false(shown(shell.page.nav), 'a wide window has no back button')
+    await name.read('label').should.equal('Name')
+    await name.read('value').should.equal('Ada Okafor')
+    // a wide window has no back button
+    await shell.page.styleOf('nav', 'display').should.equal('none')
 
     await shell.pick('Notifications')
-    assert.strictEqual(shell.current, 'Notifications')
-    assert.strictEqual(shell.page.title, 'Notifications')
-    assert.deepEqual(shell.sections, ['Email', 'Push', 'Digest'])
+    await shell.read('current').should.equal('Notifications')
+    await shell.page.read('title').should.equal('Notifications')
+    await shell.read('sections').should.eql(['Email', 'Push', 'Digest'])
     const comments = new SwitchHarness({ within: shell.page })
-    assert.strictEqual(comments.label, 'Comments')
-    assert.true(comments.isChecked)
+    await comments.read('label').should.equal('Comments')
+    await comments.read('isChecked').should.be.true()
     await comments.toggle()
-    assert.false(comments.isChecked)
+    await comments.read('isChecked').should.be.false()
 
     await shell.pick('Team')
-    assert.deepEqual(shell.sections, ['Members', 'Invite'])
+    await shell.read('sections').should.eql(['Members', 'Invite'])
     await a11yAudit()
   })
 
-  test('on a phone: the list of sections, then one page with a back button', async function (assert) {
+  test('on a phone: the list of sections, then one page with a back button', async function () {
     const page = await phoneFrame('web-settings')
     const shell = new Settings({ within: page })
-    assert.true(shown(shell.sidebar), 'the list of sections is the first screen')
-    assert.false(shown(shell.main))
-    assert.strictEqual(shell.sidebar.getBoundingClientRect().width, 375, 'at the full width')
-    assert.true(shell.links[0]!.getBoundingClientRect().height >= 44, 'a touch target')
+    // the list of sections is the first screen
+    await shell.styleOf('sidebar', 'display').should.not.equal('none')
+    await shell.styleOf('main', 'display').should.equal('none')
+    // at the full width
+    await the((await shell.boxOf('sidebar')).width).should.equal(375)
+    // a touch target
+    await the((await shell.boxOf(shell.links[0]!)).height >= 44).should.be.true()
 
     await shell.pick('Billing')
-    assert.false(shown(shell.sidebar))
-    assert.true(shown(shell.main))
-    assert.strictEqual(shell.page.title, 'Billing')
+    await shell.styleOf('sidebar', 'display').should.equal('none')
+    await shell.styleOf('main', 'display').should.not.equal('none')
+    await shell.page.read('title').should.equal('Billing')
     const back = new ButtonHarness({ name: 'back', within: shell.page })
-    assert.true(shell.page.nav.contains(back.element), "the back button is in the page's nav")
+    // the back button is in the page's nav
+    await the(shell.page.nav.contains(back.element)).should.be.true()
     await back.click()
-    assert.true(shown(shell.sidebar), 'back to the list')
-    assert.false(shown(shell.main))
+    // back to the list
+    await shell.styleOf('sidebar', 'display').should.not.equal('none')
+    await shell.styleOf('main', 'display').should.equal('none')
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
   })
 
-  test('right to left: the sub-navigation is on the right of the page', async function (assert) {
+  test('right to left: the sub-navigation is on the right of the page', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebSettings /></DirectionProvider>
       </template>,
     )
     const shell = new Settings()
-    assert.true(
-      shell.sidebar.getBoundingClientRect().left >= shell.main.getBoundingClientRect().right - 1,
-    )
+    await the(
+      (await shell.boxOf('sidebar')).left >= (await shell.boxOf('main')).right - 1,
+    ).should.be.true()
     await a11yAudit()
   })
 
-  test('glass: the header and the sub-navigation are materials', async function (assert) {
+  test('glass: the header and the sub-navigation are materials', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebSettings /></div>
       </template>,
     )
     const shell = new Settings()
-    for (const bar of [shell.header, shell.sidebar]) {
-      assert.true(getComputedStyle(bar, '::before').backdropFilter.includes('blur'))
+    for (const bar of ['header', 'sidebar'] as const) {
+      await shell.styleOf(bar, 'backdrop-filter', '::before').should.include('blur')
     }
     shell.removeGlass()
-    assert.strictEqual(getComputedStyle(shell.header, '::before').content, 'none', 'opaque')
+    // opaque
+    await shell.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

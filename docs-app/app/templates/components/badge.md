@@ -147,8 +147,8 @@ A badge is a `<span>`: it takes no focus and has no keys. A link badge (`@as="a"
 import { BadgeHarness } from '@ember-joinery/test-support'
 
 const status = new BadgeHarness('status') // <Badge @name="status">
-assert.strictEqual(status.text, 'Verified')
-assert.strictEqual(status.variant, 'secondary')
+await status.read('text').should.equal('Verified')
+await status.read('variant').should.equal('secondary')
 ```
 
 | Member      | What it is                                   |

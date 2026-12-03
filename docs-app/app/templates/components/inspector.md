@@ -175,7 +175,7 @@ import { InspectorHarness } from '@ember-joinery/test-support'
 
 const inspector = new InspectorHarness('document') // <Inspector @name="document">
 await inspector.close()
-assert.false(inspector.isOpen)
+await inspector.read('isOpen').should.be.false()
 ```
 
 | Member                | What it is                                                 |

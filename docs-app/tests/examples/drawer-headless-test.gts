@@ -8,26 +8,28 @@ import DrawerHeadless from 'docs-app/examples/drawer-headless'
 module('Example | drawer-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the behaviour, with your own look', async function (assert) {
+  test('the behaviour, with your own look', async function () {
     await render(<template><DrawerHeadless /></template>)
     const drawer = new DrawerHarness()
     await drawer.open()
-    assert.true(drawer.isInTopLayer)
-    assert.true(drawer.isModal)
-    assert.strictEqual(drawer.label, 'Move goal')
-    assert.dom(drawer.handle).hasAttribute('data-vaul-handle', '')
-    assert.dom(drawer.content).isFocused()
+    await drawer.read('isInTopLayer').should.be.true()
+    await drawer.read('isModal').should.be.true()
+    await drawer.read('label').should.equal('Move goal')
+    await drawer.attributeOf('handle', 'data-vaul-handle').should.equal('')
+    await drawer.isFocusedAt('content').should.be.true()
     await tab()
-    assert.dom(drawer.part('close')).isFocused('Tab goes to Done')
+    // Tab goes to Done
+    await drawer.isFocusedAt(drawer.part('close')).should.be.true()
     await a11yAudit()
 
     await drawer.afterOpening()
     await drawer.drag(30)
-    assert.true(drawer.isOpen, 'a short drag springs back')
-    assert.dom(drawer.description).hasText('Drag me down to close me: 0% of the way.')
+    // a short drag springs back
+    await drawer.read('isOpen').should.be.true()
+    await drawer.textOf('description').should.equal('Drag me down to close me: 0% of the way.')
     await click(drawer.part('close'))
-    assert.false(drawer.isOpen)
-    assert.dom(drawer.trigger).isFocused()
+    await drawer.read('isOpen').should.be.false()
+    await drawer.isFocusedAt('trigger').should.be.true()
     await a11yAudit()
   })
 })

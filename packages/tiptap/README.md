@@ -53,8 +53,8 @@ const body = new RichTextEditorHarness('body')
 await body.typeText('Shipping today')
 await body.selectAll()
 await body.press('bold')
-assert.true(body.isActive('bold'))
-assert.strictEqual(body.html, '<p><strong>Shipping today</strong></p>')
+await body.read('isActive', 'bold').should.be.true()
+await body.read('html').should.equal('<p><strong>Shipping today</strong></p>')
 await body.setBlockType('Heading 2')
 ```
 

@@ -183,7 +183,7 @@ is in the tab order as usual.
 import { AlertHarness, ButtonHarness } from '@ember-joinery/test-support'
 
 const alert = new AlertHarness('payment') // <Alert @name="payment">
-assert.strictEqual(alert.title, 'Payment failed')
+await alert.read('title').should.equal('Payment failed')
 await alert.find(ButtonHarness).click()
 ```
 

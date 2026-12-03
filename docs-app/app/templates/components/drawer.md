@@ -240,9 +240,11 @@ const drawer = new DrawerHarness('goal')
 await drawer.open()
 await drawer.afterOpening() // a drawer from the bottom won't drag for half a second
 await drawer.drag(40)
-assert.true(drawer.isOpen, 'a short drag springs back')
+// a short drag springs back
+await drawer.read('isOpen').should.be.true()
 await drawer.drag(200)
-assert.false(drawer.isOpen, 'a long one closes it')
+// a long one closes it
+await drawer.read('isOpen').should.be.false()
 ```
 
 | Member               | What it is                                                                   |

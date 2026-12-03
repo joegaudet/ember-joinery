@@ -72,7 +72,7 @@ import { CheckboxHarness } from '@ember-joinery/test-support'
 
 const terms = new CheckboxHarness()
 await terms.check()
-assert.true(terms.isChecked)
+await terms.read('isChecked').should.be.true()
 ```
 
 The [Checkbox](/components/checkbox.md#testing) page lists its members.

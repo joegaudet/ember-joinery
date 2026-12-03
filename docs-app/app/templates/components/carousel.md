@@ -437,11 +437,11 @@ the ways a user does. Every action waits for the carousel to come to rest:
 import { CarouselHarness } from '@ember-joinery/carousel/test-support'
 
 const carousel = new CarouselHarness('gallery') // <Carousel @name="gallery">
-assert.deepEqual(carousel.slidesInView, [0])
+await carousel.read('slidesInView').should.eql([0])
 await carousel.scrollNext()
 await carousel.press('ArrowRight')
 await carousel.swipe('previous')
-assert.deepEqual(carousel.slidesInView, [1])
+await carousel.read('slidesInView').should.eql([1])
 ```
 
 | Member                           | What it is                                                           |

@@ -392,7 +392,7 @@ import { DialogHarness } from '@ember-joinery/test-support'
 
 const dialog = new DialogHarness('edit-profile')
 await dialog.open()
-assert.true(dialog.isOpen)</code></pre>
+await dialog.read('isOpen').should.be.true()</code></pre>
           </div>
         </div>
 
@@ -1950,17 +1950,17 @@ export class EditProfile extends DialogHarness {
   @child(InputHarness, 'name') declare name: InputHarness
   @child(ButtonHarness, 'save') declare save: ButtonHarness
 }</code></pre>
-          <pre><code class="language-typescript">test('renaming', async function (assert) {
+          <pre><code class="language-typescript">test('renaming', async function () {
   await render(&lt;template&gt;&lt;Profile /&gt;&lt;/template&gt;)
   const dialog = new EditProfile()
 
   await dialog.open()
-  assert.strictEqual(dialog.label, 'Edit profile')
+  await dialog.read('label').should.equal('Edit profile')
   await dialog.name.fillIn('Ada')
   await dialog.save.click()
 
-  assert.false(dialog.isOpen)
-  assert.dom(dialog.trigger).isFocused()
+  await dialog.read('isOpen').should.be.false()
+  await dialog.isFocusedAt('trigger').should.be.true()
   await a11yAudit()
 })</code></pre>
         </div>

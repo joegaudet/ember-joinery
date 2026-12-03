@@ -1082,13 +1082,13 @@ import { DataTableHarness } from '@ember-joinery/data-table/test-support'
 
 const payments = new DataTableHarness('payments') // <DataTable @name="payments">
 await payments.filter('ken')
-assert.deepEqual(payments.column('email'), ['ken99@example.com'])
+await payments.read('column', 'email').should.eql(['ken99@example.com'])
 await payments.sort('email')
-assert.strictEqual(payments.sortOf('email'), 'ascending')
+await payments.read('sortOf', 'email').should.equal('ascending')
 await payments.toggleRow(0)
-assert.deepEqual(payments.selectedRows, [0])
+await payments.read('selectedRows').should.eql([0])
 await payments.toggleColumn('status')
-assert.false(payments.isColumnShown('status'))
+await payments.read('isColumnShown', 'status').should.be.false()
 ```
 
 A column is its id, its header's text, or its position among those shown.

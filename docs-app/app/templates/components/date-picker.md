@@ -221,10 +221,10 @@ the day. A day is a `Date` or `yyyy-MM-dd`:
 import { DatePickerHarness } from '@ember-joinery/test-support'
 
 const picker = new DatePickerHarness('due') // <Popover @name="due">
-assert.strictEqual(picker.text, 'Pick a date')
+await picker.read('text').should.equal('Pick a date')
 await picker.pick('2026-03-04')
-assert.strictEqual(picker.text, 'March 4th, 2026')
-assert.deepEqual(picker.calendar.selectedDays, ['2026-03-04'])
+await picker.read('text').should.equal('March 4th, 2026')
+await picker.calendar.read('selectedDays').should.eql(['2026-03-04'])
 await new DatePickerHarness('stay').pickRange('2026-03-04', '2026-03-09')
 ```
 
@@ -243,7 +243,7 @@ does, so `pickRange()` presses `from` until the range starts and ends there (or 
 then presses `to`, and checks the range ends there while the calendar is open.
 
 The trigger's `data-empty` is the examples' own (see the API Reference), so test it as an
-attribute: `assert.dom(picker.trigger).hasAttribute('data-empty', 'true')`. For an input beside
+attribute: `await picker.attributeOf('trigger', 'data-empty').should.equal('true')`. For an input beside
 the picker, read and fill the input with `InputGroupHarness`.
 
 This is not the [Power Calendar](/components/power-date-picker.md) add-on's `DatePickerHarness`

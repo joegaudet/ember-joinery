@@ -5,6 +5,13 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { EmptyHarness, InputGroupHarness, KbdHarness } from '@ember-joinery/test-support'
 import EmptyInputGroup from 'docs-app/examples/empty-input-group'
 
+/** The 404 page, with its link to support. */
+class NotFound extends EmptyHarness {
+  get supportLink(): HTMLAnchorElement {
+    return this.element.querySelector('a[href="#"]')!
+  }
+}
+
 /** The audit, but for Kbd's keys, whose upstream colours fall short of AA (see the Kbd page). */
 const BUT_THE_KEYS = {
   include: [['#ember-testing-container']],
@@ -14,16 +21,16 @@ const BUT_THE_KEYS = {
 module('Example | empty-input-group', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a 404 page with a search field in its content', async function (assert) {
+  test('a 404 page with a search field in its content', async function () {
     await render(<template><EmptyInputGroup /></template>)
-    const empty = new EmptyHarness()
-    assert.strictEqual(empty.title, '404 - Not Found')
+    const empty = new NotFound()
+    await empty.read('title').should.equal('404 - Not Found')
     const search = empty.find(InputGroupHarness)
-    assert.strictEqual(search.placeholder, 'Try searching for pages...')
-    assert.strictEqual(search.find(KbdHarness).label, '/')
-    assert.dom('a[href="#"]').hasText('Contact support')
+    await search.read('placeholder').should.equal('Try searching for pages...')
+    await search.find(KbdHarness).read('label').should.equal('/')
+    await empty.textOf('supportLink').should.equal('Contact support')
     await search.fillIn('pricing')
-    assert.strictEqual(search.value, 'pricing')
+    await search.read('value').should.equal('pricing')
     await a11yAudit(BUT_THE_KEYS)
   })
 })

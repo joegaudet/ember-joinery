@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { PageHarness, TabsHarness } from '@ember-joinery/test-support'
+import { PageHarness, TabsHarness, the } from '@ember-joinery/test-support'
 import PageTabs from 'docs-app/examples/page-tabs'
 
 /** The activity page: a page object, with the items of its body. */
@@ -16,18 +16,19 @@ class ActivityPage extends PageHarness {
 module('Example | page-tabs', function (hooks) {
   setupRenderingTest(hooks)
 
-  test("a sticky header with tabs in its footer, which pick the body's content", async function (assert) {
+  test("a sticky header with tabs in its footer, which pick the body's content", async function () {
     await render(<template><PageTabs /></template>)
     const page = new ActivityPage()
     const tabs = new TabsHarness()
-    assert.true(page.isHeaderSticky)
-    assert.dom(page.header).hasClass('jn-material')
-    assert.dom(page.titleElement).hasTagName('h2')
-    assert.true(page.headerFooter.contains(tabs.list), "the tabs are the header's footer")
-    assert.strictEqual(tabs.selected, 'all')
-    assert.strictEqual(page.items.length, 16)
+    await page.read('isHeaderSticky').should.be.true()
+    await page.classesOf('header').should.include('jn-material')
+    await page.tagNameOf('titleElement').should.equal('h2')
+    // the tabs are the header's footer
+    await the(page.headerFooter.contains(tabs.list)).should.be.true()
+    await tabs.read('selected').should.equal('all')
+    await page.read('items').should.have.length(16)
     await tabs.select('mentions')
-    assert.dom(page.body).includesText('No mentions yet.')
+    await page.textOf('body').should.include('No mentions yet.')
     await a11yAudit()
   })
 })

@@ -241,10 +241,10 @@ import { InputOTPHarness, fillOTP } from '@ember-joinery/test-support'
 
 const otp = new InputOTPHarness('verification') // <InputOTP @name="verification">
 await otp.typeIn('123')
-assert.deepEqual(otp.chars, ['1', '2', '3', '', '', ''])
-assert.strictEqual(otp.activeIndex, 3)
+await otp.read('chars').should.eql(['1', '2', '3', '', '', ''])
+await otp.read('activeIndex').should.equal(3)
 await otp.paste('456')
-assert.true(otp.isComplete)
+await otp.read('isComplete').should.be.true()
 
 await fillOTP('123456') // the only InputOTP in the test
 ```

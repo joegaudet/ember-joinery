@@ -197,7 +197,7 @@ as usual.
 import { ButtonHarness, EmptyHarness } from '@ember-joinery/test-support'
 
 const empty = new EmptyHarness('projects') // <Empty @name="projects">
-assert.strictEqual(empty.title, 'No Projects Yet')
+await empty.read('title').should.equal('No Projects Yet')
 await empty.find(ButtonHarness).click()
 ```
 

@@ -6,27 +6,35 @@ import { CardHarness } from '@ember-joinery/test-support'
 import { ChartHarness } from '@ember-joinery/chart/test-support'
 import ChartPieLabelList from 'docs-app/examples/chart-pie-label-list'
 
+/** The pie, with the first label of its label list. */
+class LabelledPie extends ChartHarness {
+  get firstLabel(): SVGTextElement {
+    return this.surface.querySelector('.recharts-label-list text')!
+  }
+}
+
 module('Example | chart-pie-label-list', function (hooks) {
   setupRenderingTest(hooks)
 
-  test("each sector named inside it, by its browser's config label", async function (assert) {
+  test("each sector named inside it, by its browser's config label", async function () {
     await render(<template><ChartPieLabelList /></template>)
     const card = new CardHarness()
-    assert.strictEqual(card.title, 'Pie Chart - Label List')
-    assert.strictEqual(card.description, 'January - June 2024')
-    const chart = card.find(ChartHarness)
-    assert.deepEqual(chart.labels('visitors'), ['Chrome', 'Safari', 'Firefox', 'Edge', 'Other'])
-    const [label] = chart.surface.querySelectorAll('.recharts-label-list text')
-    assert.dom(label).hasClass('fill-background').hasAttribute('font-size', '12')
-    assert.strictEqual(
-      getComputedStyle(label!).fill,
-      getComputedStyle(card.element).backgroundColor,
-      'in the background colour',
-    )
+    await card.read('title').should.equal('Pie Chart - Label List')
+    await card.read('description').should.equal('January - June 2024')
+    const chart = card.find(LabelledPie)
+    await chart
+      .read('labels', 'visitors')
+      .should.eql(['Chrome', 'Safari', 'Firefox', 'Edge', 'Other'])
+    await chart.classesOf('firstLabel').should.include('fill-background')
+    await chart.attributeOf('firstLabel', 'font-size').should.equal('12')
+    // in the background colour
+    await chart
+      .styleOf('firstLabel', 'fill')
+      .should.equal(await card.styleOf('element', 'background-color'))
 
     await chart.hover(3)
-    assert.deepEqual(chart.tooltip!.names, ['Visitors'])
-    assert.deepEqual(chart.tooltip!.entryValues, ['173'])
+    await chart.tooltip!.read('names').should.eql(['Visitors'])
+    await chart.tooltip!.read('entryValues').should.eql(['173'])
     await a11yAudit()
   })
 })

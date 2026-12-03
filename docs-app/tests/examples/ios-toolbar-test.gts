@@ -1,17 +1,19 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  Harness,
   InputHarness,
   ItemHarness,
   NavigationBarHarness,
   NavigationStackHarness,
   ToolbarHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IosToolbar from 'docs-app/examples/ios-toolbar'
 import { Example } from 'docs-app/components/example'
@@ -45,6 +47,42 @@ class Shell extends AppShellHarness {
   get topHeadings(): number {
     return this.element.querySelectorAll('h1').length
   }
+
+  /** Whether the toolbar is inside the footer. */
+  get toolbarInFooter(): boolean {
+    return this.footer.contains(this.tools.element)
+  }
+
+  /** Whether the content holds more than it shows. */
+  get contentOverflows(): boolean {
+    return this.main.scrollHeight > this.main.clientHeight
+  }
+
+  /** The height of the window that the shell is in. */
+  get viewHeight(): number {
+    return this.element.ownerDocument.defaultView!.innerHeight
+  }
+}
+
+/** The guide's example block: its width switcher, and the frame that it renders in. */
+class ExampleBlock extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The body of the frame at `width` once it shows `ready`, or `null` until then. */
+  frameBody(width: number, ready: string): HTMLElement | null {
+    const frame = this.element.querySelector<HTMLIFrameElement>(`iframe[width="${width}"]`)
+    const body = frame?.contentDocument?.body
+    return body?.querySelector(ready) ? body : null
+  }
+
+  /** Shows the example at `width`, and gives the body of its frame once it shows `ready`. */
+  async showAt(width: number, ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector(`[data-test-example-width="${width}"]`)!)
+    await waitUntil(() => this.frameBody(width, ready))
+    return this.frameBody(width, ready)!
+  }
 }
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
@@ -54,99 +92,102 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-  return frame()!.contentDocument!.body
+  return new ExampleBlock().showAt(375, '[data-test-jn="item"]')
 }
 
 module('Example | ios-toolbar', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the wide layout: a centred column, a bar at the top and a toolbar at the bottom', async function (assert) {
+  test('the wide layout: a centred column, a bar at the top and a toolbar at the bottom', async function () {
     await render(<template><IosToolbar /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen, 'only the content scrolls')
-    const frame = getComputedStyle(app.element)
-    assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
-    assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
-    assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    // only the content scrolls
+    await app.read('isFullscreen').should.be.true()
+    // a column of 30rem at most
+    await app.styleOf('element', 'max-width').should.equal('480px')
+    // in the centre
+    await app
+      .styleOf('element', 'margin-left')
+      .should.equal(await app.styleOf('element', 'margin-right'))
+    // with a border at each side
+    await app.styleOf('element', 'border-left-width').should.equal('1px')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.strictEqual(app.bar.title, 'Inbox')
-    assert.strictEqual(app.bar.largeTitle, 'Inbox')
-    assert.true(app.footer.contains(app.tools.element), 'the toolbar is in the footer')
-    assert.dom(app.footer).hasClass('jn-material')
-    assert.dom(app.footer).hasAttribute('data-scroll-edge', 'soft')
-    assert.strictEqual(app.tools.label, 'Mailbox')
-    assert.deepEqual(app.tools.labels, ['Unread only', 'New message', 'Search mail'])
-    assert.strictEqual(app.rows.length, 12)
+    await app.bar.read('title').should.equal('Inbox')
+    await app.bar.read('largeTitle').should.equal('Inbox')
+    // the toolbar is in the footer
+    await app.read('toolbarInFooter').should.be.true()
+    await app.classesOf('footer').should.include('jn-material')
+    await app.attributeOf('footer', 'data-scroll-edge').should.equal('soft')
+    await app.tools.read('label').should.equal('Mailbox')
+    await app.tools.read('labels').should.eql(['Unread only', 'New message', 'Search mail'])
+    await app.read('rows').should.have.length(12)
 
     await app.search.fillIn('invoice')
-    assert.deepEqual(
-      app.rows.map(row => row.title),
-      ['Fennel & Rye Bakery'],
-    )
+    await the(app.rows.map(row => row.title)).should.eql(['Fennel & Rye Bakery'])
     await app.search.clear()
     await app.tool('Unread only').click()
-    assert.dom(app.tool('Unread only').element).hasAttribute('aria-pressed', 'true')
-    assert.strictEqual(app.rows.length, 4)
+    await app.tool('Unread only').attributeOf('element', 'aria-pressed').should.equal('true')
+    await app.read('rows').should.have.length(4)
     await app.tool('Unread only').click()
 
     await app.row('Ines Okafor').click()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.bar.title, 'Ines Okafor')
-    assert.strictEqual(app.stack.backLabel, 'Inbox')
-    assert.strictEqual(app.tools.label, 'Message')
-    assert.deepEqual(app.tools.labels, [
-      'Archive',
-      'Delete',
-      'Move to a folder',
-      'Reply',
-      'Forward',
-    ])
+    await app.stack.read('depth').should.equal(1)
+    await app.bar.read('title').should.equal('Ines Okafor')
+    await app.stack.read('backLabel').should.equal('Inbox')
+    await app.tools.read('label').should.equal('Message')
+    await app.tools
+      .read('labels')
+      .should.eql(['Archive', 'Delete', 'Move to a folder', 'Reply', 'Forward'])
 
     await app.tools.focus()
-    assert.strictEqual(app.tools.focusedLabel, 'Archive')
+    await app.tools.read('focusedLabel').should.equal('Archive')
     await app.tools.press('ArrowRight')
-    assert.strictEqual(app.tools.focusedLabel, 'Delete', 'one tab stop, and the arrow keys')
+    // one tab stop, and the arrow keys
+    await app.tools.read('focusedLabel').should.equal('Delete')
 
     await app.tool('Archive').click()
-    assert.strictEqual(app.stack.depth, 0, 'the message goes, and the list returns')
-    assert.strictEqual(app.rows.length, 11)
+    // the message goes, and the list returns
+    await app.stack.read('depth').should.equal(0)
+    await app.read('rows').should.have.length(11)
     await a11yAudit()
   })
 
-  test('on a phone: the toolbar stays at the bottom, a message pushes a screen and Back returns', async function (assert) {
+  test('on a phone: the toolbar stays at the bottom, a message pushes a screen and Back returns', async function () {
     const page = await phoneFrame('ios-toolbar')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
-    assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
-    assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
-    const bottom = app.footer.getBoundingClientRect().bottom
-    assert.strictEqual(bottom, view.innerHeight, 'the toolbar is at the bottom of the screen')
-    assert.ok(app.main.scrollHeight > app.main.clientHeight, 'and the list scrolls under it')
+    // the full width
+    await the((await app.boxOf()).width).should.equal(375)
+    // no border
+    await app.styleOf('element', 'border-left-width').should.equal('0px')
+    const bottom = (await app.boxOf('footer')).bottom
+    // the toolbar is at the bottom of the screen
+    await the(bottom).should.equal(app.viewHeight)
+    // and the list scrolls under it
+    await app.read('contentOverflows').should.be.true()
     for (const control of app.tools.controls) {
-      assert.ok(control.getBoundingClientRect().height >= 44, 'a control is a 44px target')
+      // a control is a 44px target
+      await the((await app.tools.boxOf(control)).height >= 44).should.be.true()
     }
 
     await app.row('Ines Okafor').click()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.tools.labels.length, 5)
+    await app.stack.read('depth').should.equal(1)
+    await app.tools.read('labels').should.have.length(5)
     for (const control of app.tools.controls) {
-      const { width, height } = control.getBoundingClientRect()
-      assert.ok(width >= 44 && height >= 44, 'an action is a 44px target')
+      const { width, height } = await app.tools.boxOf(control)
+      // an action is a 44px target
+      await the(width >= 44 && height >= 44).should.be.true()
     }
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.bar.title, 'Inbox')
+    await app.stack.read('depth').should.equal(0)
+    await app.bar.read('title').should.equal('Inbox')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the first action is at the right', async function (assert) {
+  test('right to left: the first action is at the right', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IosToolbar /></DirectionProvider>
@@ -154,29 +195,32 @@ module('Example | ios-toolbar', function (hooks) {
     )
     const app = new Shell()
     await app.row('Ines Okafor').click()
-    const first = app.tool('Archive').element.getBoundingClientRect()
-    const last = app.tool('Forward').element.getBoundingClientRect()
-    assert.ok(first.left >= last.right, 'the first action is on the right of the last')
-    const back = app.stack.backButton!.getBoundingClientRect()
-    const title = app.bar.titleElement!.getBoundingClientRect()
-    assert.ok(back.left >= title.right, 'Back is on the right of the title')
+    const first = await app.tool('Archive').boxOf()
+    const last = await app.tool('Forward').boxOf()
+    // the first action is on the right of the last
+    await the(first.left >= last.right).should.be.true()
+    const back = await app.stack.boxOf('backButton')
+    const title = await app.bar.boxOf('titleElement')
+    // Back is on the right of the title
+    await the(back.left >= title.right).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IosToolbar /></div>
       </template>,
     )
-    const bottom = () => getComputedStyle(new Shell().footer, '::before')
-    const top = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bottom().backdropFilter.includes('blur'), 'the toolbar blurs what is under it')
-    assert.true(top().backdropFilter.includes('blur'), 'and so does the bar at the top')
+    // the toolbar blurs what is under it
+    await new Shell().styleOf('footer', 'backdrop-filter', '::before').should.include('blur')
+    // and so does the bar at the top
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><IosToolbar /></template>)
-    assert.strictEqual(bottom().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await new Shell().styleOf('footer', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

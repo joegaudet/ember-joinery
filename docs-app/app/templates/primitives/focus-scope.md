@@ -94,11 +94,11 @@ component, and press Tab with `tab()` from `@ember-joinery/test-support` (see
 
 ```ts
 await dialog.open()
-assert.dom(dialog.firstField).isFocused()
+await dialog.isFocusedAt('firstField').should.be.true()
 await tab({ shift: true })
-assert.dom(dialog.saveButton).isFocused()
+await dialog.isFocusedAt('saveButton').should.be.true()
 await dialog.close()
-assert.dom(dialog.trigger).isFocused()
+await dialog.isFocusedAt('trigger').should.be.true()
 ```
 
 Focus returns once the scope's element has gone, and `settled()` waits for it, so a test

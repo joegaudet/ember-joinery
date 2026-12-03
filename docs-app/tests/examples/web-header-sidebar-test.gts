@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   EmptyHarness,
   InputHarness,
@@ -13,9 +14,28 @@ import {
   SidebarHarness,
   TableHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebHeaderSidebar from 'docs-app/examples/web-header-sidebar'
 import { Example } from 'docs-app/components/example'
+
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -24,11 +44,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-jn-page-title]'))
-  return body()!
+  return new ExampleFrame().phoneBody('[data-jn-page-title]')
 }
 
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
@@ -48,6 +64,11 @@ class Shell extends SidebarHarness {
     return this.element.querySelectorAll('h1').length
   }
 
+  /** The height of the sidebar's trigger, which grows in a transition. */
+  get triggerHeight(): number {
+    return this.trigger.getBoundingClientRect().height
+  }
+
   /** The button of an invoice in the table, by its id. */
   invoice(id: string): ButtonHarness {
     return this.page.findAll(ButtonHarness).find(button => button.text === id)!
@@ -64,86 +85,95 @@ class Shell extends SidebarHarness {
 module('Example | web-header-sidebar', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: the header over the sidebar, the content and an aside', async function (assert) {
+  test('the desktop layout: the header over the sidebar, the content and an aside', async function () {
     await render(<template><WebHeaderSidebar /></template>)
     const app = new Shell()
-    assert.strictEqual(app.frame.layout, 'default')
-    assert.true(app.frame.header.contains(app.trigger), 'the trigger is in the header')
-    assert.dom(app.frame.header).includesText('Ledgerline')
-    assert.strictEqual(app.search.label, 'Search')
-    assert.true(app.frame.header.contains(app.user.trigger), 'the user menu is in the header')
-    assert.strictEqual(
-      getComputedStyle(app.container!).top,
-      getComputedStyle(app.frame.header).height,
-      'the sidebar starts below the header',
-    )
-    assert.strictEqual(app.mainCount, 1)
-    assert.strictEqual(app.h1Count, 1)
+    await app.frame.read('layout').should.equal('default')
+    // the trigger is in the header
+    await the(app.frame.header.contains(app.trigger)).should.be.true()
+    await app.frame.textOf('header').should.include('Ledgerline')
+    await app.search.read('label').should.equal('Search')
+    // the user menu is in the header
+    await the(app.frame.header.contains(app.user.trigger)).should.be.true()
+    // the sidebar starts below the header
+    await app.styleOf('container', 'top').should.equal(await app.frame.styleOf('header', 'height'))
+    await app.read('mainCount').should.equal(1)
+    await app.read('h1Count').should.equal(1)
 
-    assert.deepEqual(app.groupLabels, ['Billing', 'Workspace'])
-    assert.deepEqual(app.menuButtonLabels, ['Invoices', 'Customers', 'Payouts', 'Team', 'Settings'])
-    assert.true(app.menuButton('Invoices').isActive)
-    assert.dom(app.menuButton('Invoices').element).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.page.title, 'Invoices')
-    assert.strictEqual(app.page.find(TableHarness).rowCount, 16)
+    await app.read('groupLabels').should.eql(['Billing', 'Workspace'])
+    await app
+      .read('menuButtonLabels')
+      .should.eql(['Invoices', 'Customers', 'Payouts', 'Team', 'Settings'])
+    await app.menuButton('Invoices').read('isActive').should.be.true()
+    await app.menuButton('Invoices').attributeOf('element', 'aria-current').should.equal('page')
+    await app.page.read('title').should.equal('Invoices')
+    await app.page.find(TableHarness).read('rowCount').should.equal(16)
 
-    assert.true(app.frame.has('aside'))
-    assert.dom(app.frame.aside).hasAttribute('aria-label', 'Invoice details')
-    assert.dom(app.frame.aside).includesText('INV-2041', 'the first invoice, to start')
+    await the(app.frame.has('aside')).should.be.true()
+    await app.frame.attributeOf('aside', 'aria-label').should.equal('Invoice details')
+    // the first invoice, to start
+    await app.frame.textOf('aside').should.include('INV-2041')
     await app.invoice('INV-2038').click()
-    assert.dom(app.frame.aside).includesText('INV-2038', 'the aside follows the selection')
-    assert.dom(app.invoice('INV-2038').element).hasAttribute('aria-pressed', 'true')
+    // the aside follows the selection
+    await app.frame.textOf('aside').should.include('INV-2038')
+    await app.invoice('INV-2038').attributeOf('element', 'aria-pressed').should.equal('true')
 
     await app.search.fillIn('quill')
-    assert.strictEqual(app.page.find(TableHarness).rowCount, 2, 'the search filters the invoices')
+    // the search filters the invoices
+    await app.page.find(TableHarness).read('rowCount').should.equal(2)
     await app.search.clear()
 
     await app.user.open()
-    assert.deepEqual(app.user.items, ['Profile', 'Billing', 'Log out'])
+    await app.user.read('items').should.eql(['Profile', 'Billing', 'Log out'])
     await app.user.close()
 
     await app.menuButton('Customers').click()
-    assert.strictEqual(app.page.title, 'Customers')
-    assert.strictEqual(app.page.find(EmptyHarness).title, 'No customers yet')
-    assert.false(app.frame.has('aside'), 'the aside is the invoices screen only')
+    await app.page.read('title').should.equal('Customers')
+    await app.page.find(EmptyHarness).read('title').should.equal('No customers yet')
+    // the aside is the invoices screen only
+    await the(app.frame.has('aside')).should.be.false()
 
     await app.toggle()
-    assert.strictEqual(app.state, 'collapsed')
-    assert.strictEqual(app.collapsible, 'offcanvas', 'it slides off the screen')
+    await app.read('state').should.equal('collapsed')
+    // it slides off the screen
+    await app.read('collapsible').should.equal('offcanvas')
     await a11yAudit()
   })
 
-  test('on a phone: the sidebar is a sheet, and a button stands in for the search field', async function (assert) {
+  test('on a phone: the sidebar is a sheet, and a button stands in for the search field', async function () {
     const page = await phoneFrame('web-header-sidebar')
     const app = new Shell({ within: page })
     await waitUntil(() => app.isMobile)
-    assert.false(app.isOpen, 'a sheet, closed')
+    // a sheet, closed
+    await app.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.trigger.getBoundingClientRect().height >= 44)
-    assert.ok(app.trigger.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    await waitUntil(() => app.triggerHeight >= 44)
+    // a touch target of 44px
+    await the((await app.boxOf('trigger')).height >= 44).should.be.true()
 
     await app.toggle()
-    assert.true(app.sheet.isOpen)
+    await app.sheet.read('isOpen').should.be.true()
     await app.menuButton('Payouts').click()
     await waitUntil(() => !app.isOpen)
-    assert.strictEqual(app.page.title, 'Payouts', 'a link closes the sheet and shows its screen')
+    // a link closes the sheet and shows its screen
+    await app.page.read('title').should.equal('Payouts')
     await app.toggle()
     await app.sheet.close()
-    assert.false(app.isOpen)
+    await app.read('isOpen').should.be.false()
 
-    const view = page.ownerDocument.defaultView!
-    assert.strictEqual(view.getComputedStyle(app.search.element).display, 'none')
+    await app.search.styleOf('element', 'display').should.equal('none')
     const button = app.searchToggle
-    assert.true(app.frame.header.contains(button.element), 'the button is in the header')
-    assert.dom(button.element).hasAttribute('aria-expanded', 'false')
+    // the button is in the header
+    await the(app.frame.header.contains(button.element)).should.be.true()
+    await button.attributeOf('element', 'aria-expanded').should.equal('false')
     await button.click()
-    assert.notStrictEqual(view.getComputedStyle(app.search.element).display, 'none')
-    assert.dom(button.element).hasAttribute('aria-expanded', 'true')
+    await app.search.styleOf('element', 'display').should.not.equal('none')
+    await button.attributeOf('element', 'aria-expanded').should.equal('true')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the sidebar is on the right of the content', async function (assert) {
+  test('right to left: the sidebar is on the right of the content', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebHeaderSidebar /></DirectionProvider>
@@ -151,26 +181,30 @@ module('Example | web-header-sidebar', function (hooks) {
     )
     const app = new Shell()
     await waitUntil(() => app.side === 'right')
-    const nav = app.container!.getBoundingClientRect()
-    const content = app.page.element.getBoundingClientRect()
-    assert.ok(nav.left >= content.right - 1, 'the sidebar starts where the content ends')
+    const nav = await app.boxOf('container')
+    const content = await app.page.boxOf()
+    // the sidebar starts where the content ends
+    await the(nav.left >= content.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebHeaderSidebar /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().frame.header, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the header blurs what scrolls under it')
-    assert.dom(new Shell().frame.sidebar).hasClass('jn-material', 'the sidebar is a material')
-    assert.dom(new Shell().frame.aside).hasClass('jn-material', 'the aside is a material')
+    // the header blurs what scrolls under it
+    await new Shell().frame.styleOf('header', 'backdrop-filter', '::before').should.include('blur')
+    // the sidebar is a material
+    await new Shell().frame.classesOf('sidebar').should.include('jn-material')
+    // the aside is a material
+    await new Shell().frame.classesOf('aside').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebHeaderSidebar /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await new Shell().frame.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

@@ -1,21 +1,36 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
   CardHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   ToolbarHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebCanvas from 'docs-app/examples/web-canvas'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-const style = (element: Element) => element.ownerDocument.defaultView!.getComputedStyle(element)
+
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -24,11 +39,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-canvas-column]'))
-  return body()!
+  return new GuideFrame().phoneBody('[data-canvas-column]')
 }
 
 /** The workspace, as a page object: the board, its columns and the floating controls. */
@@ -68,6 +79,21 @@ class Canvas extends AppShellHarness {
       .find(DropdownMenuHarness)
   }
 
+  /** Whether the cards overflow the board, down. */
+  get boardScrollsDown(): boolean {
+    return this.board.scrollHeight > this.board.clientHeight
+  }
+
+  /** Whether the columns overflow the board, sideways. */
+  get boardScrollsSideways(): boolean {
+    return this.board.scrollWidth > this.board.clientWidth
+  }
+
+  /** The height of the first tool. */
+  get firstToolHeight(): number {
+    return this.tools.controls[0]!.getBoundingClientRect().height
+  }
+
   get zoom(): HTMLElement {
     return this.main.querySelector<HTMLElement>('[data-canvas-zoom]')!
   }
@@ -85,66 +111,77 @@ class Canvas extends AppShellHarness {
 module('Example | web-canvas', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a board under a compact header, with floating controls', async function (assert) {
+  test('the desktop layout: a board under a compact header, with floating controls', async function () {
     await render(<template><WebCanvas /></template>)
     const shell = new Canvas()
-    assert.true(shell.isFullscreen)
-    assert.dom(shell.heading).hasText('Q3 launch board')
-    assert.strictEqual(style(shell.header).height, '48px', 'a compact header')
-    assert.false(shell.has('sidebar'), 'it has no navigation')
+    await shell.read('isFullscreen').should.be.true()
+    await shell.textOf('heading').should.equal('Q3 launch board')
+    // a compact header
+    await shell.styleOf('header', 'height').should.equal('48px')
+    // it has no navigation
+    await the(shell.has('sidebar')).should.be.false()
 
-    assert.dom(shell.board).hasAttribute('aria-label', 'Board').hasAttribute('tabindex', '0')
-    assert.strictEqual(style(shell.board).overflowX, 'auto')
-    assert.deepEqual(shell.columnNames, ['Backlog', 'In progress', 'In review', 'Done'])
-    assert.true(shell.board.scrollHeight > shell.board.clientHeight, 'the cards overflow the board')
+    await shell.attributeOf('board', 'aria-label').should.equal('Board')
+    await shell.attributeOf('board', 'tabindex').should.equal('0')
+    await shell.styleOf('board', 'overflow-x').should.equal('auto')
+    await shell.read('columnNames').should.eql(['Backlog', 'In progress', 'In review', 'Done'])
+    // the cards overflow the board
+    await shell.read('boardScrollsDown').should.be.true()
 
-    assert.strictEqual(shell.tools.orientation, 'vertical')
-    assert.strictEqual(shell.tools.label, 'Tools')
-    assert.deepEqual(shell.tools.labels, ['Select', 'Pan', 'Add card', 'Comment', 'Filter'])
-    assert.dom(shell.tools.element).hasClass('jn-material').hasAttribute('data-material', 'popover')
+    await shell.tools.read('orientation').should.equal('vertical')
+    await shell.tools.read('label').should.equal('Tools')
+    await shell.tools.read('labels').should.eql(['Select', 'Pan', 'Add card', 'Comment', 'Filter'])
+    await shell.tools.classesOf().should.include('jn-material')
+    await shell.tools.attributeOf('element', 'data-material').should.equal('popover')
     await shell.tools.focus()
     await shell.tools.press('ArrowDown')
-    assert.strictEqual(shell.tools.focusedLabel, 'Pan')
+    await shell.tools.read('focusedLabel').should.equal('Pan')
     await click(shell.tools.focused!)
-    assert.dom(shell.tools.focused).hasAttribute('aria-pressed', 'true', 'the tool is picked')
+    // the tool is picked
+    await shell.tools.attributeOf('focused', 'aria-pressed').should.equal('true')
 
-    assert.true(text(shell.zoom).includes('100%'))
+    await shell.textOf('zoom').should.include('100%')
     await shell.button('zoom-in').click()
-    assert.true(text(shell.zoom).includes('110%'))
+    await shell.textOf('zoom').should.include('110%')
 
     await shell.button('share').click()
-    assert.strictEqual(shell.button('share').text, 'Link copied')
+    await shell.button('share').read('text').should.equal('Link copied')
     await a11yAudit()
   })
 
-  test('a card moves to another column from its "Move to" menu', async function (assert) {
+  test('a card moves to another column from its "Move to" menu', async function () {
     await render(<template><WebCanvas /></template>)
     const shell = new Canvas()
     const title = shell.cards('Backlog')[0]!
     const menu = shell.moveMenu(title)
     await menu.open()
-    assert.deepEqual(menu.items, ['In progress', 'In review', 'Done'], 'the other columns')
+    // the other columns
+    await menu.read('items').should.eql(['In progress', 'In review', 'Done'])
     await a11yAudit()
     await menu.select('In review')
-    assert.false(shell.cards('Backlog').includes(title))
-    assert.strictEqual(shell.cards('In review').at(-1), title, 'at the end of its new column')
+    await the(shell.cards('Backlog').includes(title)).should.be.false()
+    // at the end of its new column
+    await the(shell.cards('In review').at(-1)).should.equal(title)
     await a11yAudit()
   })
 
-  test('on a phone: the columns snap, and the toolbar is a bar at the bottom', async function (assert) {
+  test('on a phone: the columns snap, and the toolbar is a bar at the bottom', async function () {
     const page = await phoneFrame('web-canvas')
     const shell = new Canvas({ within: page })
     await waitUntil(() => shell.tools.orientation === 'horizontal')
-    const bar = shell.tools.element.getBoundingClientRect()
-    assert.true(bar.width > bar.height, 'a horizontal bar')
-    assert.true(bar.bottom > 700 && bar.bottom <= 800, 'above the bottom of the screen')
+    const bar = await shell.tools.boxOf()
+    // a horizontal bar
+    await the(bar.width > bar.height).should.be.true()
+    // above the bottom of the screen
+    await the(bar.bottom > 700 && bar.bottom <= 800).should.be.true()
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    const tool = shell.tools.controls[0]!
-    await waitUntil(() => tool.getBoundingClientRect().height >= 44)
-    assert.true(tool.getBoundingClientRect().height >= 44, 'a touch target')
-    assert.true(style(shell.board).scrollSnapType.startsWith('x'))
-    assert.strictEqual(style(shell.columns[0]!).scrollSnapAlign, 'start')
-    assert.true(shell.board.scrollWidth > shell.board.clientWidth, 'the columns scroll sideways')
+    await waitUntil(() => shell.firstToolHeight >= 44)
+    // a touch target
+    await the((await shell.tools.boxOf(shell.tools.controls[0]!)).height >= 44).should.be.true()
+    await shell.styleOf('board', 'scroll-snap-type').should.match(/^x/)
+    await shell.styleOf(shell.columns[0]!, 'scroll-snap-align').should.equal('start')
+    // the columns scroll sideways
+    await shell.read('boardScrollsSideways').should.be.true()
     // The arrow keys are not tested here. In a frame, the roving focus of the primitives reads
     // the focus of the page's document, not of the frame's, so the keys do not move focus.
     // The desktop test covers the keys.
@@ -152,21 +189,21 @@ module('Example | web-canvas', function (hooks) {
     await a11yAudit()
   })
 
-  test('right to left: the toolbar is on the right of the board', async function (assert) {
+  test('right to left: the toolbar is on the right of the board', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebCanvas /></DirectionProvider>
       </template>,
     )
     const shell = new Canvas()
-    const board = shell.board.getBoundingClientRect()
-    const tools = shell.tools.element.getBoundingClientRect()
-    assert.true(tools.left > board.left + board.width / 2)
-    assert.true(shell.zoom.getBoundingClientRect().right < board.left + board.width / 2)
+    const board = await shell.boxOf('board')
+    const tools = await shell.tools.boxOf()
+    await the(tools.left > board.left + board.width / 2).should.be.true()
+    await the((await shell.boxOf('zoom')).right < board.left + board.width / 2).should.be.true()
     await a11yAudit()
   })
 
-  test('glass: the header, the toolbar and the zoom control are materials', async function (assert) {
+  test('glass: the header, the toolbar and the zoom control are materials', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebCanvas /></div>
@@ -174,10 +211,11 @@ module('Example | web-canvas', function (hooks) {
     )
     const shell = new Canvas()
     for (const bar of [shell.header, shell.tools.element, shell.zoom]) {
-      assert.true(getComputedStyle(bar, '::before').backdropFilter.includes('blur'))
+      await shell.styleOf(bar, 'backdrop-filter', '::before').should.match(/blur/)
     }
     shell.removeGlass()
-    assert.strictEqual(getComputedStyle(shell.tools.element, '::before').content, 'none', 'opaque')
+    // opaque
+    await shell.tools.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

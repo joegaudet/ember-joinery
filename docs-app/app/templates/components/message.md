@@ -233,9 +233,9 @@ The avatars' initials keep upstream's colours, which fall short of WCAG AA's con
 import { MessageHarness } from '@ember-joinery/test-support'
 
 const reply = new MessageHarness('reply') // <Message @name="reply">
-assert.strictEqual(reply.align, 'end')
-assert.strictEqual(reply.footerText, 'Delivered')
-assert.strictEqual(reply.bubbles[0]!.text, "It's a one-line change.")
+await reply.read('align').should.equal('end')
+await reply.read('footerText').should.equal('Delivered')
+await reply.bubbles[0]!.read('text').should.equal("It's a one-line change.")
 ```
 
 | `MessageHarness`                        | What it is                                                       |

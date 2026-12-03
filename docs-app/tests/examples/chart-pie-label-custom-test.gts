@@ -6,23 +6,32 @@ import { CardHarness } from '@ember-joinery/test-support'
 import { ChartHarness } from '@ember-joinery/chart/test-support'
 import ChartPieLabelCustom from 'docs-app/examples/chart-pie-label-custom'
 
+/** A pie chart, with the text of its first label. */
+class PieChart extends ChartHarness {
+  get firstLabel(): SVGTextElement | null {
+    return this.surface.querySelector('.recharts-pie-labels text')
+  }
+}
+
 module('Example | chart-pie-label-custom', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('each label drawn by a component, without a line', async function (assert) {
+  test('each label drawn by a component, without a line', async function () {
     await render(<template><ChartPieLabelCustom /></template>)
     const card = new CardHarness()
-    assert.strictEqual(card.title, 'Pie Chart - Custom Label')
-    assert.strictEqual(card.description, 'January - June 2024')
-    const chart = card.find(ChartHarness)
-    assert.deepEqual(chart.labels('visitors'), ['275', '200', '187', '173', '90'])
-    assert.strictEqual(chart.labelLines('visitors').length, 0, '@labelLine={{false}}')
-    const [label] = chart.surface.querySelectorAll('.recharts-pie-labels text')
-    assert.dom(label).hasAttribute('fill', 'var(--foreground)').hasAttribute('text-anchor', 'start')
+    await card.read('title').should.equal('Pie Chart - Custom Label')
+    await card.read('description').should.equal('January - June 2024')
+    const chart = card.find(PieChart)
+    await chart.read('labels', 'visitors').should.eql(['275', '200', '187', '173', '90'])
+    // @labelLine={{false}}
+    await chart.read('labelLines', 'visitors').should.have.length(0)
+    await chart.attributeOf('firstLabel', 'fill').should.equal('var(--foreground)')
+    await chart.attributeOf('firstLabel', 'text-anchor').should.equal('start')
 
     await chart.hover(0)
-    assert.deepEqual(chart.tooltip!.names, ['Visitors'], 'nameKey="visitors"')
-    assert.deepEqual(chart.tooltip!.entryValues, ['275'])
+    // nameKey="visitors"
+    await chart.tooltip!.read('names').should.eql(['Visitors'])
+    await chart.tooltip!.read('entryValues').should.eql(['275'])
     await a11yAudit()
   })
 })

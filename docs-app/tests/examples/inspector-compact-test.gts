@@ -8,7 +8,7 @@ import InspectorCompact from 'docs-app/examples/inspector-compact'
 module('Example | inspector-compact', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the pane is a sheet from the bottom, closed at the start', async function (assert) {
+  test('the pane is a sheet from the bottom, closed at the start', async function () {
     await render(
       <template>
         <div style="width: 900px"><InspectorCompact /></div>
@@ -16,14 +16,14 @@ module('Example | inspector-compact', function (hooks) {
     )
     const inspector = new InspectorHarness()
 
-    assert.true(inspector.isCompact)
-    assert.false(inspector.isOpen)
+    await inspector.read('isCompact').should.be.true()
+    await inspector.read('isOpen').should.be.false()
     await inspector.open()
-    assert.strictEqual(inspector.sheet.side, 'bottom')
-    assert.strictEqual(inspector.sheet.label, 'Photo details')
-    assert.strictEqual(inspector.title, 'Details')
+    await inspector.sheet.read('side').should.equal('bottom')
+    await inspector.sheet.read('label').should.equal('Photo details')
+    await inspector.read('title').should.equal('Details')
     await a11yAudit()
     await inspector.close()
-    assert.false(inspector.isOpen)
+    await inspector.read('isOpen').should.be.false()
   })
 })

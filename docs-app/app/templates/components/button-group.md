@@ -264,8 +264,8 @@ between, use Toggle Group or a toolbar.
 import { ButtonGroupHarness, ButtonHarness } from '@ember-joinery/test-support'
 
 const controls = new ButtonGroupHarness('media') // <ButtonGroup @name="media">
-assert.strictEqual(controls.label, 'Media controls')
-assert.strictEqual(controls.orientation, 'vertical')
+await controls.read('label').should.equal('Media controls')
+await controls.read('orientation').should.equal('vertical')
 await controls.find(ButtonHarness).click()
 ```
 

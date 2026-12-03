@@ -6,24 +6,29 @@ import { CardHarness } from '@ember-joinery/test-support'
 import { PolarChartHarness } from '@ember-joinery/chart/test-support'
 import ChartRadarRadius from 'docs-app/examples/chart-radar-radius'
 
+/** The radar chart, with the first label of its radius axis. */
+class RadarChartHarness extends PolarChartHarness {
+  get firstRadiusTick(): SVGTextElement | null {
+    return this.radiusAxis?.querySelector('text') ?? null
+  }
+}
+
 module('Example | chart-radar-radius', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a radius axis with its values', async function (assert) {
+  test('a radius axis with its values', async function () {
     await render(<template><ChartRadarRadius /></template>)
     const card = new CardHarness()
-    assert.strictEqual(card.title, 'Radar Chart - Radius Axis')
-    assert.strictEqual(card.description, 'Showing total visitors for the last 6 months')
-    const chart = card.find(PolarChartHarness)
-    assert.deepEqual(chart.radiusTicks, ['0', '80', '160', '240', '320'])
-    assert.deepEqual(chart.angleTicks, [], 'no angle axis')
-    const [first] = Array.from(chart.radiusAxis!.querySelectorAll('text'))
-    assert
-      .dom(first)
-      .hasAttribute('fill', 'var(--foreground)')
-      .hasAttribute('text-anchor', 'middle')
+    await card.read('title').should.equal('Radar Chart - Radius Axis')
+    await card.read('description').should.equal('Showing total visitors for the last 6 months')
+    const chart = card.find(RadarChartHarness)
+    await chart.read('radiusTicks').should.eql(['0', '80', '160', '240', '320'])
+    // no angle axis
+    await chart.read('angleTicks').should.eql([])
+    await chart.attributeOf('firstRadiusTick', 'fill').should.equal('var(--foreground)')
+    await chart.attributeOf('firstRadiusTick', 'text-anchor').should.equal('middle')
     await chart.hover(1)
-    assert.deepEqual(chart.tooltip?.entryValues, ['305', '200'])
+    await chart.tooltip!.read('entryValues').should.eql(['305', '200'])
     await a11yAudit()
   })
 })

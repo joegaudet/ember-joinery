@@ -58,7 +58,7 @@ import { ToggleHarness } from '@ember-joinery/test-support'
 
 const toggle = new ToggleHarness()
 await toggle.toggle()
-assert.strictEqual(toggle.state, 'on')
+await toggle.read('state').should.equal('on')
 ```
 
 See the styled [Toggle](/components/toggle.md#testing) for every member.

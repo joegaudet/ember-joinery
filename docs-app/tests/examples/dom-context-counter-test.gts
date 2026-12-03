@@ -28,16 +28,17 @@ class CounterHarness extends Harness {
 module('Example | dom-context-counter', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('every consumer reads the one counter the provider made', async function (assert) {
+  test('every consumer reads the one counter the provider made', async function () {
     await render(<template><DomContextCounter /></template>)
     const counter = new CounterHarness()
-    assert.strictEqual(counter.count, 0)
+    await counter.read('count').should.equal(0)
 
     await counter.increment()
     await counter.increment()
     await counter.decrement()
-    assert.strictEqual(counter.count, 1)
-    assert.strictEqual(counter.echo, 'The count is 1.', 'the other consumer agrees')
+    await counter.read('count').should.equal(1)
+    // the other consumer agrees
+    await counter.read('echo').should.equal('The count is 1.')
     await a11yAudit()
   })
 })

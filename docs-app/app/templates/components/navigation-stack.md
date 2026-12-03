@@ -213,9 +213,9 @@ The browser's own back key or gesture works too, because the router owns the sta
 import { NavigationStackHarness } from '@ember-joinery/test-support'
 
 const stack = new NavigationStackHarness('contacts') // <NavigationStack @name="contacts">
-assert.strictEqual(stack.depth, 1)
+await stack.read('depth').should.equal(1)
 await stack.back()
-assert.strictEqual(stack.direction, 'pop')
+await stack.read('direction').should.equal('pop')
 ```
 
 | Member              | What it is                                                           |

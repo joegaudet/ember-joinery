@@ -1,16 +1,18 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   DrawerHarness,
   ItemHarness,
   NavigationBarHarness,
   SheetHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IosSheet from 'docs-app/examples/ios-sheet'
 import { Example } from 'docs-app/components/example'
@@ -50,6 +52,22 @@ class Shell extends AppShellHarness {
   get rows(): ItemHarness[] {
     return all(ItemHarness, this.sheet.content!)
   }
+
+  /** A button of the cover, by its name. */
+  inCover(label: string): ButtonHarness {
+    return button(this.cover.content!, label)
+  }
+
+  /** Where the top of the sheet is, on the page. */
+  get sheetTop(): number {
+    return this.sheet.content!.getBoundingClientRect().top
+  }
+
+  /** The height of the window the shell is in: the frame's, in the phone test. */
+  get viewHeight(): number {
+    return this.element.ownerDocument.defaultView!.innerHeight
+  }
+
   /** The number of `main` landmarks in the shell. */
   get mainLandmarks(): number {
     return this.element.querySelectorAll('main').length
@@ -78,7 +96,19 @@ function button(within: Element, label: string): ButtonHarness {
   return all(ButtonHarness, within).find(candidate => candidate.label === label)!
 }
 
-const top = (element: Element) => element.getBoundingClientRect().top
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -87,178 +117,193 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[aria-label="Map"]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[aria-label="Map"]')
 }
 
 module('Example | ios-sheet', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the wide layout: a centred column, and a sheet that leaves the map usable', async function (assert) {
+  test('the wide layout: a centred column, and a sheet that leaves the map usable', async function () {
     await render(<template><IosSheet /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen, 'only the content scrolls')
-    const frame = getComputedStyle(app.element)
-    assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
-    assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
-    assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
-    assert.strictEqual(app.bar.title, 'Nearby')
-    assert.strictEqual(app.pins.length, 10, 'ten pins')
-    assert.dom(app.sheet.trigger).hasText('Show places')
-    assert.false(app.sheet.isOpen)
+    // only the content scrolls
+    await app.read('isFullscreen').should.be.true()
+    // a column of 30rem at most
+    await app.styleOf('element', 'max-width').should.equal('480px')
+    // in the centre
+    await app
+      .styleOf('element', 'margin-left')
+      .should.equal(await app.styleOf('element', 'margin-right'))
+    // with a border at each side
+    await app.styleOf('element', 'border-left-width').should.equal('1px')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
+    await app.bar.read('title').should.equal('Nearby')
+    // ten pins
+    await app.read('pins').should.have.length(10)
+    await app.sheet.textOf('trigger').should.equal('Show places')
+    await app.sheet.read('isOpen').should.be.false()
     await a11yAudit()
 
     await app.sheet.open()
     await app.sheet.afterOpening()
-    assert.true(app.sheet.isOpen)
-    assert.false(app.sheet.isModal, 'the page behind it stays in use')
-    assert.strictEqual(app.sheet.overlay, null, 'with no overlay')
-    assert.strictEqual(app.sheet.side, 'bottom')
-    assert.strictEqual(app.sheet.label, 'Places nearby')
-    assert.ok(app.sheet.handle, 'a handle to drag')
-    assert.strictEqual(app.sheet.activeSnapPoint, '0.5', 'it opens at the medium detent')
-    assert.dom(app.sheet.content).hasClass('jn-material')
-    assert.dom(app.sheet.content).hasAttribute('data-material', 'sheet')
-    assert.strictEqual(
-      getComputedStyle(app.sheet.content!).maxWidth,
-      '480px',
-      'as wide as the column',
-    )
-    assert.strictEqual(app.rows.length, 10)
+    await app.sheet.read('isOpen').should.be.true()
+    // the page behind it stays in use
+    await app.sheet.read('isModal').should.be.false()
+    // with no overlay
+    await app.sheet.read('overlay').should.be.null()
+    await app.sheet.read('side').should.equal('bottom')
+    await app.sheet.read('label').should.equal('Places nearby')
+    // a handle to drag
+    await app.sheet.locate('handle').should.not.be.absent()
+    // it opens at the medium detent
+    await app.sheet.read('activeSnapPoint').should.equal('0.5')
+    await app.sheet.classesOf('content').should.include('jn-material')
+    await app.sheet.attributeOf('content', 'data-material').should.equal('sheet')
+    // as wide as the column
+    await app.sheet.styleOf('content', 'max-width').should.equal('480px')
+    await app.read('rows').should.have.length(10)
 
     await app.pin('Cinder Coffee').click()
-    assert.true(app.sheet.isOpen, 'a press on the map leaves the sheet open')
-    assert.true(app.pin('Cinder Coffee').isPressed)
-    assert.true(app.selected.startsWith('Cinder Coffee'))
+    // a press on the map leaves the sheet open
+    await app.sheet.read('isOpen').should.be.true()
+    await app.pin('Cinder Coffee').read('isPressed').should.be.true()
+    await app.read('selected').should.match(/^Cinder Coffee/)
     const row = app.rows.find(candidate => candidate.title === 'Cinder Coffee')!
-    assert.dom(row.element).hasAttribute('aria-pressed', 'true', 'the sheet shows the same place')
+    // the sheet shows the same place
+    await row.attributeOf('element', 'aria-pressed').should.equal('true')
 
     await app.rows.find(candidate => candidate.title === 'Lantern Books')!.click()
-    assert.true(app.pin('Lantern Books').isPressed, 'and a row selects its pin')
+    // and a row selects its pin
+    await app.pin('Lantern Books').read('isPressed').should.be.true()
     await a11yAudit()
 
     await app.inSheet('Make the sheet larger').click()
     await waitUntil(() => app.sheet.activeSnapPoint === '1')
-    assert.ok(app.inSheet('Make the sheet smaller'), 'the large detent')
+    // the large detent
+    await the(Boolean(app.inSheet('Make the sheet smaller'))).should.be.true()
     await app.inSheet('Close').click()
     await waitUntil(() => !app.sheet.isOpen)
-    assert.false(app.sheet.isOpen)
+    await app.sheet.read('isOpen').should.be.false()
     await a11yAudit()
   })
 
-  test('the second button opens a cover of the full screen', async function (assert) {
+  test('the second button opens a cover of the full screen', async function () {
     await render(<template><IosSheet /></template>)
     const app = new Shell()
-    assert.strictEqual(app.cover.trigger.getAttribute('aria-label'), 'Add a place')
+    await app.cover.attributeOf('trigger', 'aria-label').should.equal('Add a place')
     await app.cover.open()
-    assert.true(app.cover.isOpen)
-    assert.true(app.cover.isModal)
-    assert.strictEqual(app.cover.side, 'bottom')
-    assert.strictEqual(app.cover.label, 'New place')
-    const content = app.cover.content!
-    assert.strictEqual(
-      getComputedStyle(content).height,
-      `${window.innerHeight}px`,
-      'as high as the window',
-    )
+    await app.cover.read('isOpen').should.be.true()
+    await app.cover.read('isModal').should.be.true()
+    await app.cover.read('side').should.equal('bottom')
+    await app.cover.read('label').should.equal('New place')
+    // as high as the window
+    await app.cover.styleOf('content', 'height').should.equal(`${app.viewHeight}px`)
     await a11yAudit()
 
-    await button(content, 'Cancel').click()
+    await app.inCover('Cancel').click()
     await waitUntil(() => !app.cover.isOpen)
-    assert.false(app.cover.isOpen)
+    await app.cover.read('isOpen').should.be.false()
     await a11yAudit()
   })
 
-  test('on a phone: the sheet rests near half of the screen, then at all of it', async function (assert) {
+  test('on a phone: the sheet rests near half of the screen, then at all of it', async function () {
     const page = await phoneFrame('ios-sheet')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
-    assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
-    assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
-    assert.ok(app.sheet.trigger.getBoundingClientRect().height >= 44, 'a 44px target')
-    assert.ok(app.cover.trigger.getBoundingClientRect().height >= 44, 'a 44px target')
-    assert.ok(app.pin('Cinder Coffee').element.getBoundingClientRect().height >= 44, 'a pin too')
+    // the full width
+    await the((await app.boxOf()).width).should.equal(375)
+    // no border
+    await app.styleOf('element', 'border-left-width').should.equal('0px')
+    // a 44px target
+    await the((await app.sheet.boxOf('trigger')).height >= 44).should.be.true()
+    // a 44px target
+    await the((await app.cover.boxOf('trigger')).height >= 44).should.be.true()
+    // a pin too
+    await the((await app.pin('Cinder Coffee').boxOf()).height >= 44).should.be.true()
 
     await app.sheet.open()
     await app.sheet.afterOpening()
-    const content = app.sheet.content!
-    assert.strictEqual(content.getBoundingClientRect().width, 375, 'the sheet has the full width')
-    assert.strictEqual(app.sheet.activeSnapPoint, '0.5')
-    const height = view.innerHeight
-    const medium = () => top(content) > height * 0.4 && top(content) < height * 0.6
+    // the sheet has the full width
+    await the((await app.sheet.boxOf('content')).width).should.equal(375)
+    await app.sheet.read('activeSnapPoint').should.equal('0.5')
+    const height = app.viewHeight
+    const medium = () => app.sheetTop > height * 0.4 && app.sheetTop < height * 0.6
     await waitUntil(medium, { timeout: 3000 }).catch(() => {})
-    assert.true(
-      medium(),
-      `the medium detent: the sheet starts near half of ${height}px, at ${top(content)}px`,
-    )
+    // `the medium detent: the sheet starts near half of ${height}px, at ${app.sheetTop}px`
+    await the(medium()).should.be.true()
 
     await app.pin('Cinder Coffee').click()
-    assert.true(app.sheet.isOpen, 'the map stays in use')
-    assert.true(app.pin('Cinder Coffee').isPressed)
+    // the map stays in use
+    await app.sheet.read('isOpen').should.be.true()
+    await app.pin('Cinder Coffee').read('isPressed').should.be.true()
 
     await app.inSheet('Make the sheet larger').click()
-    await waitUntil(() => top(content) < view.innerHeight * 0.1, { timeout: 3000 })
-    assert.strictEqual(app.sheet.activeSnapPoint, '1', 'the large detent')
+    await waitUntil(() => app.sheetTop < app.viewHeight * 0.1, { timeout: 3000 })
+    // the large detent
+    await app.sheet.read('activeSnapPoint').should.equal('1')
     await app.inSheet('Close').click()
     await waitUntil(() => !app.sheet.isOpen)
 
     await app.cover.open()
-    const cover = app.cover.content!.getBoundingClientRect()
-    assert.strictEqual(cover.width, 375)
-    assert.strictEqual(cover.height, view.innerHeight, 'the cover fills the screen')
-    await button(app.cover.content!, 'Cancel').click()
+    const cover = await app.cover.boxOf('content')
+    await the(cover.width).should.equal(375)
+    // the cover fills the screen
+    await the(cover.height).should.equal(app.viewHeight)
+    await app.inCover('Cancel').click()
     await waitUntil(() => !app.cover.isOpen)
-    assert.false(app.cover.isOpen)
+    await app.cover.read('isOpen').should.be.false()
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the map and the bars change sides', async function (assert) {
+  test('right to left: the map and the bars change sides', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IosSheet /></DirectionProvider>
       </template>,
     )
     const app = new Shell()
-    const title = app.bar.titleElement!.getBoundingClientRect()
-    const add = app.cover.trigger.getBoundingClientRect()
-    assert.ok(add.right <= title.left, 'the action of the bar is on the left of the title')
-    const map = app.map.getBoundingClientRect()
-    const pin = app.pin('Cinder Coffee').element.getBoundingClientRect()
-    assert.ok(pin.left > map.left + map.width / 2, 'a pin near the start is in the right half')
+    const title = await app.bar.boxOf('titleElement')
+    const add = await app.cover.boxOf('trigger')
+    // the action of the bar is on the left of the title
+    await the(add.right <= title.left).should.be.true()
+    const map = await app.boxOf('map')
+    const pin = await app.pin('Cinder Coffee').boxOf()
+    // a pin near the start is in the right half
+    await the(pin.left > map.left + map.width / 2).should.be.true()
 
     await app.sheet.open()
     await app.sheet.afterOpening()
-    const heading = app.sheet.title!.getBoundingClientRect()
-    const close = app.inSheet('Close').element.getBoundingClientRect()
-    assert.ok(close.right <= heading.left, 'the buttons of the sheet are on the left of its title')
+    const heading = await app.sheet.boxOf('title')
+    const close = await app.inSheet('Close').boxOf()
+    // the buttons of the sheet are on the left of its title
+    await the(close.right <= heading.left).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IosSheet /></div>
       </template>,
     )
     const app = new Shell()
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the bar blurs what scrolls under it')
+    // the bar blurs what scrolls under it
+    await app.bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     await app.sheet.open()
     await app.sheet.afterOpening()
-    const sheet = () => getComputedStyle(new Shell().sheet.content!, '::before')
-    assert.true(sheet().backdropFilter.includes('blur'), 'and the sheet blurs the map')
+    // and the sheet blurs the map
+    await app.sheet.styleOf('content', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><IosSheet /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
-    await new Shell().sheet.open()
-    await new Shell().sheet.afterOpening()
-    assert.strictEqual(sheet().content, 'none', 'and the sheet is opaque')
+    const opaque = new Shell()
+    // no glass without the attribute
+    await opaque.bar.styleOf('element', 'content', '::before').should.equal('none')
+    await opaque.sheet.open()
+    await opaque.sheet.afterOpening()
+    // and the sheet is opaque
+    await opaque.sheet.styleOf('content', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

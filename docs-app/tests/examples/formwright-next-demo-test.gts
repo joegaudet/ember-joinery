@@ -10,6 +10,7 @@ import {
   SpinnerHarness,
   ToasterHarness,
   setupToaster,
+  the,
 } from '@ember-joinery/test-support'
 import { InputFieldHarness, form } from '@ember-joinery/formwright/test-support'
 import FormwrightNextDemo from 'docs-app/examples/formwright-next-demo'
@@ -38,13 +39,23 @@ class BugReportCard extends CardHarness {
   get submitButton(): ButtonHarness {
     return this.find(ButtonHarness)
   }
+
+  /** Whether the control of the field `name` is disabled. */
+  isDisabled(name: 'title' | 'description'): boolean {
+    return (this.report[name].control as HTMLInputElement).disabled
+  }
+
+  /** The form's Reset button, or `null`: the example has none. */
+  get resetButton(): HTMLElement | null {
+    return this.element.querySelector('[data-test-fw-reset]')
+  }
 }
 
 module('Example | formwright-next-demo', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('while it saves, the fields wait and the button spins; then it thanks you and empties', async function (assert) {
+  test('while it saves, the fields wait and the button spins; then it thanks you and empties', async function () {
     await render(
       <template>
         <FormwrightNextDemo />
@@ -53,38 +64,47 @@ module('Example | formwright-next-demo', function (hooks) {
     )
     const card = new BugReportCard()
     const { report, submitButton } = card
-    assert.dom('[data-test-fw-reset]', card.element).doesNotExist('no Reset, as upstream has none')
-    assert.strictEqual(submitButton.text, 'Submit')
+    // no Reset, as upstream has none
+    await card.locate('resetButton').should.be.absent()
+    await submitButton.read('text').should.equal('Submit')
 
     await report.submit()
-    assert.false(report.isSubmitting, 'an invalid form never starts saving')
-    assert.deepEqual(report.title.errors, ['Bug title must be at least 5 characters.'])
-    assert.deepEqual(report.description.errors, ['Description must be at least 20 characters.'])
+    // an invalid form never starts saving
+    await the(report.isSubmitting).should.be.false()
+    await the(report.title.errors).should.eql(['Bug title must be at least 5 characters.'])
+    await the(report.description.errors).should.eql(['Description must be at least 20 characters.'])
 
     await report.title.fillIn('Login button broken')
     await report.description.fillIn('The login button does nothing on mobile.')
     const submitted = report.submit()
     await waitUntil(() => report.isSubmitting)
-    assert.true(submitButton.isDisabled, 'the button waits')
-    assert.dom(submitButton.element).hasAttribute('aria-busy', 'true')
-    assert.strictEqual(new SpinnerHarness({ within: submitButton }).label, 'Loading')
-    assert.dom(report.title.control).isDisabled('and so do the fields')
-    assert.dom(report.description.control).isDisabled()
+    // the button waits
+    await submitButton.read('isDisabled').should.be.true()
+    await submitButton.attributeOf('element', 'aria-busy').should.equal('true')
+    await new SpinnerHarness({ within: submitButton }).read('label').should.equal('Loading')
+    // and so do the fields
+    await card.read('isDisabled', 'title').should.be.true()
+    await card.read('isDisabled', 'description').should.be.true()
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_DISABLED_COUNT, { runOnly: ['color-contrast'] })
 
     await submitted
-    assert.false(report.isSubmitting)
-    assert.false(submitButton.isDisabled)
-    assert.dom(submitButton.element).doesNotHaveAttribute('aria-busy')
-    assert.strictEqual(submitButton.text, 'Submit', 'the Spinner goes')
-    assert.strictEqual(report.title.value, '', 'the form empties once it is saved')
-    assert.strictEqual(report.description.value, '')
-    assert.deepEqual(report.title.errors, [], 'with no errors')
-    assert.false(report.isDirty)
+    await the(report.isSubmitting).should.be.false()
+    await submitButton.read('isDisabled').should.be.false()
+    await submitButton.attributeOf('element', 'aria-busy').should.be.null()
+    // the Spinner goes
+    await submitButton.read('text').should.equal('Submit')
+    // the form empties once it is saved
+    await the(report.title.value).should.equal('')
+    await the(report.description.value).should.equal('')
+    // with no errors
+    await the(report.title.errors).should.eql([])
+    await the(report.isDirty).should.be.false()
     const toast = new ToasterHarness().toast()
-    assert.strictEqual(toast.title, 'Thank you for your feedback')
-    assert.strictEqual(toast.description, "We'll review your report and get back to you soon.")
+    await toast.read('title').should.equal('Thank you for your feedback')
+    await toast
+      .read('description')
+      .should.equal("We'll review your report and get back to you soon.")
     await a11yAudit()
   })
 })

@@ -304,7 +304,7 @@ link does. It shows a focus ring when focused from the keyboard.
 import { ButtonHarness, ItemHarness } from '@ember-joinery/test-support'
 
 const alert = new ItemHarness('security') // <Item @name="security">
-assert.strictEqual(alert.title, 'Security Alert')
+await alert.read('title').should.equal('Security Alert')
 await alert.find(ButtonHarness).click()
 ```
 

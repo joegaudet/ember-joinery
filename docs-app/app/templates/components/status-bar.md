@@ -118,8 +118,8 @@ in it.
 import { StatusBarHarness } from '@ember-joinery/test-support'
 
 const bar = new StatusBarHarness('status') // <StatusBar @name="status">
-assert.deepEqual(bar.items, ['main', 'Saved'])
-assert.strictEqual(bar.liveText, 'Saved')
+await bar.read('items').should.eql(['main', 'Saved'])
+await bar.read('liveText').should.equal('Saved')
 ```
 
 | Member         | What it is                          |

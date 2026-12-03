@@ -1,26 +1,34 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { find, render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ButtonHarness, TextareaHarness } from '@ember-joinery/test-support'
 import TextareaControlled from 'docs-app/examples/textarea-controlled'
 
+/** The message, with the count of characters left that the parent shows. */
+class CountedMessage extends TextareaHarness {
+  get left(): HTMLElement {
+    return getRootElement().querySelector<HTMLElement>('[data-test-left]')!
+  }
+}
+
 module('Example | textarea-controlled', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the parent owns the message: it counts it, and clears it', async function (assert) {
+  test('the parent owns the message: it counts it, and clears it', async function () {
     await render(<template><TextareaControlled /></template>)
-    const message = new TextareaHarness('message')
-    const left = () => find('[data-test-left]')!.textContent!.trim()
+    const message = new CountedMessage('message')
 
-    assert.strictEqual(message.label, 'Message')
-    assert.strictEqual(left(), '280')
+    await message.read('label').should.equal('Message')
+    await message.textOf('left').should.equal('280')
     await message.fillIn('Hello')
-    assert.strictEqual(left(), '275', '@onValueChange told the parent')
+    // @onValueChange told the parent
+    await message.textOf('left').should.equal('275')
 
     await new ButtonHarness('clear').click()
-    assert.strictEqual(message.value, '', 'and @value empties it')
-    assert.strictEqual(left(), '280')
+    // and @value empties it
+    await message.read('value').should.equal('')
+    await message.textOf('left').should.equal('280')
     await a11yAudit()
   })
 })

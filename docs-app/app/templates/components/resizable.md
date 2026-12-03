@@ -212,7 +212,7 @@ import { ResizableHarness } from '@ember-joinery/test-support'
 const layout = new ResizableHarness('workspace') // <ResizablePanelGroup @name="workspace">
 await layout.press(0, 'ArrowRight')
 await layout.drag(0, 40)
-assert.deepEqual(layout.sizes, [65, 35])
+await layout.read('sizes').should.eql([65, 35])
 ```
 
 | Member                                         | What it is                                                     |

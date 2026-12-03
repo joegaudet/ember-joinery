@@ -93,17 +93,17 @@ per test is the machine's own preference and the saved choice, and `setupColorSc
 care of both:
 
 ```ts
-import { setupColorScheme } from '@ember-joinery/test-support'
+import { DocumentHarness, setupColorScheme } from '@ember-joinery/test-support'
 
 module('dark mode', function (hooks) {
   setupRenderingTest(hooks)
   const system = setupColorScheme(hooks, { system: 'light' })
 
-  test('it follows the system', async function (assert) {
+  test('it follows the system', async function () {
     await render(<template><ModeToggle /></template>)
     system.setSystem('dark') // as switching the OS to dark mode
     await settled()
-    assert.dom(document.documentElement).hasClass('dark')
+    await new DocumentHarness().classesOf('html').should.include('dark')
   })
 })
 ```

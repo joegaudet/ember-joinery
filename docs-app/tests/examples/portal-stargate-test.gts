@@ -23,15 +23,16 @@ class StargateHarness extends Harness {
 module('Example | portal-stargate', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a PortalTarget registered by name, after the portal', async function (assert) {
+  test('a PortalTarget registered by name, after the portal', async function () {
     await render(
       <template>
         <div data-test-jn="portal-stargate"><PortalStargate /></div>
       </template>,
     )
     const example = new StargateHarness()
-    assert.dom(example.origin).doesNotContainText('content')
-    assert.dom(example.target).hasText('content', 'rendered in the target')
+    await example.textOf('origin').should.not.include('content')
+    // rendered in the target
+    await example.textOf('target').should.equal('content')
     await a11yAudit()
   })
 })

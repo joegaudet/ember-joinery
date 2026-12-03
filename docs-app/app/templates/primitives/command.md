@@ -142,8 +142,8 @@ import { CommandHarness } from '@ember-joinery/test-support'
 
 const docs = new CommandHarness()
 await docs.search('window')
-assert.deepEqual(docs.itemValues, ['Dialog'])
-assert.strictEqual(docs.status, '1 result')
+await docs.read('itemValues').should.eql(['Dialog'])
+await docs.read('status').should.equal('1 result')
 await docs.press('Enter')
 ```
 

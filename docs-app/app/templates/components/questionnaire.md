@@ -394,8 +394,8 @@ import { QuestionnaireHarness } from '@ember-joinery/test-support'
 const plan = new QuestionnaireHarness('plan') // <Questionnaire @name="plan">
 await plan.choose('tool-calls')
 await plan.next()
-assert.strictEqual(plan.activeItem, 'signals')
-assert.strictEqual(plan.progressText, 'Question 2 of 3')
+await plan.read('activeItem').should.equal('signals')
+await plan.read('progressText').should.equal('Question 2 of 3')
 ```
 
 | `QuestionnaireHarness`                                                 | What it is                                                    |

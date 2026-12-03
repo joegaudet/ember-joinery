@@ -131,8 +131,8 @@ import { DatePickerHarness } from '@ember-joinery/power-calendar/test-support'
 
 const checkIn = new DatePickerHarness('check-in') // <DatePicker @name="check-in">
 await checkIn.select('2026-03-04')
-assert.strictEqual(checkIn.text, 'March 4, 2026')
-assert.false(checkIn.isOpen)
+await checkIn.read('text').should.equal('March 4, 2026')
+await checkIn.read('isOpen').should.be.false()
 ```
 
 | Member                                         | What it is                                                          |

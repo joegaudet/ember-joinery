@@ -60,7 +60,7 @@ or removes the focused day.
 ```ts
 const days = new PowerCalendarHarness('days')
 await days.selectDays('2026-03-03', '2026-03-10')
-assert.deepEqual(days.selected, ['2026-03-03', '2026-03-10'])
+await days.read('selected').should.eql(['2026-03-03', '2026-03-10'])
 ```
 
 ## Built on

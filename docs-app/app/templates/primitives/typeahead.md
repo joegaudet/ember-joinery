@@ -76,7 +76,7 @@ Give `textValue` for items whose text isn't what a user would type, such as an i
 import { typeKeys } from '@ember-joinery/test-support'
 
 await typeKeys('bl') // a key press on the focused element for each character
-assert.strictEqual(listbox.focused, 'Blueberry')
+await listbox.read('focused').should.equal('Blueberry')
 ```
 
 `typeKeys` sends key events only, so it doesn't put text in an input; use `typeIn` for that.

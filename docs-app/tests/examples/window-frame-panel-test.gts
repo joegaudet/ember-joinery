@@ -8,23 +8,22 @@ import WindowFramePanel from 'docs-app/examples/window-frame-panel'
 module('Example | window-frame-panel', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a utility panel and a HUD', async function (assert) {
+  test('a utility panel and a HUD', async function () {
     await render(<template><WindowFramePanel /></template>)
     const panel = new WindowFrameHarness('panel')
     const hud = new WindowFrameHarness('hud')
 
-    assert.strictEqual(panel.variant, 'panel')
-    assert.strictEqual(panel.label, 'Inspector')
-    assert.strictEqual(panel.find(TitleBarHarness).title, 'Inspector')
+    await panel.read('variant').should.equal('panel')
+    await panel.read('label').should.equal('Inspector')
+    await panel.find(TitleBarHarness).read('title').should.equal('Inspector')
 
-    assert.strictEqual(hud.variant, 'hud')
-    assert.strictEqual(hud.label, 'Colours')
-    assert.dom(hud.element).hasAttribute('data-material', 'hud')
-    assert.notStrictEqual(
-      getComputedStyle(hud.element).backgroundColor,
-      getComputedStyle(panel.element).backgroundColor,
-      'the HUD is dark',
-    )
+    await hud.read('variant').should.equal('hud')
+    await hud.read('label').should.equal('Colours')
+    await hud.attributeOf('element', 'data-material').should.equal('hud')
+    // the HUD is dark
+    await hud
+      .styleOf('element', 'background-color')
+      .should.not.equal(await panel.styleOf('element', 'background-color'))
     await a11yAudit()
   })
 })

@@ -44,8 +44,18 @@ The same modifier. ember-primitives' `on-resize` also re-exports `ignoreROError`
 
 ```ts
 import { waitForObservers } from '@ember-joinery/test-support'
+import { ComponentHarness, Harness, role, testId } from '@harnessed-ts/core'
+import { ember } from '@harnessed-ts/ember'
+
+// <div data-testid="panel" {{onResize this.measure}}><output>{{this.width}}</output></div>
+@Harness({ host: testId('panel') })
+class PanelHarness extends ComponentHarness {
+  async width(): Promise<string> {
+    return this.elementBy(role('status')).text()
+  }
+}
 
 panel.style.width = '300px'
 await waitForObservers()
-assert.dom('output').hasText('300')
+await new PanelHarness(ember()).width.should.equal('300')
 ```

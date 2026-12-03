@@ -142,9 +142,9 @@ import { SheetHarness } from '@ember-joinery/test-support'
 
 const sheet = new SheetHarness('filters')
 await sheet.open()
-assert.strictEqual(sheet.side, 'right')
+await sheet.read('side').should.equal('right')
 await sheet.pressOutside()
-assert.false(sheet.isOpen)
+await sheet.read('isOpen').should.be.false()
 ```
 
 ## Upstream

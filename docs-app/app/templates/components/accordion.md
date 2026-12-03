@@ -191,10 +191,10 @@ import { AccordionHarness } from '@ember-joinery/test-support'
 
 const faq = new AccordionHarness('faq') // <Accordion @name="faq">
 await faq.toggle('returns')
-assert.deepEqual(faq.openValues, ['returns'])
+await faq.read('openValues').should.eql(['returns'])
 await faq.focus('returns')
 await faq.press('ArrowDown')
-assert.strictEqual(faq.focused, 'support')
+await faq.read('focused').should.equal('support')
 ```
 
 | Member                                                             | What it is                                                      |

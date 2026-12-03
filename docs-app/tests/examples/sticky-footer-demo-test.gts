@@ -26,22 +26,27 @@ class DemoHarness extends Harness {
 module('Example | sticky-footer-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the footer stays at the bottom until the content pushes it down', async function (assert) {
+  test('the footer stays at the bottom until the content pushes it down', async function () {
     await render(<template><StickyFooterDemo /></template>)
     const demo = new DemoHarness()
     const { layout } = demo
-    assert.dom(layout.footer).hasText('This is the footer')
-    assert.true(layout.isFooterAtBottom, 'little content: at the bottom')
+    await layout.textOf('footer').should.equal('This is the footer')
+    // little content: at the bottom
+    await layout.read('isFooterAtBottom').should.be.true()
 
     await demo.add(30)
-    assert.true(layout.overflows, 'a lot of content')
-    assert.false(layout.isFooterVisible, 'the footer is below it')
+    // a lot of content
+    await layout.read('overflows').should.be.true()
+    // the footer is below it
+    await layout.read('isFooterVisible').should.be.false()
     await layout.scrollToEnd()
-    assert.true(layout.isFooterAtBottom, 'until scrolled to')
+    // until scrolled to
+    await layout.read('isFooterAtBottom').should.be.true()
 
     await layout.scrollToTop()
     await demo.remove(30)
-    assert.true(layout.isFooterAtBottom, 'back at the bottom')
+    // back at the bottom
+    await layout.read('isFooterAtBottom').should.be.true()
     await a11yAudit()
   })
 })

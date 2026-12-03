@@ -62,5 +62,5 @@ hear, and leaves focusable elements inside `aria-hidden`, which an audit flags.
 
 ## Testing
 
-Check the attributes: `assert.dom(sidebar).hasAttribute('inert')`. An inert element takes no
+Check the attributes with a harness: `await page.attributeOf('sidebar', 'inert').should.not.be.null()`. An inert element takes no
 focus, so `focus()` on it leaves focus where it was.

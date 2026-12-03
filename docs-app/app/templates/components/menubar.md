@@ -228,12 +228,12 @@ triggers' text:
 import { MenubarHarness, pressKey } from '@ember-joinery/test-support'
 
 const menubar = new MenubarHarness()
-assert.deepEqual(menubar.menus, ['File', 'Edit', 'View'])
+await menubar.read('menus').should.eql(['File', 'Edit', 'View'])
 const file = menubar.menu('File')
 await file.openWithKeyboard()
-assert.strictEqual(file.highlighted, 'New Tab')
+await file.read('highlighted').should.equal('New Tab')
 await pressKey('ArrowRight')
-assert.strictEqual(menubar.openMenu, 'Edit')
+await menubar.read('openMenu').should.equal('Edit')
 await menubar.menu('Edit').select('Undo')
 ```
 

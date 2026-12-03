@@ -1,16 +1,18 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   ButtonHarness,
+  DocumentHarness,
   SelectHarness,
   StatusBarHarness,
   TextareaHarness,
   TitleBarHarness,
   WindowFrameHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import MacosDocument from 'docs-app/examples/macos-document'
 import { Example } from 'docs-app/components/example'
@@ -36,6 +38,38 @@ class Shell extends WindowFrameHarness {
   get topHeadings(): number {
     return this.element.querySelectorAll('h1').length
   }
+
+  /** The editor's width, and the body's width inside its borders, as layout gives them. */
+  get editorWidth(): number {
+    return this.editor.element.offsetWidth
+  }
+
+  get bodyWidth(): number {
+    return this.body.clientWidth
+  }
+
+  /** The heights of the save button and of the encoding trigger, on the page. */
+  get saveHeight(): number {
+    return this.save.element.getBoundingClientRect().height
+  }
+
+  get encodingHeight(): number {
+    return this.encoding.trigger.getBoundingClientRect().height
+  }
+}
+
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
 }
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
@@ -45,101 +79,107 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-window-frame]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[data-jn-window-frame]')
 }
 
 module('Example | macos-document', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a compact title bar, an editor, and a status bar with live messages', async function (assert) {
+  test('the desktop layout: a compact title bar, an editor, and a status bar with live messages', async function () {
     await render(<template><MacosDocument /></template>)
     const app = new Shell()
-    assert.true(app.isFill)
-    assert.strictEqual(app.bar.variant, 'unified-compact')
-    assert.strictEqual(app.bar.controls, 'none')
-    assert.strictEqual(app.bar.title, 'release-notes.md')
-    assert.strictEqual(app.bar.subtitle, 'Edited', 'the subtitle shows that it has changes')
-    assert.true(app.body.contains(app.editor.element), 'the editor is the body')
-    assert.strictEqual(app.editor.label, 'Text of the document')
-    assert.ok(
-      app.editor.element.offsetWidth >= app.body.clientWidth - 1,
-      'the editor has the full width',
-    )
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    await app.read('isFill').should.be.true()
+    await app.bar.read('variant').should.equal('unified-compact')
+    await app.bar.read('controls').should.equal('none')
+    await app.bar.read('title').should.equal('release-notes.md')
+    // the subtitle shows that it has changes
+    await app.bar.read('subtitle').should.equal('Edited')
+    // the editor is the body
+    await the(app.body.contains(app.editor.element)).should.be.true()
+    await app.editor.read('label').should.equal('Text of the document')
+    // the editor has the full width
+    await the(app.editorWidth >= app.bodyWidth - 1).should.be.true()
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.true(app.statusBar.contains(app.status.element))
-    assert.strictEqual(app.status.liveText, 'Not saved')
-    assert.dom(app.save.element).hasAttribute('aria-label', 'Save')
+    await the(app.statusBar.contains(app.status.element)).should.be.true()
+    await app.status.read('liveText').should.equal('Not saved')
+    await app.save.attributeOf('element', 'aria-label').should.equal('Save')
     await app.save.click()
-    assert.strictEqual(app.status.liveText, 'Saved', 'a live region says that it is saved')
-    assert.strictEqual(app.bar.subtitle, '')
+    // a live region says that it is saved
+    await app.status.read('liveText').should.equal('Saved')
+    await app.bar.read('subtitle').should.equal('')
 
     await app.editor.fillIn('Version 2.4\nFaster search')
-    assert.strictEqual(app.bar.subtitle, 'Edited')
-    assert.strictEqual(app.status.liveText, 'Not saved')
-    assert.true(app.status.items.includes('Line 2, Column 14'), 'the place of the caret')
+    await app.bar.read('subtitle').should.equal('Edited')
+    await app.status.read('liveText').should.equal('Not saved')
+    // the place of the caret
+    await the(app.status.items.includes('Line 2, Column 14')).should.be.true()
 
-    assert.strictEqual(app.encoding.label, 'Encoding')
-    assert.strictEqual(app.encoding.valueText, 'UTF-8')
+    await app.encoding.read('label').should.equal('Encoding')
+    await app.encoding.read('valueText').should.equal('UTF-8')
     await app.encoding.select('utf-16')
-    assert.strictEqual(app.encoding.valueText, 'UTF-16')
+    await app.encoding.read('valueText').should.equal('UTF-16')
     await a11yAudit()
   })
 
-  test('on a phone: the window fills the screen, with controls that a finger can use', async function (assert) {
+  test('on a phone: the window fills the screen, with controls that a finger can use', async function () {
     const page = await phoneFrame('macos-document')
     const app = new Shell({ within: page })
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    const save = () => app.save.element.getBoundingClientRect()
-    await waitUntil(() => save().height >= 44)
-    assert.ok(save().height >= 44, 'a touch target of 44px')
-    await waitUntil(() => app.encoding.trigger.getBoundingClientRect().height >= 44)
-    assert.ok(app.encoding.trigger.getBoundingClientRect().height >= 44, 'a touch target of 44px')
-    assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'as wide as the screen')
+    await waitUntil(() => app.saveHeight >= 44)
+    // a touch target of 44px
+    await the((await app.save.boxOf()).height >= 44).should.be.true()
+    await waitUntil(() => app.encodingHeight >= 44)
+    // a touch target of 44px
+    await the((await app.encoding.boxOf('trigger')).height >= 44).should.be.true()
+    // as wide as the screen
+    await the((await app.boxOf()).width).should.equal(375)
 
     await app.save.click()
-    assert.strictEqual(app.status.liveText, 'Saved')
+    await app.status.read('liveText').should.equal('Saved')
     await app.editor.fillIn('Version 2.5')
-    assert.strictEqual(app.bar.subtitle, 'Edited')
+    await app.bar.read('subtitle').should.equal('Edited')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the state of the document is on the right of the status bar', async function (assert) {
+  test('right to left: the state of the document is on the right of the status bar', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><MacosDocument /></DirectionProvider>
       </template>,
     )
     const app = new Shell()
-    const leading = app.status.leading!.getBoundingClientRect()
-    const trailing = app.status.trailing!.getBoundingClientRect()
-    assert.ok(leading.left >= trailing.right - 1, 'the leading part starts where the trailing ends')
-    const title = app.bar.titleElement.getBoundingClientRect()
-    const save = app.save.element.getBoundingClientRect()
-    assert.ok(title.left >= save.right - 1, 'the title is on the right of the action')
+    const leading = await app.status.boxOf('leading')
+    const trailing = await app.status.boxOf('trailing')
+    // the leading part starts where the trailing ends
+    await the(leading.left >= trailing.right - 1).should.be.true()
+    const title = await app.bar.boxOf('titleElement')
+    const save = await app.save.boxOf()
+    // the title is on the right of the action
+    await the(title.left >= save.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><MacosDocument /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    const status = () => getComputedStyle(new Shell().status.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the title bar is glass')
-    assert.true(status().backdropFilter.includes('blur'), 'the status bar is glass')
+    // the title bar is glass
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
+    // the status bar is glass
+    await new Shell().status
+      .styleOf('element', 'backdrop-filter', '::before')
+      .should.include('blur')
     await a11yAudit()
 
     await render(<template><MacosDocument /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
-    assert.strictEqual(status().content, 'none')
+    // no glass without the attribute
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
+    await new Shell().status.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

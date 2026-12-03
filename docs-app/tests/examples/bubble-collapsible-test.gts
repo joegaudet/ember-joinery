@@ -17,43 +17,59 @@ const BUT_SHOW_MORE = {
   exclude: [['[data-slot="bubble-content"] [data-slot="collapsible-trigger"]']],
 }
 
+/** The Show more collapsible, with the message text inside its content. */
+class ShowMore extends CollapsibleHarness {
+  get message(): HTMLElement {
+    return this.content!.querySelector('div')!
+  }
+
+  /** The height of the message, as the layout gives it. */
+  get messageHeight(): number {
+    return this.message.offsetHeight
+  }
+
+  /** The message text as it is, white space kept. */
+  get messageText(): string {
+    return this.message.textContent!
+  }
+}
+
 module('Example | bubble-collapsible', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a long bubble shows a preview, and Show more reveals the rest', async function (assert) {
+  test('a long bubble shows a preview, and Show more reveals the rest', async function () {
     await render(<template><BubbleCollapsible /></template>)
     const [, long] = BubbleHarness.findAll()
-    const more = new CollapsibleHarness()
+    const more = new ShowMore()
     const button = more.find(ButtonHarness)
 
-    assert.strictEqual(long!.align, 'end')
-    assert.false(more.isOpen)
-    assert.strictEqual(button.label, 'Show more')
-    assert.strictEqual(button.variant, 'link')
-    const text = () => more.content!.querySelector('div')!
-    const shown = () => text().textContent!
-    assert.ok(shown().startsWith('The accessibility review found two focus states'))
-    assert.strictEqual(shown().length, 183, 'a preview: the first 180 characters, and "..."')
-    assert.ok(shown().endsWith('...'))
+    await long!.read('align').should.equal('end')
+    await more.read('isOpen').should.be.false()
+    await button.read('label').should.equal('Show more')
+    await button.read('variant').should.equal('link')
+    await more.read('messageText').should.match(/^The accessibility review found two focus states/)
+    // a preview: the first 180 characters, and "..."
+    await more.read('messageText').should.have.length(183)
+    await more.read('messageText').should.match(/\.\.\.$/)
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_SHOW_MORE, { runOnly: ['color-contrast'] })
 
     await more.open()
-    assert.true(more.isOpen)
-    assert.strictEqual(button.label, 'Show less')
-    assert.ok(shown().endsWith('choose their own focus treatment later.'), 'the whole text')
-    assert.strictEqual(
-      getComputedStyle(text()).whiteSpace,
-      'pre-line',
-      'whitespace-pre-line keeps its paragraphs apart',
-    )
-    const line = Number.parseFloat(getComputedStyle(text()).lineHeight)
-    assert.ok(text().offsetHeight > line * 8, 'four paragraphs, with blank lines between them')
+    await more.read('isOpen').should.be.true()
+    await button.read('label').should.equal('Show less')
+    // the whole text
+    await more.read('messageText').should.match(/choose their own focus treatment later\.$/)
+    // whitespace-pre-line keeps its paragraphs apart
+    await more.styleOf('message', 'white-space').should.equal('pre-line')
+    const line = Number.parseFloat(await more.styleOf('message', 'line-height'))
+    // four paragraphs, with blank lines between them
+    await more.read('messageHeight').should.be.above(line * 8)
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_SHOW_MORE, { runOnly: ['color-contrast'] })
 
     await button.click()
-    assert.false(more.isOpen, 'Show less hides it again')
-    assert.strictEqual(button.label, 'Show more')
+    // Show less hides it again
+    await more.read('isOpen').should.be.false()
+    await button.read('label').should.equal('Show more')
   })
 })

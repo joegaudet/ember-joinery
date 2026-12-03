@@ -392,8 +392,8 @@ import { TraceCollapsibleHarness, TraceHarness } from '@ember-joinery/test-suppo
 
 const run = new TraceCollapsibleHarness('node') // <TraceCollapsible @name="node">
 await run.open()
-assert.strictEqual(run.line.title, 'Ran node --version')
-assert.deepEqual(new TraceHarness().titles, ['Ran node --version'])
+await run.line.read('title').should.equal('Ran node --version')
+await new TraceHarness().read('titles').should.eql(['Ran node --version'])
 ```
 
 | `TraceLineHarness`                  | What it is                                                     |

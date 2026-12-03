@@ -151,7 +151,7 @@ import { ToggleHarness } from '@ember-joinery/test-support'
 
 const bold = new ToggleHarness('bold') // <Toggle @name="bold">
 await bold.toggle()
-assert.true(bold.isPressed)
+await bold.read('isPressed').should.be.true()
 ```
 
 | Member       | What it is                                    |

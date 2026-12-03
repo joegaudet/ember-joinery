@@ -581,11 +581,11 @@ class AppSidebar extends SidebarHarness {
 
 const sidebar = new AppSidebar()
 await sidebar.toggle()
-assert.strictEqual(sidebar.state, 'collapsed')
+await sidebar.read('state').should.equal('collapsed')
 await sidebar.menuButton('Inbox').hover()
-assert.strictEqual(sidebar.menuButton('Inbox').tooltip, 'Inbox')
+await sidebar.menuButton('Inbox').read('tooltip').should.equal('Inbox')
 await sidebar.pressShortcut()
-assert.true(sidebar.isOpen)
+await sidebar.read('isOpen').should.be.true()
 await sidebar.account.open()
 ```
 

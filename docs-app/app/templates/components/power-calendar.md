@@ -167,11 +167,11 @@ import { PowerCalendarHarness } from '@ember-joinery/power-calendar/test-support
 
 const calendar = new PowerCalendarHarness('due') // <PowerCalendar @name="due">
 await calendar.select('2026-03-04')
-assert.deepEqual(calendar.selected, ['2026-03-04'])
-assert.strictEqual(calendar.month, 'March 2026')
+await calendar.read('selected').should.eql(['2026-03-04'])
+await calendar.read('month').should.equal('March 2026')
 await calendar.focusDay('2026-03-04')
 await calendar.pressKey('ArrowRight')
-assert.strictEqual(calendar.focusedDay, '2026-03-05')
+await calendar.read('focusedDay').should.equal('2026-03-05')
 ```
 
 | Member                                                                 | What it is                                                              |

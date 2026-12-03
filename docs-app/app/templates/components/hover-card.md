@@ -150,7 +150,7 @@ import { HoverCardHarness } from '@ember-joinery/test-support'
 
 const card = new HoverCardHarness()
 await card.hover() // waits out the open delay
-assert.true(card.isOpen)
+await card.read('isOpen').should.be.true()
 await card.unhover() // and the close delay
 ```
 

@@ -138,8 +138,8 @@ import { PullToRefreshHarness } from '@ember-joinery/test-support'
 
 const feed = new PullToRefreshHarness('feed') // <PullToRefresh @name="feed">
 await feed.refresh()
-assert.true(feed.isRefreshing)
-assert.strictEqual(feed.announcement, 'Refreshing')
+await feed.read('isRefreshing').should.be.true()
+await feed.read('announcement').should.equal('Refreshing')
 ```
 
 | Member           | What it is                                                                   |

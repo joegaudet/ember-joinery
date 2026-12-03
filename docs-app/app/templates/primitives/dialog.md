@@ -175,7 +175,7 @@ parts as they do the styled ones: see [Dialog](/components/dialog.md) and
 ```ts
 const dialog = new DialogHarness()
 await dialog.open()
-assert.true(dialog.isInTopLayer)
+await dialog.read('isInTopLayer').should.be.true()
 await dialog.pressEscape()
-assert.dom(dialog.trigger).isFocused()
+await dialog.isFocusedAt('trigger').should.be.true()
 ```

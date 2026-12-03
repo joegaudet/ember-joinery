@@ -144,8 +144,8 @@ trailing.
 import { ButtonHarness, NavigationBarHarness } from '@ember-joinery/test-support'
 
 const bar = new NavigationBarHarness('contacts') // <NavigationBar @name="contacts">
-assert.strictEqual(bar.title, 'Contacts')
-assert.true(bar.hasLargeTitle)
+await bar.read('title').should.equal('Contacts')
+await bar.read('hasLargeTitle').should.be.true()
 await bar.find(ButtonHarness, 'add').click()
 ```
 

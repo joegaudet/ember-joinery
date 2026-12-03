@@ -11,26 +11,32 @@ class Photos extends AppShellHarness {
   get currentTab(): HTMLElement | null {
     return this.footer.querySelector('[aria-current="page"]')
   }
+
+  /** Whether the content holds more than it shows. */
+  get contentOverflows(): boolean {
+    return this.main.scrollHeight > this.main.clientHeight
+  }
 }
 
 module('Example | app-shell-fullscreen', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('only the content scrolls, under glass bars', async function (assert) {
+  test('only the content scrolls, under glass bars', async function () {
     await render(<template><AppShellFullscreen /></template>)
     const shell = new Photos()
-    assert.true(shell.isFullscreen)
-    assert.dom(shell.element).hasAttribute('data-jn-material', 'glass')
-    assert.strictEqual(getComputedStyle(shell.main).overflowY, 'auto')
-    assert.ok(shell.main.scrollHeight > shell.main.clientHeight, 'the photos overflow the content')
+    await shell.read('isFullscreen').should.be.true()
+    await shell.attributeOf('element', 'data-jn-material').should.equal('glass')
+    await shell.styleOf('main', 'overflow-y').should.equal('auto')
+    // the photos overflow the content
+    await shell.read('contentOverflows').should.be.true()
     for (const bar of [shell.header, shell.footer]) {
-      assert.dom(bar).hasClass('jn-material').hasAttribute('data-scroll-edge', 'soft')
-      assert.true(
-        getComputedStyle(bar, '::before').backdropFilter.includes('blur'),
-        'the bar blurs what scrolls under it',
-      )
+      await shell.classesOf(bar).should.include('jn-material')
+      await shell.attributeOf(bar, 'data-scroll-edge').should.equal('soft')
+      // the bar blurs what scrolls under it
+      await shell.styleOf(bar, 'backdrop-filter', '::before').should.include('blur')
     }
-    assert.dom(shell.currentTab).hasText('Home', 'the current tab is marked')
+    // the current tab is marked
+    await shell.textOf('currentTab').should.equal('Home')
     await a11yAudit()
   })
 })

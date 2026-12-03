@@ -1,18 +1,20 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
   ContextMenuHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   EmptyHarness,
   ItemHarness,
   NavigationBarHarness,
   PullToRefreshHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IosList from 'docs-app/examples/ios-list'
 import { Example } from 'docs-app/components/example'
@@ -49,6 +51,16 @@ class Shell extends AppShellHarness {
     return [...this.main.querySelectorAll<HTMLElement>('h2')]
   }
 
+  /** The text of each section header, in order. */
+  get headerTexts(): (string | undefined)[] {
+    return this.headers.map(header => header.textContent?.trim())
+  }
+
+  /** Whether the list is taller than the content that scrolls it. */
+  get mainScrolls(): boolean {
+    return this.main.scrollHeight > this.main.clientHeight
+  }
+
   /** A button of the bar, by its name. */
   action(label: string): ButtonHarness {
     return this.bar.findAll(ButtonHarness).find(button => button.label === label)!
@@ -64,8 +76,25 @@ class Shell extends AppShellHarness {
   }
 }
 
-const texts = (elements: Element[]) => elements.map(element => element.textContent?.trim())
 const refreshed = (app: Shell) => waitUntil(() => !app.pull.isRefreshing, { timeout: 3000 })
+
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -74,99 +103,108 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-test-jn="item"]')
 }
 
 module('Example | ios-list', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the wide layout: a centred column, sections with headers that stick, and row actions', async function (assert) {
+  test('the wide layout: a centred column, sections with headers that stick, and row actions', async function () {
     await render(<template><IosList /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen, 'only the content scrolls')
-    const frame = getComputedStyle(app.element)
-    assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
-    assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
-    assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    // only the content scrolls
+    await app.read('isFullscreen').should.be.true()
+    // a column of 30rem at most
+    await app.styleOf('element', 'max-width').should.equal('480px')
+    // in the centre
+    await app
+      .styleOf('element', 'margin-left')
+      .should.equal(await app.styleOf('element', 'margin-right'))
+    // with a border at each side
+    await app.styleOf('element', 'border-left-width').should.equal('1px')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.strictEqual(app.bar.title, 'Notifications')
-    assert.strictEqual(app.bar.largeTitle, 'Notifications')
-    assert.deepEqual(texts(app.headers), ['Today', 'Yesterday', 'Earlier'])
-    const header = getComputedStyle(app.headers[0]!)
-    assert.strictEqual(header.position, 'sticky')
-    assert.strictEqual(header.top, '44px', 'a header sticks below the bar')
-    assert.strictEqual(getComputedStyle(app.pull.indicator).top, '44px', 'the indicator too')
-    assert.strictEqual(app.rows.length, 16)
+    await app.bar.read('title').should.equal('Notifications')
+    await app.bar.read('largeTitle').should.equal('Notifications')
+    await app.read('headerTexts').should.eql(['Today', 'Yesterday', 'Earlier'])
+    const header = app.headers[0]!
+    await app.styleOf(header, 'position').should.equal('sticky')
+    // a header sticks below the bar
+    await app.styleOf(header, 'top').should.equal('44px')
+    // the indicator too
+    await app.pull.styleOf('indicator', 'top').should.equal('44px')
+    await app.read('rows').should.have.length(16)
 
     const row = app.row('Build 482 passed')
-    assert.true(row.isUnread)
-    assert.strictEqual(
-      row.more.trigger.getAttribute('aria-label'),
-      'More actions: Build 482 passed',
-    )
+    await row.read('isUnread').should.be.true()
+    await row.more
+      .attributeOf('trigger', 'aria-label')
+      .should.equal('More actions: Build 482 passed')
     await row.more.open()
-    assert.deepEqual(row.more.items, ['Mark as read', 'Delete'])
+    await row.more.read('items').should.eql(['Mark as read', 'Delete'])
     await row.more.select('Mark as read')
-    assert.false(row.isUnread)
+    await row.read('isUnread').should.be.false()
 
     await row.context.open()
-    assert.deepEqual(row.context.items, ['Mark as unread', 'Delete'], 'the same actions')
+    // the same actions
+    await row.context.read('items').should.eql(['Mark as unread', 'Delete'])
     await row.context.select('Delete')
-    assert.strictEqual(app.rows.length, 15)
-    assert.strictEqual(app.row('Build 482 passed'), undefined)
+    await app.read('rows').should.have.length(15)
+    await app.read('row', 'Build 482 passed').should.be.undefined()
     await a11yAudit()
   })
 
-  test('Refresh gets a new row, and Clear shows the empty state', async function (assert) {
+  test('Refresh gets a new row, and Clear shows the empty state', async function () {
     await render(<template><IosList /></template>)
     const app = new Shell()
     await app.action('Refresh').click()
-    assert.true(app.pull.isRefreshing)
-    assert.true(app.action('Refresh').isDisabled)
+    await app.pull.read('isRefreshing').should.be.true()
+    await app.action('Refresh').read('isDisabled').should.be.true()
     await refreshed(app)
-    assert.strictEqual(app.pull.announcement, 'Updated')
-    assert.strictEqual(app.rows.length, 17)
-    assert.strictEqual(app.rows[0]!.title, 'Deploy to staging finished')
+    await app.pull.read('announcement').should.equal('Updated')
+    await app.read('rows').should.have.length(17)
+    await app.rows[0]!.read('title').should.equal('Deploy to staging finished')
 
     await app.action('Clear').click()
-    assert.strictEqual(app.rows.length, 0)
-    assert.deepEqual(app.headers, [])
+    await app.read('rows').should.have.length(0)
+    await app.read('headers').should.eql([])
     const empty = app.find(EmptyHarness)
-    assert.strictEqual(empty.title, 'No notifications')
+    await empty.read('title').should.equal('No notifications')
     await a11yAudit()
 
     await new ButtonHarness({ within: empty }).click()
     await refreshed(app)
-    assert.strictEqual(app.rows.length, 1, 'the button of the empty state refreshes too')
+    // the button of the empty state refreshes too
+    await app.read('rows').should.have.length(1)
     await a11yAudit()
   })
 
-  test('on a phone: the list fills the screen, and a pull refreshes it', async function (assert) {
+  test('on a phone: the list fills the screen, and a pull refreshes it', async function () {
     const page = await phoneFrame('ios-list')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
-    assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
-    assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
-    assert.ok(app.main.scrollHeight > app.main.clientHeight, 'the list scrolls')
-    for (const button of [app.action('Clear'), app.action('Refresh'), app.rows[0]!.more.trigger]) {
-      const element = button instanceof ButtonHarness ? button.element : button
-      assert.ok(element.getBoundingClientRect().height >= 44, 'a 44px target')
+    // the full width
+    await the((await app.boxOf()).width).should.equal(375)
+    // no border
+    await app.styleOf('element', 'border-left-width').should.equal('0px')
+    // the list scrolls
+    await app.read('mainScrolls').should.be.true()
+    const targets = [app.action('Clear').element, app.action('Refresh').element]
+    for (const target of [...targets, app.rows[0]!.more.trigger]) {
+      const box = await app.boxOf(target)
+      // a 44px target
+      await the(box.height >= 44).should.be.true()
     }
 
     await app.pull.refresh()
-    assert.true(app.pull.isRefreshing)
+    await app.pull.read('isRefreshing').should.be.true()
     await refreshed(app)
-    assert.strictEqual(app.rows.length, 17)
+    await app.read('rows').should.have.length(17)
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the More button of a row is at the left', async function (assert) {
+  test('right to left: the More button of a row is at the left', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IosList /></DirectionProvider>
@@ -174,27 +212,30 @@ module('Example | ios-list', function (hooks) {
     )
     const app = new Shell()
     const row = app.rows[0]!
-    const text = row.content.getBoundingClientRect()
-    const more = row.more.trigger.getBoundingClientRect()
-    assert.ok(more.right <= text.left, 'More is on the left of the text of the row')
-    const clear = app.action('Clear').element.getBoundingClientRect()
-    const refresh = app.action('Refresh').element.getBoundingClientRect()
-    assert.ok(clear.left >= refresh.right, 'and Clear is on the right of Refresh')
+    const text = await row.boxOf('content')
+    const more = await row.more.boxOf('trigger')
+    // More is on the left of the text of the row
+    await the(more.right <= text.left).should.be.true()
+    const clear = await app.action('Clear').boxOf()
+    const refresh = await app.action('Refresh').boxOf()
+    // and Clear is on the right of Refresh
+    await the(clear.left >= refresh.right).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IosList /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the bar blurs what scrolls under it')
+    // the bar blurs what scrolls under it
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><IosList /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { KbdGroupHarness } from '@ember-joinery/test-support'
+import { KbdGroupHarness, the } from '@ember-joinery/test-support'
 import KbdRtl from 'docs-app/examples/kbd-rtl'
 
 /**
@@ -19,7 +19,7 @@ const BUT_THE_KEYS = {
 module('Example | kbd-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('right to left, the keys run from the right', async function (assert) {
+  test('right to left, the keys run from the right', async function () {
     // The guide shows it with dir="rtl" on the preview; a provider does the same here.
     await render(
       <template>
@@ -27,17 +27,13 @@ module('Example | kbd-rtl', function (hooks) {
       </template>,
     )
     const [modifiers, shortcut] = KbdGroupHarness.findAll()
-    assert.deepEqual(modifiers!.keys, ['⌘', '⇧', '⌥', '⌃'])
+    await modifiers!.read('keys').should.eql(['⌘', '⇧', '⌥', '⌃'])
     const [command, shift] = modifiers!.kbds
-    assert.ok(
-      command!.element.getBoundingClientRect().left > shift!.element.getBoundingClientRect().left,
-      '⌘, the first, is on the right',
-    )
+    // ⌘, the first, is on the right
+    await the((await command!.boxOf()).left > (await shift!.boxOf()).left).should.be.true()
     const [ctrl, b] = shortcut!.kbds
-    assert.ok(
-      ctrl!.element.getBoundingClientRect().left > b!.element.getBoundingClientRect().left,
-      'Ctrl is on the right, B on the left',
-    )
+    // Ctrl is on the right, B on the left
+    await the((await ctrl!.boxOf()).left > (await b!.boxOf()).left).should.be.true()
     await a11yAudit(BUT_THE_KEYS)
   })
 })

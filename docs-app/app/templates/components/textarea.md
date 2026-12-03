@@ -144,7 +144,7 @@ import { TextareaHarness } from '@ember-joinery/test-support'
 
 const message = new TextareaHarness('message') // <Textarea @name="message">
 await message.fillIn('Hello')
-assert.strictEqual(message.value, 'Hello')
+await message.read('value').should.equal('Hello')
 ```
 
 | Member              | What it is                                                                                     |

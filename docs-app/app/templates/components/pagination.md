@@ -211,8 +211,8 @@ page through `aria-current`:
 import { PaginationHarness } from '@ember-joinery/test-support'
 
 const pages = new PaginationHarness()
-assert.deepEqual(pages.pages, ['1', '2', '3'])
-assert.strictEqual(pages.current, '2')
+await pages.read('pages').should.eql(['1', '2', '3'])
+await pages.read('current').should.equal('2')
 await pages.goTo('3')
 await pages.goToNext()
 ```

@@ -201,7 +201,7 @@ class TermsCard extends CardHarness {
 }
 
 const terms = new TermsCard()
-assert.strictEqual(terms.title, 'Terms of Service')
+await terms.read('title').should.equal('Terms of Service')
 await terms.accept.click()
 ```
 

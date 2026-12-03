@@ -600,11 +600,11 @@ settle:
 import { MessageScrollerHarness } from '@ember-joinery/test-support'
 
 const chat = new MessageScrollerHarness('chat')
-assert.true(chat.isAtEnd)
+await chat.read('isAtEnd').should.be.true()
 await chat.scrollBy(-200) // the reader scrolls up: following lets go
-assert.true(chat.isButtonActive())
+await chat.read('isButtonActive').should.be.true()
 await chat.clickButton() // jump to latest
-assert.strictEqual(chat.itemTop('turn-3'), 64)
+await chat.read('itemTop', 'turn-3').should.equal(64)
 ```
 
 | `MessageScrollerHarness`                            | What it is                                                                |

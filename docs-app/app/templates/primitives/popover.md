@@ -89,7 +89,7 @@ import { PopoverHarness } from '@ember-joinery/test-support'
 
 const popover = new PopoverHarness()
 await popover.open()
-assert.true(popover.isShown)
+await popover.read('isShown').should.be.true()
 ```
 
 The [Popover](/components/popover.md#testing) page lists its members.

@@ -1,22 +1,49 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
+import {
+  click,
+  focus,
+  getRootElement,
+  render,
+  triggerKeyEvent,
+  waitUntil,
+} from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   InputHarness,
   SplitViewHarness,
   TextareaHarness,
   ToggleHarness,
   ToolbarHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebMail from 'docs-app/examples/web-mail'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null | undefined) => element?.textContent?.trim() ?? ''
+
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -25,10 +52,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-split-view]')
 }
 
 /** The shell, as a page object: the frame is its root. */
@@ -70,6 +94,16 @@ class Shell extends AppShellHarness {
     return [...this.list.querySelectorAll<HTMLElement>('[role="option"]')]
   }
 
+  /** The options that Tab stops on. */
+  get tabStops(): HTMLElement[] {
+    return this.options.filter(option => option.tabIndex === 0)
+  }
+
+  /** The height of the split view's back button now, or 0 without one. */
+  get backButtonHeight(): number {
+    return this.split.backButton?.getBoundingClientRect().height ?? 0
+  }
+
   /** The subject of the selected message in the list. */
   get selected(): string {
     const option = this.options.find(option => option.getAttribute('aria-selected') === 'true')
@@ -95,153 +129,162 @@ class Shell extends AppShellHarness {
 module('Example | web-mail', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: the mailboxes, the messages and one message', async function (assert) {
+  test('the desktop layout: the mailboxes, the messages and one message', async function () {
     await render(<template><WebMail /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen)
-    assert.dom(app.header).includesText('Postbox')
-    assert.strictEqual(app.count('main'), 1)
-    assert.strictEqual(app.count('h1'), 1)
-    assert.strictEqual(app.title, 'Inbox')
+    await app.read('isFullscreen').should.be.true()
+    await app.textOf('header').should.include('Postbox')
+    await app.read('count', 'main').should.equal(1)
+    await app.read('count', 'h1').should.equal(1)
+    await app.read('title').should.equal('Inbox')
 
-    assert.false(app.split.isCompact)
-    assert.deepEqual(app.split.columnNames, ['sidebar', 'content', 'detail'])
-    assert.strictEqual(app.split.separators.length, 2, 'each line between two columns moves')
-    assert.deepEqual(app.mailboxTitles, [
-      'Inbox',
-      'Drafts',
-      'Sent',
-      'Archive',
-      'Trash',
-      'Work',
-      'Travel',
-      'Receipts',
-    ])
-    assert.dom(app.mailbox('Inbox')).hasAttribute('aria-current', 'page')
-    assert.dom(app.mailbox('Inbox')).includesText('3', 'the folder shows its unread count')
+    await app.split.read('isCompact').should.be.false()
+    await app.split.read('columnNames').should.eql(['sidebar', 'content', 'detail'])
+    // each line between two columns moves
+    await app.split.read('separators').should.have.length(2)
+    await app
+      .read('mailboxTitles')
+      .should.eql(['Inbox', 'Drafts', 'Sent', 'Archive', 'Trash', 'Work', 'Travel', 'Receipts'])
+    await app.attributeOf(app.mailbox('Inbox'), 'aria-current').should.equal('page')
+    // the folder shows its unread count
+    await app.textOf(app.mailbox('Inbox')).should.include('3')
 
-    assert.dom(app.list).hasAttribute('aria-label', 'Messages')
-    assert.strictEqual(app.options.length, 12)
-    assert.strictEqual(app.selected, 'Contract draft for review')
-    assert.strictEqual(app.subject, 'Contract draft for review')
+    await app.attributeOf('list', 'aria-label').should.equal('Messages')
+    await app.read('options').should.have.length(12)
+    await app.read('selected').should.equal('Contract draft for review')
+    await app.read('subject').should.equal('Contract draft for review')
 
     await click(app.options[3]!)
-    assert.strictEqual(app.subject, 'Receipt for your order 48213', 'a click shows the message')
+    // a click shows the message
+    await app.read('subject').should.equal('Receipt for your order 48213')
 
     await app.unread.click()
-    assert.strictEqual(app.options.length, 3, 'the filter leaves the unread messages')
+    // the filter leaves the unread messages
+    await app.read('options').should.have.length(3)
     await app.unread.click()
     await app.search.fillIn('lisbon')
-    assert.strictEqual(app.options.length, 1, 'the search filters the messages')
+    // the search filters the messages
+    await app.read('options').should.have.length(1)
     await app.search.clear()
 
     await click(app.mailbox('Travel'))
-    assert.strictEqual(app.title, 'Travel')
-    assert.strictEqual(app.options.length, 3, 'a label is a mailbox too')
-    assert.strictEqual(app.subject, 'Your booking to Lisbon is confirmed')
+    await app.read('title').should.equal('Travel')
+    // a label is a mailbox too
+    await app.read('options').should.have.length(3)
+    await app.read('subject').should.equal('Your booking to Lisbon is confirmed')
 
     const before = app.split.widthOf('content')
     await app.split.pressSeparator(1, 'ArrowRight')
-    assert.ok(app.split.widthOf('content') > before, 'the arrow keys move a divider')
+    // the arrow keys move a divider
+    await the(app.split.widthOf('content') > before).should.be.true()
 
     await app.reply.fillIn('Thank you.')
     await app.send.click()
-    assert.dom(app.replyStatus).includesText('Reply sent')
+    await app.textOf('replyStatus').should.include('Reply sent')
     await a11yAudit()
   })
 
-  test('the keyboard: the arrows move the selection in the list, and in the toolbar', async function (assert) {
+  test('the keyboard: the arrows move the selection in the list, and in the toolbar', async function () {
     await render(<template><WebMail /></template>)
     const app = new Shell()
-    const tabStops = () => app.options.filter(option => option.tabIndex === 0)
-    assert.strictEqual(tabStops().length, 1, 'the list is one tab stop')
+    // the list is one tab stop
+    await app.read('tabStops').should.have.length(1)
 
-    app.options[0]!.focus()
+    await focus(app.options[0]!)
     await triggerKeyEvent(app.list, 'keydown', 'ArrowDown')
-    assert.strictEqual(app.selected, 'Your booking to Lisbon is confirmed')
-    assert.strictEqual(app.subject, 'Your booking to Lisbon is confirmed', 'the message follows')
-    assert.strictEqual(document.activeElement, app.options[1], 'focus moves with the selection')
-    assert.deepEqual(tabStops(), [app.options[1]])
+    await app.read('selected').should.equal('Your booking to Lisbon is confirmed')
+    // the message follows
+    await app.read('subject').should.equal('Your booking to Lisbon is confirmed')
+    // focus moves with the selection
+    await app.isFocusedAt(app.options[1]!).should.be.true()
+    await app.read('tabStops').should.eql([app.options[1]!])
 
     await triggerKeyEvent(app.list, 'keydown', 'End')
-    assert.strictEqual(app.selected, 'Lunch on Friday?')
+    await app.read('selected').should.equal('Lunch on Friday?')
     await triggerKeyEvent(app.list, 'keydown', 'ArrowDown')
-    assert.strictEqual(app.selected, 'Lunch on Friday?', 'the selection stops at the end')
+    // the selection stops at the end
+    await app.read('selected').should.equal('Lunch on Friday?')
     await triggerKeyEvent(app.list, 'keydown', 'ArrowUp')
-    assert.strictEqual(app.selected, 'Welcome to the platform team')
+    await app.read('selected').should.equal('Welcome to the platform team')
     await triggerKeyEvent(app.list, 'keydown', 'Home')
-    assert.strictEqual(app.selected, 'Contract draft for review')
+    await app.read('selected').should.equal('Contract draft for review')
 
-    assert.strictEqual(app.toolbar.label, 'Message actions')
-    assert.deepEqual(app.toolbar.labels, [
-      'Reply',
-      'Reply all',
-      'Forward',
-      'Archive',
-      'Delete',
-      'Mark as unread',
-    ])
+    await app.toolbar.read('label').should.equal('Message actions')
+    await app.toolbar
+      .read('labels')
+      .should.eql(['Reply', 'Reply all', 'Forward', 'Archive', 'Delete', 'Mark as unread'])
     await app.toolbar.focus()
     await app.toolbar.press('ArrowRight')
-    assert.strictEqual(app.toolbar.focusedLabel, 'Reply all')
+    await app.toolbar.read('focusedLabel').should.equal('Reply all')
     await a11yAudit()
   })
 
-  test('on a phone: a stack of the mailboxes, the messages and the message', async function (assert) {
+  test('on a phone: a stack of the mailboxes, the messages and the message', async function () {
     const app = new Shell({ within: await phoneFrame('web-mail') })
     await waitUntil(() => app.split.isCompact)
-    assert.strictEqual(app.split.compactColumn, 'sidebar', 'the mailboxes are the first screen')
-    assert.strictEqual(app.split.backButton, null)
-    assert.ok(app.mailbox('Sent').getBoundingClientRect().height >= 44, 'a 44px target')
+    // the mailboxes are the first screen
+    await app.split.read('compactColumn').should.equal('sidebar')
+    await app.split.read('backButton').should.be.null()
+    // a 44px target
+    await the((await app.boxOf(app.mailbox('Sent'))).height >= 44).should.be.true()
 
     await click(app.mailbox('Sent'))
-    assert.strictEqual(app.split.compactColumn, 'content', 'a mailbox shows its messages')
-    assert.strictEqual(app.title, 'Sent')
-    assert.strictEqual(app.options.length, 2)
+    // a mailbox shows its messages
+    await app.split.read('compactColumn').should.equal('content')
+    await app.read('title').should.equal('Sent')
+    await app.read('options').should.have.length(2)
 
     await click(app.options[1]!)
-    assert.strictEqual(app.split.compactColumn, 'detail', 'a message shows in its own screen')
-    assert.strictEqual(app.subject, 'Booking request for June')
+    // a message shows in its own screen
+    await app.split.read('compactColumn').should.equal('detail')
+    await app.read('subject').should.equal('Booking request for June')
 
     await app.split.back()
-    assert.strictEqual(app.split.compactColumn, 'content', 'back returns to the messages')
+    // back returns to the messages
+    await app.split.read('compactColumn').should.equal('content')
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.split.backButton!.getBoundingClientRect().height >= 44)
-    assert.ok(app.split.backButton!.getBoundingClientRect().height >= 44, 'a 44px target')
+    await waitUntil(() => app.backButtonHeight >= 44)
+    // a 44px target
+    await the((await app.split.boxOf('backButton')).height >= 44).should.be.true()
     await app.split.back()
-    assert.strictEqual(app.split.compactColumn, 'sidebar', 'and then to the mailboxes')
+    // and then to the mailboxes
+    await app.split.read('compactColumn').should.equal('sidebar')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the mailboxes are on the right, then the messages, then the message', async function (assert) {
+  test('right to left: the mailboxes are on the right, then the messages, then the message', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebMail /></DirectionProvider>
       </template>,
     )
     const app = new Shell()
-    const mailboxes = app.split.sidebar.getBoundingClientRect()
-    const messages = app.split.content.getBoundingClientRect()
-    const message = app.split.detail.getBoundingClientRect()
-    assert.ok(mailboxes.left >= messages.right - 1, 'the mailboxes start where the messages end')
-    assert.ok(messages.left >= message.right - 1, 'the messages start where the message ends')
+    const mailboxes = await app.split.boxOf('sidebar')
+    const messages = await app.split.boxOf('content')
+    const message = await app.split.boxOf('detail')
+    // the mailboxes start where the messages end
+    await the(mailboxes.left >= messages.right - 1).should.be.true()
+    // the messages start where the message ends
+    await the(messages.left >= message.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebMail /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().header, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the header is glass')
-    assert.dom(new Shell().split.sidebar).hasClass('jn-material', 'the mailboxes are a material')
+    // the header is glass
+    await new Shell().styleOf('header', 'backdrop-filter', '::before').should.include('blur')
+    // the mailboxes are a material
+    await new Shell().split.classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebMail /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

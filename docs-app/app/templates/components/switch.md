@@ -159,7 +159,7 @@ import { SwitchHarness } from '@ember-joinery/test-support'
 
 const airplane = new SwitchHarness('airplane-mode') // <Switch @name="airplane-mode">
 await airplane.toggle()
-assert.true(airplane.isChecked)
+await airplane.read('isChecked').should.be.true()
 ```
 
 | Member       | What it is                                                         |

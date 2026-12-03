@@ -8,6 +8,7 @@ import {
   ToolbarHarness,
   WindowFrameHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WindowFrameDemo from 'docs-app/examples/window-frame-demo'
 
@@ -20,25 +21,25 @@ class InboxWindow extends WindowFrameHarness {
 module('Example | window-frame-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a mock window with a full-height sidebar, a body and a status bar', async function (assert) {
+  test('a mock window with a full-height sidebar, a body and a status bar', async function () {
     await render(<template><WindowFrameDemo /></template>)
     const frame = new InboxWindow()
     const { sidebarBar, mainBar } = frame
 
-    assert.strictEqual(frame.label, 'Inbox')
-    assert.strictEqual(frame.variant, 'window')
-    assert.false(frame.isFill)
-    assert.true(frame.hasFullHeightSidebar)
-    assert.ok(sidebarBar.trafficLights, 'the mock controls are over the sidebar')
-    assert.ok(frame.sidebar.contains(sidebarBar.element))
-    assert.strictEqual(mainBar.title, 'Inbox')
-    assert.deepEqual(mainBar.find(ToolbarHarness).labels, ['Reply', 'Archive'])
-    assert.dom(frame.body).containsText('Welcome to Joinery')
-    assert.deepEqual(frame.find(StatusBarHarness).items, ['3 messages', 'Updated now'])
-    assert.strictEqual(
-      Math.round(frame.sidebar.getBoundingClientRect().top),
-      Math.round(frame.titleBar.getBoundingClientRect().top),
-      'the sidebar runs beside the title bar',
+    await frame.read('label').should.equal('Inbox')
+    await frame.read('variant').should.equal('window')
+    await frame.read('isFill').should.be.false()
+    await frame.read('hasFullHeightSidebar').should.be.true()
+    // the mock controls are over the sidebar
+    await the(Boolean(sidebarBar.trafficLights)).should.be.true()
+    await the(frame.sidebar.contains(sidebarBar.element)).should.be.true()
+    await mainBar.read('title').should.equal('Inbox')
+    await mainBar.find(ToolbarHarness).read('labels').should.eql(['Reply', 'Archive'])
+    await frame.textOf('body').should.include('Welcome to Joinery')
+    await frame.find(StatusBarHarness).read('items').should.eql(['3 messages', 'Updated now'])
+    // the sidebar runs beside the title bar
+    await the(Math.round((await frame.boxOf('sidebar')).top)).should.equal(
+      Math.round((await frame.boxOf('titleBar')).top),
     )
     await a11yAudit()
   })

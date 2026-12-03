@@ -18,7 +18,13 @@ page object, as below:
 ## Installation
 
 ```bash
-pnpm add --save-dev @ember-joinery/test-support
+pnpm add --save-dev @ember-joinery/test-support @harnessed-ts/should
+```
+
+Then import `@harnessed-ts/should/register` once, at the top of `tests/test-helper.ts`:
+
+```ts
+import '@harnessed-ts/should/register'
 ```
 
 It works with `@ember/test-helpers` 5 and later, under QUnit or Vitest. The guide's tests, and
@@ -47,6 +53,29 @@ root and throws when it isn't rendered; `harness.exists` says whether it is, wit
 A harness pointed at another component fails with a message that says so: `the component
 named "more" is a "menu"; this harness drives "disclosure"`.
 
+## Assertions with `should`
+
+Every Joinery harness is a [Harnessed](https://joegaudet.com/harnessed/guide/) `ComponentHarness`
+from `@harnessed-ts/core`, so a test asserts with `@harnessed-ts/should`. Await every assertion:
+
+```ts
+import { the } from '@ember-joinery/test-support'
+
+await dialog.read('label').should.equal('Edit profile') // a getter
+await faq.read('title', 'item-1').should.equal('Is it accessible?') // a method, with its arguments
+await dialog.textOf('trigger').should.equal('Open Dialog') // the text of an element getter
+await dialog.attributeOf('trigger', 'aria-expanded').should.equal('true')
+await dialog.isFocusedAt('trigger').should.be.true()
+await dialog.should.be.absent() // the component is not rendered
+await the(submitted).should.eql([['name', 'Ada']]) // a value the test keeps itself
+```
+
+`read(key, ...args)` gives a getter's value, or what a method returns, as a promise with a
+`should`. `textOf()`, `attributeOf()`, `classesOf()`, `tagNameOf()`, `styleOf()` and
+`isFocusedAt()` read an element getter of the harness, such as `trigger`, or the root
+(`'element'`, or no key). `locate()` and `self` give a Harnessed query, and `the()` gives a
+`should` to a value that is not on the page.
+
 Each component's page lists its harness's members under **Testing**, and the
 [test-support reference](/reference/test-support.md) documents every harness, generated from
 its types.
@@ -71,8 +100,8 @@ const dialog = new EditProfile()
 await dialog.open()
 await dialog.name.fillIn('Ada')
 await dialog.save.click()
-assert.false(dialog.isOpen)
-assert.dom(dialog.trigger).isFocused() // focus went back
+await dialog.read('isOpen').should.be.false()
+await dialog.isFocusedAt('trigger').should.be.true() // focus went back
 ```
 
 Each child is created the first time you read it and kept: `dialog.save` is the same object for
@@ -200,10 +229,10 @@ module('saving', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('it says so', async function (assert) {
+  test('it says so', async function () {
     await render(<template><SaveButton /><Toaster /></template>)
     await click('[data-test-save]')
-    assert.strictEqual(new ToasterHarness().toast().title, 'Saved')
+    await new ToasterHarness().toast().read('title').should.equal('Saved')
   })
 })
 ```

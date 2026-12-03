@@ -115,7 +115,7 @@ const dialog = new EditProfile()
 await dialog.open()
 await dialog.name.fillIn('Ada')
 await dialog.save.click()
-assert.dom(dialog.trigger).isFocused() // focus went back
+await dialog.isFocusedAt('trigger').should.be.true() // focus went back
 ```
 
 ## Packages

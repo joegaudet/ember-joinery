@@ -56,9 +56,9 @@ scaffolding them in the app, and `setupProperLinks(this.owner)` lets its plain l
 ```ts
 import { click, currentURL, visit } from '@ember/test-helpers'
 import { setupProperLinks } from '@ember-joinery/primitives/proper-links'
-import { getRouter, setupRouting } from '@ember-joinery/test-support'
+import { getRouter, setupRouting, the } from '@ember-joinery/test-support'
 
-test('the nav routes', async function (assert) {
+test('the nav routes', async function () {
   setupRouting(this.owner, function () {
     this.route('settings', function () {
       this.route('profile')
@@ -69,8 +69,8 @@ test('the nav routes', async function (assert) {
 
   await visit('/')
   await click('a')
-  assert.strictEqual(currentURL(), '/settings/profile')
-  assert.strictEqual(getRouter(this.owner).currentRouteName, 'settings.profile')
+  await the(currentURL()).should.equal('/settings/profile')
+  await getRouter(this.owner).read('currentRouteName').should.equal('settings.profile')
 })
 ```
 

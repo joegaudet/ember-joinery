@@ -16,10 +16,10 @@ module('Example | service-router', function (hooks) {
   // The router has a URL once the app has routed, so this visits the page that shows it.
   setupApplicationTest(hooks)
 
-  test('it shows the URL the router is on', async function (assert) {
+  test('it shows the URL the router is on', async function () {
     await visit('/primitives/service.md')
     await waitFor('[data-test-jn="current-page"]')
-    assert.strictEqual(new CurrentPageHarness().url, '/primitives/service.md')
+    await new CurrentPageHarness().read('url').should.equal('/primitives/service.md')
     await a11yAudit()
   })
 })

@@ -75,7 +75,7 @@ import { MenubarHarness } from '@ember-joinery/test-support'
 
 const menubar = new MenubarHarness()
 await menubar.menu('File').openWithKeyboard()
-assert.strictEqual(menubar.openMenu, 'File')
+await menubar.read('openMenu').should.equal('File')
 ```
 
 The [Menubar](/components/menubar.md#testing) page lists its members.

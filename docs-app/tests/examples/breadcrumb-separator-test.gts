@@ -5,21 +5,30 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { BreadcrumbHarness, IconHarness } from '@ember-joinery/test-support'
 import BreadcrumbSeparator from 'docs-app/examples/breadcrumb-separator'
 
+/** A separator's icon, with the circle that lucide's dot draws. */
+class DotIcon extends IconHarness {
+  get circle(): SVGCircleElement | null {
+    return this.element.querySelector('circle')
+  }
+}
+
 module('Example | breadcrumb-separator', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('dots in place of the chevrons', async function (assert) {
+  test('dots in place of the chevrons', async function () {
     await render(<template><BreadcrumbSeparator /></template>)
     const breadcrumb = new BreadcrumbHarness()
 
-    assert.deepEqual(breadcrumb.items, ['Home', 'Components', 'Breadcrumb'])
-    assert.dom(breadcrumb.link('Home')).hasAttribute('href', '/')
-    assert.dom(breadcrumb.link('Components')).hasAttribute('href', '/components')
+    await breadcrumb.read('items').should.eql(['Home', 'Components', 'Breadcrumb'])
+    await breadcrumb.attributeOf(breadcrumb.link('Home'), 'href').should.equal('/')
+    await breadcrumb.attributeOf(breadcrumb.link('Components'), 'href').should.equal('/components')
     for (const separator of breadcrumb.separators) {
-      const dot = new IconHarness({ within: separator })
-      assert.true(dot.isDecorative)
-      assert.dom(dot.element.querySelector('circle')).exists("lucide's dot")
-      assert.dom(dot.element).doesNotHaveClass('jn-rtl-flip', 'no chevron')
+      const dot = new DotIcon({ within: separator })
+      await dot.read('isDecorative').should.be.true()
+      // lucide's dot
+      await dot.locate('circle').should.not.be.absent()
+      // no chevron
+      await dot.classesOf().should.not.include('jn-rtl-flip')
     }
     await a11yAudit()
   })

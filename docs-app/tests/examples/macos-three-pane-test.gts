@@ -1,16 +1,25 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, focus, render, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
+import {
+  click,
+  focus,
+  getRootElement,
+  render,
+  triggerKeyEvent,
+  waitUntil,
+} from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   ButtonHarness,
+  DocumentHarness,
   InputHarness,
   SplitViewHarness,
   TitleBarHarness,
   ToolbarHarness,
   WindowFrameHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import MacosThreePane from 'docs-app/examples/macos-three-pane'
 import { Example } from 'docs-app/components/example'
@@ -29,6 +38,11 @@ class Shell extends WindowFrameHarness {
     return [...this.view.sidebar.querySelectorAll<HTMLElement>('a')]
   }
 
+  /** The text of each mailbox link, in order. */
+  get linkTexts(): string[] {
+    return this.links.map(text)
+  }
+
   link(name: string): HTMLElement {
     return this.links.find(link => text(link) === name)!
   }
@@ -45,6 +59,11 @@ class Shell extends WindowFrameHarness {
 
   get options(): HTMLElement[] {
     return [...this.list.querySelectorAll<HTMLElement>('[role="option"]')]
+  }
+
+  /** The text of each option in the list, in order. */
+  get optionTexts(): string[] {
+    return this.options.map(text)
   }
 
   /** The subject of each message in the list, in order. */
@@ -108,6 +127,11 @@ class Shell extends WindowFrameHarness {
       )!
   }
 
+  /** The height of the back button, which grows in a transition. */
+  get backHeight(): number {
+    return this.back.element.getBoundingClientRect().height
+  }
+
   /** The button in the title bar that hides and shows the mailboxes. */
   get sidebarButton(): ButtonHarness {
     return new ButtonHarness({ within: this.bar.leading! })
@@ -124,6 +148,24 @@ class Shell extends WindowFrameHarness {
   }
 }
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -131,98 +173,104 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-split-view]')
 }
 
 module('Example | macos-three-pane', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: mailboxes, messages and a message, below one title bar', async function (assert) {
+  test('the desktop layout: mailboxes, messages and a message, below one title bar', async function () {
     await render(
       <template>
         <div style="width: 1200px"><MacosThreePane /></div>
       </template>,
     )
     const app = new Shell()
-    assert.true(app.isFill)
-    assert.true(app.titleBar.contains(app.bar.element), 'the title bar is across the window')
-    assert.deepEqual(app.view.columnNames, ['sidebar', 'content', 'detail'])
-    assert.strictEqual(app.view.separators.length, 2, 'the columns are resizable')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    await app.read('isFill').should.be.true()
+    // the title bar is across the window
+    await the(app.titleBar.contains(app.bar.element)).should.be.true()
+    await app.view.read('columnNames').should.eql(['sidebar', 'content', 'detail'])
+    // the columns are resizable
+    await app.view.read('separators').should.have.length(2)
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.deepEqual(app.links.map(text), ['Inbox', 'Flagged', 'Drafts', 'Sent', 'Archive', 'Bin'])
-    assert.dom(app.link('Inbox')).hasAttribute('aria-current', 'page')
-    assert.true(app.bar.center!.contains(app.toolbar.element), 'the actions are in the centre')
-    assert.deepEqual(app.toolbar.labels, ['New message', 'Reply', 'Archive', 'Delete'])
-    assert.strictEqual(app.search.label, 'Search messages')
+    await app.read('linkTexts').should.eql(['Inbox', 'Flagged', 'Drafts', 'Sent', 'Archive', 'Bin'])
+    await app.attributeOf(app.link('Inbox'), 'aria-current').should.equal('page')
+    // the actions are in the centre
+    await the(app.bar.center!.contains(app.toolbar.element)).should.be.true()
+    await app.toolbar.read('labels').should.eql(['New message', 'Reply', 'Archive', 'Delete'])
+    await app.search.read('label').should.equal('Search messages')
 
-    assert.strictEqual(app.options.length, 12)
-    assert.strictEqual(app.selected, 'Harbour schedule for week 24')
-    assert.strictEqual(app.subject, 'Harbour schedule for week 24')
+    await app.read('options').should.have.length(12)
+    await app.read('selected').should.equal('Harbour schedule for week 24')
+    await app.read('subject').should.equal('Harbour schedule for week 24')
 
     await app.focusList()
     await app.pressInList('ArrowDown')
-    assert.strictEqual(
-      app.selected,
-      'Invoice 2041 is due',
-      'the down arrow selects the next message',
-    )
-    assert.strictEqual(app.subject, 'Invoice 2041 is due', 'the detail follows the selection')
-    assert.strictEqual(app.activeDescendant, app.selectedOption!.id)
+    // the down arrow selects the next message
+    await app.read('selected').should.equal('Invoice 2041 is due')
+    // the detail follows the selection
+    await app.read('subject').should.equal('Invoice 2041 is due')
+    await app.read('activeDescendant').should.equal(app.selectedOption!.id)
     await app.pressInList('ArrowUp')
-    assert.strictEqual(app.selected, 'Harbour schedule for week 24')
+    await app.read('selected').should.equal('Harbour schedule for week 24')
     await app.pressInList('End')
-    assert.strictEqual(app.options.at(-1)!.getAttribute('aria-selected'), 'true')
+    await app.attributeOf(app.options.at(-1)!, 'aria-selected').should.equal('true')
 
     await app.search.fillIn('invoice')
-    assert.strictEqual(app.options.length, 1, 'the search field filters the messages')
+    // the search field filters the messages
+    await app.read('options').should.have.length(1)
     await app.search.fillIn('')
 
     await app.pick(1)
     await app.tool('Archive').click()
-    assert.strictEqual(app.options.length, 11, 'Archive takes the message from the mailbox')
+    // Archive takes the message from the mailbox
+    await app.read('options').should.have.length(11)
     await app.openMailbox('Archive')
-    assert.strictEqual(app.bar.title, 'Archive')
-    assert.true(app.options.map(text).some(option => option.includes('Invoice 2041 is due')))
+    await app.bar.read('title').should.equal('Archive')
+    await the(
+      app.optionTexts.some(option => option.includes('Invoice 2041 is due')),
+    ).should.be.true()
 
     await app.sidebarButton.click()
-    assert.strictEqual(app.view.visibility, 'double-column')
-    assert.deepEqual(app.view.columnNames, ['content', 'detail'])
-    assert.dom(app.sidebarButton.element).hasAttribute('aria-expanded', 'false')
+    await app.view.read('visibility').should.equal('double-column')
+    await app.view.read('columnNames').should.eql(['content', 'detail'])
+    await app.sidebarButton.attributeOf('element', 'aria-expanded').should.equal('false')
     await a11yAudit()
   })
 
-  test('on a phone: a column at a time, from the mailboxes to a message and back', async function (assert) {
+  test('on a phone: a column at a time, from the mailboxes to a message and back', async function () {
     const page = await phoneFrame('macos-three-pane')
     const app = new Shell({ within: page })
     await waitUntil(() => app.view.isCompact)
-    assert.deepEqual(app.view.columnNames, ['sidebar'])
-    assert.ok(app.link('Sent').getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    await app.view.read('columnNames').should.eql(['sidebar'])
+    // a touch target of 44px
+    await the((await app.boxOf(app.link('Sent'))).height >= 44).should.be.true()
 
     await app.openMailbox('Sent')
-    assert.deepEqual(app.view.columnNames, ['content'], 'a mailbox shows its messages')
-    assert.strictEqual(app.bar.title, 'Sent')
-    const second = app.subjects[1]
+    // a mailbox shows its messages
+    await app.view.read('columnNames').should.eql(['content'])
+    await app.bar.read('title').should.equal('Sent')
+    const second = app.subjects[1]!
     await app.pick(1)
-    assert.deepEqual(app.view.columnNames, ['detail'], 'a message shows its text')
-    assert.strictEqual(app.subject, second)
+    // a message shows its text
+    await app.view.read('columnNames').should.eql(['detail'])
+    await app.read('subject').should.equal(second)
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.back.element.getBoundingClientRect().height >= 44)
-    assert.ok(app.back.element.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    await waitUntil(() => app.backHeight >= 44)
+    // a touch target of 44px
+    await the((await app.back.boxOf()).height >= 44).should.be.true()
 
     await app.back.click()
-    assert.strictEqual(app.view.compactColumn, 'content')
+    await app.view.read('compactColumn').should.equal('content')
     await app.back.click()
-    assert.strictEqual(app.view.compactColumn, 'sidebar')
+    await app.view.read('compactColumn').should.equal('sidebar')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the mailboxes are on the right of the message', async function (assert) {
+  test('right to left: the mailboxes are on the right of the message', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl">
@@ -231,26 +279,30 @@ module('Example | macos-three-pane', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const nav = app.view.sidebar.getBoundingClientRect()
-    const list = app.view.content.getBoundingClientRect()
-    const content = app.view.detail.getBoundingClientRect()
-    assert.ok(nav.left >= list.right - 1, 'the mailboxes start where the messages end')
-    assert.ok(list.left >= content.right - 1, 'the messages start where the message ends')
+    const nav = await app.view.boxOf('sidebar')
+    const list = await app.view.boxOf('content')
+    const content = await app.view.boxOf('detail')
+    // the mailboxes start where the messages end
+    await the(nav.left >= list.right - 1).should.be.true()
+    // the messages start where the message ends
+    await the(list.left >= content.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass" style="width: 1200px"><MacosThreePane /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the title bar is glass')
-    assert.dom(new Shell().view.sidebar).hasClass('jn-material', 'the sidebar is a material')
-    assert
-      .dom(new Shell().view.sidebar)
-      .hasAttribute('data-material-blending', 'behind-window', 'for native vibrancy')
+    // the title bar is glass
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
+    // the sidebar is a material
+    await new Shell().view.classesOf('sidebar').should.include('jn-material')
+    // for native vibrancy
+    await new Shell().view
+      .attributeOf('sidebar', 'data-material-blending')
+      .should.equal('behind-window')
     await a11yAudit()
 
     await render(
@@ -258,7 +310,8 @@ module('Example | macos-three-pane', function (hooks) {
         <div style="width: 1200px"><MacosThreePane /></div>
       </template>,
     )
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

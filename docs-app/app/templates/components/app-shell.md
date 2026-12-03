@@ -155,9 +155,9 @@ The shell wraps the app, so its elements have no `data-slot`: style them by thes
 import { AppShellHarness } from '@ember-joinery/test-support'
 
 const shell = new AppShellHarness()
-assert.strictEqual(shell.layout, 'default')
+await shell.read('layout').should.equal('default')
 await shell.skipToMain()
-assert.true(shell.mainHasFocus)
+await shell.read('mainHasFocus').should.be.true()
 ```
 
 | Member          | What it is                      |

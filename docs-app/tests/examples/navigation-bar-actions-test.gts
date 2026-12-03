@@ -16,15 +16,15 @@ class NewContactBar extends NavigationBarHarness {
 module('Example | navigation-bar-actions', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('actions on each side of the title, and a hard edge', async function (assert) {
+  test('actions on each side of the title, and a hard edge', async function () {
     await render(<template><NavigationBarActions /></template>)
     const bar = new NewContactBar()
 
-    assert.strictEqual(bar.title, 'New contact')
-    assert.dom(bar.element).hasAttribute('data-scroll-edge', 'hard')
-    assert.deepEqual(bar.buttonLabels, ['Cancel', 'More', 'Done'])
-    assert.dom(bar.leading).hasText('Cancel')
-    assert.dom(bar.trailing).hasText('Done')
+    await bar.read('title').should.equal('New contact')
+    await bar.attributeOf('element', 'data-scroll-edge').should.equal('hard')
+    await bar.read('buttonLabels').should.eql(['Cancel', 'More', 'Done'])
+    await bar.textOf('leading').should.equal('Cancel')
+    await bar.textOf('trailing').should.equal('Done')
     await a11yAudit()
   })
 })

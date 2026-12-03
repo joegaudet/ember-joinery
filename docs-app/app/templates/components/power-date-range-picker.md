@@ -53,7 +53,7 @@ and presses both ends, and `isRange` is `true`.
 ```ts
 const stay = new DatePickerHarness('stay')
 await stay.selectRange('2026-03-04', '2026-03-09')
-assert.strictEqual(stay.text, 'Mar 4 – 9, 2026')
+await stay.read('text').should.equal('Mar 4 – 9, 2026')
 ```
 
 See [Power Date Picker](/components/power-date-picker.md#testing) for its members, and its

@@ -1,14 +1,16 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
+  DocumentHarness,
   SwitchHarness,
   TabsHarness,
   TitleBarHarness,
   WindowFrameHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import MacosSettingsTabs from 'docs-app/examples/macos-settings-tabs'
 import { Example } from 'docs-app/components/example'
@@ -31,8 +33,25 @@ class Shell extends TabsHarness {
   }
 
   /** The text of a tab, below its icon. */
-  textOf(value: string): HTMLElement {
+  labelOf(value: string): HTMLElement {
     return this.trigger(value).querySelector('span')!
+  }
+
+  /** The text of each tab, in order. */
+  get triggerTexts(): string[] {
+    return this.triggers.map(text)
+  }
+
+  /** Whether the window is as wide as the page it is in. */
+  get fillsWidth(): boolean {
+    const frame = this.frame.element
+    return frame.getBoundingClientRect().width === frame.ownerDocument.body.clientWidth
+  }
+
+  /** Whether the window is as tall as the page it is in, or taller. */
+  get fillsHeight(): boolean {
+    const frame = this.frame.element
+    return frame.getBoundingClientRect().height >= frame.ownerDocument.documentElement.clientHeight
   }
 
   /** The number of `main` landmarks in the window. */
@@ -46,6 +65,24 @@ class Shell extends TabsHarness {
   }
 }
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -53,100 +90,106 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-window-frame]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-window-frame]')
 }
 
 module('Example | macos-settings-tabs', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a settings window with its tabs in the toolbar', async function (assert) {
+  test('the desktop layout: a settings window with its tabs in the toolbar', async function () {
     await render(<template><MacosSettingsTabs /></template>)
     const app = new Shell()
-    assert.strictEqual(app.frame.variant, 'settings')
-    assert.false(app.frame.isFill, 'a window in the page, not the viewport')
-    assert.strictEqual(app.bar.title, 'General')
-    assert.strictEqual(app.bar.controls, 'none')
-    assert.true(app.bar.toolbar!.contains(app.list), 'the tabs are in the toolbar row')
-    assert.deepEqual(app.tabValues, ['general', 'appearance', 'accounts', 'advanced'])
-    assert.deepEqual(app.triggers.map(text), ['General', 'Appearance', 'Accounts', 'Advanced'])
-    assert.strictEqual(app.selected, 'general')
-    assert.true(app.frame.body.contains(app.panel), 'the pane is in the body')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    await app.frame.read('variant').should.equal('settings')
+    // a window in the page, not the viewport
+    await app.frame.read('isFill').should.be.false()
+    await app.bar.read('title').should.equal('General')
+    await app.bar.read('controls').should.equal('none')
+    // the tabs are in the toolbar row
+    await the(app.bar.toolbar!.contains(app.list)).should.be.true()
+    await app.read('tabValues').should.eql(['general', 'appearance', 'accounts', 'advanced'])
+    await app.read('triggerTexts').should.eql(['General', 'Appearance', 'Accounts', 'Advanced'])
+    await app.read('selected').should.equal('general')
+    // the pane is in the body
+    await the(app.frame.body.contains(app.panel)).should.be.true()
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    const backdrop = app.backdrop.getBoundingClientRect()
-    const frame = app.frame.element.getBoundingClientRect()
-    assert.ok(
+    const backdrop = await app.boxOf('backdrop')
+    const frame = await app.frame.boxOf()
+    // the window is in the centre of its backdrop
+    await the(
       Math.abs(frame.left + frame.right - backdrop.left - backdrop.right) < 4,
-      'the window is in the centre of its backdrop',
-    )
-    const list = app.list.getBoundingClientRect()
-    assert.ok(Math.abs(list.left + list.right - frame.left - frame.right) < 4, 'centred tabs')
-    const icon = app.iconOf('general').getBoundingClientRect()
-    const label = app.textOf('general').getBoundingClientRect()
-    assert.ok(icon.bottom <= label.top + 1, 'the icon is over the label')
+    ).should.be.true()
+    const list = await app.boxOf('list')
+    // centred tabs
+    await the(Math.abs(list.left + list.right - frame.left - frame.right) < 4).should.be.true()
+    const icon = await app.boxOf(app.iconOf('general'))
+    const label = await app.boxOf(app.labelOf('general'))
+    // the icon is over the label
+    await the(icon.bottom <= label.top + 1).should.be.true()
 
     const startup = new SwitchHarness({ within: app.panel! })
-    assert.true(startup.isChecked)
+    await startup.read('isChecked').should.be.true()
     await startup.toggle()
-    assert.false(startup.isChecked, 'a row of the form works')
+    // a row of the form works
+    await startup.read('isChecked').should.be.false()
 
     await app.select('appearance')
-    assert.strictEqual(app.bar.title, 'Appearance', 'the title follows the pane')
-    assert.dom(app.panel).includesText('Accent colour')
+    // the title follows the pane
+    await app.bar.read('title').should.equal('Appearance')
+    await app.textOf('panel').should.include('Accent colour')
     await app.press('ArrowRight')
-    assert.strictEqual(app.selected, 'accounts', 'the arrow keys move between the panes')
-    assert.strictEqual(app.bar.title, 'Accounts')
+    // the arrow keys move between the panes
+    await app.read('selected').should.equal('accounts')
+    await app.bar.read('title').should.equal('Accounts')
     await a11yAudit()
   })
 
-  test('on a phone: the window fills the screen', async function (assert) {
+  test('on a phone: the window fills the screen', async function () {
     const body = await phoneFrame('macos-settings-tabs')
     const app = new Shell({ within: body })
-    const rect = () => app.frame.element.getBoundingClientRect()
-    await waitUntil(() => rect().width === body.clientWidth)
-    assert.strictEqual(rect().width, body.clientWidth, 'as wide as the screen')
-    assert.ok(rect().height >= body.ownerDocument.documentElement.clientHeight, 'and as tall')
-    assert.ok(
-      app.trigger('advanced').getBoundingClientRect().height >= 44,
-      'a touch target of 44px',
-    )
+    await waitUntil(() => app.fillsWidth)
+    // as wide as the screen
+    await app.read('fillsWidth').should.be.true()
+    // and as tall
+    await app.read('fillsHeight').should.be.true()
+    // a touch target of 44px
+    await the((await app.boxOf(app.trigger('advanced'))).height >= 44).should.be.true()
 
     await app.select('advanced')
-    assert.strictEqual(app.bar.title, 'Advanced')
-    assert.dom(app.panel).includesText('Proxy')
+    await app.bar.read('title').should.equal('Advanced')
+    await app.textOf('panel').should.include('Proxy')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the first tab is on the right', async function (assert) {
+  test('right to left: the first tab is on the right', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><MacosSettingsTabs /></DirectionProvider>
       </template>,
     )
     const app = new Shell()
-    const first = app.trigger('general').getBoundingClientRect()
-    const last = app.trigger('advanced').getBoundingClientRect()
-    assert.ok(first.left >= last.right - 1, 'the tabs run from the right')
+    const first = await app.boxOf(app.trigger('general'))
+    const last = await app.boxOf(app.trigger('advanced'))
+    // the tabs run from the right
+    await the(first.left >= last.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><MacosSettingsTabs /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the title bar is glass')
+    // the title bar is glass
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><MacosSettingsTabs /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

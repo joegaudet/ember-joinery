@@ -303,8 +303,8 @@ to an attachment out of view in an `AttachmentGroup` scrolls the row to it.
 import { AttachmentHarness } from '@ember-joinery/test-support'
 
 const upload = new AttachmentHarness('report') // <Attachment @name="report">
-assert.strictEqual(upload.title, 'sales-dashboard.pdf')
-assert.strictEqual(upload.state, 'uploading')
+await upload.read('title').should.equal('sales-dashboard.pdf')
+await upload.read('state').should.equal('uploading')
 await upload.action('Cancel upload').click()
 ```
 

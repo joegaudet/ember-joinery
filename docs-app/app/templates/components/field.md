@@ -458,9 +458,9 @@ read a field, a field set and a field group; find the control inside with `find(
 import { FieldHarness, InputHarness } from '@ember-joinery/test-support'
 
 const email = new FieldHarness('email') // <Field @name="email">
-assert.strictEqual(email.label, 'Email')
-assert.strictEqual(email.error, 'Enter a valid email address.')
-assert.true(email.isInvalid)
+await email.read('label').should.equal('Email')
+await email.read('error').should.equal('Enter a valid email address.')
+await email.read('isInvalid').should.be.true()
 await email.find(InputHarness).fillIn('ada@example.com')
 ```
 

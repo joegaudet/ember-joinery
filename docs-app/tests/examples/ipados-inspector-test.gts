@@ -1,14 +1,16 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
+  DocumentHarness,
   InputHarness,
   InspectorHarness,
   NavigationBarHarness,
   ToggleGroupHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IpadosInspector from 'docs-app/examples/ipados-inspector'
 import { Example } from 'docs-app/components/example'
@@ -48,6 +50,16 @@ class Storyboard extends InspectorHarness {
     return new ToggleGroupHarness({ within: this.pane! })
   }
 
+  /** Whether the frames are taller than the content, so that the content scrolls. */
+  get contentScrolls(): boolean {
+    return this.content.scrollHeight > this.content.clientHeight
+  }
+
+  /** The height of the trigger now. */
+  get triggerHeight(): number {
+    return this.trigger?.getBoundingClientRect().height ?? 0
+  }
+
   /** The storyboard: the `main` landmark of the document. */
   get storyboard(): HTMLElement | null {
     return this.content.querySelector('main')
@@ -59,6 +71,24 @@ class Storyboard extends InspectorHarness {
   }
 }
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -66,113 +96,114 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-inspector]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-inspector]')
 }
 
 module('Example | ipados-inspector', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the tablet layout: a document, and an inspector at the end', async function (assert) {
+  test('the tablet layout: a document, and an inspector at the end', async function () {
     await render(<template><IpadosInspector /></template>)
     const inspector = new Storyboard('storyboard')
-    assert.false(inspector.isCompact)
-    assert.true(inspector.isOpen)
-    assert.dom(inspector.pane).hasTagName('aside')
-    assert.strictEqual(inspector.label, 'Frame')
-    assert.dom(inspector.storyboard).hasAttribute('aria-label', 'Storyboard')
-    assert.strictEqual(inspector.bar.title, 'Harbour lights')
-    assert.dom(inspector.bar.titleElement).hasTagName('h1')
-    assert.true(inspector.bar.isSticky)
-    assert.true(inspector.bar.trailing!.contains(inspector.trigger), 'the trigger is in the bar')
-    assert.strictEqual(inspector.titles.length, 24)
-    assert.true(
-      inspector.content.scrollHeight > inspector.content.clientHeight,
-      'the frames scroll below the bar',
-    )
-    assert.strictEqual(inspector.selected, '1')
-    assert.strictEqual(inspector.title, 'Frame 1')
-    assert.strictEqual(inspector.titleField.label, 'Title')
-    assert.strictEqual(inspector.titleField.value, 'Fog over the harbour')
+    await inspector.read('isCompact').should.be.false()
+    await inspector.read('isOpen').should.be.true()
+    await inspector.tagNameOf('pane').should.equal('aside')
+    await inspector.read('label').should.equal('Frame')
+    await inspector.attributeOf('storyboard', 'aria-label').should.equal('Storyboard')
+    await inspector.bar.read('title').should.equal('Harbour lights')
+    await inspector.bar.tagNameOf('titleElement').should.equal('h1')
+    await inspector.bar.read('isSticky').should.be.true()
+    // the trigger is in the bar
+    await the(inspector.bar.trailing!.contains(inspector.trigger)).should.be.true()
+    await inspector.read('titles').should.have.length(24)
+    // the frames scroll below the bar
+    await inspector.read('contentScrolls').should.be.true()
+    await inspector.read('selected').should.equal('1')
+    await inspector.read('title').should.equal('Frame 1')
+    await inspector.titleField.read('label').should.equal('Title')
+    await inspector.titleField.read('value').should.equal('Fog over the harbour')
     await a11yAudit()
 
     await inspector.select(2)
-    assert.strictEqual(inspector.selected, '2')
-    assert.strictEqual(inspector.title, 'Frame 2')
-    assert.strictEqual(inspector.titleField.value, 'The lighthouse')
+    await inspector.read('selected').should.equal('2')
+    await inspector.read('title').should.equal('Frame 2')
+    await inspector.titleField.read('value').should.equal('The lighthouse')
     await inspector.titleField.fillIn('The lamp room')
-    assert.strictEqual(inspector.titles[1], 'The lamp room', 'the document changes at once')
-    assert.deepEqual(inspector.shot.value, ['Wide'])
+    // the document changes at once
+    await the(inspector.titles[1]).should.equal('The lamp room')
+    await inspector.shot.read('value').should.eql(['Wide'])
     await inspector.shot.toggle('Close')
-    assert.true(text(inspector.frames[1]!).includes('Close'))
+    await inspector.textOf(inspector.frames[1]!).should.include('Close')
     await a11yAudit()
 
     await inspector.toggle()
-    assert.false(inspector.isOpen)
-    assert.strictEqual(inspector.pane, null)
-    assert.dom(inspector.trigger).hasAttribute('aria-expanded', 'false')
+    await inspector.read('isOpen').should.be.false()
+    await inspector.read('pane').should.be.null()
+    await inspector.attributeOf('trigger', 'aria-expanded').should.equal('false')
     await a11yAudit()
     await inspector.toggle()
-    assert.strictEqual(inspector.title, 'Frame 2', 'the selection stays')
+    // the selection stays
+    await inspector.read('title').should.equal('Frame 2')
   })
 
-  test('on a phone: the inspector is a sheet', async function (assert) {
+  test('on a phone: the inspector is a sheet', async function () {
     const page = await phoneFrame('ipados-inspector')
     const inspector = new Storyboard({ within: page })
     await waitUntil(() => inspector.isCompact)
-    assert.false(inspector.isOpen, 'closed at the start')
-    const trigger = inspector.trigger!
+    // closed at the start
+    await inspector.read('isOpen').should.be.false()
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    await waitUntil(() => trigger.getBoundingClientRect().height >= 44)
-    assert.true(trigger.getBoundingClientRect().width >= 44, 'a touch target')
-    assert.dom(trigger).hasAttribute('aria-haspopup', 'dialog')
+    await waitUntil(() => inspector.triggerHeight >= 44)
+    // a touch target
+    await the((await inspector.boxOf('trigger')).width >= 44).should.be.true()
+    await inspector.attributeOf('trigger', 'aria-haspopup').should.equal('dialog')
 
     await inspector.select(3)
     await inspector.open()
-    assert.true(inspector.sheet.isOpen)
-    assert.strictEqual(inspector.sheet.side, 'bottom')
-    assert.strictEqual(inspector.label, 'Frame')
-    assert.strictEqual(inspector.title, 'Frame 3')
-    assert.strictEqual(inspector.titleField.value, 'Mira opens the shutters')
+    await inspector.sheet.read('isOpen').should.be.true()
+    await inspector.sheet.read('side').should.equal('bottom')
+    await inspector.read('label').should.equal('Frame')
+    await inspector.read('title').should.equal('Frame 3')
+    await inspector.titleField.read('value').should.equal('Mira opens the shutters')
     await inspector.titleField.fillIn('Mira opens the window')
-    assert.strictEqual(inspector.titles[2], 'Mira opens the window')
+    await the(inspector.titles[2]).should.equal('Mira opens the window')
 
     await inspector.sheet.close()
-    assert.false(inspector.isOpen)
+    await inspector.read('isOpen').should.be.false()
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
   })
 
-  test('right to left: the inspector is on the left of the document', async function (assert) {
+  test('right to left: the inspector is on the left of the document', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IpadosInspector /></DirectionProvider>
       </template>,
     )
     const inspector = new Storyboard()
-    const pane = inspector.pane!.getBoundingClientRect()
-    const content = inspector.content.getBoundingClientRect()
-    assert.true(pane.right <= content.left + 1, 'the document starts where the inspector ends')
-    const trigger = inspector.trigger!.getBoundingClientRect()
-    assert.true(trigger.right < content.left + content.width / 2, 'the trigger is at the end')
+    const pane = await inspector.boxOf('pane')
+    const content = await inspector.boxOf('content')
+    // the document starts where the inspector ends
+    await the(pane.right <= content.left + 1).should.be.true()
+    const trigger = await inspector.boxOf('trigger')
+    // the trigger is at the end
+    await the(trigger.right < content.left + content.width / 2).should.be.true()
     await a11yAudit()
   })
 
-  test('glass: the bar and the inspector are materials', async function (assert) {
+  test('glass: the bar and the inspector are materials', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IpadosInspector /></div>
       </template>,
     )
     const inspector = new Storyboard()
-    for (const material of [inspector.bar.element, inspector.pane!]) {
-      assert.true(getComputedStyle(material, '::before').backdropFilter.includes('blur'))
-    }
+    await inspector.bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
+    await inspector.styleOf('pane', 'backdrop-filter', '::before').should.include('blur')
     inspector.dropGlass()
-    assert.strictEqual(getComputedStyle(inspector.bar.element, '::before').content, 'none')
-    assert.strictEqual(getComputedStyle(inspector.pane!, '::before').content, 'none', 'opaque')
+    await inspector.bar.styleOf('element', 'content', '::before').should.equal('none')
+    // opaque
+    await inspector.styleOf('pane', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

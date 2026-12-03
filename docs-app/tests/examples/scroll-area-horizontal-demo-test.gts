@@ -2,30 +2,49 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ScrollAreaHarness } from '@ember-joinery/test-support'
+import { ScrollAreaHarness, the } from '@ember-joinery/test-support'
 import ScrollAreaHorizontalDemo from 'docs-app/examples/scroll-area-horizontal-demo'
+
+/** The scroll area, with the photos in its viewport. */
+class PhotoRow extends ScrollAreaHarness {
+  /** Each photo's figure. */
+  get figures(): HTMLElement[] {
+    return [...this.viewport.querySelectorAll('figure')]
+  }
+
+  /** The first photo. */
+  get image(): HTMLElement | null {
+    return this.viewport.querySelector('img')
+  }
+
+  /** The first photo's caption. */
+  get caption(): HTMLElement | null {
+    return this.viewport.querySelector('figcaption')
+  }
+}
 
 module('Example | scroll-area-horizontal-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('three photos in a row, scrolled across with the horizontal scrollbar', async function (assert) {
+  test('three photos in a row, scrolled across with the horizontal scrollbar', async function () {
     await render(<template><ScrollAreaHorizontalDemo /></template>)
-    const works = new ScrollAreaHarness()
-    assert.dom('figure', works.viewport).exists({ count: 3 })
-    assert.dom('img', works.viewport).hasAttribute('alt', 'Photo by Ornella Binni')
-    assert.dom('figcaption', works.viewport).hasText('Photo by Ornella Binni')
-    assert.strictEqual(works.element.offsetWidth, 384, 'w-96')
-    assert.ok(works.maxScrollLeft > 0, 'the row is wider than the area')
+    const works = new PhotoRow()
+    await works.read('figures').should.have.length(3)
+    await works.attributeOf('image', 'alt').should.equal('Photo by Ornella Binni')
+    await works.textOf('caption').should.equal('Photo by Ornella Binni')
+    // w-96
+    await works.styleOf('element', 'width').should.equal('384px')
+    // the row is wider than the area
+    await the(works.maxScrollLeft > 0).should.be.true()
 
     await works.hover()
-    assert.true(works.isScrollbarVisible('horizontal'), 'shown while the pointer is over it')
-    assert.strictEqual(
-      works.scrollbar('vertical'),
-      null,
-      'no vertical scrollbar: nothing overflows down',
-    )
+    // shown while the pointer is over it
+    await works.read('isScrollbarVisible', 'horizontal').should.be.true()
+    // no vertical scrollbar: nothing overflows down
+    await works.read('scrollbar', 'vertical').should.be.null()
     await works.scrollTo({ left: works.maxScrollLeft })
-    assert.ok(works.thumbOffset('horizontal') > 0, 'the thumb follows')
+    // the thumb follows
+    await the(works.thumbOffset('horizontal') > 0).should.be.true()
     await a11yAudit()
   })
 })

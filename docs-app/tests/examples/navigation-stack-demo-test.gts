@@ -12,33 +12,34 @@ import NavigationStackDemo from 'docs-app/examples/navigation-stack-demo'
 module('Example | navigation-stack-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a contact pushes a screen, and the back button pops it', async function (assert) {
+  test('a contact pushes a screen, and the back button pops it', async function () {
     await render(<template><NavigationStackDemo /></template>)
     const stack = new NavigationStackHarness('contacts')
     const bar = new NavigationBarHarness()
 
-    assert.strictEqual(stack.depth, 0)
-    assert.false(stack.canGoBack)
-    assert.strictEqual(stack.backButton, null, 'no back button on the first screen')
-    assert.strictEqual(bar.title, 'Contacts')
+    await stack.read('depth').should.equal(0)
+    await stack.read('canGoBack').should.be.false()
+    // no back button on the first screen
+    await stack.read('backButton').should.be.null()
+    await bar.read('title').should.equal('Contacts')
 
     await new ButtonHarness('Grace Hopper').click()
-    assert.strictEqual(stack.depth, 1)
-    assert.strictEqual(stack.direction, 'push')
-    assert.strictEqual(bar.title, 'Grace Hopper')
-    assert.strictEqual(stack.backLabel, 'Contacts')
+    await stack.read('depth').should.equal(1)
+    await stack.read('direction').should.equal('push')
+    await bar.read('title').should.equal('Grace Hopper')
+    await stack.read('backLabel').should.equal('Contacts')
 
     await new ButtonHarness('edit').click()
-    assert.strictEqual(stack.depth, 2)
-    assert.strictEqual(bar.title, 'Edit')
-    assert.strictEqual(stack.backLabel, 'Grace Hopper')
+    await stack.read('depth').should.equal(2)
+    await bar.read('title').should.equal('Edit')
+    await stack.read('backLabel').should.equal('Grace Hopper')
 
     await stack.back()
-    assert.strictEqual(stack.depth, 1)
-    assert.strictEqual(stack.direction, 'pop')
+    await stack.read('depth').should.equal(1)
+    await stack.read('direction').should.equal('pop')
     await stack.back()
-    assert.strictEqual(stack.depth, 0)
-    assert.strictEqual(bar.title, 'Contacts')
+    await stack.read('depth').should.equal(0)
+    await bar.read('title').should.equal('Contacts')
     await a11yAudit()
   })
 })

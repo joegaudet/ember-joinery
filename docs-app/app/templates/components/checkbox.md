@@ -192,8 +192,8 @@ import { CheckboxHarness } from '@ember-joinery/test-support'
 
 const terms = new CheckboxHarness('terms') // <Checkbox @name="terms">
 await terms.check()
-assert.true(terms.isChecked)
-assert.strictEqual(terms.label, 'Accept terms and conditions')
+await terms.read('isChecked').should.be.true()
+await terms.read('label').should.equal('Accept terms and conditions')
 ```
 
 | Member            | What it is                                                         |

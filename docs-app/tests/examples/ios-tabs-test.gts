@@ -1,17 +1,19 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  Harness,
   InputHarness,
   ItemHarness,
   NavigationBarHarness,
   NavigationStackHarness,
   TabBarHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IosTabs from 'docs-app/examples/ios-tabs'
 import { Example } from 'docs-app/components/example'
@@ -39,10 +41,51 @@ class Shell extends AppShellHarness {
   get topHeadings(): number {
     return this.element.querySelectorAll('h1').length
   }
+
+  /** Whether the tab bar is in the footer. */
+  get tabsInFooter(): boolean {
+    return this.footer.contains(this.tabs.element)
+  }
+
+  /** Clicks the search tab. */
+  async openSearch(): Promise<void> {
+    await click(this.tabs.search!)
+  }
+
+  /** Sets the height of the shell, as a short window does. */
+  resize(height: string): void {
+    this.element.style.height = height
+  }
+
+  /** Scrolls the content to `top`, and waits for the scroll event. */
+  async scrollMainTo(top: number): Promise<void> {
+    const done = scrolled(this.main)
+    this.main.scrollTop = top
+    await done
+  }
 }
 
 const scrolled = (element: Element) =>
   new Promise(resolve => element.addEventListener('scroll', resolve, { once: true }))
+
+/** The guide's example frame, with its width switcher. */
+class Frame extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The document of the frame at 375px, once it shows. */
+  get phoneDocument(): Document | null | undefined {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')?.contentDocument
+  }
+
+  /** Shows the example at 375px, and waits for the first item in the frame. */
+  async showPhone(): Promise<HTMLElement> {
+    await click(this.element.querySelector('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phoneDocument?.querySelector('[data-test-jn="item"]'))
+    return this.phoneDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -51,146 +94,162 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-  return frame()!.contentDocument!.body
+  return new Frame().showPhone()
 }
 
 module('Example | ios-tabs', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the wide layout: a centred column, four tabs with a stack each, and a search', async function (assert) {
+  test('the wide layout: a centred column, four tabs with a stack each, and a search', async function () {
     await render(<template><IosTabs /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen, 'only the content scrolls')
-    const frame = getComputedStyle(app.element)
-    assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
-    assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
-    assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    // only the content scrolls
+    await app.read('isFullscreen').should.be.true()
+    // a column of 30rem at most
+    await app.styleOf('element', 'max-width').should.equal('480px')
+    const marginLeft = await app.styleOf('element', 'margin-left')
+    // in the centre
+    await app.styleOf('element', 'margin-right').should.equal(marginLeft)
+    // with a border at each side
+    await app.styleOf('element', 'border-left-width').should.equal('1px')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.true(app.footer.contains(app.tabs.element), 'the tab bar is in the footer')
-    assert.dom(app.footer).doesNotHaveClass('jn-material', 'the capsule is the material')
-    assert.strictEqual(app.tabs.variant, 'floating')
-    assert.deepEqual(app.tabs.labels, ['Listen', 'Browse', 'Radio', 'Library'])
-    assert.strictEqual(app.tabs.current, 'Listen')
-    assert.dom(app.tabs.search).hasAttribute('aria-label', 'Search')
-    assert.dom(app.tabs.accessory).includesText('Low Tide')
-    assert.strictEqual(app.bar.title, 'Listen')
-    assert.strictEqual(app.bar.largeTitle, 'Listen')
+    // the tab bar is in the footer
+    await app.read('tabsInFooter').should.be.true()
+    // the capsule is the material
+    await app.classesOf('footer').should.not.include('jn-material')
+    await app.tabs.read('variant').should.equal('floating')
+    await app.tabs.read('labels').should.eql(['Listen', 'Browse', 'Radio', 'Library'])
+    await app.tabs.read('current').should.equal('Listen')
+    await app.tabs.attributeOf('search', 'aria-label').should.equal('Search')
+    await app.tabs.textOf('accessory').should.include('Low Tide')
+    await app.bar.read('title').should.equal('Listen')
+    await app.bar.read('largeTitle').should.equal('Listen')
 
     await app.row('Morning Mix').click()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.bar.title, 'Morning Mix')
-    assert.strictEqual(app.stack.backLabel, 'Listen')
+    await app.stack.read('depth').should.equal(1)
+    await app.bar.read('title').should.equal('Morning Mix')
+    await app.stack.read('backLabel').should.equal('Listen')
 
     await app.tabs.select('Library')
-    assert.strictEqual(app.tabs.current, 'Library')
-    assert.strictEqual(app.stack.depth, 0, 'each tab has its own stack')
-    assert.strictEqual(app.bar.title, 'Library')
+    await app.tabs.read('current').should.equal('Library')
+    // each tab has its own stack
+    await app.stack.read('depth').should.equal(0)
+    await app.bar.read('title').should.equal('Library')
 
     await app.tabs.select('Listen')
-    assert.strictEqual(app.bar.title, 'Morning Mix', 'a tab keeps its screen')
+    // a tab keeps its screen
+    await app.bar.read('title').should.equal('Morning Mix')
     await app.tabs.select('Listen')
-    assert.strictEqual(app.stack.depth, 0, 'the current tab goes back to its first screen')
+    // the current tab goes back to its first screen
+    await app.stack.read('depth').should.equal(0)
 
-    await click(app.tabs.search!)
-    assert.strictEqual(app.tabs.current, null)
-    assert.dom(app.tabs.search).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.bar.title, 'Search')
+    await app.openSearch()
+    await app.tabs.read('current').should.be.null()
+    await app.tabs.attributeOf('search', 'aria-current').should.equal('page')
+    await app.bar.read('title').should.equal('Search')
     const search = app.find(InputHarness)
-    assert.strictEqual(search.label, 'Search music')
+    await search.read('label').should.equal('Search music')
     await search.fillIn('tide')
-    assert.deepEqual(
-      app.rows.map(row => row.title),
-      ['Low Tide', 'Tidewater FM'],
-    )
+    await the(app.rows.map(row => row.title)).should.eql(['Low Tide', 'Tidewater FM'])
     await a11yAudit()
   })
 
-  test('a scroll down makes the tab bar small, and the mini player plays and stops', async function (assert) {
+  test('a scroll down makes the tab bar small, and the mini player plays and stops', async function () {
     await render(<template><IosTabs /></template>)
     const app = new Shell()
     // A short window, so the list scrolls at each size of the test's browser.
-    app.element.style.height = '400px'
-    assert.false(app.tabs.isMinimized)
-    app.main.scrollTop = 40
-    await scrolled(app.main)
-    app.main.scrollTop = 300
+    app.resize('400px')
+    await app.tabs.read('isMinimized').should.be.false()
+    await app.scrollMainTo(40)
+    await app.scrollMainTo(300)
     await waitUntil(() => app.tabs.isMinimized)
-    assert.true(app.tabs.isMinimized)
+    await app.tabs.read('isMinimized').should.be.true()
 
     const player = new ButtonHarness({ within: app.tabs.accessory! })
-    assert.strictEqual(player.label, 'Pause')
+    await player.read('label').should.equal('Pause')
     await player.click()
-    assert.strictEqual(player.label, 'Play')
+    await player.read('label').should.equal('Play')
     await a11yAudit()
   })
 
-  test('on a phone: the tab bar changes the screen, a row pushes a screen and Back returns', async function (assert) {
+  test('on a phone: the tab bar changes the screen, a row pushes a screen and Back returns', async function () {
     const page = await phoneFrame('ios-tabs')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
-    assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
-    assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
+    const box = await app.boxOf()
+    // the full width
+    await the(box.width).should.equal(375)
+    // no border
+    await app.styleOf('element', 'border-left-width').should.equal('0px')
     for (const item of [...app.tabs.items, app.tabs.search!]) {
-      const { width, height } = item.getBoundingClientRect()
-      assert.ok(width >= 44 && height >= 44, 'a tab is a 44px target')
+      const { width, height } = await app.tabs.boxOf(item)
+      // a tab is a 44px target
+      await the(width >= 44 && height >= 44).should.be.true()
     }
-    const bar = app.tabs.part('surface').getBoundingClientRect()
-    const content = app.main.getBoundingClientRect()
-    assert.ok(bar.top < content.bottom, 'the content scrolls under the tab bar')
+    const bar = await app.tabs.boxOf(app.tabs.part('surface'))
+    const content = await app.boxOf('main')
+    // the content scrolls under the tab bar
+    await the(bar.top < content.bottom).should.be.true()
 
     await app.tabs.select('Radio')
-    assert.strictEqual(app.tabs.current, 'Radio')
-    assert.strictEqual(app.bar.title, 'Radio')
+    await app.tabs.read('current').should.equal('Radio')
+    await app.bar.read('title').should.equal('Radio')
 
     await app.row('Tidewater FM').click()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.bar.title, 'Tidewater FM')
-    assert.ok(app.stack.backButton!.getBoundingClientRect().height >= 44, 'Back is 44px')
+    await app.stack.read('depth').should.equal(1)
+    await app.bar.read('title').should.equal('Tidewater FM')
+    const backButton = await app.stack.boxOf('backButton')
+    // Back is 44px
+    await the(backButton.height >= 44).should.be.true()
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.bar.title, 'Radio')
+    await app.stack.read('depth').should.equal(0)
+    await app.bar.read('title').should.equal('Radio')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the first tab is at the right', async function (assert) {
+  test('right to left: the first tab is at the right', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IosTabs /></DirectionProvider>
       </template>,
     )
     const app = new Shell()
-    const first = app.tabs.item('Listen').getBoundingClientRect()
-    const last = app.tabs.item('Library').getBoundingClientRect()
-    const search = app.tabs.search!.getBoundingClientRect()
-    assert.ok(first.left >= last.right, 'the first tab is on the right of the last')
-    assert.ok(search.right <= last.left, 'and the search is on the left of the tabs')
+    const first = await app.tabs.boxOf(app.tabs.item('Listen'))
+    const last = await app.tabs.boxOf(app.tabs.item('Library'))
+    const search = await app.tabs.boxOf('search')
+    // the first tab is on the right of the last
+    await the(first.left >= last.right).should.be.true()
+    // and the search is on the left of the tabs
+    await the(search.right <= last.left).should.be.true()
 
     await app.row('Morning Mix').click()
-    const back = app.stack.backButton!.getBoundingClientRect()
-    const title = app.bar.titleElement!.getBoundingClientRect()
-    assert.ok(back.left >= title.right, 'Back is on the right of the title')
+    const back = await app.stack.boxOf('backButton')
+    const title = await app.bar.boxOf('titleElement')
+    // Back is on the right of the title
+    await the(back.left >= title.right).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IosTabs /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().tabs.part('surface'), '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the tab bar blurs what scrolls under it')
+    const bar = (property: string) => {
+      const tabs = new Shell().tabs
+      return tabs.styleOf(tabs.part('surface'), property, '::before')
+    }
+    // the tab bar blurs what scrolls under it
+    await bar('backdrop-filter').should.include('blur')
     await a11yAudit()
 
     await render(<template><IosTabs /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await bar('content').should.equal('none')
     await a11yAudit()
   })
 })

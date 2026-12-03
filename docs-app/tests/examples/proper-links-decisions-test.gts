@@ -16,14 +16,14 @@ class DecisionsHarness extends Harness {
 module('Example | proper-links-decisions', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the router takes links to the app; the browser keeps the rest', async function (assert) {
+  test('the router takes links to the app; the browser keeps the rest', async function () {
     await render(<template><ProperLinksDecisions /></template>)
     const table = new DecisionsHarness()
-    assert.strictEqual(table.decision('A page in the app'), 'The router')
-    assert.strictEqual(table.decision('A heading on this page'), 'The browser')
-    assert.strictEqual(table.decision('In a new tab'), 'The browser')
-    assert.strictEqual(table.decision('A download'), 'The browser')
-    assert.strictEqual(table.decision('Another site'), 'The browser')
+    await table.read('decision', 'A page in the app').should.equal('The router')
+    await table.read('decision', 'A heading on this page').should.equal('The browser')
+    await table.read('decision', 'In a new tab').should.equal('The browser')
+    await table.read('decision', 'A download').should.equal('The browser')
+    await table.read('decision', 'Another site').should.equal('The browser')
     await a11yAudit()
   })
 })

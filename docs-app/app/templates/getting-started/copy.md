@@ -82,7 +82,7 @@ test('it opens', async function (assert) {
   )
   const dialog = new DialogHarness('edit-profile')
   await dialog.open()
-  assert.true(dialog.isOpen)
+  await dialog.read('isOpen').should.be.true()
 })
 ```
 

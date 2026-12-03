@@ -15,35 +15,45 @@ class CollapsedBreadcrumb extends BreadcrumbHarness {
   @child(DropdownMenuHarness) declare menu: DropdownMenuHarness
 }
 
+/** The ghost button that holds the collapsed crumbs. */
+class EllipsisButton extends ButtonHarness {
+  /** The ellipsis inside the button. */
+  get ellipsis(): HTMLElement | null {
+    return this.element.querySelector('[data-slot="breadcrumb-ellipsis"]')
+  }
+
+  /** The hidden text that names the button. */
+  get hiddenName(): HTMLElement | null {
+    return this.element.querySelector('.sr-only')
+  }
+}
+
 module('Example | breadcrumb-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the collapsed crumbs are in a menu, behind a ghost button', async function (assert) {
+  test('the collapsed crumbs are in a menu, behind a ghost button', async function () {
     await render(<template><BreadcrumbDemo /></template>)
     const breadcrumb = new CollapsedBreadcrumb()
-    assert.deepEqual(breadcrumb.links, ['Home', 'Components'])
-    assert.strictEqual(breadcrumb.current, 'Breadcrumb')
-    const button = new ButtonHarness({ within: breadcrumb })
-    assert
-      .dom('[data-slot="breadcrumb-ellipsis"]', button.element)
-      .exists('the ellipsis is the button')
+    await breadcrumb.read('links').should.eql(['Home', 'Components'])
+    await breadcrumb.read('current').should.equal('Breadcrumb')
+    const button = new EllipsisButton({ within: breadcrumb })
+    // the ellipsis is the button
+    await button.locate('ellipsis').should.not.be.absent()
     // Its name is its hidden "Toggle menu": the ellipsis inside, "More" and all, is aria-hidden.
-    assert.dom('.sr-only', button.element).hasText('Toggle menu')
-    assert
-      .dom('[data-slot="breadcrumb-ellipsis"]', button.element)
-      .hasAttribute('aria-hidden', 'true')
-    assert.strictEqual(button.variant, 'ghost')
-    assert.strictEqual(button.size, 'icon-sm')
-    assert.strictEqual(breadcrumb.menu.trigger, button.element)
+    await button.textOf('hiddenName').should.equal('Toggle menu')
+    await button.attributeOf('ellipsis', 'aria-hidden').should.equal('true')
+    await button.read('variant').should.equal('ghost')
+    await button.read('size').should.equal('icon-sm')
+    await breadcrumb.menu.read('trigger').should.equal(button.element)
     await a11yAudit()
 
     await breadcrumb.menu.open()
-    assert.deepEqual(breadcrumb.menu.items, ['Documentation', 'Themes', 'GitHub'])
-    assert.strictEqual(breadcrumb.menu.align, 'start')
+    await breadcrumb.menu.read('items').should.eql(['Documentation', 'Themes', 'GitHub'])
+    await breadcrumb.menu.read('align').should.equal('start')
     await a11yAudit()
     await breadcrumb.menu.select('Themes')
-    assert.false(breadcrumb.menu.isOpen)
-    assert.true(button.isFocused)
+    await breadcrumb.menu.read('isOpen').should.be.false()
+    await button.read('isFocused').should.be.true()
     await a11yAudit()
   })
 })

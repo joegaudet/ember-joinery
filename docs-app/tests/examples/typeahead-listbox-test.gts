@@ -24,7 +24,7 @@ class FruitListbox extends RovingFocusGroupHarness {
 module('Example | typeahead-listbox', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('typing moves to the fruit that starts with it', async function (assert) {
+  test('typing moves to the fruit that starts with it', async function () {
     await render(
       <template>
         <button type="button" id="before">Before</button>
@@ -32,35 +32,41 @@ module('Example | typeahead-listbox', function (hooks) {
       </template>,
     )
     const listbox = new FruitListbox()
-    assert.strictEqual(listbox.selected, 'Banana')
+    await listbox.read('selected').should.equal('Banana')
 
     await focus('#before')
     await tab()
-    assert.strictEqual(listbox.focused, 'Banana', 'Tab enters on the chosen fruit')
+    // Tab enters on the chosen fruit
+    await listbox.read('focused').should.equal('Banana')
 
     await listbox.type('bl')
-    assert.strictEqual(listbox.focused, 'Blackberry', '"bl"')
+    // "bl"
+    await listbox.read('focused').should.equal('Blackberry')
     await listbox.type('u')
-    assert.strictEqual(listbox.focused, 'Blueberry', '"blu"')
+    // "blu"
+    await listbox.read('focused').should.equal('Blueberry')
 
     await pressKey(' ')
-    assert.strictEqual(listbox.selected, 'Banana', 'Space during a search chooses nothing')
+    // Space during a search chooses nothing
+    await listbox.read('selected').should.equal('Banana')
     await a11yAudit()
   })
 
-  test('the arrows still move, and Enter chooses', async function (assert) {
+  test('the arrows still move, and Enter chooses', async function () {
     await render(<template><TypeaheadListbox /></template>)
     const listbox = new FruitListbox()
     await listbox.focus('Cherry')
     await listbox.press('ArrowDown')
-    assert.strictEqual(listbox.focused, 'Grape')
+    await listbox.read('focused').should.equal('Grape')
     await listbox.press('Enter')
-    assert.strictEqual(listbox.selected, 'Grape')
+    await listbox.read('selected').should.equal('Grape')
 
     await listbox.type('a')
-    assert.strictEqual(listbox.focused, 'Apple', 'typing wraps round to the top')
+    // typing wraps round to the top
+    await listbox.read('focused').should.equal('Apple')
     await listbox.type('a')
-    assert.strictEqual(listbox.focused, 'Apricot', 'the same letter again moves on')
+    // the same letter again moves on
+    await listbox.read('focused').should.equal('Apricot')
     await a11yAudit()
   })
 })

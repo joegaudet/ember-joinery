@@ -1,17 +1,19 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AlertDialogHarness,
   AppShellHarness,
+  DocumentHarness,
   ItemHarness,
   NavigationBarHarness,
   NavigationStackHarness,
   RadioGroupHarness,
   SwitchHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IosSettings from 'docs-app/examples/ios-settings'
 import { Example } from 'docs-app/components/example'
@@ -41,6 +43,16 @@ class Shell extends AppShellHarness {
     return this.row(title).find(SwitchHarness)
   }
 
+  /** The group around a row. */
+  groupOf(title: string): HTMLElement {
+    return this.row(title).element.parentElement!
+  }
+
+  /** Whether the groups scroll. */
+  get mainScrolls(): boolean {
+    return this.main.scrollHeight > this.main.clientHeight
+  }
+
   /** The groups: each is a section with its header as its name. */
   get groups(): (string | null)[] {
     return [...this.main.querySelectorAll('section')].map(group => group.getAttribute('aria-label'))
@@ -56,6 +68,20 @@ class Shell extends AppShellHarness {
   }
 }
 
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -63,110 +89,120 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[data-test-jn="item"]')
 }
 
 module('Example | ios-settings', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the wide layout: a centred column of groups, switches, and rows that push a screen', async function (assert) {
+  test('the wide layout: a centred column of groups, switches, and rows that push a screen', async function () {
     await render(<template><IosSettings /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen, 'only the content scrolls')
-    const frame = getComputedStyle(app.element)
-    assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
-    assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
-    assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    // only the content scrolls
+    await app.read('isFullscreen').should.be.true()
+    // a column of 30rem at most
+    await app.styleOf('element', 'max-width').should.equal('480px')
+    // in the centre
+    await app
+      .styleOf('element', 'margin-left')
+      .should.equal(await app.styleOf('element', 'margin-right'))
+    // with a border at each side
+    await app.styleOf('element', 'border-left-width').should.equal('1px')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.strictEqual(app.bar.title, 'Settings')
-    assert.strictEqual(app.bar.largeTitle, 'Settings')
-    assert.deepEqual(app.groups, ['Account', 'General', 'Notifications', 'Privacy', 'Storage'])
-    const group = app.row('Appearance').element.parentElement!
-    assert.notStrictEqual(getComputedStyle(group).borderTopLeftRadius, '0px', 'a group is rounded')
-    assert.strictEqual(
-      getComputedStyle(app.row('Appearance').element).borderBottomWidth,
-      '1px',
-      'with a line between its rows',
-    )
+    await app.bar.read('title').should.equal('Settings')
+    await app.bar.read('largeTitle').should.equal('Settings')
+    await app
+      .read('groups')
+      .should.eql(['Account', 'General', 'Notifications', 'Privacy', 'Storage'])
+    // a group is rounded
+    await app.styleOf(app.groupOf('Appearance'), 'border-top-left-radius').should.not.equal('0px')
+    // with a line between its rows
+    await app.row('Appearance').styleOf('element', 'border-bottom-width').should.equal('1px')
 
     const push = app.toggle('Push notifications')
-    assert.strictEqual(push.label, 'Push notifications')
-    assert.true(push.isChecked)
+    await push.read('label').should.equal('Push notifications')
+    await push.read('isChecked').should.be.true()
     await push.toggle()
-    assert.false(push.isChecked)
+    await push.read('isChecked').should.be.false()
     await app.row('Email summary').click()
-    assert.true(app.toggle('Email summary').isChecked, 'a press on the row moves its switch')
+    // a press on the row moves its switch
+    await app.toggle('Email summary').read('isChecked').should.be.true()
 
-    assert.strictEqual(app.valueOf('Language'), 'English')
+    await app.read('valueOf', 'Language').should.equal('English')
     await app.row('Language').click()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.bar.title, 'Language')
-    assert.false(app.bar.hasLargeTitle)
-    assert.strictEqual(app.stack.backLabel, 'Settings')
-    assert.true(app.mainHasFocus, 'focus goes to the new screen')
+    await app.stack.read('depth').should.equal(1)
+    await app.bar.read('title').should.equal('Language')
+    await app.bar.read('hasLargeTitle').should.be.false()
+    await app.stack.read('backLabel').should.equal('Settings')
+    // focus goes to the new screen
+    await app.read('mainHasFocus').should.be.true()
     const choices = app.find(RadioGroupHarness)
-    assert.strictEqual(choices.label, 'Language')
-    assert.strictEqual(choices.value, 'English')
+    await choices.read('label').should.equal('Language')
+    await choices.read('value').should.equal('English')
     await choices.choose('Svenska')
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.valueOf('Language'), 'Svenska', 'the row shows the new value')
+    await app.stack.read('depth').should.equal(0)
+    // the row shows the new value
+    await app.read('valueOf', 'Language').should.equal('Svenska')
     await a11yAudit()
   })
 
-  test('the destructive action asks before it does anything', async function (assert) {
+  test('the destructive action asks before it does anything', async function () {
     await render(<template><IosSettings /></template>)
     const app = new Shell()
-    assert.strictEqual(app.valueOf('Notes on this device'), '128')
-    assert.dom(app.alert.trigger).hasText('Delete all notes')
+    await app.read('valueOf', 'Notes on this device').should.equal('128')
+    await app.alert.textOf('trigger').should.equal('Delete all notes')
 
     await app.alert.open()
-    assert.strictEqual(app.alert.label, 'Delete all notes?')
+    await app.alert.read('label').should.equal('Delete all notes?')
     await a11yAudit()
     await app.alert.cancel()
-    assert.strictEqual(app.valueOf('Notes on this device'), '128', 'Cancel changes nothing')
+    // Cancel changes nothing
+    await app.read('valueOf', 'Notes on this device').should.equal('128')
 
     await app.alert.open()
     await app.alert.confirm()
-    assert.false(app.alert.isOpen)
-    assert.strictEqual(app.valueOf('Notes on this device'), '0')
-    assert.dom(app.alert.trigger).isDisabled()
+    await app.alert.read('isOpen').should.be.false()
+    await app.read('valueOf', 'Notes on this device').should.equal('0')
+    await app.alert.attributeOf('trigger', 'disabled').should.not.be.null()
     await a11yAudit()
   })
 
-  test('on a phone: the groups fill the screen, a row pushes a screen and Back returns', async function (assert) {
+  test('on a phone: the groups fill the screen, a row pushes a screen and Back returns', async function () {
     const page = await phoneFrame('ios-settings')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
-    assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
-    assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
-    assert.ok(app.main.scrollHeight > app.main.clientHeight, 'the groups scroll')
+    // the full width
+    await the((await app.boxOf()).width).should.equal(375)
+    // no border
+    await app.styleOf('element', 'border-left-width').should.equal('0px')
+    // the groups scroll
+    await app.read('mainScrolls').should.be.true()
     for (const row of app.rows) {
-      assert.ok(row.element.getBoundingClientRect().height >= 44, `${row.title} is a 44px target`)
+      // `${row.title} is a 44px target`
+      await the((await row.boxOf()).height >= 44).should.be.true()
     }
-    assert.ok(app.alert.trigger.getBoundingClientRect().height >= 44, 'and so is the last action')
+    // and so is the last action
+    await the((await app.alert.boxOf('trigger')).height >= 44).should.be.true()
 
     await app.row('Appearance').click()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.bar.title, 'Appearance')
-    assert.ok(app.stack.backButton!.getBoundingClientRect().height >= 44, 'Back is 44px')
+    await app.stack.read('depth').should.equal(1)
+    await app.bar.read('title').should.equal('Appearance')
+    // Back is 44px
+    await the((await app.stack.boxOf('backButton')).height >= 44).should.be.true()
     const appearance = app.find(RadioGroupHarness)
     await appearance.choose(appearance.options[2]!)
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.valueOf('Appearance'), 'Dark')
+    await app.stack.read('depth').should.equal(0)
+    await app.read('valueOf', 'Appearance').should.equal('Dark')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the title of a row is at the right of its value', async function (assert) {
+  test('right to left: the title of a row is at the right of its value', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IosSettings /></DirectionProvider>
@@ -174,29 +210,32 @@ module('Example | ios-settings', function (hooks) {
     )
     const app = new Shell()
     const row = app.row('Language')
-    const text = row.content.getBoundingClientRect()
-    const value = row.actions.getBoundingClientRect()
-    assert.ok(text.left >= value.right, 'the title is on the right of the value and the chevron')
+    const text = await row.boxOf('content')
+    const value = await row.boxOf('actions')
+    // the title is on the right of the value and the chevron
+    await the(text.left >= value.right).should.be.true()
 
     await row.click()
-    const back = app.stack.backButton!.getBoundingClientRect()
-    const title = app.bar.titleElement!.getBoundingClientRect()
-    assert.ok(back.left >= title.right, 'Back is on the right of the title')
+    const back = await app.stack.boxOf('backButton')
+    const title = await app.bar.boxOf('titleElement')
+    // Back is on the right of the title
+    await the(back.left >= title.right).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IosSettings /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the bar blurs what scrolls under it')
+    // the bar blurs what scrolls under it
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.match(/blur/)
     await a11yAudit()
 
     await render(<template><IosSettings /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

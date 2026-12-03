@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -8,14 +8,35 @@ import {
   CardHarness,
   DropdownMenuHarness,
   EmptyHarness,
+  Harness,
   PageHarness,
   SheetHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebStacked from 'docs-app/examples/web-stacked'
 import { Example } from 'docs-app/components/example'
 
 const texts = (links: Iterable<Element>) => [...links].map(link => link.textContent?.trim())
+
+/** The guide's example frame, with its width switcher. */
+class Frame extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The document of the frame at 375px, once it shows. */
+  get phoneDocument(): Document | null | undefined {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')?.contentDocument
+  }
+
+  /** Shows the example at 375px, and waits for the page title in the frame. */
+  async showPhone(): Promise<HTMLElement> {
+    await click(this.element.querySelector('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phoneDocument?.querySelector('[data-jn-page-title]'))
+    return this.phoneDocument!.body
+  }
+}
 
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -24,10 +45,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
-  return frame()!.contentDocument!.body
+  return new Frame().showPhone()
 }
 
 /** The shell, as a page object: the frame, its page, the phone's menu and the user menu. */
@@ -56,9 +74,19 @@ class Shell extends AppShellHarness {
     return [...this.nav.querySelectorAll<HTMLAnchorElement>('a')]
   }
 
+  /** The text of each link of the primary navigation. */
+  get navTexts(): (string | undefined)[] {
+    return texts(this.navLinks)
+  }
+
   /** The links of the navigation in the phone's menu. */
   get menuLinks(): HTMLAnchorElement[] {
     return [...this.menu.content!.querySelectorAll<HTMLAnchorElement>('nav a')]
+  }
+
+  /** The text of each link in the phone's menu. */
+  get menuTexts(): (string | undefined)[] {
+    return texts(this.menuLinks)
   }
 
   /** A link of the primary navigation, by its text. */
@@ -66,92 +94,108 @@ class Shell extends AppShellHarness {
     const links = [...within.querySelectorAll<HTMLAnchorElement>('a')]
     return links.find(link => link.textContent?.trim() === label)!
   }
+
+  /** Clicks a link of the primary navigation, or of the element given, by its text. */
+  async follow(label: string, within: Element = this.nav): Promise<void> {
+    await click(this.link(label, within))
+  }
 }
 
 module('Example | web-stacked', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a sticky header with the navigation, a page, and a footer', async function (assert) {
+  test('the desktop layout: a sticky header with the navigation, a page, and a footer', async function () {
     await render(<template><WebStacked /></template>)
     const app = new Shell()
-    assert.false(app.has('sidebar'), 'no sidebar')
-    assert.false(app.isFullscreen, 'the page scrolls')
-    assert.strictEqual(getComputedStyle(app.header).position, 'sticky')
-    assert.dom(app.header).includesText('Fernway')
-    assert.deepEqual(texts(app.navLinks), ['Home', 'Projects', 'Team', 'Billing'])
-    assert.dom(app.link('Home')).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.count('main'), 1)
-    assert.strictEqual(app.count('h1'), 1)
+    // no sidebar
+    await app.read('has', 'sidebar').should.be.false()
+    // the page scrolls
+    await app.read('isFullscreen').should.be.false()
+    await app.styleOf('header', 'position').should.equal('sticky')
+    await app.textOf('header').should.include('Fernway')
+    await app.read('navTexts').should.eql(['Home', 'Projects', 'Team', 'Billing'])
+    await app.attributeOf(app.link('Home'), 'aria-current').should.equal('page')
+    await app.read('count', 'main').should.equal(1)
+    await app.read('count', 'h1').should.equal(1)
 
-    assert.strictEqual(app.page.title, 'Home')
-    assert.strictEqual(app.cards.length, 9, 'a grid of cards')
-    assert.strictEqual(getComputedStyle(app.page.element).maxWidth, '1152px', 'max-w-6xl')
-    assert.strictEqual(getComputedStyle(app.footer).position, 'static', 'the footer does not stick')
-    assert.dom(app.footer).doesNotHaveClass('jn-material')
+    await app.page.read('title').should.equal('Home')
+    // a grid of cards
+    await app.read('cards').should.have.length(9)
+    // max-w-6xl
+    await app.page.styleOf('element', 'max-width').should.equal('1152px')
+    // the footer does not stick
+    await app.styleOf('footer', 'position').should.equal('static')
+    await app.classesOf('footer').should.not.include('jn-material')
 
-    await click(app.link('Team'))
-    assert.strictEqual(app.page.title, 'Team')
-    assert.dom(app.link('Team')).hasAttribute('aria-current', 'page')
-    assert.dom(app.link('Home')).doesNotHaveAttribute('aria-current')
-    assert.strictEqual(app.page.find(EmptyHarness).title, 'No teammates yet')
+    await app.follow('Team')
+    await app.page.read('title').should.equal('Team')
+    await app.attributeOf(app.link('Team'), 'aria-current').should.equal('page')
+    await app.attributeOf(app.link('Home'), 'aria-current').should.be.null()
+    await app.page.find(EmptyHarness).read('title').should.equal('No teammates yet')
 
     await app.user.open()
-    assert.deepEqual(app.user.items, ['Profile', 'Settings', 'Log out'])
+    await app.user.read('items').should.eql(['Profile', 'Settings', 'Log out'])
     await app.user.close()
     await a11yAudit()
   })
 
-  test('on a phone: a menu button opens a sheet with the same links', async function (assert) {
+  test('on a phone: a menu button opens a sheet with the same links', async function () {
     const page = await phoneFrame('web-stacked')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
-    assert.strictEqual(view.getComputedStyle(app.nav).display, 'none', 'no link row')
-    assert.strictEqual(app.menu.trigger.getAttribute('aria-label'), 'Open menu')
-    assert.ok(app.menu.trigger.getBoundingClientRect().height >= 44, 'a touch target of 44px')
-    assert.false(app.menu.isOpen)
+    // no link row
+    await app.styleOf('nav', 'display').should.equal('none')
+    await app.menu.attributeOf('trigger', 'aria-label').should.equal('Open menu')
+    const trigger = await app.menu.boxOf('trigger')
+    // a touch target of 44px
+    await the(trigger.height >= 44).should.be.true()
+    await app.menu.read('isOpen').should.be.false()
 
     await app.menu.open()
-    assert.true(app.menu.isOpen)
-    assert.deepEqual(texts(app.menuLinks), ['Home', 'Projects', 'Team', 'Billing'])
-    await click(app.link('Projects', app.menu.content!))
+    await app.menu.read('isOpen').should.be.true()
+    await app.read('menuTexts').should.eql(['Home', 'Projects', 'Team', 'Billing'])
+    await app.follow('Projects', app.menu.content!)
     await waitUntil(() => !app.menu.isOpen)
-    assert.strictEqual(app.page.title, 'Projects', 'a link closes the sheet and shows its screen')
+    // a link closes the sheet and shows its screen
+    await app.page.read('title').should.equal('Projects')
 
     await app.menu.open()
     await app.menu.close()
-    assert.false(app.menu.isOpen)
+    await app.menu.read('isOpen').should.be.false()
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the navigation starts at the right', async function (assert) {
+  test('right to left: the navigation starts at the right', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebStacked /></DirectionProvider>
       </template>,
     )
     const app = new Shell()
-    const nav = app.nav.getBoundingClientRect()
-    const user = app.user.trigger.getBoundingClientRect()
-    assert.ok(nav.left >= user.right, 'the navigation is on the right of the user menu')
-    const home = app.link('Home').getBoundingClientRect()
-    const billing = app.link('Billing').getBoundingClientRect()
-    assert.ok(home.left >= billing.right, 'and its first link is the rightmost')
+    const nav = await app.boxOf('nav')
+    const user = await app.user.boxOf('trigger')
+    // the navigation is on the right of the user menu
+    await the(nav.left >= user.right).should.be.true()
+    const home = await app.boxOf(app.link('Home'))
+    const billing = await app.boxOf(app.link('Billing'))
+    // and its first link is the rightmost
+    await the(home.left >= billing.right).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebStacked /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().header, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the header blurs what scrolls under it')
+    // the header blurs what scrolls under it
+    await new Shell().styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><WebStacked /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

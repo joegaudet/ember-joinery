@@ -220,8 +220,8 @@ import { SplitViewHarness } from '@ember-joinery/test-support'
 
 const view = new SplitViewHarness('mail') // <SplitView @name="mail">
 await view.toggleSidebar()
-assert.strictEqual(view.visibility, 'double-column')
-assert.deepEqual(view.columnNames, ['content', 'detail'])
+await view.read('visibility').should.equal('double-column')
+await view.read('columnNames').should.eql(['content', 'detail'])
 ```
 
 | Member                         | What it is                                                             |

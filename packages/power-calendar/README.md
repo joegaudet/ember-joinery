@@ -64,11 +64,11 @@ import { DatePickerHarness, PowerCalendarHarness } from '@ember-joinery/power-ca
 
 const due = new DatePickerHarness('due') // <DatePicker @name="due">
 await due.select('2026-03-04') // opens it, pages to March 2026 and presses the 4th
-assert.strictEqual(due.text, 'March 4, 2026')
+await due.read('text').should.equal('March 4, 2026')
 
 const stay = new PowerCalendarHarness('stay')
 await stay.selectRange('2026-03-04', '2026-03-09')
-assert.deepEqual(stay.selected.length, 6)
+await stay.read('selected').should.have.length(6)
 ```
 
 Full documentation: the Power Calendar and Date Picker pages of the guide at

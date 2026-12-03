@@ -124,7 +124,7 @@ await new FileDropHarness().drop([photo])
 
 const page = new DocumentFileDropHarness()
 await page.drag([photo])
-assert.true(page.isShown)
+await page.read('isShown').should.be.true()
 ```
 
 | Member        | What it is                                            |

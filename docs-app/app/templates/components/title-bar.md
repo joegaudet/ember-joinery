@@ -185,9 +185,9 @@ in it, and a `Toolbar` in a part keeps its own keys.
 import { TitleBarHarness } from '@ember-joinery/test-support'
 
 const bar = new TitleBarHarness('main') // <TitleBar @name="main">
-assert.strictEqual(bar.title, 'Inbox')
-assert.strictEqual(bar.variant, 'unified')
-assert.false(bar.isInactive)
+await bar.read('title').should.equal('Inbox')
+await bar.read('variant').should.equal('unified')
+await bar.read('isInactive').should.be.false()
 ```
 
 | Member          | What it is                                 |

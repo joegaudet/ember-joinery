@@ -74,8 +74,8 @@ and `selected` lists every day of the range in the month shown.
 ```ts
 const stay = new PowerCalendarHarness('stay')
 await stay.selectRange('2026-11-12', '2026-11-16')
-assert.strictEqual(stay.selected.length, 5)
-assert.true(stay.isDayDisabled('2026-11-11'))
+await stay.read('selected').should.have.length(5)
+await stay.read('isDayDisabled', '2026-11-11').should.be.true()
 ```
 
 ## Built on

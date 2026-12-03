@@ -13,6 +13,7 @@ import {
   NavigationBarHarness,
   PullToRefreshHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IosList from 'docs-app/examples/ios-list'
 import { Example } from 'docs-app/components/example'
@@ -83,90 +84,101 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
 module('Example | ios-list', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the wide layout: a centred column, sections with headers that stick, and row actions', async function (assert) {
+  test('the wide layout: a centred column, sections with headers that stick, and row actions', async function () {
     await render(<template><IosList /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen, 'only the content scrolls')
+    // only the content scrolls
+    await app.read('isFullscreen').should.be.true()
     const frame = getComputedStyle(app.element)
-    assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
-    assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
-    assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    // a column of 30rem at most
+    await the(frame.maxWidth).should.equal('480px')
+    // in the centre
+    await the(frame.marginLeft).should.equal(frame.marginRight)
+    // with a border at each side
+    await the(frame.borderLeftWidth).should.equal('1px')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.strictEqual(app.bar.title, 'Notifications')
-    assert.strictEqual(app.bar.largeTitle, 'Notifications')
-    assert.deepEqual(texts(app.headers), ['Today', 'Yesterday', 'Earlier'])
+    await app.bar.read('title').should.equal('Notifications')
+    await app.bar.read('largeTitle').should.equal('Notifications')
+    await the(texts(app.headers)).should.eql(['Today', 'Yesterday', 'Earlier'])
     const header = getComputedStyle(app.headers[0]!)
-    assert.strictEqual(header.position, 'sticky')
-    assert.strictEqual(header.top, '44px', 'a header sticks below the bar')
-    assert.strictEqual(getComputedStyle(app.pull.indicator).top, '44px', 'the indicator too')
-    assert.strictEqual(app.rows.length, 16)
+    await the(header.position).should.equal('sticky')
+    // a header sticks below the bar
+    await the(header.top).should.equal('44px')
+    // the indicator too
+    await app.pull.styleOf('indicator', 'top').should.equal('44px')
+    await app.read('rows').should.have.length(16)
 
     const row = app.row('Build 482 passed')
-    assert.true(row.isUnread)
-    assert.strictEqual(
-      row.more.trigger.getAttribute('aria-label'),
+    await row.read('isUnread').should.be.true()
+    await the(row.more.trigger.getAttribute('aria-label')).should.equal(
       'More actions: Build 482 passed',
     )
     await row.more.open()
-    assert.deepEqual(row.more.items, ['Mark as read', 'Delete'])
+    await row.more.read('items').should.eql(['Mark as read', 'Delete'])
     await row.more.select('Mark as read')
-    assert.false(row.isUnread)
+    await row.read('isUnread').should.be.false()
 
     await row.context.open()
-    assert.deepEqual(row.context.items, ['Mark as unread', 'Delete'], 'the same actions')
+    // the same actions
+    await row.context.read('items').should.eql(['Mark as unread', 'Delete'])
     await row.context.select('Delete')
-    assert.strictEqual(app.rows.length, 15)
-    assert.strictEqual(app.row('Build 482 passed'), undefined)
+    await app.read('rows').should.have.length(15)
+    await app.read('row', 'Build 482 passed').should.be.undefined()
     await a11yAudit()
   })
 
-  test('Refresh gets a new row, and Clear shows the empty state', async function (assert) {
+  test('Refresh gets a new row, and Clear shows the empty state', async function () {
     await render(<template><IosList /></template>)
     const app = new Shell()
     await app.action('Refresh').click()
-    assert.true(app.pull.isRefreshing)
-    assert.true(app.action('Refresh').isDisabled)
+    await app.pull.read('isRefreshing').should.be.true()
+    await app.action('Refresh').read('isDisabled').should.be.true()
     await refreshed(app)
-    assert.strictEqual(app.pull.announcement, 'Updated')
-    assert.strictEqual(app.rows.length, 17)
-    assert.strictEqual(app.rows[0]!.title, 'Deploy to staging finished')
+    await app.pull.read('announcement').should.equal('Updated')
+    await app.read('rows').should.have.length(17)
+    await app.rows[0]!.read('title').should.equal('Deploy to staging finished')
 
     await app.action('Clear').click()
-    assert.strictEqual(app.rows.length, 0)
-    assert.deepEqual(app.headers, [])
+    await app.read('rows').should.have.length(0)
+    await app.read('headers').should.eql([])
     const empty = app.find(EmptyHarness)
-    assert.strictEqual(empty.title, 'No notifications')
+    await empty.read('title').should.equal('No notifications')
     await a11yAudit()
 
     await new ButtonHarness({ within: empty }).click()
     await refreshed(app)
-    assert.strictEqual(app.rows.length, 1, 'the button of the empty state refreshes too')
+    // the button of the empty state refreshes too
+    await app.read('rows').should.have.length(1)
     await a11yAudit()
   })
 
-  test('on a phone: the list fills the screen, and a pull refreshes it', async function (assert) {
+  test('on a phone: the list fills the screen, and a pull refreshes it', async function () {
     const page = await phoneFrame('ios-list')
     const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
-    assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
-    assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
-    assert.ok(app.main.scrollHeight > app.main.clientHeight, 'the list scrolls')
+    // the full width
+    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    // no border
+    await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
+    // the list scrolls
+    await the(app.main.scrollHeight > app.main.clientHeight).should.be.true()
     for (const button of [app.action('Clear'), app.action('Refresh'), app.rows[0]!.more.trigger]) {
       const element = button instanceof ButtonHarness ? button.element : button
-      assert.ok(element.getBoundingClientRect().height >= 44, 'a 44px target')
+      // a 44px target
+      await the(element.getBoundingClientRect().height >= 44).should.be.true()
     }
 
     await app.pull.refresh()
-    assert.true(app.pull.isRefreshing)
+    await app.pull.read('isRefreshing').should.be.true()
     await refreshed(app)
-    assert.strictEqual(app.rows.length, 17)
+    await app.read('rows').should.have.length(17)
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the More button of a row is at the left', async function (assert) {
+  test('right to left: the More button of a row is at the left', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IosList /></DirectionProvider>
@@ -176,25 +188,29 @@ module('Example | ios-list', function (hooks) {
     const row = app.rows[0]!
     const text = row.content.getBoundingClientRect()
     const more = row.more.trigger.getBoundingClientRect()
-    assert.ok(more.right <= text.left, 'More is on the left of the text of the row')
+    // More is on the left of the text of the row
+    await the(more.right <= text.left).should.be.true()
     const clear = app.action('Clear').element.getBoundingClientRect()
     const refresh = app.action('Refresh').element.getBoundingClientRect()
-    assert.ok(clear.left >= refresh.right, 'and Clear is on the right of Refresh')
+    // and Clear is on the right of Refresh
+    await the(clear.left >= refresh.right).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IosList /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the bar blurs what scrolls under it')
+    // the bar blurs what scrolls under it
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
     await a11yAudit()
 
     await render(<template><IosList /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

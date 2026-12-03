@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, DropdownMenuHarness } from '@ember-joinery/test-support'
+import { ButtonHarness, DropdownMenuHarness, the } from '@ember-joinery/test-support'
 import DropdownMenuDestructive from 'docs-app/examples/dropdown-menu-destructive'
 
 /** The colour a token resolves to, as computed styles report colours. */
@@ -18,16 +18,16 @@ function token(name: string): string {
 module('Example | dropdown-menu-destructive', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('Delete is set apart, in the destructive colour', async function (assert) {
+  test('Delete is set apart, in the destructive colour', async function () {
     await render(<template><DropdownMenuDestructive /></template>)
     const menu = new DropdownMenuHarness()
-    assert.strictEqual(new ButtonHarness().label, 'Actions')
+    await new ButtonHarness().read('label').should.equal('Actions')
     await menu.open()
-    assert.deepEqual(menu.items, ['Edit', 'Share', 'Delete'])
-    assert.strictEqual(menu.separators, 1)
-    assert.strictEqual(menu.variant('Delete'), 'destructive')
-    assert.strictEqual(getComputedStyle(menu.item('Delete')).color, token('--destructive'))
-    assert.strictEqual(menu.variant('Edit'), 'default')
+    await menu.read('items').should.eql(['Edit', 'Share', 'Delete'])
+    await menu.read('separators').should.equal(1)
+    await menu.read('variant', 'Delete').should.equal('destructive')
+    await the(getComputedStyle(menu.item('Delete')).color).should.equal(token('--destructive'))
+    await menu.read('variant', 'Edit').should.equal('default')
     await a11yAudit()
   })
 })

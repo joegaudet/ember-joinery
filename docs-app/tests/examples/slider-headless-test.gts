@@ -11,11 +11,12 @@ module('Example | slider-headless', function (hooks) {
   test('a price range that snaps to the prices', async function (assert) {
     await render(<template><SliderHeadless /></template>)
     const slider = new SliderHarness()
-    assert.deepEqual(slider.value, [20, 100])
-    assert.deepEqual(slider.labels, ['Lowest price', 'Highest price'])
-    assert.strictEqual(slider.max, 200)
+    await slider.read('value').should.eql([20, 100])
+    await slider.read('labels').should.eql(['Lowest price', 'Highest price'])
+    await slider.read('max').should.equal(200)
     await slider.press('ArrowRight', { thumb: 0 })
-    assert.deepEqual(slider.value, [50, 100], 'the next price')
+    // the next price
+    await slider.read('value').should.eql([50, 100])
     assert.dom('p').hasText('50 to 100 dollars')
     await a11yAudit()
   })

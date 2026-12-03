@@ -12,10 +12,10 @@ module('Example | native-select-disabled', function (hooks) {
     await render(<template><NativeSelectDisabled /></template>)
     const fruit = new NativeSelectHarness()
 
-    assert.true(fruit.isDisabled)
-    assert.strictEqual(getComputedStyle(fruit.element).opacity, '0.5')
+    await fruit.read('isDisabled').should.be.true()
+    await fruit.styleOf('element', 'opacity').should.equal('0.5')
     await assert.rejects(fruit.select('apple'), 'a disabled select can’t be chosen from')
-    assert.strictEqual(fruit.selectedText, 'Disabled')
+    await fruit.read('selectedText').should.equal('Disabled')
     await a11yAudit()
   })
 })

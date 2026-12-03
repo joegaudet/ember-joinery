@@ -14,14 +14,16 @@ module('Example | file-drop-document', function (hooks) {
     await render(<template><FileDropDocument /></template>)
     const page = new DocumentFileDropHarness()
 
-    assert.false(page.isShown)
-    assert.true(await page.drag([clip]), 'the page allows the drop')
-    assert.true(page.isShown)
-    assert.strictEqual(page.text, 'Drop the file anywhere on the page')
+    await page.read('isShown').should.be.false()
+    // the page allows the drop
+    await page.drag([clip]).should.be.true()
+    await page.read('isShown').should.be.true()
+    await page.read('text').should.equal('Drop the file anywhere on the page')
     await a11yAudit()
 
-    assert.true(await page.drop([clip]), 'and keeps the file from opening in the tab')
-    assert.false(page.isShown)
+    // and keeps the file from opening in the tab
+    await page.drop([clip]).should.be.true()
+    await page.read('isShown').should.be.false()
     assert.dom(getRootElement() as Element).containsText('Dropped: clip.webm')
     await a11yAudit()
   })

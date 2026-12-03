@@ -3,13 +3,13 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { NativeSelect } from '@ember-joinery/ember'
-import { NativeSelectHarness } from '@ember-joinery/test-support'
+import { NativeSelectHarness, the } from '@ember-joinery/test-support'
 import NativeSelectInvalid from 'docs-app/examples/native-select-invalid'
 
 module('Example | native-select-invalid', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a select marked invalid, with the destructive border and ring', async function (assert) {
+  test('a select marked invalid, with the destructive border and ring', async function () {
     await render(
       <template>
         <NativeSelectInvalid />
@@ -20,15 +20,19 @@ module('Example | native-select-invalid', function (hooks) {
     )
     const [fruit] = NativeSelectHarness.findAll()
     const valid = new NativeSelectHarness('valid')
-    assert.true(fruit!.isInvalid, 'aria-invalid="true"')
-    assert.false(valid.isInvalid)
+    // aria-invalid="true"
+    await fruit!.read('isInvalid').should.be.true()
+    await valid.read('isInvalid').should.be.false()
     const invalidStyle = getComputedStyle(fruit!.control)
     const validStyle = getComputedStyle(valid.control)
-    assert.notStrictEqual(invalidStyle.borderTopColor, validStyle.borderTopColor, 'its border')
-    assert.notStrictEqual(invalidStyle.boxShadow, validStyle.boxShadow, 'and its ring')
+    // its border
+    await the(invalidStyle.borderTopColor).should.not.equal(validStyle.borderTopColor)
+    // and its ring
+    await the(invalidStyle.boxShadow).should.not.equal(validStyle.boxShadow)
 
     await fruit!.select('banana')
-    assert.strictEqual(fruit!.value, 'banana', 'it still works')
+    // it still works
+    await fruit!.read('value').should.equal('banana')
     await a11yAudit()
   })
 })

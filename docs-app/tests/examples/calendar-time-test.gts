@@ -12,7 +12,9 @@ module('Example | calendar-time', function (hooks) {
     await render(<template><CalendarWithTime /></template>)
     const calendar = new CalendarHarness()
     const now = new Date()
-    assert.true(calendar.isSelected(new Date(now.getFullYear(), now.getMonth(), 12)))
+    await calendar
+      .read('isSelected', new Date(now.getFullYear(), now.getMonth(), 12))
+      .should.be.true()
     const [start, end] = InputGroupHarness.findAll()
     assert
       .dom(start!.element.querySelector('input'))
@@ -21,7 +23,9 @@ module('Example | calendar-time', function (hooks) {
     assert.dom(end!.element.querySelector('input')).hasValue('12:30:00')
     assert.dom('label[for="time-from"]').hasText('Start Time')
     await calendar.select(new Date(now.getFullYear(), now.getMonth(), 20))
-    assert.true(calendar.isSelected(new Date(now.getFullYear(), now.getMonth(), 20)))
+    await calendar
+      .read('isSelected', new Date(now.getFullYear(), now.getMonth(), 20))
+      .should.be.true()
     await a11yAudit()
   })
 })

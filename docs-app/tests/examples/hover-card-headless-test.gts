@@ -14,14 +14,13 @@ module('Example | hover-card-headless', function (hooks) {
     assert.dom(card.trigger).hasTagName('a').hasAttribute('href', 'https://ui.shadcn.com/')
 
     await card.focus()
-    assert.true(card.isOpen)
-    assert.strictEqual(card.side, 'top')
-    assert.strictEqual(
-      card.text,
-      'Beautifully designed components, built with Radix UI and Tailwind CSS.',
-    )
+    await card.read('isOpen').should.be.true()
+    await card.read('side').should.equal('top')
+    await card
+      .read('text')
+      .should.equal('Beautifully designed components, built with Radix UI and Tailwind CSS.')
     await card.blur()
-    assert.false(card.isOpen)
+    await card.read('isOpen').should.be.false()
     await a11yAudit()
   })
 })

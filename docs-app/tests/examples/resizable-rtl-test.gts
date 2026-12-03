@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { ResizableHarness } from '@ember-joinery/test-support'
+import { ResizableHarness, the } from '@ember-joinery/test-support'
 import ResizableRtl from 'docs-app/examples/resizable-rtl'
 
 module('Example | resizable-rtl', function (hooks) {
@@ -19,13 +19,16 @@ module('Example | resizable-rtl', function (hooks) {
     const [outer, inner] = ResizableHarness.findAll()
     const [first, second] = outer!.panels
     assert.dom(first).containsText('واحد')
-    assert.true(first!.offsetLeft > second!.offsetLeft, 'the first panel is on the right')
-    assert.deepEqual(inner!.sizes, [25, 75])
+    // the first panel is on the right
+    await the(first!.offsetLeft > second!.offsetLeft).should.be.true()
+    await inner!.read('sizes').should.eql([25, 75])
 
     await outer!.press(0, 'ArrowLeft')
-    assert.deepEqual(outer!.sizes, [55, 45], 'Left moves the handle left: the first panel grows')
+    // Left moves the handle left: the first panel grows
+    await outer!.read('sizes').should.eql([55, 45])
     await outer!.drag(0, 38)
-    assert.deepEqual(outer!.sizes.map(Math.round), [45, 55], 'a drag right shrinks it')
+    // a drag right shrinks it
+    await the(outer!.sizes.map(Math.round)).should.eql([45, 55])
     await a11yAudit()
   })
 })

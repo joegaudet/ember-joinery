@@ -10,6 +10,7 @@ import {
   ProgressHarness,
   RadioGroupHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebOnboarding from 'docs-app/examples/web-onboarding'
 import { Example } from 'docs-app/components/example'
@@ -75,82 +76,87 @@ module('Example | web-onboarding', function (hooks) {
   test('the desktop layout: four steps, one at a time, with a step indicator', async function (assert) {
     await render(<template><WebOnboarding /></template>)
     const flow = new Onboarding()
-    assert.strictEqual(flow.progress.value, 25)
-    assert.strictEqual(text(flow.status), 'Step 1 of 4')
-    assert.strictEqual(style(flow.status).position, 'static', 'the live region shows')
-    assert.dom(flow.heading).hasText('Name your workspace')
-    assert.false(flow.button('back').exists, 'the first step has no Back')
-    assert.strictEqual(style(flow.actions).position, 'static', 'the buttons are in the column')
-    assert.strictEqual(flow.inputs[0]!.label, 'Workspace name')
+    await flow.progress.read('value').should.equal(25)
+    await the(text(flow.status)).should.equal('Step 1 of 4')
+    // the live region shows
+    await the(style(flow.status).position).should.equal('static')
+    await flow.textOf('heading').should.equal('Name your workspace')
+    // the first step has no Back
+    await flow.button('back').read('exists').should.be.false()
+    // the buttons are in the column
+    await the(style(flow.actions).position).should.equal('static')
+    await flow.inputs[0]!.read('label').should.equal('Workspace name')
     await flow.inputs[0]!.fillIn('Fernbank Labs')
 
     await flow.button('continue').click()
-    assert.strictEqual(text(flow.status), 'Step 2 of 4')
-    assert.strictEqual(flow.progress.value, 50)
+    await the(text(flow.status)).should.equal('Step 2 of 4')
+    await flow.progress.read('value').should.equal(50)
     assert.dom(flow.heading).hasText('Invite your team').isFocused('focus goes to the heading')
-    assert.strictEqual(flow.inputs.length, 1)
+    await flow.read('inputs').should.have.length(1)
     await flow.inputs[0]!.fillIn('grace@fernbank.test')
     await flow.button('add-invite').click()
-    assert.deepEqual(
-      flow.inputs.map(input => input.label),
-      ['Teammate 1', 'Teammate 2'],
-      'the email field repeats',
-    )
+    // the email field repeats
+    await the(flow.inputs.map(input => input.label)).should.eql(['Teammate 1', 'Teammate 2'])
     await a11yAudit()
 
     await flow.button('continue').click()
-    assert.dom(flow.heading).hasText('Pick a plan')
-    assert.deepEqual(flow.plan.options, ['starter', 'team', 'business'])
-    assert.strictEqual(flow.plan.value, 'team')
+    await flow.textOf('heading').should.equal('Pick a plan')
+    await flow.plan.read('options').should.eql(['starter', 'team', 'business'])
+    await flow.plan.read('value').should.equal('team')
     await flow.plan.choose('business')
     await a11yAudit()
 
     await flow.button('continue').click()
-    assert.strictEqual(text(flow.status), 'Step 4 of 4')
-    assert.strictEqual(flow.progress.value, 100)
-    assert.dom(flow.heading).hasText('You are all set')
+    await the(text(flow.status)).should.equal('Step 4 of 4')
+    await flow.progress.read('value').should.equal(100)
+    await flow.textOf('heading').should.equal('You are all set')
     const summary = flow.summary
-    assert.true(summary.includes('Fernbank Labs'))
-    assert.true(summary.includes('1 invitation'))
-    assert.true(summary.includes('Business'))
+    await the(summary.includes('Fernbank Labs')).should.be.true()
+    await the(summary.includes('1 invitation')).should.be.true()
+    await the(summary.includes('Business')).should.be.true()
 
     await flow.button('back').click()
-    assert.strictEqual(text(flow.status), 'Step 3 of 4')
-    assert.strictEqual(flow.plan.value, 'business', 'the step keeps its answer')
+    await the(text(flow.status)).should.equal('Step 3 of 4')
+    // the step keeps its answer
+    await flow.plan.read('value').should.equal('business')
     await a11yAudit()
   })
 
   test('Skip goes to the next step without an answer', async function (assert) {
     await render(<template><WebOnboarding /></template>)
     const flow = new Onboarding()
-    assert.false(flow.button('skip').exists, 'the workspace needs a name')
+    // the workspace needs a name
+    await flow.button('skip').read('exists').should.be.false()
     await flow.button('continue').click()
     await flow.button('skip').click()
     assert.dom(flow.heading).hasText('Pick a plan').isFocused()
     await a11yAudit()
   })
 
-  test('on a phone: the buttons are in a sticky bar at the bottom', async function (assert) {
+  test('on a phone: the buttons are in a sticky bar at the bottom', async function () {
     const page = await phoneFrame('web-onboarding')
     const flow = new Onboarding({ within: page })
-    assert.strictEqual(style(flow.actions).position, 'sticky')
-    assert.dom(flow.actions).hasClass('jn-material')
+    await the(style(flow.actions).position).should.equal('sticky')
+    await flow.classesOf('actions').should.include('jn-material')
     const bar = flow.actions.getBoundingClientRect()
-    assert.strictEqual(bar.width, 375, 'the full width')
-    assert.strictEqual(Math.round(bar.bottom), 800, 'at the bottom of the screen')
+    // the full width
+    await the(bar.width).should.equal(375)
+    // at the bottom of the screen
+    await the(Math.round(bar.bottom)).should.equal(800)
     // A button's size is a transition (`transition-all`), so this waits for its end.
     const next = flow.button('continue').element
     await waitUntil(() => next.getBoundingClientRect().height >= 44)
-    assert.true(next.getBoundingClientRect().height >= 44, 'a touch target')
+    // a touch target
+    await the(next.getBoundingClientRect().height >= 44).should.be.true()
     await flow.button('continue').click()
-    assert.strictEqual(text(flow.status), 'Step 2 of 4')
+    await the(text(flow.status)).should.equal('Step 2 of 4')
     await flow.button('back').click()
-    assert.strictEqual(text(flow.status), 'Step 1 of 4')
+    await the(text(flow.status)).should.equal('Step 1 of 4')
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
   })
 
-  test('right to left: Back is on the right of Continue', async function (assert) {
+  test('right to left: Back is on the right of Continue', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebOnboarding /></DirectionProvider>
@@ -158,29 +164,29 @@ module('Example | web-onboarding', function (hooks) {
     )
     const flow = new Onboarding()
     await flow.button('continue').click()
-    assert.true(
+    await the(
       flow.button('back').element.getBoundingClientRect().left >=
         flow.button('continue').element.getBoundingClientRect().right,
-    )
+    ).should.be.true()
     await a11yAudit()
   })
 
-  test('glass: the header is a material, and the bar of buttons is one on a phone', async function (assert) {
+  test('glass: the header is a material, and the bar of buttons is one on a phone', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebOnboarding /></div>
       </template>,
     )
     const flow = new Onboarding()
-    assert.true(getComputedStyle(flow.header, '::before').backdropFilter.includes('blur'))
-    assert.dom(flow.actions).hasClass('jn-material')
-    assert.strictEqual(
-      getComputedStyle(flow.actions, '::before').display,
-      'none',
-      'in a wide window the buttons are a plain row, which draws no glass',
-    )
+    await the(
+      getComputedStyle(flow.header, '::before').backdropFilter.includes('blur'),
+    ).should.be.true()
+    await flow.classesOf('actions').should.include('jn-material')
+    // in a wide window the buttons are a plain row, which draws no glass
+    await flow.styleOf('actions', 'display', '::before').should.equal('none')
     flow.removeGlass()
-    assert.strictEqual(getComputedStyle(flow.header, '::before').content, 'none', 'opaque')
+    // opaque
+    await flow.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

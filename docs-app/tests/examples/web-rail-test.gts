@@ -13,6 +13,7 @@ import {
   TabBarHarness,
   TooltipHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebRail from 'docs-app/examples/web-rail'
 import { Example } from 'docs-app/components/example'
@@ -91,76 +92,83 @@ module('Example | web-rail', function (hooks) {
   test('the desktop layout: a rail of apps, the views of the app beside it, and the content', async function (assert) {
     await render(<template><WebRail /></template>)
     const app = new Shell()
-    assert.strictEqual(app.layout, 'alt', 'the rail runs the full height')
-    assert.true(app.isFullscreen)
-    assert.dom(app.header).includesText('Northwind Suite')
-    assert.strictEqual(app.count('main'), 1)
-    assert.strictEqual(app.count('h1'), 1)
+    // the rail runs the full height
+    await app.read('layout').should.equal('alt')
+    await app.read('isFullscreen').should.be.true()
+    await app.textOf('header').should.include('Northwind Suite')
+    await app.read('count', 'main').should.equal(1)
+    await app.read('count', 'h1').should.equal(1)
 
-    assert.deepEqual(app.appLabels, ['Mail', 'Calendar', 'Files', 'Settings'])
+    await app.read('appLabels').should.eql(['Mail', 'Calendar', 'Files', 'Settings'])
     assert.dom(app.link(app.apps, 'Mail')).hasAttribute('aria-current', 'page')
-    assert.ok(app.rail.getBoundingClientRect().width <= 64, 'the rail is narrow')
-    assert.dom(app.viewList).hasAttribute('aria-label', 'Mail')
-    assert.deepEqual(app.viewLabels, ['Inbox', 'Drafts', 'Sent', 'Archive'])
+    // the rail is narrow
+    await the(app.rail.getBoundingClientRect().width <= 64).should.be.true()
+    await app.attributeOf('viewList', 'aria-label').should.equal('Mail')
+    await app.read('viewLabels').should.eql(['Inbox', 'Drafts', 'Sent', 'Archive'])
     assert.dom(app.link(app.views, 'Inbox')).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.page.title, 'Inbox')
-    assert.strictEqual(app.items.length, 14)
+    await app.page.read('title').should.equal('Inbox')
+    await app.read('items').should.have.length(14)
 
     const tip = app.find(TooltipHarness)
     await tip.focus()
-    assert.strictEqual(tip.text, 'Mail', 'a tooltip names each icon of the rail')
+    // a tooltip names each icon of the rail
+    await tip.read('text').should.equal('Mail')
     await tip.blur()
 
     await click(app.link(app.apps, 'Files'))
     assert.dom(app.link(app.apps, 'Files')).hasAttribute('aria-current', 'page')
     assert.dom(app.link(app.apps, 'Mail')).doesNotHaveAttribute('aria-current')
-    assert.deepEqual(
-      app.viewLabels,
-      ['Recent', 'Shared with me', 'Trash'],
-      'the second tier changes with the app',
-    )
-    assert.strictEqual(app.page.title, 'Recent', 'an app opens on its first view')
-    assert.dom(app.header).includesText('Upload')
+    // the second tier changes with the app
+    await app.read('viewLabels').should.eql(['Recent', 'Shared with me', 'Trash'])
+    // an app opens on its first view
+    await app.page.read('title').should.equal('Recent')
+    await app.textOf('header').should.include('Upload')
 
     await click(app.link(app.views, 'Trash'))
-    assert.strictEqual(app.page.title, 'Trash')
-    assert.strictEqual(app.page.find(EmptyHarness).title, 'Trash is empty')
+    await app.page.read('title').should.equal('Trash')
+    await app.page.find(EmptyHarness).read('title').should.equal('Trash is empty')
     await a11yAudit()
   })
 
-  test('on a phone: the rail is a tab bar, and each tab opens on its views', async function (assert) {
+  test('on a phone: the rail is a tab bar, and each tab opens on its views', async function () {
     const app = new Shell({ within: await phoneFrame('web-rail') })
-    assert.false(app.has('sidebar'), 'no rail')
-    assert.false(app.has('header'), 'no desktop header')
-    assert.true(app.footer.contains(app.tabs.element), 'the tab bar is in the footer')
-    assert.deepEqual(app.tabs.labels, ['Mail', 'Calendar', 'Files', 'Settings'])
-    assert.strictEqual(app.tabs.current, 'Mail')
-    assert.strictEqual(app.bar.title, 'Mail')
-    assert.strictEqual(app.stack.depth, 0)
-    assert.deepEqual(app.viewLabels, ['Inbox', 'Drafts', 'Sent', 'Archive'])
+    // no rail
+    await the(app.has('sidebar')).should.be.false()
+    // no desktop header
+    await the(app.has('header')).should.be.false()
+    // the tab bar is in the footer
+    await the(app.footer.contains(app.tabs.element)).should.be.true()
+    await app.tabs.read('labels').should.eql(['Mail', 'Calendar', 'Files', 'Settings'])
+    await app.tabs.read('current').should.equal('Mail')
+    await app.bar.read('title').should.equal('Mail')
+    await app.stack.read('depth').should.equal(0)
+    await app.read('viewLabels').should.eql(['Inbox', 'Drafts', 'Sent', 'Archive'])
 
     await app.tabs.select('Calendar')
-    assert.strictEqual(app.tabs.current, 'Calendar')
-    assert.strictEqual(app.bar.title, 'Calendar')
-    assert.deepEqual(app.viewLabels, ['Today', 'This week', 'Invitations'])
+    await app.tabs.read('current').should.equal('Calendar')
+    await app.bar.read('title').should.equal('Calendar')
+    await app.read('viewLabels').should.eql(['Today', 'This week', 'Invitations'])
     const row = app.link(app.views, 'Today')
-    assert.ok(row.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    // a touch target of 44px
+    await the(row.getBoundingClientRect().height >= 44).should.be.true()
 
     await click(row)
-    assert.strictEqual(app.stack.depth, 1, 'a view is on the stack')
-    assert.strictEqual(app.bar.title, 'Today')
-    assert.strictEqual(app.stack.backLabel, 'Calendar')
-    assert.strictEqual(app.items.length, 5)
-    assert.strictEqual(app.count('h1'), 1)
+    // a view is on the stack
+    await app.stack.read('depth').should.equal(1)
+    await app.bar.read('title').should.equal('Today')
+    await app.stack.read('backLabel').should.equal('Calendar')
+    await app.read('items').should.have.length(5)
+    await app.read('count', 'h1').should.equal(1)
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.bar.title, 'Calendar', 'back returns to the list of views')
+    await app.stack.read('depth').should.equal(0)
+    // back returns to the list of views
+    await app.bar.read('title').should.equal('Calendar')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the rail is on the right, then the views, then the content', async function (assert) {
+  test('right to left: the rail is on the right, then the views, then the content', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebRail /></DirectionProvider>
@@ -170,24 +178,29 @@ module('Example | web-rail', function (hooks) {
     const rail = app.rail.getBoundingClientRect()
     const views = app.viewList.getBoundingClientRect()
     const content = app.page.element.getBoundingClientRect()
-    assert.ok(rail.left >= views.right - 1, 'the rail starts where the views end')
-    assert.ok(views.left >= content.right - 2, 'the views start where the content ends')
+    // the rail starts where the views end
+    await the(rail.left >= views.right - 1).should.be.true()
+    // the views start where the content ends
+    await the(views.left >= content.right - 2).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebRail /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().header, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the header blurs what scrolls under it')
-    assert.dom(new Shell().sidebar).hasClass('jn-material', 'the sidebar is a material')
+    // the header blurs what scrolls under it
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the sidebar is a material
+    await new Shell().classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebRail /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

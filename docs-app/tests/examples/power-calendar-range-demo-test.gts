@@ -12,27 +12,19 @@ module('Example | power-calendar-range-demo', function (hooks) {
     await render(<template><PowerCalendarRangeDemo /></template>)
     const stay = new PowerCalendarHarness('stay')
 
-    assert.strictEqual(stay.kind, 'range')
-    assert.strictEqual(stay.label, 'Stay')
-    assert.deepEqual(stay.selected, [
-      '2026-11-12',
-      '2026-11-13',
-      '2026-11-14',
-      '2026-11-15',
-      '2026-11-16',
-    ])
+    await stay.read('kind').should.equal('range')
+    await stay.read('label').should.equal('Stay')
+    await stay
+      .read('selected')
+      .should.eql(['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16'])
     assert.dom(stay.day('2026-11-12')).hasAttribute('data-range-start', 'true')
     assert.dom(stay.day('2026-11-14')).hasAttribute('data-range-middle', 'true')
     assert.dom(stay.day('2026-11-16')).hasAttribute('data-range-end', 'true')
 
     await stay.selectRange('2026-11-24', '2026-11-20')
-    assert.deepEqual(stay.selected, [
-      '2026-11-20',
-      '2026-11-21',
-      '2026-11-22',
-      '2026-11-23',
-      '2026-11-24',
-    ])
+    await stay
+      .read('selected')
+      .should.eql(['2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24'])
     await a11yAudit()
   })
 })

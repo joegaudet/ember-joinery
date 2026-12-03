@@ -2,7 +2,12 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, DropdownMenuHarness, setupColorScheme } from '@ember-joinery/test-support'
+import {
+  ButtonHarness,
+  DropdownMenuHarness,
+  setupColorScheme,
+  the,
+} from '@ember-joinery/test-support'
 import DarkModeToggle from 'docs-app/examples/dark-mode-toggle'
 
 module('Example | dark-mode-toggle', function (hooks) {
@@ -15,20 +20,23 @@ module('Example | dark-mode-toggle', function (hooks) {
     await render(<template><DarkModeToggle /></template>)
     const toggle = new ButtonHarness()
     const menu = new DropdownMenuHarness()
-    assert.strictEqual(toggle.label, 'Toggle theme', 'named by its screen-reader text')
-    assert.strictEqual(toggle.variant, 'outline')
-    assert.strictEqual(toggle.size, 'icon')
-    assert.strictEqual(menu.trigger, toggle.element)
+    // named by its screen-reader text
+    await toggle.read('label').should.equal('Toggle theme')
+    await toggle.read('variant').should.equal('outline')
+    await toggle.read('size').should.equal('icon')
+    await menu.read('trigger').should.equal(toggle.element)
 
     await menu.open()
-    assert.deepEqual(menu.items, ['Light', 'Dark', 'System'])
-    assert.strictEqual(menu.align, 'end')
+    await menu.read('items').should.eql(['Light', 'Dark', 'System'])
+    await menu.read('align').should.equal('end')
     await a11yAudit()
 
     await menu.select('Dark')
-    assert.false(menu.isOpen, 'choosing closes the menu')
+    // choosing closes the menu
+    await menu.read('isOpen').should.be.false()
     assert.dom(html).hasClass('dark')
-    assert.strictEqual(system.stored, 'dark', 'saved for the next visit')
+    // saved for the next visit
+    await the(system.stored).should.equal('dark')
 
     await menu.open()
     await menu.select('System')

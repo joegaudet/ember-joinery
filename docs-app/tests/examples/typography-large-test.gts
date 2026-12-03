@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -13,8 +14,10 @@ module('Example | typography-large', function (hooks) {
     await render(<template><TypographyLarge /></template>)
     assert.dom('div').hasText('Are you absolutely sure?')
     const style = getComputedStyle(find('div')!)
-    assert.strictEqual(style.fontSize, '18px', 'text-lg')
-    assert.strictEqual(style.fontWeight, '600', 'font-semibold')
+    // text-lg
+    await the(style.fontSize).should.equal('18px')
+    // font-semibold
+    await the(style.fontWeight).should.equal('600')
     await a11yAudit()
   })
 })

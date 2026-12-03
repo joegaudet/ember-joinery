@@ -12,25 +12,27 @@ module('Example | context-menu-groups', function (hooks) {
     await render(<template><ContextMenuGroups /></template>)
     const menu = new ContextMenuHarness()
     await menu.open()
-    assert.deepEqual(menu.labels, ['File', 'Edit'])
-    assert.deepEqual(menu.items, [
-      'New File',
-      'Open File',
-      'Save',
-      'Undo',
-      'Redo',
-      'Cut',
-      'Copy',
-      'Paste',
-      'Delete',
-    ])
-    assert.strictEqual(menu.separators, 3)
+    await menu.read('labels').should.eql(['File', 'Edit'])
+    await menu
+      .read('items')
+      .should.eql([
+        'New File',
+        'Open File',
+        'Save',
+        'Undo',
+        'Redo',
+        'Cut',
+        'Copy',
+        'Paste',
+        'Delete',
+      ])
+    await menu.read('separators').should.equal(3)
     assert.dom('[role=group]', menu.content).exists({ count: 4 })
-    assert.strictEqual(menu.shortcut('Delete'), '⌫')
-    assert.strictEqual(menu.variant('Delete'), 'destructive')
+    await menu.read('shortcut', 'Delete').should.equal('⌫')
+    await menu.read('variant', 'Delete').should.equal('destructive')
     await a11yAudit()
     await typeKeys('p')
-    assert.strictEqual(menu.highlighted, 'Paste')
+    await menu.read('highlighted').should.equal('Paste')
     await a11yAudit()
   })
 })

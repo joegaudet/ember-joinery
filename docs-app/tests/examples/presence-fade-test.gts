@@ -33,13 +33,14 @@ module('Example | presence-fade', function (hooks) {
   test('the panel animates out, then goes', async function (assert) {
     await render(<template><PresenceFade /></template>)
     const example = new FadingPanelHarness()
-    assert.dom(example.panel).hasAttribute('data-state', 'open')
+    await example.attributeOf('panel', 'data-state').should.equal('open')
 
     // click() waits until the page settles, and Presence holds that until the exit ends.
     await example.press()
-    assert.false(example.isOpen)
-    assert.strictEqual(example.panel, null, 'gone once its exit animation ended')
-    assert.dom(example.toggle).hasText('Show')
+    await example.read('isOpen').should.be.false()
+    // gone once its exit animation ended
+    await example.read('panel').should.be.null()
+    await example.textOf('toggle').should.equal('Show')
 
     await example.press()
     assert.dom(example.panel).exists().hasAttribute('data-state', 'open')

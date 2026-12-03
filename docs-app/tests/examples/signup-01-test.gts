@@ -9,6 +9,7 @@ import {
   FieldHarness,
   InputHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import Signup01 from 'docs-app/examples/signup-01'
 
@@ -34,65 +35,65 @@ class SignupCard extends CardHarness {
 module('Example | signup-01', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a simple signup form: four fields, each described, and two ways to sign up', async function (assert) {
+  test('a simple signup form: four fields, each described, and two ways to sign up', async function () {
     await render(<template><Signup01 /></template>)
     const card = new SignupCard()
-    assert.strictEqual(card.title, 'Create an account')
-    assert.strictEqual(card.description, 'Enter your information below to create your account')
+    await card.read('title').should.equal('Create an account')
+    await card
+      .read('description')
+      .should.equal('Enter your information below to create your account')
 
     const fields = [0, 1, 2, 3].map(index => card.field(index))
-    assert.deepEqual(
-      fields.map(field => [field.label, field.description]),
-      [
-        ['Full Name', ''],
-        ['Email', "We'll use this to contact you. We will not share your email with anyone else."],
-        ['Password', 'Must be at least 8 characters long.'],
-        ['Confirm Password', 'Please confirm your password.'],
-      ],
-    )
-    assert.deepEqual(
+    await the(fields.map(field => [field.label, field.description])).should.eql([
+      ['Full Name', ''],
+      ['Email', "We'll use this to contact you. We will not share your email with anyone else."],
+      ['Password', 'Must be at least 8 characters long.'],
+      ['Confirm Password', 'Please confirm your password.'],
+    ])
+    // each label names its input, and each input is required
+    await the(
       [card.name, card.email, card.password, card.confirm].map(input => [
         input.label,
         input.type,
         input.isRequired,
       ]),
-      [
-        ['Full Name', 'text', true],
-        ['Email', 'email', true],
-        ['Password', 'password', true],
-        ['Confirm Password', 'password', true],
-      ],
-      'each label names its input, and each input is required',
-    )
-    assert.strictEqual(card.name.placeholder, 'John Doe')
-    assert.strictEqual(card.email.placeholder, 'm@example.com')
+    ).should.eql([
+      ['Full Name', 'text', true],
+      ['Email', 'email', true],
+      ['Password', 'password', true],
+      ['Confirm Password', 'password', true],
+    ])
+    await card.name.read('placeholder').should.equal('John Doe')
+    await card.email.read('placeholder').should.equal('m@example.com')
 
-    assert.strictEqual(card.fields.fields.length, 5, 'four fields and the actions')
+    // four fields and the actions
+    await card.fields.read('fields').should.have.length(5)
     const actions = card.field(4)
-    assert.strictEqual(card.create.label, 'Create Account')
-    assert.strictEqual(card.create.element.getAttribute('type'), 'submit')
-    assert.strictEqual(card.google.label, 'Sign up with Google')
-    assert.strictEqual(card.google.variant, 'outline')
-    assert.true(actions.element.contains(card.google.element), 'the buttons share the last field')
-    assert.strictEqual(actions.description, 'Already have an account? Sign in')
-    assert.notStrictEqual(
-      actions.element.closest('[data-slot="field-group"]'),
+    await card.create.read('label').should.equal('Create Account')
+    await the(card.create.element.getAttribute('type')).should.equal('submit')
+    await card.google.read('label').should.equal('Sign up with Google')
+    await card.google.read('variant').should.equal('outline')
+    // the buttons share the last field
+    await the(actions.element.contains(card.google.element)).should.be.true()
+    await actions.read('description').should.equal('Already have an account? Sign in')
+    // in a field group of their own, inside the form's
+    await the(actions.element.closest('[data-slot="field-group"]')).should.not.equal(
       card.fields.element,
-      "in a field group of their own, inside the form's",
     )
     await a11yAudit()
   })
 
-  test('the form takes every field before it submits', async function (assert) {
+  test('the form takes every field before it submits', async function () {
     await render(<template><Signup01 /></template>)
     const card = new SignupCard()
-    assert.false(card.form.checkValidity())
+    await card.form.read('checkValidity').should.be.false()
     await card.name.fillIn('Ada Lovelace')
     await card.email.fillIn('ada@example.com')
     await card.password.fillIn('analytical')
-    assert.false(card.form.checkValidity(), 'the confirmation is still empty')
+    // the confirmation is still empty
+    await card.form.read('checkValidity').should.be.false()
     await card.confirm.fillIn('analytical')
-    assert.true(card.form.checkValidity())
+    await card.form.read('checkValidity').should.be.true()
     await a11yAudit()
   })
 })

@@ -8,7 +8,7 @@ import InspectorDemo from 'docs-app/examples/inspector-demo'
 module('Example | inspector-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the pane is open after the content; the trigger closes and opens it', async function (assert) {
+  test('the pane is open after the content; the trigger closes and opens it', async function () {
     await render(
       <template>
         <div style="width: 900px"><InspectorDemo /></div>
@@ -16,14 +16,15 @@ module('Example | inspector-demo', function (hooks) {
     )
     const inspector = new InspectorHarness()
 
-    assert.true(inspector.isOpen)
-    assert.false(inspector.isCompact)
-    assert.strictEqual(inspector.title, 'Document')
-    assert.strictEqual(inspector.width, 224, '14rem, from --inspector-width')
+    await inspector.read('isOpen').should.be.true()
+    await inspector.read('isCompact').should.be.false()
+    await inspector.read('title').should.equal('Document')
+    // 14rem, from --inspector-width
+    await inspector.read('width').should.equal(224)
     await inspector.close()
-    assert.strictEqual(inspector.pane, null)
+    await inspector.read('pane').should.be.null()
     await inspector.open()
-    assert.dom(inspector.pane).includesText('3,480')
+    await inspector.textOf('pane').should.include('3,480')
     await a11yAudit()
   })
 })

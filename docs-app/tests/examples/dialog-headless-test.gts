@@ -13,9 +13,9 @@ module('Example | dialog-headless', function (hooks) {
     const dialog = new DialogHarness()
     await dialog.open()
 
-    assert.true(dialog.isInTopLayer)
-    assert.true(dialog.isModal)
-    assert.strictEqual(dialog.label, 'Edit profile')
+    await dialog.read('isInTopLayer').should.be.true()
+    await dialog.read('isModal').should.be.true()
+    await dialog.read('label').should.equal('Edit profile')
     assert.dom(dialog.content!.querySelector('input')).isFocused('focus moves to the field')
     await tab()
     await tab()
@@ -24,8 +24,9 @@ module('Example | dialog-headless', function (hooks) {
     await a11yAudit()
 
     await click(dialog.content!.querySelectorAll('button')[1]!)
-    assert.false(dialog.isOpen, 'Save is a Close part')
-    assert.dom(dialog.trigger).isFocused()
+    // Save is a Close part
+    await dialog.read('isOpen').should.be.false()
+    await dialog.isFocusedAt('trigger').should.be.true()
     await a11yAudit()
   })
 })

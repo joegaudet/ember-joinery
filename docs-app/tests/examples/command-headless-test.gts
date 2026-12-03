@@ -11,19 +11,20 @@ module('Example | command-headless', function (hooks) {
   test('a search box over the pages: keywords match, and the count is announced', async function (assert) {
     await render(<template><CommandHeadless /></template>)
     const docs = new CommandHarness()
-    assert.dom(docs.input).hasAttribute('aria-labelledby', docs.part('label').id)
-    assert.strictEqual(docs.status, '4 results')
+    await docs.attributeOf('input', 'aria-labelledby').should.equal(docs.part('label').id)
+    await docs.read('status').should.equal('4 results')
     await a11yAudit()
 
     await docs.search('window')
-    assert.deepEqual(docs.itemValues, ['Dialog'], 'its keywords find it')
-    assert.strictEqual(docs.status, '1 result')
+    // its keywords find it
+    await docs.read('itemValues').should.eql(['Dialog'])
+    await docs.read('status').should.equal('1 result')
     await docs.press('Enter')
     assert.dom('[data-test-opened]').hasText('Dialog')
 
     await docs.search('zzz')
-    assert.dom(docs.empty).hasText('Nothing matches.')
-    assert.strictEqual(docs.status, '0 results')
+    await docs.textOf('empty').should.equal('Nothing matches.')
+    await docs.read('status').should.equal('0 results')
     await a11yAudit()
   })
 })

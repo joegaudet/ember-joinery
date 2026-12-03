@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render, select } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, placementOf, setupAnchorFallback } from '@ember-joinery/test-support'
+import { Harness, placementOf, setupAnchorFallback, the } from '@ember-joinery/test-support'
 import AnchorPlacement from 'docs-app/examples/anchor-placement'
 
 /** The example: two selects, the anchor button, and the label anchored to it. */
@@ -29,20 +29,22 @@ class AnchorDemoHarness extends Harness {
 }
 
 function placementTests() {
-  test('the label follows the side and alignment chosen', async function (assert) {
+  test('the label follows the side and alignment chosen', async function () {
     await render(<template><AnchorPlacement /></template>)
     const demo = new AnchorDemoHarness()
-    assert.deepEqual(demo.placement, { side: 'top', align: 'center' })
-    assert.true(
+    await demo.read('placement').should.eql({ side: 'top', align: 'center' })
+    await the(
       demo.label.getBoundingClientRect().bottom <= demo.anchor.getBoundingClientRect().top,
-    )
+    ).should.be.true()
 
     await demo.place('bottom', 'start')
-    assert.deepEqual(demo.placement, { side: 'bottom', align: 'start' })
+    await demo.read('placement').should.eql({ side: 'bottom', align: 'start' })
     const label = demo.label.getBoundingClientRect()
     const anchor = demo.anchor.getBoundingClientRect()
-    assert.true(label.top >= anchor.bottom, 'below the anchor')
-    assert.true(Math.abs(label.left - anchor.left) <= 1, 'lined up with its left edge')
+    // below the anchor
+    await the(label.top >= anchor.bottom).should.be.true()
+    // lined up with its left edge
+    await the(Math.abs(label.left - anchor.left) <= 1).should.be.true()
     await a11yAudit()
   })
 }

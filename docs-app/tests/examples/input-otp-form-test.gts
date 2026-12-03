@@ -7,61 +7,62 @@ import {
   CardHarness,
   FieldHarness,
   InputOTPHarness,
+  the,
 } from '@ember-joinery/test-support'
 import InputOTPForm from 'docs-app/examples/input-otp-form'
 
 module('Example | input-otp-form', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a card to verify a login with a required six-digit code', async function (assert) {
+  test('a card to verify a login with a required six-digit code', async function () {
     await render(<template><InputOTPForm /></template>)
     const card = new CardHarness()
-    assert.strictEqual(card.title, 'Verify your login')
-    assert.strictEqual(
-      card.description,
-      'Enter the verification code we sent to your email address: m@example.com.',
-    )
+    await card.read('title').should.equal('Verify your login')
+    await card
+      .read('description')
+      .should.equal('Enter the verification code we sent to your email address: m@example.com.')
 
     const [code, footer] = FieldHarness.findAll()
     const otp = code!.find(InputOTPHarness)
-    assert.strictEqual(otp.label, 'Verification code', 'the FieldLabel names it')
-    assert.true(otp.isRequired)
-    assert.strictEqual(otp.groups.length, 2)
-    assert.strictEqual(otp.separators.length, 1)
+    // the FieldLabel names it
+    await otp.read('label').should.equal('Verification code')
+    await otp.read('isRequired').should.be.true()
+    await otp.read('groups').should.have.length(2)
+    await otp.read('separators').should.have.length(1)
     const separator = otp.separators[0]!
-    assert.strictEqual(getComputedStyle(separator).display, 'block', 'a block, as upstream’s shows')
-    assert.strictEqual(
-      getComputedStyle(separator.querySelector('svg')!).width,
-      '24px',
-      'with lucide’s default size',
-    )
+    // a block, as upstream’s shows
+    await the(getComputedStyle(separator).display).should.equal('block')
+    // with lucide’s default size
+    await the(getComputedStyle(separator.querySelector('svg')!).width).should.equal('24px')
     const slot = getComputedStyle(otp.slots[0]!)
-    assert.strictEqual(slot.height, '48px', 'h-12 on each slot')
-    assert.strictEqual(slot.width, '44px', 'w-11')
-    assert.strictEqual(slot.fontSize, '20px', 'text-xl')
-    assert.strictEqual(code!.description, 'I no longer have access to this email address.')
+    // h-12 on each slot
+    await the(slot.height).should.equal('48px')
+    // w-11
+    await the(slot.width).should.equal('44px')
+    // text-xl
+    await the(slot.fontSize).should.equal('20px')
+    await code!.read('description').should.equal('I no longer have access to this email address.')
 
     const [resend, verify] = ButtonHarness.findAll()
-    assert.strictEqual(resend!.label, 'Resend Code')
-    assert.strictEqual(resend!.variant, 'outline')
-    assert.strictEqual(resend!.size, 'xs')
+    await resend!.read('label').should.equal('Resend Code')
+    await resend!.read('variant').should.equal('outline')
+    await resend!.read('size').should.equal('xs')
     const centre = (rect: DOMRect) => rect.top + rect.height / 2
     const button = resend!.element.getBoundingClientRect()
     const label = code!.labelElement!.getBoundingClientRect()
-    assert.ok(Math.abs(centre(button) - centre(label)) <= 1, 'beside the label, centred on it')
-    assert.ok(button.left > label.right, 'justify-between: at the far end')
-    assert.strictEqual(verify!.label, 'Verify')
-    assert.dom(verify!.element).hasAttribute('type', 'submit')
-    assert.strictEqual(
-      verify!.element.offsetWidth,
-      footer!.element.clientWidth,
-      'w-full: as wide as its field',
-    )
-    assert.strictEqual(footer!.text, 'Verify Having trouble signing in? Contact support')
+    // beside the label, centred on it
+    await the(Math.abs(centre(button) - centre(label)) <= 1).should.be.true()
+    // justify-between: at the far end
+    await the(button.left > label.right).should.be.true()
+    await verify!.read('label').should.equal('Verify')
+    await verify!.attributeOf('element', 'type').should.equal('submit')
+    // w-full: as wide as its field
+    await the(verify!.element.offsetWidth).should.equal(footer!.element.clientWidth)
+    await footer!.read('text').should.equal('Verify Having trouble signing in? Contact support')
 
     await otp.typeIn('424242')
-    assert.true(otp.isComplete)
-    assert.strictEqual(otp.value, '424242')
+    await otp.read('isComplete').should.be.true()
+    await otp.read('value').should.equal('424242')
     await a11yAudit()
   })
 })

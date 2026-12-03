@@ -12,20 +12,22 @@ module('Example | chart-radar-label-custom', function (hooks) {
   test("each month's values over its name", async function (assert) {
     await render(<template><ChartRadarLabelCustom /></template>)
     const card = new CardHarness()
-    assert.strictEqual(card.title, 'Radar Chart - Custom Label')
-    assert.strictEqual(card.description, 'Showing total visitors for the last 6 months')
+    await card.read('title').should.equal('Radar Chart - Custom Label')
+    await card.read('description').should.equal('Showing total visitors for the last 6 months')
     const chart = card.find(PolarChartHarness)
-    assert.deepEqual(chart.angleTicks, [
-      '186/80January',
-      '305/200February',
-      '237/120March',
-      '73/190April',
-      '209/130May',
-      '214/140June',
-    ])
+    await chart
+      .read('angleTicks')
+      .should.eql([
+        '186/80January',
+        '305/200February',
+        '237/120March',
+        '73/190April',
+        '209/130May',
+        '214/140June',
+      ])
     const [january] = Array.from(chart.angleAxis!.querySelectorAll('text'))
     assert.dom(january).hasAttribute('font-size', '13').hasAttribute('font-weight', '500')
-    assert.strictEqual(chart.series.length, 2)
+    await chart.read('series').should.have.length(2)
     await a11yAudit()
   })
 })

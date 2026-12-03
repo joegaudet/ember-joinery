@@ -12,6 +12,7 @@ import {
   ToolbarHarness,
   WindowFrameHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import MacosInspector from 'docs-app/examples/macos-inspector'
 import { Example } from 'docs-app/components/example'
@@ -60,77 +61,88 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
 module('Example | macos-inspector', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a document, an inspector with two tabs, and a status bar', async function (assert) {
+  test('the desktop layout: a document, an inspector with two tabs, and a status bar', async function () {
     await render(
       <template>
         <div style="width: 1100px"><MacosInspector /></div>
       </template>,
     )
     const app = new Shell()
-    assert.true(app.frame.isFill)
-    assert.true(app.content.contains(app.frame.element), 'the window is what it inspects')
-    assert.strictEqual(app.bar.variant, 'expanded', 'the title row is over a toolbar row')
-    assert.strictEqual(app.bar.controls, 'none')
-    assert.strictEqual(app.bar.title, 'Harbour guide')
-    assert.true(app.bar.trailing!.contains(app.trigger), 'the toggle is at the end of the bar')
-    assert.true(app.bar.toolbar!.contains(app.toolbar.element), 'the toolbar has its own row')
-    assert.deepEqual(app.toolbar.labels, [
-      'Bold',
-      'Italic',
-      'Underline',
-      'Align start',
-      'Align centre',
-      'Align end',
-      'Insert image',
-      'Insert table',
-    ])
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    await app.frame.read('isFill').should.be.true()
+    // the window is what it inspects
+    await the(app.content.contains(app.frame.element)).should.be.true()
+    // the title row is over a toolbar row
+    await app.bar.read('variant').should.equal('expanded')
+    await app.bar.read('controls').should.equal('none')
+    await app.bar.read('title').should.equal('Harbour guide')
+    // the toggle is at the end of the bar
+    await the(app.bar.trailing!.contains(app.trigger)).should.be.true()
+    // the toolbar has its own row
+    await the(app.bar.toolbar!.contains(app.toolbar.element)).should.be.true()
+    await app.toolbar
+      .read('labels')
+      .should.eql([
+        'Bold',
+        'Italic',
+        'Underline',
+        'Align start',
+        'Align centre',
+        'Align end',
+        'Insert image',
+        'Insert table',
+      ])
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.true(app.isOpen)
-    assert.deepEqual(app.tabs.tabValues, ['format', 'arrange'])
-    assert.strictEqual(app.tabs.selected, 'format')
-    assert.dom(app.tabs.panel).includesText('Font')
+    await app.read('isOpen').should.be.true()
+    await app.tabs.read('tabValues').should.eql(['format', 'arrange'])
+    await app.tabs.read('selected').should.equal('format')
+    await app.tabs.textOf('panel').should.include('Font')
     await app.tabs.select('arrange')
-    assert.dom(app.tabs.panel).includesText('Width')
+    await app.tabs.textOf('panel').should.include('Width')
 
-    assert.true(app.frame.has('status-bar'))
-    assert.ok(/^\d+ words$/.test(app.status.items[0]!), 'the word count')
-    assert.strictEqual(app.status.items[1], '100%')
+    await the(app.frame.has('status-bar')).should.be.true()
+    // the word count
+    await the(/^\d+ words$/.test(app.status.items[0]!)).should.be.true()
+    await the(app.status.items[1]).should.equal('100%')
     await app.zoom('Zoom in').click()
-    assert.strictEqual(app.status.items[1], '110%', 'the zoom control changes the zoom')
+    // the zoom control changes the zoom
+    await the(app.status.items[1]).should.equal('110%')
     await app.zoom('Zoom out').click()
-    assert.strictEqual(app.status.items[1], '100%')
+    await the(app.status.items[1]).should.equal('100%')
 
     await app.toggle()
-    assert.false(app.isOpen)
-    assert.strictEqual(app.pane, null, 'the toggle closes the inspector')
+    await app.read('isOpen').should.be.false()
+    // the toggle closes the inspector
+    await app.read('pane').should.be.null()
     await app.toggle()
-    assert.true(app.isOpen)
+    await app.read('isOpen').should.be.true()
     await a11yAudit()
   })
 
-  test('on a phone: the inspector is a sheet, opened from the title bar', async function (assert) {
+  test('on a phone: the inspector is a sheet, opened from the title bar', async function () {
     const page = await phoneFrame('macos-inspector')
     const app = new Shell({ within: page })
     await waitUntil(() => app.isCompact)
-    assert.false(app.isOpen, 'a sheet, closed')
+    // a sheet, closed
+    await app.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.trigger!.getBoundingClientRect().height >= 44)
-    assert.ok(app.trigger!.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    // a touch target of 44px
+    await the(app.trigger!.getBoundingClientRect().height >= 44).should.be.true()
 
     await app.open()
-    assert.true(app.sheet.isOpen)
-    assert.strictEqual(app.sheet.label, 'Inspector')
+    await app.sheet.read('isOpen').should.be.true()
+    await app.sheet.read('label').should.equal('Inspector')
     await app.tabs.select('arrange')
-    assert.dom(app.tabs.panel).includesText('Width')
+    await app.tabs.textOf('panel').should.include('Width')
     await app.close()
-    assert.false(app.isOpen)
+    await app.read('isOpen').should.be.false()
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the inspector is on the left of the document', async function (assert) {
+  test('right to left: the inspector is on the left of the document', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl">
@@ -141,23 +153,27 @@ module('Example | macos-inspector', function (hooks) {
     const app = new Shell()
     const pane = app.pane!.getBoundingClientRect()
     const content = app.content.getBoundingClientRect()
-    assert.ok(pane.right <= content.left + 1, 'the inspector ends where the document starts')
+    // the inspector ends where the document starts
+    await the(pane.right <= content.left + 1).should.be.true()
     const title = app.bar.titleElement.getBoundingClientRect()
     const toggle = app.trigger!.getBoundingClientRect()
-    assert.ok(title.left >= toggle.right - 1, 'the title is on the right of the toggle')
+    // the title is on the right of the toggle
+    await the(title.left >= toggle.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass" style="width: 1100px"><MacosInspector /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the title bar is glass')
-    assert.dom(new Shell().pane).hasClass('jn-material', 'the inspector is a material')
-    assert.dom(new Shell().pane).hasAttribute('data-material', 'sidebar')
+    // the title bar is glass
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the inspector is a material
+    await new Shell().classesOf('pane').should.include('jn-material')
+    await new Shell().attributeOf('pane', 'data-material').should.equal('sidebar')
     await a11yAudit()
 
     await render(
@@ -165,7 +181,8 @@ module('Example | macos-inspector', function (hooks) {
         <div style="width: 1100px"><MacosInspector /></div>
       </template>,
     )
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

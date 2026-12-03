@@ -26,32 +26,34 @@ class NestedPanelsHarness extends Harness {
 module('Example | dismiss-nested', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('Escape closes the top panel only', async function (assert) {
+  test('Escape closes the top panel only', async function () {
     await render(<template><DismissNested /></template>)
     const panels = new NestedPanelsHarness()
     await panels.openBoth()
 
     await pressEscape()
-    assert.strictEqual(panels.morePanel, null, 'the nested panel closed')
-    assert.dom(panels.panel).exists('the first stayed')
+    // the nested panel closed
+    await panels.read('morePanel').should.be.null()
+    // the first stayed
+    await panels.locate('panel').should.not.be.absent()
 
     await pressEscape()
-    assert.strictEqual(panels.panel, null)
+    await panels.read('panel').should.be.null()
     await a11yAudit()
   })
 
-  test('a press in the nested panel is inside both; outside, it closes both', async function (assert) {
+  test('a press in the nested panel is inside both; outside, it closes both', async function () {
     await render(<template><DismissNested /></template>)
     const panels = new NestedPanelsHarness()
     await panels.openBoth()
 
     await press(panels.morePanel!)
-    assert.dom(panels.panel).exists()
-    assert.dom(panels.morePanel).exists()
+    await panels.locate('panel').should.not.be.absent()
+    await panels.locate('morePanel').should.not.be.absent()
 
     await pressOutside()
-    assert.strictEqual(panels.panel, null)
-    assert.strictEqual(panels.morePanel, null)
+    await panels.read('panel').should.be.null()
+    await panels.read('morePanel').should.be.null()
     await a11yAudit()
   })
 })

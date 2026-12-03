@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { click, find, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { AppShellHarness, ButtonHarness, InputHarness } from '@ember-joinery/test-support'
+import { AppShellHarness, ButtonHarness, InputHarness, the } from '@ember-joinery/test-support'
 import WebAuthSplit from 'docs-app/examples/web-auth-split'
 import { Example } from 'docs-app/components/example'
 
@@ -81,65 +81,68 @@ class AuthSplit extends AppShellHarness {
 module('Example | web-auth-split', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a brand panel beside the sign-in form', async function (assert) {
+  test('the desktop layout: a brand panel beside the sign-in form', async function () {
     await render(<template><WebAuthSplit /></template>)
     const shell = new AuthSplit()
-    assert.strictEqual(shell.brand.tagName, 'ASIDE')
-    assert.dom(shell.brand).hasAttribute('aria-label', 'About Fernbank')
-    assert.dom(shell.quote).exists('a quote')
-    assert.false(shell.hasNavigation, 'it has no navigation')
-    assert.dom(shell.heading).hasText('Sign in to Fernbank')
+    await the(shell.brand.tagName).should.equal('ASIDE')
+    await shell.attributeOf('brand', 'aria-label').should.equal('About Fernbank')
+    // a quote
+    await shell.locate('quote').should.not.be.absent()
+    // it has no navigation
+    await shell.read('hasNavigation').should.be.false()
+    await shell.textOf('heading').should.equal('Sign in to Fernbank')
     const brand = shell.brand.getBoundingClientRect()
     const form = shell.main.getBoundingClientRect()
-    assert.strictEqual(Math.round(brand.width), Math.round(form.width), 'two halves')
-    assert.strictEqual(shell.email.label, 'Email')
-    assert.strictEqual(shell.password.label, 'Password')
-    assert.strictEqual(shell.password.type, 'password')
-    assert.strictEqual(shell.sso.text, 'Continue with SSO')
-    assert.dom(shell.signUp).hasText('Sign up')
+    // two halves
+    await the(Math.round(brand.width)).should.equal(Math.round(form.width))
+    await shell.email.read('label').should.equal('Email')
+    await shell.password.read('label').should.equal('Password')
+    await shell.password.read('type').should.equal('password')
+    await shell.sso.read('text').should.equal('Continue with SSO')
+    await shell.textOf('signUp').should.equal('Sign up')
 
     await shell.email.fillIn('ada@fernbank.test')
     await shell.password.fillIn('correct horse')
     await shell.submit.click()
-    assert.strictEqual(shell.status, 'Signing in as ada@fernbank.test…')
+    await shell.read('status').should.equal('Signing in as ada@fernbank.test…')
     await a11yAudit()
   })
 
-  test('on a phone: the brand panel hides, and the form fills the screen', async function (assert) {
+  test('on a phone: the brand panel hides, and the form fills the screen', async function () {
     const page = await phoneFrame('web-auth-split')
     const shell = new AuthSplit({ within: page })
-    assert.false(shown(shell.brand))
-    assert.strictEqual(shell.main.getBoundingClientRect().width, 375)
+    await the(shown(shell.brand)).should.be.false()
+    await the(shell.main.getBoundingClientRect().width).should.equal(375)
     await shell.email.fillIn('ada@fernbank.test')
     await shell.password.fillIn('correct horse')
     await shell.submit.click()
-    assert.strictEqual(shell.status, 'Signing in as ada@fernbank.test…')
+    await shell.read('status').should.equal('Signing in as ada@fernbank.test…')
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
   })
 
-  test('right to left: the brand panel is on the right of the form', async function (assert) {
+  test('right to left: the brand panel is on the right of the form', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebAuthSplit /></DirectionProvider>
       </template>,
     )
     const shell = new AuthSplit()
-    assert.true(
+    await the(
       shell.brand.getBoundingClientRect().left >= shell.main.getBoundingClientRect().right - 1,
-    )
+    ).should.be.true()
     await a11yAudit()
   })
 
-  test('glass: it has no bar, so it has no material', async function (assert) {
+  test('glass: it has no bar, so it has no material', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebAuthSplit /></div>
       </template>,
     )
     const shell = new AuthSplit()
-    assert.strictEqual(shell.materials.length, 0)
-    assert.strictEqual(getComputedStyle(shell.brand, '::before').content, 'none')
+    await shell.read('materials').should.have.length(0)
+    await shell.styleOf('brand', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

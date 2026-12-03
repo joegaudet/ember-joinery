@@ -40,12 +40,14 @@ module('Example | as-part', function (hooks) {
     assert.dom(collapsible.content).isNotVisible()
 
     await collapsible.toggle(link!)
-    assert.true(collapsible.isOpen, 'the link opened it')
+    // the link opened it
+    await collapsible.read('isOpen').should.be.true()
     assert.dom(collapsible.content).isVisible()
     assert.dom(link).hasAria('expanded', 'true').hasAttribute('data-state', 'open')
 
     await collapsible.toggle(button!)
-    assert.false(collapsible.isOpen, 'and the button closed it')
+    // and the button closed it
+    await collapsible.read('isOpen').should.be.false()
     assert.dom(collapsible.content).isNotVisible()
     await a11yAudit()
   })

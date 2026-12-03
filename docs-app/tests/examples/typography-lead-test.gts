@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -13,8 +14,10 @@ module('Example | typography-lead', function (hooks) {
     await render(<template><TypographyLead /></template>)
     assert.dom('p').includesText('A modal dialog that interrupts the user')
     const style = getComputedStyle(find('p')!)
-    assert.strictEqual(style.fontSize, '20px', 'text-xl')
-    assert.notStrictEqual(style.color, getComputedStyle(getRootElement() as Element).color, 'muted')
+    // text-xl
+    await the(style.fontSize).should.equal('20px')
+    // muted
+    await the(style.color).should.not.equal(getComputedStyle(getRootElement() as Element).color)
     await a11yAudit()
   })
 })

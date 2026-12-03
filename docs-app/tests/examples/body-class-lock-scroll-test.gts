@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { click, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness } from '@ember-joinery/test-support'
+import { Harness, the } from '@ember-joinery/test-support'
 import BodyClassLockScroll from 'docs-app/examples/body-class-lock-scroll'
 
 class ScrollLockHarness extends Harness {
@@ -20,19 +20,19 @@ class ScrollLockHarness extends Harness {
 module('Example | body-class-lock-scroll', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the class is on <body> while the lock is', async function (assert) {
+  test('the class is on <body> while the lock is', async function () {
     await render(<template><BodyClassLockScroll /></template>)
     const lock = new ScrollLockHarness()
-    assert.dom(document.body).doesNotHaveClass('scroll-locked')
+    await document.classesOf('body').should.not.include('scroll-locked')
 
     await lock.toggle()
-    assert.dom(document.body).hasClass('scroll-locked')
-    assert.strictEqual(getComputedStyle(document.body).overflow, 'hidden')
-    assert.strictEqual(lock.status, "The page can't scroll.")
+    await document.classesOf('body').should.include('scroll-locked')
+    await the(getComputedStyle(document.body).overflow).should.equal('hidden')
+    await lock.read('status').should.equal("The page can't scroll.")
 
     await lock.toggle()
-    assert.dom(document.body).doesNotHaveClass('scroll-locked')
-    assert.strictEqual(lock.status, 'The page scrolls.')
+    await document.classesOf('body').should.not.include('scroll-locked')
+    await lock.read('status').should.equal('The page scrolls.')
     await a11yAudit()
   })
 })

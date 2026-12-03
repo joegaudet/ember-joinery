@@ -11,6 +11,7 @@ import {
   SidebarHarness,
   SplitViewHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebListDetail from 'docs-app/examples/web-list-detail'
 import { Example } from 'docs-app/components/example'
@@ -72,79 +73,93 @@ module('Example | web-list-detail', function (hooks) {
   test('the desktop layout: a sidebar, a list of contacts and the detail of one', async function (assert) {
     await render(<template><WebListDetail /></template>)
     const app = new Shell()
-    assert.strictEqual(app.frame.layout, 'alt')
-    assert.true(app.frame.isFullscreen)
-    assert.true(app.frame.sidebar.contains(app.container), 'the Sidebar is in the sidebar region')
-    assert.true(app.frame.header.contains(app.trigger), 'the trigger is in the header')
-    assert.strictEqual(app.mainCount, 1)
-    assert.strictEqual(app.h1Count, 1)
-    assert.strictEqual(app.title, 'Contacts')
+    await app.frame.read('layout').should.equal('alt')
+    await app.frame.read('isFullscreen').should.be.true()
+    // the Sidebar is in the sidebar region
+    await the(app.frame.sidebar.contains(app.container)).should.be.true()
+    // the trigger is in the header
+    await the(app.frame.header.contains(app.trigger)).should.be.true()
+    await app.read('mainCount').should.equal(1)
+    await app.read('h1Count').should.equal(1)
+    await app.read('title').should.equal('Contacts')
 
-    assert.deepEqual(app.menuButtonLabels, ['Contacts', 'Companies', 'Deals', 'Tasks'])
-    assert.true(app.menuButton('Contacts').isActive)
-    assert.dom(app.menuButton('Contacts').element).hasAttribute('aria-current', 'page')
+    await app.read('menuButtonLabels').should.eql(['Contacts', 'Companies', 'Deals', 'Tasks'])
+    await app.menuButton('Contacts').read('isActive').should.be.true()
+    await app.menuButton('Contacts').attributeOf('element', 'aria-current').should.equal('page')
 
-    assert.false(app.split.isCompact)
-    assert.deepEqual(app.split.columnNames, ['sidebar', 'detail'])
-    assert.strictEqual(app.rows.length, 16)
+    await app.split.read('isCompact').should.be.false()
+    await app.split.read('columnNames').should.eql(['sidebar', 'detail'])
+    await app.read('rows').should.have.length(16)
     assert.dom(app.row('Adele Fontaine')).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.page.title, 'Adele Fontaine', 'the first contact, to start')
+    // the first contact, to start
+    await app.page.read('title').should.equal('Adele Fontaine')
 
     await click(app.row('Dmitri Volkov'))
-    assert.strictEqual(app.page.title, 'Dmitri Volkov', 'the detail follows the list')
-    assert.strictEqual(app.page.description, 'IT Director, Baltic Freight')
+    // the detail follows the list
+    await app.page.read('title').should.equal('Dmitri Volkov')
+    await app.page.read('description').should.equal('IT Director, Baltic Freight')
     assert.dom(app.row('Dmitri Volkov')).hasAttribute('aria-current', 'page')
     assert.dom(app.row('Adele Fontaine')).doesNotHaveAttribute('aria-current')
 
     await app.search.fillIn('baltic')
-    assert.deepEqual(app.rowNames, ['Dmitri Volkov', 'Katya Sorokina'], 'the search filters')
+    // the search filters
+    await app.read('rowNames').should.eql(['Dmitri Volkov', 'Katya Sorokina'])
     await app.search.clear()
 
     const before = app.split.widthOf('sidebar')
     await app.split.pressSeparator(0, 'ArrowRight')
-    assert.ok(app.split.widthOf('sidebar') > before, 'the arrow keys move the divider')
+    // the arrow keys move the divider
+    await the(app.split.widthOf('sidebar') > before).should.be.true()
 
     await app.split.toggleSidebar()
-    assert.deepEqual(app.split.columnNames, ['detail'], 'the toggle hides the list')
+    // the toggle hides the list
+    await app.split.read('columnNames').should.eql(['detail'])
     await app.split.toggleSidebar()
-    assert.deepEqual(app.split.columnNames, ['sidebar', 'detail'])
+    await app.split.read('columnNames').should.eql(['sidebar', 'detail'])
     await a11yAudit()
 
     await app.menuButton('Deals').click()
-    assert.strictEqual(app.title, 'Deals')
-    assert.true(app.menuButton('Deals').isActive)
-    assert.strictEqual(app.find(EmptyHarness).title, 'No Deals yet')
+    await app.read('title').should.equal('Deals')
+    await app.menuButton('Deals').read('isActive').should.be.true()
+    await app.find(EmptyHarness).read('title').should.equal('No Deals yet')
     await a11yAudit()
   })
 
-  test('on a phone: the list, then the detail with a back button, and the sidebar is a sheet', async function (assert) {
+  test('on a phone: the list, then the detail with a back button, and the sidebar is a sheet', async function () {
     const page = await phoneFrame('web-list-detail')
     const app = new Shell({ within: page })
     await waitUntil(() => app.isMobile && app.split.isCompact)
-    assert.strictEqual(app.split.compactColumn, 'sidebar', 'the list is the first screen')
-    assert.strictEqual(app.split.backButton, null)
-    assert.ok(app.row('Carmen Ortega').getBoundingClientRect().height >= 44, 'a 44px target')
+    // the list is the first screen
+    await app.split.read('compactColumn').should.equal('sidebar')
+    await app.split.read('backButton').should.be.null()
+    // a 44px target
+    await the(app.row('Carmen Ortega').getBoundingClientRect().height >= 44).should.be.true()
 
     await click(app.row('Carmen Ortega'))
-    assert.strictEqual(app.split.compactColumn, 'detail', 'a row shows the detail')
-    assert.strictEqual(app.page.title, 'Carmen Ortega')
+    // a row shows the detail
+    await app.split.read('compactColumn').should.equal('detail')
+    await app.page.read('title').should.equal('Carmen Ortega')
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.split.backButton!.getBoundingClientRect().height >= 44)
-    assert.ok(app.split.backButton!.getBoundingClientRect().height >= 44, 'a 44px target')
+    // a 44px target
+    await the(app.split.backButton!.getBoundingClientRect().height >= 44).should.be.true()
     await app.split.back()
-    assert.strictEqual(app.split.compactColumn, 'sidebar', 'back returns to the list')
+    // back returns to the list
+    await app.split.read('compactColumn').should.equal('sidebar')
 
-    assert.false(app.isOpen, 'the app navigation is a sheet, closed')
+    // the app navigation is a sheet, closed
+    await app.read('isOpen').should.be.false()
     await app.toggle()
-    assert.true(app.sheet.isOpen)
+    await app.sheet.read('isOpen').should.be.true()
     await app.menuButton('Tasks').click()
     await waitUntil(() => !app.isOpen)
-    assert.strictEqual(app.title, 'Tasks', 'a link closes the sheet and shows its screen')
+    // a link closes the sheet and shows its screen
+    await app.read('title').should.equal('Tasks')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the sidebar is on the right, and the list is on the right of the detail', async function (assert) {
+  test('right to left: the sidebar is on the right, and the list is on the right of the detail', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebListDetail /></DirectionProvider>
@@ -155,24 +170,29 @@ module('Example | web-list-detail', function (hooks) {
     const nav = app.container!.getBoundingClientRect()
     const list = app.split.sidebar.getBoundingClientRect()
     const detail = app.split.detail.getBoundingClientRect()
-    assert.ok(nav.left >= list.right - 1, 'the sidebar starts where the list ends')
-    assert.ok(list.left >= detail.right - 1, 'the list starts where the detail ends')
+    // the sidebar starts where the list ends
+    await the(nav.left >= list.right - 1).should.be.true()
+    // the list starts where the detail ends
+    await the(list.left >= detail.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebListDetail /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().frame.header, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the header is glass')
-    assert.dom(new Shell().frame.sidebar).hasClass('jn-material', 'the sidebar is a material')
+    // the header is glass
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the sidebar is a material
+    await new Shell().frame.classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebListDetail /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

@@ -11,6 +11,7 @@ import {
   SelectHarness,
   SheetHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebDocs from 'docs-app/examples/web-docs'
 import { Example } from 'docs-app/components/example'
@@ -105,84 +106,97 @@ class Docs extends AppShellHarness {
 module('Example | web-docs', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a header, the section tree, the article and its contents', async function (assert) {
+  test('the desktop layout: a header, the section tree, the article and its contents', async function () {
     await render(<template><WebDocs /></template>)
     const shell = new Docs()
-    assert.strictEqual(getComputedStyle(shell.header).position, 'sticky')
-    assert.dom(shell.sidebar).hasAttribute('aria-label', 'Documentation')
-    assert.strictEqual(getComputedStyle(shell.sidebar).position, 'sticky')
-    assert.deepEqual(
-      shell.groups.map(group => group.label),
-      ['Get started', 'Guides', 'Reference'],
-    )
-    assert.deepEqual(shell.treeLinks.slice(0, 3), ['Introduction', 'Installation', 'Quick start'])
-    assert.strictEqual(shell.current, 'Introduction')
-    assert.strictEqual(shell.title, 'Introduction')
+    await shell.styleOf('header', 'position').should.equal('sticky')
+    await shell.attributeOf('sidebar', 'aria-label').should.equal('Documentation')
+    await shell.styleOf('sidebar', 'position').should.equal('sticky')
+    await the(shell.groups.map(group => group.label)).should.eql([
+      'Get started',
+      'Guides',
+      'Reference',
+    ])
+    await the(shell.treeLinks.slice(0, 3)).should.eql([
+      'Introduction',
+      'Installation',
+      'Quick start',
+    ])
+    await shell.read('current').should.equal('Introduction')
+    await shell.read('title').should.equal('Introduction')
 
-    assert.strictEqual(shell.aside.tagName, 'NAV')
-    assert.dom(shell.aside).hasAttribute('aria-label', 'On this page')
+    await the(shell.aside.tagName).should.equal('NAV')
+    await shell.attributeOf('aside', 'aria-label').should.equal('On this page')
     const headings = shell.headings
-    assert.deepEqual(shell.contents, headings, 'a link for each heading')
-    assert.strictEqual(shell.currentHeading, headings[0], 'the first heading is current')
+    // a link for each heading
+    await shell.read('contents').should.eql(headings)
+    // the first heading is current
+    await shell.read('currentHeading').should.equal(headings[0])
     await shell.pick(headings[2]!, shell.aside)
-    assert.strictEqual(shell.currentHeading, headings[2])
+    await shell.read('currentHeading').should.equal(headings[2])
 
     await shell.groups[2]!.close()
-    assert.false(shell.treeLinks.includes('Configuration'), 'the group collapses')
+    // the group collapses
+    await the(shell.treeLinks.includes('Configuration')).should.be.false()
 
     await shell.pick('Installation')
-    assert.strictEqual(shell.title, 'Installation')
-    assert.strictEqual(shell.current, 'Installation')
-    assert.deepEqual(shell.pager.map(text), ['Previous Introduction', 'Next Quick start'])
+    await shell.read('title').should.equal('Installation')
+    await shell.read('current').should.equal('Installation')
+    await the(shell.pager.map(text)).should.eql(['Previous Introduction', 'Next Quick start'])
     await click(shell.pager[1]!)
-    assert.strictEqual(shell.title, 'Quick start')
+    await shell.read('title').should.equal('Quick start')
     await a11yAudit()
   })
 
-  test('the search opens a command menu, and the version is a select', async function (assert) {
+  test('the search opens a command menu, and the version is a select', async function () {
     await render(<template><WebDocs /></template>)
     const shell = new Docs()
-    assert.false(shell.search.isOpen)
+    await shell.search.read('isOpen').should.be.false()
     await shell.button('search').click()
-    assert.true(shell.search.isOpen)
-    assert.deepEqual(shell.search.command.headings, ['Get started', 'Guides', 'Reference'])
+    await shell.search.read('isOpen').should.be.true()
+    await shell.search.command.read('headings').should.eql(['Get started', 'Guides', 'Reference'])
     await a11yAudit()
     await shell.search.command.search('them')
     await shell.search.command.choose('Theming')
-    assert.false(shell.search.isOpen)
-    assert.strictEqual(shell.title, 'Theming')
+    await shell.search.read('isOpen').should.be.false()
+    await shell.read('title').should.equal('Theming')
 
-    assert.strictEqual(shell.version.label, 'Version')
-    assert.strictEqual(shell.version.valueText, 'v3.2')
+    await shell.version.read('label').should.equal('Version')
+    await shell.version.read('valueText').should.equal('v3.2')
     await shell.version.open()
     await shell.version.select('v3.1')
-    assert.strictEqual(shell.version.valueText, 'v3.1')
+    await shell.version.read('valueText').should.equal('v3.1')
     await a11yAudit()
   })
 
-  test('on a phone: a menu button opens the section tree in a sheet', async function (assert) {
+  test('on a phone: a menu button opens the section tree in a sheet', async function () {
     const shell = new Docs({ within: await phoneFrame('web-docs') })
-    assert.false(shown(shell.sidebar), 'no sidebar')
-    assert.false(shown(shell.aside), 'no table of contents')
-    assert.false(shell.drawer.isOpen)
-    assert.true(shell.drawer.trigger.getBoundingClientRect().height >= 44, 'a touch target')
+    // no sidebar
+    await the(shown(shell.sidebar)).should.be.false()
+    // no table of contents
+    await the(shown(shell.aside)).should.be.false()
+    await shell.drawer.read('isOpen').should.be.false()
+    // a touch target
+    await the(shell.drawer.trigger.getBoundingClientRect().height >= 44).should.be.true()
 
     await shell.drawer.open()
-    assert.true(shell.drawer.isOpen)
+    await shell.drawer.read('isOpen').should.be.true()
     const tree = shell.drawerTree
-    assert.true(shell.links(tree).length >= 8, 'the same tree')
+    // the same tree
+    await the(shell.links(tree).length >= 8).should.be.true()
     await shell.pick('Theming', tree)
-    assert.false(shell.drawer.isOpen, 'a link closes the sheet')
-    assert.strictEqual(shell.title, 'Theming')
+    // a link closes the sheet
+    await shell.drawer.read('isOpen').should.be.false()
+    await shell.read('title').should.equal('Theming')
 
     await shell.drawer.open()
     await shell.drawer.close()
-    assert.false(shell.drawer.isOpen)
+    await shell.drawer.read('isOpen').should.be.false()
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
   })
 
-  test('right to left: the section tree is on the right of the article', async function (assert) {
+  test('right to left: the section tree is on the right of the article', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebDocs /></DirectionProvider>
@@ -190,12 +204,12 @@ module('Example | web-docs', function (hooks) {
     )
     const shell = new Docs()
     const main = shell.main.getBoundingClientRect()
-    assert.true(shell.sidebar.getBoundingClientRect().left >= main.right - 1)
-    assert.true(shell.aside.getBoundingClientRect().right <= main.left + 1)
+    await the(shell.sidebar.getBoundingClientRect().left >= main.right - 1).should.be.true()
+    await the(shell.aside.getBoundingClientRect().right <= main.left + 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass: the header and the sidebar are materials', async function (assert) {
+  test('glass: the header and the sidebar are materials', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebDocs /></div>
@@ -203,10 +217,11 @@ module('Example | web-docs', function (hooks) {
     )
     const shell = new Docs()
     for (const bar of [shell.header, shell.sidebar]) {
-      assert.true(getComputedStyle(bar, '::before').backdropFilter.includes('blur'))
+      await the(getComputedStyle(bar, '::before').backdropFilter.includes('blur')).should.be.true()
     }
     shell.dropMaterial()
-    assert.strictEqual(getComputedStyle(shell.header, '::before').content, 'none', 'opaque')
+    // opaque
+    await shell.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

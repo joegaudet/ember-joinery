@@ -21,12 +21,13 @@ module('Example | questionnaire-freeform', function (hooks) {
     assert.dom(q.input()).hasAttribute('aria-label', 'Another refactoring approach')
     await q.choose('module')
     await q.fillIn('Pair on the riskiest module first')
-    assert.deepEqual(q.checked(), [], 'the written answer takes over')
+    // the written answer takes over
+    await q.read('checked').should.eql([])
     await q.submit()
-    assert.strictEqual(
-      new ToasterHarness().toast().description,
-      'Approach: Pair on the riskiest module first',
-    )
+    await new ToasterHarness()
+      .toast()
+      .read('description')
+      .should.equal('Approach: Pair on the riskiest module first')
     await a11yAudit()
   })
 })

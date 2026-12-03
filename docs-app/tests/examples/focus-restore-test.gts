@@ -30,15 +30,12 @@ module('Example | focus-restore', function (hooks) {
   test('removing the focused task keeps focus in the list', async function (assert) {
     await render(<template><FocusRestore /></template>)
     const list = new TaskListHarness()
-    assert.deepEqual(list.tasks, [
-      'Write the changeset',
-      'Port the styles',
-      'Test the harness',
-      'Ship it',
-    ])
+    await list
+      .read('tasks')
+      .should.eql(['Write the changeset', 'Port the styles', 'Test the harness', 'Ship it'])
 
     await list.complete('Port the styles')
-    assert.deepEqual(list.tasks, ['Write the changeset', 'Test the harness', 'Ship it'])
+    await list.read('tasks').should.eql(['Write the changeset', 'Test the harness', 'Ship it'])
     assert
       .dom(list.doneButton('Write the changeset'))
       .isFocused('focus goes to the first task left, not to <body>')

@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -13,12 +14,18 @@ module('Example | typography-inline-code', function (hooks) {
     await render(<template><TypographyInlineCode /></template>)
     assert.dom('code').hasText('@radix-ui/react-alert-dialog')
     const style = getComputedStyle(find('code')!)
-    assert.ok(/mono/i.test(style.fontFamily), 'font-mono')
-    assert.strictEqual(style.fontSize, '14px', 'text-sm')
-    assert.strictEqual(style.fontWeight, '600', 'font-semibold')
-    assert.strictEqual(style.borderTopLeftRadius, '4px', 'rounded')
-    assert.strictEqual(style.paddingLeft, '4.8px', 'px-[0.3rem]')
-    assert.notStrictEqual(style.backgroundColor, 'rgba(0, 0, 0, 0)', 'bg-muted')
+    // font-mono
+    await the(/mono/i.test(style.fontFamily)).should.be.true()
+    // text-sm
+    await the(style.fontSize).should.equal('14px')
+    // font-semibold
+    await the(style.fontWeight).should.equal('600')
+    // rounded
+    await the(style.borderTopLeftRadius).should.equal('4px')
+    // px-[0.3rem]
+    await the(style.paddingLeft).should.equal('4.8px')
+    // bg-muted
+    await the(style.backgroundColor).should.not.equal('rgba(0, 0, 0, 0)')
     await a11yAudit()
   })
 })

@@ -21,13 +21,13 @@ class OutlineHarness extends Harness {
 module('Example | heading-custom', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a heading of your own, on getSectionHeadingLevel', async function (assert) {
+  test('a heading of your own, on getSectionHeadingLevel', async function () {
     await render(
       <template>
         <div data-test-jn="outline"><HeadingCustom /></div>
       </template>,
     )
-    assert.deepEqual(new OutlineHarness().headings, [
+    await new OutlineHarness().read('headings').should.eql([
       { level: 1, text: 'hello there' },
       { level: 2, text: 'hello there' }, // one level down, in a section
     ])

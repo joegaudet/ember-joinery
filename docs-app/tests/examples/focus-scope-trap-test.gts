@@ -37,7 +37,7 @@ module('Example | focus-scope-trap', function (hooks) {
     await render(<template><FocusScopeTrap /></template>)
     const editor = new ProfileEditorHarness()
     await editor.edit()
-    assert.true(editor.isOpen)
+    await editor.read('isOpen').should.be.true()
     assert.dom(editor.field('name')).isFocused('focus moves to the first field')
 
     await tab()
@@ -54,19 +54,20 @@ module('Example | focus-scope-trap', function (hooks) {
     assert.dom(editor.field('save')).isFocused('focus can’t leave while it is open')
 
     await click(editor.field('cancel'))
-    assert.false(editor.isOpen)
-    assert.dom(editor.editButton).isFocused('focus returns to the button that opened it')
+    await editor.read('isOpen').should.be.false()
+    // focus returns to the button that opened it
+    await editor.isFocusedAt('editButton').should.be.true()
     await a11yAudit()
   })
 
-  test('saving closes it too, and returns focus', async function (assert) {
+  test('saving closes it too, and returns focus', async function () {
     await render(<template><FocusScopeTrap /></template>)
     const editor = new ProfileEditorHarness()
     await editor.edit()
     await fillIn(editor.field('username'), 'countess')
     await click(editor.field('save'))
-    assert.strictEqual(editor.summary, 'Ada Lovelace (@countess)')
-    assert.dom(editor.editButton).isFocused()
+    await editor.read('summary').should.equal('Ada Lovelace (@countess)')
+    await editor.isFocusedAt('editButton').should.be.true()
     await a11yAudit()
   })
 })

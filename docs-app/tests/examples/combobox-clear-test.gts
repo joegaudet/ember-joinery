@@ -11,16 +11,17 @@ module('Example | combobox-clear', function (hooks) {
   test('the clear button empties it, and gives the chevron back its place', async function (assert) {
     await render(<template><ComboboxClear /></template>)
     const combobox = new ComboboxHarness()
-    assert.strictEqual(combobox.inputValue, 'Next.js')
-    assert.dom(combobox.clearButton).hasAttribute('aria-label', 'Clear')
+    await combobox.read('inputValue').should.equal('Next.js')
+    await combobox.attributeOf('clearButton', 'aria-label').should.equal('Clear')
     assert.dom(combobox.trigger).isNotVisible('the chevron hides while there is something to clear')
     await a11yAudit()
 
     await combobox.clear()
-    assert.strictEqual(combobox.inputValue, '')
-    assert.strictEqual(combobox.clearButton, null)
+    await combobox.read('inputValue').should.equal('')
+    await combobox.read('clearButton').should.be.null()
     assert.dom(combobox.trigger).isVisible()
-    assert.true(combobox.isFocused, 'focus stays in the input')
+    // focus stays in the input
+    await combobox.read('isFocused').should.be.true()
     await a11yAudit()
   })
 })

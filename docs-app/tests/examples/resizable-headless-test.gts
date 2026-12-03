@@ -11,20 +11,23 @@ module('Example | resizable-headless', function (hooks) {
   test('it opens with the saved layout, saves each change, and the file list collapses', async function (assert) {
     await render(<template><ResizableHeadless /></template>)
     const layout = new ResizableHarness()
-    assert.deepEqual(layout.sizes, [30, 70], 'the saved layout')
+    // the saved layout
+    await layout.read('sizes').should.eql([30, 70])
     assert.dom('output').hasText('30% · 70%')
 
     await layout.press(0, 'ArrowRight')
     assert.dom('output').hasText('35% · 65%', 'saved')
 
     await click(layout.panel('files').querySelector('button')!)
-    assert.true(layout.isCollapsed('files'))
-    assert.deepEqual(layout.sizes, [0, 100])
+    await layout.read('isCollapsed', 'files').should.be.true()
+    await layout.read('sizes').should.eql([0, 100])
     assert.dom('output').hasText('0% · 100%')
 
     await layout.press(0, 'Enter')
-    assert.false(layout.isCollapsed('files'), 'Enter on the handle opens it again')
-    assert.deepEqual(layout.sizes, [35, 65], 'to the size it had')
+    // Enter on the handle opens it again
+    await layout.read('isCollapsed', 'files').should.be.false()
+    // to the size it had
+    await layout.read('sizes').should.eql([35, 65])
     await a11yAudit()
   })
 })

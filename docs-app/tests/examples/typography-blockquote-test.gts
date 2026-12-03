@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -13,10 +14,13 @@ module('Example | typography-blockquote', function (hooks) {
     await render(<template><TypographyBlockquote /></template>)
     assert.dom('blockquote').includesText('everyone enjoys a good joke')
     const style = getComputedStyle(find('blockquote')!)
-    assert.strictEqual(style.fontStyle, 'italic')
-    assert.strictEqual(style.borderLeftWidth, '2px', 'border-l-2')
-    assert.strictEqual(style.paddingLeft, '24px', 'pl-6')
-    assert.strictEqual(style.marginTop, '24px', 'mt-6')
+    await the(style.fontStyle).should.equal('italic')
+    // border-l-2
+    await the(style.borderLeftWidth).should.equal('2px')
+    // pl-6
+    await the(style.paddingLeft).should.equal('24px')
+    // mt-6
+    await the(style.marginTop).should.equal('24px')
     await a11yAudit()
   })
 })

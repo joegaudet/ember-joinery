@@ -12,25 +12,28 @@ module('Example | combobox-groups', function (hooks) {
     await render(<template><ComboboxGroups /></template>)
     const combobox = new ComboboxHarness()
     await combobox.open()
-    assert.deepEqual(combobox.groups, ['Americas', 'Europe', 'Asia/Pacific'])
-    assert.strictEqual(combobox.items.length, 18)
+    await combobox.read('groups').should.eql(['Americas', 'Europe', 'Asia/Pacific'])
+    await combobox.read('items').should.have.length(18)
     assert.dom('[data-slot="combobox-separator"]', combobox.content).exists({ count: 2 })
     await a11yAudit()
 
     await combobox.type('gmt+1)')
-    assert.deepEqual(combobox.groups, ['Europe', 'Asia/Pacific'])
-    assert.deepEqual(combobox.items, [
-      '(GMT+1) Paris',
-      '(GMT+1) Berlin',
-      '(GMT+1) Rome',
-      '(GMT+1) Madrid',
-      '(GMT+1) Amsterdam',
-      '(GMT+11) Sydney',
-    ])
+    await combobox.read('groups').should.eql(['Europe', 'Asia/Pacific'])
+    await combobox
+      .read('items')
+      .should.eql([
+        '(GMT+1) Paris',
+        '(GMT+1) Berlin',
+        '(GMT+1) Rome',
+        '(GMT+1) Madrid',
+        '(GMT+1) Amsterdam',
+        '(GMT+11) Sydney',
+      ])
     await combobox.pressKey('ArrowUp')
-    assert.strictEqual(combobox.highlighted, '(GMT+11) Sydney', 'ArrowUp goes round to the last')
+    // ArrowUp goes round to the last
+    await combobox.read('highlighted').should.equal('(GMT+11) Sydney')
     await combobox.pressKey('Enter')
-    assert.strictEqual(combobox.inputValue, '(GMT+11) Sydney')
+    await combobox.read('inputValue').should.equal('(GMT+11) Sydney')
     await a11yAudit()
   })
 })

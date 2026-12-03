@@ -30,7 +30,8 @@ module('Example | portal-element', function (hooks) {
       </template>,
     )
     const example = new PortalElementHarness()
-    assert.dom(example.origin).doesNotContainText('content', 'not where the portal is')
+    // not where the portal is
+    await example.textOf('origin').should.not.include('content')
     assert.dom(example.target).hasTagName('div').hasText('content', 'but in the element')
     await a11yAudit()
   })

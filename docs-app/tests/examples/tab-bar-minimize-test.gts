@@ -8,18 +8,19 @@ import TabBarMinimize from 'docs-app/examples/tab-bar-minimize'
 module('Example | tab-bar-minimize', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a scroll down minimizes the bar, and a scroll up restores it', async function (assert) {
+  test('a scroll down minimizes the bar, and a scroll up restores it', async function () {
     await render(<template><TabBarMinimize /></template>)
     const bar = new TabBarHarness()
     const scroller = bar.element.parentElement!
-    assert.false(bar.isMinimized)
+    await bar.read('isMinimized').should.be.false()
     await scrollTo(scroller, 0, 40)
     await scrollTo(scroller, 0, 400)
-    assert.true(bar.isMinimized)
-    assert.deepEqual(bar.labels, ['Home', 'Inbox', 'Settings'], 'the labels keep their text')
+    await bar.read('isMinimized').should.be.true()
+    // the labels keep their text
+    await bar.read('labels').should.eql(['Home', 'Inbox', 'Settings'])
     await a11yAudit()
     await scrollTo(scroller, 0, 200)
-    assert.false(bar.isMinimized)
+    await bar.read('isMinimized').should.be.false()
     await a11yAudit()
   })
 })

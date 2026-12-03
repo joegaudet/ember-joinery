@@ -11,6 +11,7 @@ import {
   SidebarHarness,
   TabBarHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IpadosTabsSidebar from 'docs-app/examples/ipados-tabs-sidebar'
 import { Example } from 'docs-app/components/example'
@@ -58,135 +59,145 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
 module('Example | ipados-tabs-sidebar', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the tablet layout: a capsule of tabs at the top, over the content', async function (assert) {
+  test('the tablet layout: a capsule of tabs at the top, over the content', async function () {
     await render(<template><IpadosTabsSidebar /></template>)
     const shell = new Larder()
-    assert.true(shell.isFullscreen)
-    assert.false(shell.has('sidebar'))
-    assert.false(shell.has('footer'))
-    assert.true(shell.header.contains(shell.tabs.element), 'the tabs are in the header')
-    assert.strictEqual(shell.tabs.placement, 'top')
-    assert.strictEqual(shell.tabs.variant, 'floating')
-    assert.strictEqual(shell.tabs.label, 'Sections')
-    assert.deepEqual(shell.tabs.labels, ['Today', 'Recipes', 'Plans', 'Shopping'])
-    assert.strictEqual(shell.tabs.current, 'Today')
-    assert.strictEqual(shell.showSidebar.label, 'Show sidebar')
+    await shell.read('isFullscreen').should.be.true()
+    await the(shell.has('sidebar')).should.be.false()
+    await the(shell.has('footer')).should.be.false()
+    // the tabs are in the header
+    await the(shell.header.contains(shell.tabs.element)).should.be.true()
+    await shell.tabs.read('placement').should.equal('top')
+    await shell.tabs.read('variant').should.equal('floating')
+    await shell.tabs.read('label').should.equal('Sections')
+    await shell.tabs.read('labels').should.eql(['Today', 'Recipes', 'Plans', 'Shopping'])
+    await shell.tabs.read('current').should.equal('Today')
+    await shell.showSidebar.read('label').should.equal('Show sidebar')
     const capsule = shell.tabs.part('surface')
     const button = shell.showSidebar.element.getBoundingClientRect()
-    assert.true(button.right <= capsule.getBoundingClientRect().left, 'the button is beside it')
-    assert.strictEqual(shell.page.title, 'Today')
-    assert.dom(shell.page.titleElement).hasTagName('h1')
-    assert.strictEqual(shell.recipes.length, 4)
+    // the button is beside it
+    await the(button.right <= capsule.getBoundingClientRect().left).should.be.true()
+    await shell.page.read('title').should.equal('Today')
+    await shell.page.tagNameOf('titleElement').should.equal('h1')
+    await shell.read('recipes').should.have.length(4)
     await a11yAudit()
 
     await shell.tabs.select('Recipes')
-    assert.strictEqual(shell.tabs.current, 'Recipes')
-    assert.strictEqual(shell.page.title, 'Recipes')
-    assert.strictEqual(shell.recipes.length, 16)
-    assert.true(shell.main.scrollHeight > shell.main.clientHeight, 'the recipes scroll')
+    await shell.tabs.read('current').should.equal('Recipes')
+    await shell.page.read('title').should.equal('Recipes')
+    await shell.read('recipes').should.have.length(16)
+    // the recipes scroll
+    await the(shell.main.scrollHeight > shell.main.clientHeight).should.be.true()
     await shell.tabs.select('Plans')
-    assert.deepEqual(shell.recipes, [])
-    assert.true((shell.page.body.textContent ?? '').includes('You have no plan for this week.'))
+    await shell.read('recipes').should.eql([])
+    await the(
+      (shell.page.body.textContent ?? '').includes('You have no plan for this week.'),
+    ).should.be.true()
     await a11yAudit()
   })
 
-  test('the sidebar replaces the tab bar, and a button in it goes back', async function (assert) {
+  test('the sidebar replaces the tab bar, and a button in it goes back', async function () {
     await render(<template><IpadosTabsSidebar /></template>)
     const shell = new Larder()
     await shell.showSidebar.click()
-    assert.true(shell.has('sidebar'))
-    assert.false(shell.has('header'), 'the tab bar goes')
-    assert.false(shell.tabs.exists)
-    assert.deepEqual(shell.nav.menuButtonLabels, [
-      'Today',
-      'Recipes',
-      'Plans',
-      'Shopping',
-      'Weeknight',
-      'Soups',
-      'Baking',
-      'Preserves',
-      'For guests',
-    ])
-    assert.deepEqual(shell.nav.groupLabels, ['Collections'])
+    await the(shell.has('sidebar')).should.be.true()
+    // the tab bar goes
+    await the(shell.has('header')).should.be.false()
+    await shell.tabs.read('exists').should.be.false()
+    await shell.nav
+      .read('menuButtonLabels')
+      .should.eql([
+        'Today',
+        'Recipes',
+        'Plans',
+        'Shopping',
+        'Weeknight',
+        'Soups',
+        'Baking',
+        'Preserves',
+        'For guests',
+      ])
+    await shell.nav.read('groupLabels').should.eql(['Collections'])
     const current = () => shell.nav.menuButtons.filter(candidate => candidate.isActive)
-    assert.deepEqual(
-      current().map(candidate => candidate.label),
-      ['Today'],
-    )
-    assert.dom(current()[0]!.element).hasAttribute('aria-current', 'page')
-    assert.true(shell.page.isHeaderSticky, 'the title is a bar')
+    await the(current().map(candidate => candidate.label)).should.eql(['Today'])
+    await current()[0]!.attributeOf('element', 'aria-current').should.equal('page')
+    // the title is a bar
+    await shell.page.read('isHeaderSticky').should.be.true()
     await a11yAudit()
 
     await shell.nav.menuButtons.find(candidate => candidate.label === 'Soups')!.click()
-    assert.strictEqual(shell.page.title, 'Soups')
-    assert.strictEqual(shell.recipes.length, 4)
-    assert.deepEqual(
-      current().map(candidate => candidate.label),
-      ['Soups'],
-    )
+    await shell.page.read('title').should.equal('Soups')
+    await shell.read('recipes').should.have.length(4)
+    await the(current().map(candidate => candidate.label)).should.eql(['Soups'])
     await a11yAudit()
 
     await shell.showTabBar.click()
-    assert.false(shell.has('sidebar'))
-    assert.strictEqual(shell.tabs.current, 'Recipes', 'a collection is a part of the recipes')
-    assert.strictEqual(shell.page.title, 'Soups', 'the screen stays')
+    await the(shell.has('sidebar')).should.be.false()
+    // a collection is a part of the recipes
+    await shell.tabs.read('current').should.equal('Recipes')
+    // the screen stays
+    await shell.page.read('title').should.equal('Soups')
     await a11yAudit()
   })
 
-  test('a recipe opens as the second screen of the stack', async function (assert) {
+  test('a recipe opens as the second screen of the stack', async function () {
     await render(<template><IpadosTabsSidebar /></template>)
     const shell = new Larder()
     const stack = new NavigationStackHarness()
-    assert.strictEqual(stack.depth, 0)
-    assert.strictEqual(stack.backButton, null)
+    await stack.read('depth').should.equal(0)
+    await stack.read('backButton').should.be.null()
     await shell.open('Leek and potato soup')
-    assert.strictEqual(stack.depth, 1)
-    assert.strictEqual(stack.direction, 'push')
-    assert.strictEqual(shell.page.title, 'Leek and potato soup')
-    assert.strictEqual(stack.backLabel, 'Today')
-    assert.strictEqual(shell.tabs.current, 'Today', 'the section stays current')
+    await stack.read('depth').should.equal(1)
+    await stack.read('direction').should.equal('push')
+    await shell.page.read('title').should.equal('Leek and potato soup')
+    await stack.read('backLabel').should.equal('Today')
+    // the section stays current
+    await shell.tabs.read('current').should.equal('Today')
     await a11yAudit()
     await stack.back()
-    assert.strictEqual(stack.depth, 0)
-    assert.strictEqual(shell.page.title, 'Today')
+    await stack.read('depth').should.equal(0)
+    await shell.page.read('title').should.equal('Today')
     await a11yAudit()
   })
 
-  test('on a phone: the tab bar is at the bottom, and a recipe has a back button', async function (assert) {
+  test('on a phone: the tab bar is at the bottom, and a recipe has a back button', async function () {
     const page = await phoneFrame('ipados-tabs-sidebar')
     const shell = new Larder({ within: page })
     const stack = new NavigationStackHarness({ within: page })
-    assert.false(shell.has('header'), 'no capsule at the top')
-    assert.false(shell.has('sidebar'))
-    assert.true(shell.footer.contains(shell.tabs.element))
-    assert.strictEqual(shell.tabs.placement, 'bottom')
-    assert.strictEqual(shell.tabs.variant, 'bar')
-    assert.deepEqual(shell.tabs.labels, ['Today', 'Recipes', 'Plans', 'Shopping'])
+    // no capsule at the top
+    await the(shell.has('header')).should.be.false()
+    await the(shell.has('sidebar')).should.be.false()
+    await the(shell.footer.contains(shell.tabs.element)).should.be.true()
+    await shell.tabs.read('placement').should.equal('bottom')
+    await shell.tabs.read('variant').should.equal('bar')
+    await shell.tabs.read('labels').should.eql(['Today', 'Recipes', 'Plans', 'Shopping'])
     const bar = shell.tabs.element.getBoundingClientRect()
-    assert.true(bar.bottom > 750 && bar.bottom <= 800, 'at the bottom of the screen')
-    assert.true(shell.tabs.item('Recipes').getBoundingClientRect().height >= 44, 'a touch target')
+    // at the bottom of the screen
+    await the(bar.bottom > 750 && bar.bottom <= 800).should.be.true()
+    // a touch target
+    await the(shell.tabs.item('Recipes').getBoundingClientRect().height >= 44).should.be.true()
 
     await shell.tabs.select('Recipes')
-    assert.strictEqual(shell.tabs.current, 'Recipes')
-    assert.strictEqual(shell.page.title, 'Recipes')
-    assert.true(shell.links[0]!.getBoundingClientRect().height >= 44, 'a touch target')
+    await shell.tabs.read('current').should.equal('Recipes')
+    await shell.page.read('title').should.equal('Recipes')
+    // a touch target
+    await the(shell.links[0]!.getBoundingClientRect().height >= 44).should.be.true()
 
     await shell.open('Chickpea curry')
-    assert.strictEqual(stack.depth, 1)
-    assert.strictEqual(shell.page.title, 'Chickpea curry')
-    assert.strictEqual(stack.backLabel, 'Recipes')
+    await stack.read('depth').should.equal(1)
+    await shell.page.read('title').should.equal('Chickpea curry')
+    await stack.read('backLabel').should.equal('Recipes')
     const back = stack.backButton!
     // A button's size is a transition (`transition-all`), so this waits for its end.
     await waitUntil(() => back.getBoundingClientRect().height >= 44)
     await stack.back()
-    assert.strictEqual(stack.depth, 0)
-    assert.strictEqual(shell.page.title, 'Recipes')
+    await stack.read('depth').should.equal(0)
+    await shell.page.read('title').should.equal('Recipes')
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
   })
 
-  test('right to left: the sidebar and the sidebar button are on the right', async function (assert) {
+  test('right to left: the sidebar and the sidebar button are on the right', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IpadosTabsSidebar /></DirectionProvider>
@@ -197,16 +208,16 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
       const main = shell.main.getBoundingClientRect()
       return main.left + main.width / 2
     }
-    assert.true(shell.showSidebar.element.getBoundingClientRect().left > middle())
+    await the(shell.showSidebar.element.getBoundingClientRect().left > middle()).should.be.true()
     await shell.showSidebar.click()
-    assert.true(
+    // the sidebar starts where the content ends
+    await the(
       shell.sidebar.getBoundingClientRect().left >= shell.main.getBoundingClientRect().right - 1,
-      'the sidebar starts where the content ends',
-    )
+    ).should.be.true()
     await a11yAudit()
   })
 
-  test('glass: the capsule of tabs, the sidebar button and the sidebar are materials', async function (assert) {
+  test('glass: the capsule of tabs, the sidebar button and the sidebar are materials', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IpadosTabsSidebar /></div>
@@ -216,14 +227,16 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     const blurs = (element: Element) =>
       getComputedStyle(element, '::before').backdropFilter.includes('blur')
     const capsule = shell.tabs.part('surface')
-    assert.true(blurs(capsule))
-    assert.true(blurs(shell.showSidebar.element.parentElement!))
-    assert.strictEqual(getComputedStyle(shell.header, '::before').content, 'none', 'a clear header')
+    await the(blurs(capsule)).should.be.true()
+    await the(blurs(shell.showSidebar.element.parentElement!)).should.be.true()
+    // a clear header
+    await shell.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
     await shell.showSidebar.click()
-    assert.true(blurs(shell.sidebar))
+    await the(blurs(shell.sidebar)).should.be.true()
     shell.dropGlass()
-    assert.strictEqual(getComputedStyle(shell.sidebar, '::before').content, 'none', 'opaque')
+    // opaque
+    await shell.styleOf('sidebar', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

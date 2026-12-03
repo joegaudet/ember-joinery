@@ -8,13 +8,14 @@ import {
   FieldHarness,
   InputGroupHarness,
   SpinnerHarness,
+  the,
 } from '@ember-joinery/test-support'
 import InputGroupRtl from 'docs-app/examples/input-group-rtl'
 
 module('Example | input-group-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('in Arabic, each group runs right to left', async function (assert) {
+  test('in Arabic, each group runs right to left', async function () {
     // The guide shows it with dir="rtl" on the preview; a provider does the same here.
     await render(
       <template>
@@ -23,32 +24,40 @@ module('Example | input-group-rtl', function (hooks) {
     )
     const [search, searching, saving, comment] = InputGroupHarness.findAll()
 
-    assert.strictEqual(search!.label, 'بحث...', 'its placeholder names it')
-    assert.deepEqual(search!.aligns, ['inline-start', 'inline-end'], 'an addon at each side')
-    assert.strictEqual(search!.addonText('inline-end'), '١٢ نتيجة')
+    // its placeholder names it
+    await search!.read('label').should.equal('بحث...')
+    // an addon at each side
+    await search!.read('aligns').should.eql(['inline-start', 'inline-end'])
+    await search!.read('addonText', 'inline-end').should.equal('١٢ نتيجة')
     const start = search!.addon('inline-start').getBoundingClientRect()
     const end = search!.addon('inline-end').getBoundingClientRect()
     const input = search!.control.getBoundingClientRect()
-    assert.ok(start.left >= input.right, 'the search icon is on the right')
-    assert.ok(end.right <= input.left, 'the results are on the left')
-    assert.strictEqual(getComputedStyle(search!.element).maxWidth, '320px', 'max-w-xs')
+    // the search icon is on the right
+    await the(start.left >= input.right).should.be.true()
+    // the results are on the left
+    await the(end.right <= input.left).should.be.true()
+    // max-w-xs
+    await search!.styleOf('element', 'max-width').should.equal('320px')
 
-    assert.strictEqual(searching!.placeholder, 'جاري البحث...')
-    assert.true(searching!.find(SpinnerHarness).exists, 'a spinner while it searches')
-    assert.deepEqual(saving!.texts, ['جاري الحفظ...'])
-    assert.true(saving!.find(SpinnerHarness).exists, 'and one while it saves')
+    await searching!.read('placeholder').should.equal('جاري البحث...')
+    // a spinner while it searches
+    await searching!.find(SpinnerHarness).read('exists').should.be.true()
+    await saving!.read('texts').should.eql(['جاري الحفظ...'])
+    // and one while it saves
+    await saving!.find(SpinnerHarness).read('exists').should.be.true()
 
     const field = new FieldHarness()
-    assert.strictEqual(comment!.label, 'منطقة النص', 'the FieldLabel names the textarea')
-    assert.strictEqual(field.description, 'تذييل موضع أسفل منطقة النص.')
-    assert.deepEqual(comment!.texts, ['٠/٢٨٠'])
+    // the FieldLabel names the textarea
+    await comment!.read('label').should.equal('منطقة النص')
+    await field.read('description').should.equal('تذييل موضع أسفل منطقة النص.')
+    await comment!.read('texts').should.eql(['٠/٢٨٠'])
     const post = comment!.find(ButtonHarness)
-    assert.strictEqual(post.label, 'نشر')
+    await post.read('label').should.equal('نشر')
     const count = comment!.addon('block-end').querySelector('[data-test-jn-part="text"]')!
-    assert.ok(
+    // the counter at the right, Post at the left
+    await the(
       post.element.getBoundingClientRect().right < count.getBoundingClientRect().left,
-      'the counter at the right, Post at the left',
-    )
+    ).should.be.true()
     // Upstream's ml-auto is a physical margin, so right to left it takes the room on Post's
     // left, and Post stays beside the counter, as on ui.shadcn.com.
     await a11yAudit()

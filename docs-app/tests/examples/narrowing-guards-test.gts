@@ -17,14 +17,14 @@ class GuardsHarness extends Harness {
 module('Example | narrowing-guards', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('each guard answers for each value', async function (assert) {
+  test('each guard answers for each value', async function () {
     await render(<template><NarrowingGuards /></template>)
     const table = new GuardsHarness()
-    assert.deepEqual(table.answers("'hello'"), ['yes', 'no', 'no'])
-    assert.deepEqual(table.answers('42'), ['no', 'no', 'no'])
-    assert.deepEqual(table.answers('a <p> element'), ['no', 'yes', 'no'])
-    assert.deepEqual(table.answers('class Card'), ['no', 'no', 'yes'])
-    assert.deepEqual(table.answers('() => new Card()'), ['no', 'no', 'no'])
+    await table.read('answers', "'hello'").should.eql(['yes', 'no', 'no'])
+    await table.read('answers', '42').should.eql(['no', 'no', 'no'])
+    await table.read('answers', 'a <p> element').should.eql(['no', 'yes', 'no'])
+    await table.read('answers', 'class Card').should.eql(['no', 'no', 'yes'])
+    await table.read('answers', '() => new Card()').should.eql(['no', 'no', 'no'])
     await a11yAudit()
   })
 })

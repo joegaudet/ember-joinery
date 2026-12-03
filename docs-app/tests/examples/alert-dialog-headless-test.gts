@@ -12,15 +12,16 @@ module('Example | alert-dialog-headless', function (hooks) {
     await render(<template><AlertDialogHeadless /></template>)
     const alert = new AlertDialogHarness()
     await alert.open()
-    assert.strictEqual(alert.role, 'alertdialog')
+    await alert.read('role').should.equal('alertdialog')
     assert.dom(alert.cancelButton).isFocused().hasText('Keep it')
 
     await alert.pressOutside()
-    assert.true(alert.isOpen, 'a press outside keeps it')
+    // a press outside keeps it
+    await alert.read('isOpen').should.be.true()
     await a11yAudit()
 
     await alert.confirm()
-    assert.false(alert.isOpen)
+    await alert.read('isOpen').should.be.false()
     await a11yAudit()
   })
 })

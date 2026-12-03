@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { click, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness } from '@ember-joinery/test-support'
+import { Harness, the } from '@ember-joinery/test-support'
 import HeadStylesheet from 'docs-app/examples/head-stylesheet'
 
 class ContrastHarness extends Harness {
@@ -26,21 +26,24 @@ const stylesheet = () => document.head.querySelector('style[data-test-head-style
 module('Example | head-stylesheet', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the stylesheet is in <head> while it is wanted', async function (assert) {
+  test('the stylesheet is in <head> while it is wanted', async function () {
     await render(<template><HeadStylesheet /></template>)
     const contrast = new ContrastHarness()
-    assert.false(contrast.isOn)
-    assert.notOk(stylesheet())
-    assert.false(contrast.outlined)
+    await contrast.read('isOn').should.be.false()
+    await the(Boolean(stylesheet())).should.be.false()
+    await contrast.read('outlined').should.be.false()
 
     await contrast.toggle()
-    assert.true(contrast.isOn)
-    assert.ok(stylesheet(), 'in <head>')
-    assert.true(contrast.outlined, 'and styling the page')
+    await contrast.read('isOn').should.be.true()
+    // in <head>
+    await the(Boolean(stylesheet())).should.be.true()
+    // and styling the page
+    await contrast.read('outlined').should.be.true()
 
     await contrast.toggle()
-    assert.notOk(stylesheet(), 'gone again')
-    assert.false(contrast.outlined)
+    // gone again
+    await the(Boolean(stylesheet())).should.be.false()
+    await contrast.read('outlined').should.be.false()
     await a11yAudit()
   })
 })

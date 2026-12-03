@@ -13,6 +13,7 @@ import {
   TabBarHarness,
   TableHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebMixed from 'docs-app/examples/web-mixed'
 import { Example } from 'docs-app/components/example'
@@ -67,75 +68,81 @@ module('Example | web-mixed', function (hooks) {
   test('the desktop layout: the sections in the header, and the pages of a section in the sidebar', async function (assert) {
     await render(<template><WebMixed /></template>)
     const app = new Shell()
-    assert.strictEqual(app.layout, 'default')
-    assert.true(app.isFullscreen)
-    assert.dom(app.header).includesText('Tallybook')
-    assert.true(app.header.contains(app.user.trigger), 'the user menu is in the header')
-    assert.strictEqual(app.count('main'), 1)
-    assert.strictEqual(app.count('h1'), 1)
+    await app.read('layout').should.equal('default')
+    await app.read('isFullscreen').should.be.true()
+    await app.textOf('header').should.include('Tallybook')
+    // the user menu is in the header
+    await the(app.header.contains(app.user.trigger)).should.be.true()
+    await app.read('count', 'main').should.equal(1)
+    await app.read('count', 'h1').should.equal(1)
 
-    assert.deepEqual(app.sections.map(text), ['Projects', 'Billing', 'Team', 'Settings'])
+    await the(app.sections.map(text)).should.eql(['Projects', 'Billing', 'Team', 'Settings'])
     assert.dom(app.link(app.sections, 'Projects')).hasAttribute('aria-current', 'page')
-    assert.dom(app.sidebar).hasAttribute('aria-label', 'Projects')
-    assert.deepEqual(app.pages.map(text), ['All projects', 'Archived', 'Templates'])
+    await app.attributeOf('sidebar', 'aria-label').should.equal('Projects')
+    await the(app.pages.map(text)).should.eql(['All projects', 'Archived', 'Templates'])
     assert.dom(app.link(app.pages, 'All projects')).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.page.title, 'All projects')
-    assert.strictEqual(app.page.find(TableHarness).rowCount, 14)
+    await app.page.read('title').should.equal('All projects')
+    await app.page.find(TableHarness).read('rowCount').should.equal(14)
 
     await click(app.link(app.sections, 'Billing'))
     assert.dom(app.link(app.sections, 'Billing')).hasAttribute('aria-current', 'page')
     assert.dom(app.link(app.sections, 'Projects')).doesNotHaveAttribute('aria-current')
-    assert.deepEqual(
-      app.pages.map(text),
-      ['Invoices', 'Payment methods', 'Plans'],
-      'the sidebar changes with the section',
-    )
-    assert.strictEqual(app.page.title, 'Invoices', 'a section opens on its first page')
+    // the sidebar changes with the section
+    await the(app.pages.map(text)).should.eql(['Invoices', 'Payment methods', 'Plans'])
+    // a section opens on its first page
+    await app.page.read('title').should.equal('Invoices')
 
     await click(app.link(app.pages, 'Plans'))
-    assert.strictEqual(app.page.title, 'Plans')
+    await app.page.read('title').should.equal('Plans')
     assert.dom(app.link(app.pages, 'Plans')).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.page.find(EmptyHarness).title, 'Nothing in Plans yet')
+    await app.page.find(EmptyHarness).read('title').should.equal('Nothing in Plans yet')
 
     await app.user.open()
-    assert.deepEqual(app.user.items, ['Profile', 'Notifications', 'Log out'])
+    await app.user.read('items').should.eql(['Profile', 'Notifications', 'Log out'])
     await app.user.close()
     await a11yAudit()
   })
 
-  test('on a phone: a tab bar for the sections, and a stack in each tab', async function (assert) {
+  test('on a phone: a tab bar for the sections, and a stack in each tab', async function () {
     const app = new Shell({ within: await phoneFrame('web-mixed') })
-    assert.false(app.has('header'), 'no desktop header')
-    assert.false(app.has('sidebar'), 'no sidebar')
-    assert.true(app.footer.contains(app.tabs.element), 'the tab bar is in the footer')
-    assert.deepEqual(app.tabs.labels, ['Projects', 'Billing', 'Team', 'Settings'])
-    assert.strictEqual(app.tabs.current, 'Projects')
-    assert.strictEqual(app.bar.title, 'Projects')
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.stack.backButton, null, 'the first screen has no back button')
+    // no desktop header
+    await the(app.has('header')).should.be.false()
+    // no sidebar
+    await the(app.has('sidebar')).should.be.false()
+    // the tab bar is in the footer
+    await the(app.footer.contains(app.tabs.element)).should.be.true()
+    await app.tabs.read('labels').should.eql(['Projects', 'Billing', 'Team', 'Settings'])
+    await app.tabs.read('current').should.equal('Projects')
+    await app.bar.read('title').should.equal('Projects')
+    await app.stack.read('depth').should.equal(0)
+    // the first screen has no back button
+    await app.stack.read('backButton').should.be.null()
 
     await app.tabs.select('Billing')
-    assert.strictEqual(app.tabs.current, 'Billing')
-    assert.strictEqual(app.bar.title, 'Billing')
-    assert.deepEqual(app.pages.map(text), ['Invoices', 'Payment methods', 'Plans'])
+    await app.tabs.read('current').should.equal('Billing')
+    await app.bar.read('title').should.equal('Billing')
+    await the(app.pages.map(text)).should.eql(['Invoices', 'Payment methods', 'Plans'])
     const row = app.link(app.pages, 'Invoices')
-    assert.ok(row.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    // a touch target of 44px
+    await the(row.getBoundingClientRect().height >= 44).should.be.true()
 
     await click(row)
-    assert.strictEqual(app.stack.depth, 1, 'a page is on the stack')
-    assert.strictEqual(app.bar.title, 'Invoices')
-    assert.strictEqual(app.stack.backLabel, 'Billing')
-    assert.strictEqual(app.page.find(TableHarness).rowCount, 6)
-    assert.strictEqual(app.count('h1'), 1)
+    // a page is on the stack
+    await app.stack.read('depth').should.equal(1)
+    await app.bar.read('title').should.equal('Invoices')
+    await app.stack.read('backLabel').should.equal('Billing')
+    await app.page.find(TableHarness).read('rowCount').should.equal(6)
+    await app.read('count', 'h1').should.equal(1)
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.bar.title, 'Billing', 'back returns to the list of pages')
+    await app.stack.read('depth').should.equal(0)
+    // back returns to the list of pages
+    await app.bar.read('title').should.equal('Billing')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the sidebar is on the right of the content', async function (assert) {
+  test('right to left: the sidebar is on the right of the content', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebMixed /></DirectionProvider>
@@ -144,23 +151,27 @@ module('Example | web-mixed', function (hooks) {
     const app = new Shell()
     const nav = app.sidebar.getBoundingClientRect()
     const content = app.page.element.getBoundingClientRect()
-    assert.ok(nav.left >= content.right - 1, 'the sidebar starts where the content ends')
+    // the sidebar starts where the content ends
+    await the(nav.left >= content.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebMixed /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().header, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the header blurs what scrolls under it')
-    assert.dom(new Shell().sidebar).hasClass('jn-material', 'the sidebar is a material')
+    // the header blurs what scrolls under it
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the sidebar is a material
+    await new Shell().classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebMixed /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

@@ -7,6 +7,7 @@ import {
   SidebarHarness,
   child,
   type SidebarMenuButtonHarness,
+  the,
 } from '@ember-joinery/test-support'
 import SidebarDemo from 'docs-app/examples/sidebar-demo'
 
@@ -36,65 +37,63 @@ class AppSidebar extends SidebarHarness {
 module('Example | sidebar-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a sidebar that collapses to icons, with a team switcher, collapsible navigation and a user menu', async function (assert) {
+  test('a sidebar that collapses to icons, with a team switcher, collapsible navigation and a user menu', async function () {
     await render(<template><SidebarDemo /></template>)
     const sidebar = new AppSidebar()
-    assert.strictEqual(sidebar.state, 'expanded')
-    assert.deepEqual(sidebar.groupLabels, ['Platform', 'Projects'])
-    assert.true(sidebar.playground.isExpanded, 'Playground starts open')
-    assert.deepEqual(sidebar.menuSubButtonLabels, ['History', 'Starred', 'Settings'])
+    await sidebar.read('state').should.equal('expanded')
+    await sidebar.read('groupLabels').should.eql(['Platform', 'Projects'])
+    // Playground starts open
+    await sidebar.playground.read('isExpanded').should.be.true()
+    await sidebar.read('menuSubButtonLabels').should.eql(['History', 'Starred', 'Settings'])
     await sidebar.menuButton('Models').click()
-    assert.deepEqual(sidebar.menuSubButtonLabels, [
-      'History',
-      'Starred',
-      'Settings',
-      'Genesis',
-      'Explorer',
-      'Quantum',
-    ])
+    await sidebar
+      .read('menuSubButtonLabels')
+      .should.eql(['History', 'Starred', 'Settings', 'Genesis', 'Explorer', 'Quantum'])
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_INITIALS)
 
     await sidebar.teams.open()
-    assert.strictEqual(sidebar.teams.side, 'right')
-    assert.deepEqual(sidebar.teams.labels, ['Teams'])
-    assert.deepEqual(sidebar.teams.items, ['Acme Inc', 'Acme Corp.', 'Evil Corp.', 'Add team'])
+    await sidebar.teams.read('side').should.equal('right')
+    await sidebar.teams.read('labels').should.eql(['Teams'])
+    await sidebar.teams
+      .read('items')
+      .should.eql(['Acme Inc', 'Acme Corp.', 'Evil Corp.', 'Add team'])
     await sidebar.teams.select('Evil Corp.')
-    assert.strictEqual(sidebar.menuButtons[0]!.text, 'Evil Corp. Free', 'it switches teams')
+    // it switches teams
+    await sidebar.menuButtons[0]!.read('text').should.equal('Evil Corp. Free')
 
     await sidebar.account.open()
-    assert.strictEqual(sidebar.account.align, 'end')
-    assert.deepEqual(sidebar.account.items, [
-      'Upgrade to Pro',
-      'Account',
-      'Billing',
-      'Notifications',
-      'Log out',
-    ])
+    await sidebar.account.read('align').should.equal('end')
+    await sidebar.account
+      .read('items')
+      .should.eql(['Upgrade to Pro', 'Account', 'Billing', 'Notifications', 'Log out'])
     await sidebar.account.close()
   })
 
-  test('collapsed, it shows its icons, and tooltips name them', async function (assert) {
+  test('collapsed, it shows its icons, and tooltips name them', async function () {
     await render(<template><SidebarDemo /></template>)
     const sidebar = new AppSidebar()
     await sidebar.toggle()
     // The sidebar and the page header ease to their new sizes: end that, to measure them.
     for (const animation of document.getAnimations()) animation.finish()
-    assert.strictEqual(sidebar.state, 'collapsed')
-    assert.strictEqual(sidebar.collapsible, 'icon')
+    await sidebar.read('state').should.equal('collapsed')
+    await sidebar.read('collapsible').should.equal('icon')
     const projects = sidebar.element.querySelectorAll('[data-slot="sidebar-group"]')[1]!
-    assert.strictEqual(getComputedStyle(projects).display, 'none', 'the projects hide')
+    // the projects hide
+    await the(getComputedStyle(projects).display).should.equal('none')
     const header = sidebar.inset!.querySelector('header')!
-    assert.strictEqual(getComputedStyle(header).height, '48px', 'the page header shrinks to h-12')
+    // the page header shrinks to h-12
+    await the(getComputedStyle(header).height).should.equal('48px')
 
     await sidebar.playground.hover()
-    assert.true(sidebar.playground.isTooltipShown)
-    assert.strictEqual(sidebar.playground.tooltip, 'Playground')
+    await sidebar.playground.read('isTooltipShown').should.be.true()
+    await sidebar.playground.read('tooltip').should.equal('Playground')
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_INITIALS)
     await sidebar.playground.unhover()
 
     await sidebar.toggleWithRail()
-    assert.strictEqual(sidebar.state, 'expanded', 'the rail opens it again')
+    // the rail opens it again
+    await sidebar.read('state').should.equal('expanded')
   })
 })

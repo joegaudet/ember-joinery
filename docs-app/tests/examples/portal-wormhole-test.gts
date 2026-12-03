@@ -23,7 +23,7 @@ class WormholeHarness extends Harness {
 module('Example | portal-wormhole', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('an id, or a selector, finds an element rendered after the portals', async function (assert) {
+  test('an id, or a selector, finds an element rendered after the portals', async function () {
     await render(
       <template>
         <div data-test-jn="portal-wormhole"><PortalWormhole /></div>
@@ -31,8 +31,9 @@ module('Example | portal-wormhole', function (hooks) {
     )
     await waitForObservers() // the InViewport renders it once in view
     const example = new WormholeHarness()
-    assert.dom(example.target).hasText('content extra content', 'both appended, in order')
-    assert.dom(example.origin).doesNotContainText('content')
+    // both appended, in order
+    await example.textOf('target').should.equal('content extra content')
+    await example.textOf('origin').should.not.include('content')
     await a11yAudit()
   })
 })

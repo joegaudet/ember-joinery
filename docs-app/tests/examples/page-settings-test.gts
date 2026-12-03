@@ -14,16 +14,16 @@ class ProfilePage extends PageHarness {
 module('Example | page-settings', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a settings page keeps its form in a readable column', async function (assert) {
+  test('a settings page keeps its form in a readable column', async function () {
     await render(<template><PageSettings /></template>)
     const page = new ProfilePage()
-    assert.strictEqual(page.variant, 'settings')
-    assert.strictEqual(page.title, 'Profile')
-    assert.strictEqual(getComputedStyle(page.body).maxWidth, '816px')
-    assert.strictEqual(page.name.label, 'Name')
-    assert.strictEqual(page.name.value, 'Ada Lovelace')
-    assert.strictEqual(page.email.label, 'Email')
-    assert.strictEqual(page.email.type, 'email')
+    await page.read('variant').should.equal('settings')
+    await page.read('title').should.equal('Profile')
+    await page.styleOf('body', 'max-width').should.equal('816px')
+    await page.name.read('label').should.equal('Name')
+    await page.name.read('value').should.equal('Ada Lovelace')
+    await page.email.read('label').should.equal('Email')
+    await page.email.read('type').should.equal('email')
     await a11yAudit()
   })
 })

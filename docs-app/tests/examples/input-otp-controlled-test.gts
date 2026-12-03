@@ -17,7 +17,7 @@ module('Example | input-otp-controlled', function (hooks) {
     assert.dom('.text-center').hasText('You entered: 123')
     await otp.paste('456')
     assert.dom('.text-center').hasText('You entered: 123456')
-    assert.true(otp.isComplete)
+    await otp.read('isComplete').should.be.true()
     await otp.clear()
     assert.dom('.text-center').hasText('Enter your one-time password.')
     await a11yAudit()

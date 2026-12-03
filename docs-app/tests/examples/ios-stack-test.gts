@@ -10,6 +10,7 @@ import {
   NavigationBarHarness,
   NavigationStackHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import IosStack from 'docs-app/examples/ios-stack'
 import { Example } from 'docs-app/components/example'
@@ -64,76 +65,88 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
 module('Example | ios-stack', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the wide layout: the phone layout in a centred column, and a stack of three levels', async function (assert) {
+  test('the wide layout: the phone layout in a centred column, and a stack of three levels', async function () {
     await render(<template><IosStack /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen, 'only the content scrolls')
+    // only the content scrolls
+    await app.read('isFullscreen').should.be.true()
     const frame = getComputedStyle(app.element)
-    assert.strictEqual(frame.maxWidth, '480px', 'a column of 30rem at most')
-    assert.strictEqual(frame.marginLeft, frame.marginRight, 'in the centre')
-    assert.strictEqual(frame.borderLeftWidth, '1px', 'with a border at each side')
-    assert.strictEqual(frame.borderRightWidth, '1px')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
+    // a column of 30rem at most
+    await the(frame.maxWidth).should.equal('480px')
+    // in the centre
+    await the(frame.marginLeft).should.equal(frame.marginRight)
+    // with a border at each side
+    await the(frame.borderLeftWidth).should.equal('1px')
+    await the(frame.borderRightWidth).should.equal('1px')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
 
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.bar.title, 'Trails')
-    assert.true(app.bar.hasLargeTitle)
-    assert.strictEqual(app.bar.largeTitle, 'Trails')
-    assert.true(app.bar.isSticky)
-    assert.strictEqual(app.stack.backButton, null, 'no back button on the first screen')
-    assert.deepEqual(app.actions, ['Add a trail'])
-    assert.strictEqual(app.rows.length, 12)
+    await app.stack.read('depth').should.equal(0)
+    await app.bar.read('title').should.equal('Trails')
+    await app.bar.read('hasLargeTitle').should.be.true()
+    await app.bar.read('largeTitle').should.equal('Trails')
+    await app.bar.read('isSticky').should.be.true()
+    // no back button on the first screen
+    await app.stack.read('backButton').should.be.null()
+    await app.read('actions').should.eql(['Add a trail'])
+    await app.read('rows').should.have.length(12)
 
     await app.row('Cedar Hollow Loop').click()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.stack.direction, 'push')
-    assert.strictEqual(app.bar.title, 'Cedar Hollow Loop', 'an inline title')
-    assert.false(app.bar.hasLargeTitle)
-    assert.strictEqual(app.stack.backLabel, 'Trails')
-    assert.deepEqual(app.actions, ['Trails', 'Share trail', 'Save trail'])
-    assert.true(app.mainHasFocus, 'focus goes to the new screen')
+    await app.stack.read('depth').should.equal(1)
+    await app.stack.read('direction').should.equal('push')
+    // an inline title
+    await app.bar.read('title').should.equal('Cedar Hollow Loop')
+    await app.bar.read('hasLargeTitle').should.be.false()
+    await app.stack.read('backLabel').should.equal('Trails')
+    await app.read('actions').should.eql(['Trails', 'Share trail', 'Save trail'])
+    // focus goes to the new screen
+    await app.read('mainHasFocus').should.be.true()
 
     await app.row('Mill Bridge').click()
-    assert.strictEqual(app.stack.depth, 2)
-    assert.strictEqual(app.bar.title, 'Mill Bridge')
-    assert.strictEqual(app.topHeadings, 1)
+    await app.stack.read('depth').should.equal(2)
+    await app.bar.read('title').should.equal('Mill Bridge')
+    await app.read('topHeadings').should.equal(1)
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.stack.direction, 'pop')
-    assert.strictEqual(app.bar.title, 'Cedar Hollow Loop')
+    await app.stack.read('depth').should.equal(1)
+    await app.stack.read('direction').should.equal('pop')
+    await app.bar.read('title').should.equal('Cedar Hollow Loop')
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.bar.title, 'Trails')
+    await app.stack.read('depth').should.equal(0)
+    await app.bar.read('title').should.equal('Trails')
     await a11yAudit()
   })
 
-  test('on a phone: the column fills the screen, a row pushes a screen and Back returns', async function (assert) {
+  test('on a phone: the column fills the screen, a row pushes a screen and Back returns', async function () {
     const page = await phoneFrame('ios-stack')
     const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
-    assert.strictEqual(app.element.getBoundingClientRect().width, 375, 'the full width')
-    assert.strictEqual(view.getComputedStyle(app.element).borderLeftWidth, '0px', 'no border')
+    // the full width
+    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    // no border
+    await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
     const row = app.row('Cedar Hollow Loop')
-    assert.ok(row.element.getBoundingClientRect().height >= 44, 'a row is a 44px target')
+    // a row is a 44px target
+    await the(row.element.getBoundingClientRect().height >= 44).should.be.true()
 
     await row.click()
-    assert.strictEqual(app.stack.depth, 1)
-    assert.strictEqual(app.bar.title, 'Cedar Hollow Loop')
-    assert.ok(app.stack.backButton!.getBoundingClientRect().height >= 44, 'and so is Back')
+    await app.stack.read('depth').should.equal(1)
+    await app.bar.read('title').should.equal('Cedar Hollow Loop')
+    // and so is Back
+    await the(app.stack.backButton!.getBoundingClientRect().height >= 44).should.be.true()
     for (const button of app.barButtons) {
-      assert.ok(button.element.getBoundingClientRect().width >= 44, `${button.label} is 44px`)
+      // `${button.label} is 44px`
+      await the(button.element.getBoundingClientRect().width >= 44).should.be.true()
     }
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.bar.title, 'Trails')
+    await app.stack.read('depth').should.equal(0)
+    await app.bar.read('title').should.equal('Trails')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: Back is at the right of the title', async function (assert) {
+  test('right to left: Back is at the right of the title', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><IosStack /></DirectionProvider>
@@ -143,29 +156,34 @@ module('Example | ios-stack', function (hooks) {
     const row = app.row('Cedar Hollow Loop')
     const text = row.content.getBoundingClientRect()
     const chevron = row.actions.getBoundingClientRect()
-    assert.ok(text.left >= chevron.right, 'the text of a row is on the right of its chevron')
+    // the text of a row is on the right of its chevron
+    await the(text.left >= chevron.right).should.be.true()
 
     await row.click()
     const back = app.stack.backButton!.getBoundingClientRect()
     const title = app.bar.titleElement!.getBoundingClientRect()
     const actions = app.bar.trailing!.getBoundingClientRect()
-    assert.ok(back.left >= title.right, 'Back is on the right of the title')
-    assert.ok(actions.right <= title.left, 'and the actions are on its left')
+    // Back is on the right of the title
+    await the(back.left >= title.right).should.be.true()
+    // and the actions are on its left
+    await the(actions.right <= title.left).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><IosStack /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the bar blurs what scrolls under it')
+    // the bar blurs what scrolls under it
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
     await a11yAudit()
 
     await render(<template><IosStack /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

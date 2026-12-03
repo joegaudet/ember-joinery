@@ -12,19 +12,20 @@ module('Example | attachment-image', function (hooks) {
     await render(<template><AttachmentImage /></template>)
     const [workspace, desk, office] = new AttachmentGroupHarness().attachments
     for (const image of [workspace!, desk!, office!]) {
-      assert.strictEqual(image.orientation, 'vertical')
-      assert.strictEqual(image.mediaVariant, 'image')
+      await image.read('orientation').should.equal('vertical')
+      await image.read('mediaVariant').should.equal('image')
       assert.dom(image.trigger).hasTagName('a').hasAttribute('target', '_blank')
-      assert.strictEqual(image.href, image.image!.getAttribute('src'), 'it links to the image')
+      // it links to the image
+      await image.read('href').should.equal(image.image!.getAttribute('src'))
     }
-    assert.strictEqual(workspace!.triggerLabel, 'Open workspace.png')
-    assert.deepEqual(desk!.actionLabels, ['Remove desk-reference.jpg'])
+    await workspace!.read('triggerLabel').should.equal('Open workspace.png')
+    await desk!.read('actionLabels').should.eql(['Remove desk-reference.jpg'])
 
     // The action comes before the link, and each stays reachable.
     await tab()
-    assert.dom(workspace!.actions[0]!.element).isFocused()
+    await workspace!.actions[0]!.isFocusedAt().should.be.true()
     await tab()
-    assert.dom(workspace!.trigger).isFocused()
+    await workspace!.isFocusedAt('trigger').should.be.true()
     await a11yAudit()
   })
 })

@@ -8,6 +8,7 @@ import {
   FieldHarness,
   InputHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import Login01 from 'docs-app/examples/login-01'
 
@@ -36,73 +37,71 @@ class LoginCard extends CardHarness {
 module('Example | login-01', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a simple login form: email, password, and two ways in', async function (assert) {
+  test('a simple login form: email, password, and two ways in', async function () {
     await render(<template><Login01 /></template>)
     const card = new LoginCard()
-    assert.strictEqual(card.title, 'Login to your account')
-    assert.strictEqual(card.description, 'Enter your email below to login to your account')
+    await card.read('title').should.equal('Login to your account')
+    await card.read('description').should.equal('Enter your email below to login to your account')
 
-    assert.strictEqual(card.emailField.label, 'Email')
-    assert.strictEqual(card.email.label, 'Email', 'the label names the input')
-    assert.strictEqual(card.email.type, 'email')
-    assert.strictEqual(card.email.placeholder, 'm@example.com')
-    assert.true(card.email.isRequired)
-    assert.strictEqual(card.passwordField.label, 'Password')
-    assert.strictEqual(card.password.label, 'Password')
-    assert.strictEqual(card.password.type, 'password')
-    assert.true(card.password.isRequired)
+    await card.emailField.read('label').should.equal('Email')
+    // the label names the input
+    await card.email.read('label').should.equal('Email')
+    await card.email.read('type').should.equal('email')
+    await card.email.read('placeholder').should.equal('m@example.com')
+    await card.email.read('isRequired').should.be.true()
+    await card.passwordField.read('label').should.equal('Password')
+    await card.password.read('label').should.equal('Password')
+    await card.password.read('type').should.equal('password')
+    await card.password.read('isRequired').should.be.true()
 
     const forgot = card.link('Forgot your password?')
     const row = forgot.parentElement!.getBoundingClientRect()
-    assert.ok(
-      Math.abs(forgot.getBoundingClientRect().right - row.right) < 1,
-      'ml-auto: the link sits at the end of the label row',
-    )
+    // ml-auto: the link sits at the end of the label row
+    await the(Math.abs(forgot.getBoundingClientRect().right - row.right) < 1).should.be.true()
 
-    assert.strictEqual(card.login.label, 'Login')
-    assert.strictEqual(card.login.element.getAttribute('type'), 'submit')
-    assert.strictEqual(card.google.label, 'Login with Google')
-    assert.strictEqual(card.google.variant, 'outline')
-    assert.strictEqual(card.google.element.getAttribute('type'), 'button')
-    assert.ok(
+    await card.login.read('label').should.equal('Login')
+    await the(card.login.element.getAttribute('type')).should.equal('submit')
+    await card.google.read('label').should.equal('Login with Google')
+    await card.google.read('variant').should.equal('outline')
+    await the(card.google.element.getAttribute('type')).should.equal('button')
+    // the field stacks its buttons
+    await the(
       card.google.element.getBoundingClientRect().top >=
         card.login.element.getBoundingClientRect().bottom,
-      'the field stacks its buttons',
-    )
-    assert.strictEqual(card.actions.description, "Don't have an account? Sign up")
-    assert.strictEqual(card.link('Sign up').getAttribute('href'), '#')
+    ).should.be.true()
+    await card.actions.read('description').should.equal("Don't have an account? Sign up")
+    await the(card.link('Sign up').getAttribute('href')).should.equal('#')
     await a11yAudit()
   })
 
-  test('the form asks for both fields before it submits', async function (assert) {
+  test('the form asks for both fields before it submits', async function () {
     await render(<template><Login01 /></template>)
     const card = new LoginCard()
-    assert.false(card.form.checkValidity(), 'empty, it is invalid')
+    // empty, it is invalid
+    await card.form.read('checkValidity').should.be.false()
 
     await card.email.fillIn('not an email')
     await card.password.fillIn('secret')
-    assert.false(card.form.checkValidity(), 'the email has to be one')
+    // the email has to be one
+    await card.form.read('checkValidity').should.be.false()
 
     await card.email.fillIn('m@example.com')
-    assert.true(card.form.checkValidity())
-    assert.strictEqual(card.email.value, 'm@example.com')
+    await card.form.read('checkValidity').should.be.true()
+    await card.email.read('value').should.equal('m@example.com')
     await a11yAudit()
   })
 
-  test('the card is centred on the page, no wider than max-w-sm', async function (assert) {
+  test('the card is centred on the page, no wider than max-w-sm', async function () {
     await render(<template><Login01 /></template>)
     const card = new LoginCard()
     const page = card.element.closest('.min-h-svh')!.getBoundingClientRect()
     const box = card.element.getBoundingClientRect()
-    assert.ok(card.element.offsetWidth <= 384, 'max-w-sm')
-    assert.ok(
-      Math.abs(box.left - page.left - (page.right - box.right)) < 1,
-      'centred across the page',
-    )
-    assert.ok(
-      Math.abs(box.top - page.top - (page.bottom - box.bottom)) < 1,
-      'and down it, which is at least the viewport tall (min-h-svh)',
-    )
+    // max-w-sm
+    await the(card.element.offsetWidth <= 384).should.be.true()
+    // centred across the page
+    await the(Math.abs(box.left - page.left - (page.right - box.right)) < 1).should.be.true()
+    // and down it, which is at least the viewport tall (min-h-svh)
+    await the(Math.abs(box.top - page.top - (page.bottom - box.bottom)) < 1).should.be.true()
     await a11yAudit()
   })
 })

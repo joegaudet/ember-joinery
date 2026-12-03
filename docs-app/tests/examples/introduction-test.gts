@@ -26,20 +26,20 @@ class ToggleButton extends Harness {
 module('Example | introduction', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('pressing the toggle turns it on, and pressing it again turns it off', async function (assert) {
+  test('pressing the toggle turns it on, and pressing it again turns it off', async function () {
     await render(<template><Introduction /></template>)
     const bold = new ToggleButton()
 
-    assert.dom(bold.element).hasText('Bold')
-    assert.false(bold.isPressed)
+    await bold.textOf().should.equal('Bold')
+    await bold.read('isPressed').should.be.false()
 
     await bold.press()
-    assert.true(bold.isPressed)
-    assert.dom(bold.element).hasAttribute('data-state', 'on')
+    await bold.read('isPressed').should.be.true()
+    await bold.attributeOf('element', 'data-state').should.equal('on')
 
     await bold.press()
-    assert.false(bold.isPressed)
-    assert.dom(bold.element).hasAttribute('data-state', 'off')
+    await bold.read('isPressed').should.be.false()
+    await bold.attributeOf('element', 'data-state').should.equal('off')
 
     await a11yAudit()
   })

@@ -16,7 +16,7 @@ class Settings extends SplitViewHarness {
 module('Example | split-view-compact', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('one column at a time: the list, then the detail, then back', async function (assert) {
+  test('one column at a time: the list, then the detail, then back', async function () {
     await render(
       <template>
         <div style="width: 900px"><SplitViewCompact /></div>
@@ -24,13 +24,13 @@ module('Example | split-view-compact', function (hooks) {
     )
     const view = new Settings()
 
-    assert.true(view.isCompact)
-    assert.deepEqual(view.columnNames, ['sidebar'])
+    await view.read('isCompact').should.be.true()
+    await view.read('columnNames').should.eql(['sidebar'])
     await view.notifications.click()
-    assert.deepEqual(view.columnNames, ['detail'])
-    assert.dom(view.backButton).hasText('Settings')
+    await view.read('columnNames').should.eql(['detail'])
+    await view.textOf('backButton').should.equal('Settings')
     await a11yAudit()
     await view.back()
-    assert.strictEqual(view.compactColumn, 'sidebar')
+    await view.read('compactColumn').should.equal('sidebar')
   })
 })

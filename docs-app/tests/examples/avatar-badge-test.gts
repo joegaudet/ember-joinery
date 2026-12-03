@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { AvatarHarness } from '@ember-joinery/test-support'
+import { AvatarHarness, the } from '@ember-joinery/test-support'
 import AvatarBadge from 'docs-app/examples/avatar-badge'
 
 /**
@@ -23,16 +23,16 @@ module('Example | avatar-badge', function (hooks) {
   test('a green dot on the bottom right corner', async function (assert) {
     await render(<template><AvatarBadge /></template>)
     const avatar = new AvatarHarness()
-    assert.strictEqual(avatar.label, avatar.isLoaded ? '@shadcn' : 'CN')
+    await avatar.read('label').should.equal(avatar.isLoaded ? '@shadcn' : 'CN')
     const badge = avatar.badge!
     assert.dom(badge).hasClass('bg-green-600', 'its colour is a class of your own')
     const box = avatar.element.getBoundingClientRect()
     const dot = badge.getBoundingClientRect()
-    assert.strictEqual(dot.right, box.right)
-    assert.strictEqual(dot.bottom, box.bottom)
-    assert.strictEqual(getComputedStyle(badge).width, '10px', 'size-2.5')
-    assert.notStrictEqual(
-      getComputedStyle(badge).backgroundColor,
+    await the(dot.right).should.equal(box.right)
+    await the(dot.bottom).should.equal(box.bottom)
+    // size-2.5
+    await the(getComputedStyle(badge).width).should.equal('10px')
+    await the(getComputedStyle(badge).backgroundColor).should.not.equal(
       getComputedStyle(document.body).backgroundColor,
     )
     await a11yAudit(ALL_BUT_CONTRAST)

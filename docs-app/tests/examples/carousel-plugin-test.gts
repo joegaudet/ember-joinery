@@ -10,18 +10,20 @@ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 module('Example | carousel-plugin', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('autoplay moves on every two seconds, until the pointer is over it', async function (assert) {
+  test('autoplay moves on every two seconds, until the pointer is over it', async function () {
     await render(<template><CarouselPlugin /></template>)
     const carousel = new CarouselHarness()
-    assert.deepEqual(carousel.slidesInView, [0])
+    await carousel.read('slidesInView').should.eql([0])
 
     await carousel.waitForSlide(1, { timeout: 4000 })
-    assert.deepEqual(carousel.slidesInView, [1], 'on to the next, by itself')
+    // on to the next, by itself
+    await carousel.read('slidesInView').should.eql([1])
 
     await triggerEvent(carousel.element, 'mouseenter')
     await wait(2500)
     await settled()
-    assert.deepEqual(carousel.slidesInView, [1], 'hovering stops it')
+    // hovering stops it
+    await carousel.read('slidesInView').should.eql([1])
     await a11yAudit()
   })
 })

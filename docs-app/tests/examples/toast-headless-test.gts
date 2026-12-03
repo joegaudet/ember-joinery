@@ -14,14 +14,15 @@ module('Example | toast-headless', function (hooks) {
     await click('button')
 
     const toaster = new ToasterHarness()
-    assert.strictEqual(toaster.label, 'Saving alt+T')
-    assert.deepEqual(toaster.positions, ['bottom-center'])
+    await toaster.read('label').should.equal('Saving alt+T')
+    await toaster.read('positions').should.eql(['bottom-center'])
     const toast = toaster.toast()
-    assert.true(toast.isLoading)
-    assert.strictEqual(toast.title, 'Saving…')
+    await toast.read('isLoading').should.be.true()
+    await toast.read('title').should.equal('Saving…')
 
     await toaster.waitForToast('Saved')
-    assert.strictEqual(toast.type, 'success', 'the same toast, now the outcome')
+    // the same toast, now the outcome
+    await toast.read('type').should.equal('success')
     assert.dom(toast.icon!.querySelector('svg')).exists("sonner's own success icon")
     await a11yAudit()
   })

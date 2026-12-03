@@ -37,15 +37,15 @@ class DirectionExampleHarness extends Harness {
 module('Example | direction-provider', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('content inside reads the provider’s direction from the document', async function (assert) {
+  test('content inside reads the provider’s direction from the document', async function () {
     await render(<template><DirectionProviderExample /></template>)
     const example = new DirectionExampleHarness()
-    assert.strictEqual(example.card.layout, 'rtl')
-    assert.strictEqual(await example.card.readDirection(), 'rtl')
+    await example.card.read('layout').should.equal('rtl')
+    await example.card.readDirection().should.equal('rtl')
 
     await example.switchDirection()
-    assert.strictEqual(example.card.layout, 'ltr')
-    assert.strictEqual(await example.card.readDirection(), 'ltr')
+    await example.card.read('layout').should.equal('ltr')
+    await example.card.readDirection().should.equal('ltr')
     await a11yAudit()
   })
 })

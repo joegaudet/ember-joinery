@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ShadowedHarness } from '@ember-joinery/test-support'
+import { ShadowedHarness, the } from '@ember-joinery/test-support'
 import ShadowedDemo from 'docs-app/examples/shadowed-demo'
 
 module('Example | shadowed-demo', function (hooks) {
@@ -14,9 +14,11 @@ module('Example | shadowed-demo', function (hooks) {
     const inside = new ShadowedHarness().query('p.shadow-demo')!
 
     assert.dom(outside).containsText('affected by the global styles')
-    assert.notStrictEqual(getComputedStyle(outside).transform, 'none', 'skewed')
+    // skewed
+    await the(getComputedStyle(outside).transform).should.not.equal('none')
     assert.dom(inside).containsText('not affected')
-    assert.strictEqual(getComputedStyle(inside).transform, 'none', 'not skewed')
+    // not skewed
+    await the(getComputedStyle(inside).transform).should.equal('none')
     await a11yAudit()
   })
 })

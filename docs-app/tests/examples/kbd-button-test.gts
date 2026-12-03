@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, KbdHarness } from '@ember-joinery/test-support'
+import { ButtonHarness, KbdHarness, the } from '@ember-joinery/test-support'
 import KbdButton from 'docs-app/examples/kbd-button'
 
 /**
@@ -18,23 +18,22 @@ const BUT_THE_KEYS = {
 module('Example | kbd-button', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a button with its shortcut key at its end', async function (assert) {
+  test('a button with its shortcut key at its end', async function () {
     await render(<template><KbdButton /></template>)
     const accept = new ButtonHarness()
-    assert.strictEqual(accept.label, 'Accept ⏎')
-    assert.strictEqual(accept.variant, 'outline')
+    await accept.read('label').should.equal('Accept ⏎')
+    await accept.read('variant').should.equal('outline')
     const key = accept.find(KbdHarness)
-    assert.strictEqual(key.label, '⏎')
+    await key.read('label').should.equal('⏎')
     const box = accept.element.getBoundingClientRect()
-    assert.ok(key.element.getBoundingClientRect().left > box.left + box.width / 2, 'at the end')
+    // at the end
+    await the(key.element.getBoundingClientRect().left > box.left + box.width / 2).should.be.true()
     // has-data-[icon=inline-end]:pe-2, and the key nudged along with translate-x-0.5.
-    assert.strictEqual(getComputedStyle(accept.element).paddingRight, '8px')
-    assert.ok(getComputedStyle(key.element).translate.startsWith('2px'), 'translate-x-0.5')
-    assert.strictEqual(
-      getComputedStyle(key.element).pointerEvents,
-      'none',
-      'a press on the key is a press on the button',
-    )
+    await accept.styleOf('element', 'padding-right').should.equal('8px')
+    // translate-x-0.5
+    await the(getComputedStyle(key.element).translate.startsWith('2px')).should.be.true()
+    // a press on the key is a press on the button
+    await key.styleOf('element', 'pointer-events').should.equal('none')
     await a11yAudit(BUT_THE_KEYS)
   })
 })

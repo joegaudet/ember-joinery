@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, KbdHarness, TooltipHarness, child } from '@ember-joinery/test-support'
+import { ButtonHarness, KbdHarness, TooltipHarness, child, the } from '@ember-joinery/test-support'
 import TooltipKeyboard from 'docs-app/examples/tooltip-keyboard'
 
 /** The save button's tooltip: a page object, with the key it shows declared. */
@@ -13,37 +13,37 @@ class SaveTooltip extends TooltipHarness {
 module('Example | tooltip-keyboard', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('an icon button’s tooltip shows its keyboard shortcut', async function (assert) {
+  test('an icon button’s tooltip shows its keyboard shortcut', async function () {
     await render(<template><TooltipKeyboard /></template>)
     const tooltip = new SaveTooltip()
     const button = new ButtonHarness()
-    assert.strictEqual(tooltip.trigger, button.element)
-    assert.strictEqual(button.variant, 'outline')
-    assert.strictEqual(button.size, 'icon-sm')
-    assert.strictEqual(button.label, 'Save Changes')
-    assert.false(tooltip.isOpen)
+    await tooltip.read('trigger').should.equal(button.element)
+    await button.read('variant').should.equal('outline')
+    await button.read('size').should.equal('icon-sm')
+    await button.read('label').should.equal('Save Changes')
+    await tooltip.read('isOpen').should.be.false()
 
     await tooltip.hover()
-    assert.true(tooltip.isOpen)
-    assert.strictEqual(tooltip.text, 'Save Changes S')
-    assert.strictEqual(tooltip.shortcut.label, 'S', 'the shortcut is a Kbd')
-    assert.strictEqual(
-      tooltip.description,
-      'Save Changes S',
-      'a screen reader hears it, shortcut and all, with the button',
-    )
+    await tooltip.read('isOpen').should.be.true()
+    await tooltip.read('text').should.equal('Save Changes S')
+    // the shortcut is a Kbd
+    await tooltip.shortcut.read('label').should.equal('S')
+    // a screen reader hears it, shortcut and all, with the button
+    await tooltip.read('description').should.equal('Save Changes S')
     const key = getComputedStyle(tooltip.shortcut.element)
     const content = getComputedStyle(tooltip.content!)
-    assert.strictEqual(key.color, content.color, 'the key takes the tooltip’s text colour')
+    // the key takes the tooltip’s text colour
+    await the(key.color).should.equal(content.color)
     await a11yAudit()
 
     await tooltip.unhover()
-    assert.false(tooltip.isOpen)
+    await tooltip.read('isOpen').should.be.false()
 
     await tooltip.focus()
-    assert.true(tooltip.isOpen, 'focus shows it too')
+    // focus shows it too
+    await tooltip.read('isOpen').should.be.true()
     await tooltip.pressEscape()
-    assert.false(tooltip.isOpen)
+    await tooltip.read('isOpen').should.be.false()
     await a11yAudit()
   })
 })

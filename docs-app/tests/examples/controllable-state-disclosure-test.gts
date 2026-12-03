@@ -42,22 +42,26 @@ class ExampleHarness extends Harness {
 module('Example | controllable-state-disclosure', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('one disclosure keeps its own state, the other its parent’s', async function (assert) {
+  test('one disclosure keeps its own state, the other its parent’s', async function () {
     await render(<template><ControllableStateDisclosure /></template>)
     const example = new ExampleHarness()
 
-    assert.true(example.uncontrolled.isOpen, '@defaultOpen starts it open')
+    // @defaultOpen starts it open
+    await example.uncontrolled.read('isOpen').should.be.true()
     await example.uncontrolled.toggle()
-    assert.false(example.uncontrolled.isOpen, 'it changes itself')
+    // it changes itself
+    await example.uncontrolled.read('isOpen').should.be.false()
 
-    assert.false(example.controlled.isOpen)
+    await example.controlled.read('isOpen').should.be.false()
     await example.controlled.toggle()
-    assert.true(example.controlled.isOpen, 'the parent took the change')
-    assert.strictEqual(example.parentState, 'open')
+    // the parent took the change
+    await example.controlled.read('isOpen').should.be.true()
+    await example.read('parentState').should.equal('open')
 
     await example.closeFromOutside()
-    assert.false(example.controlled.isOpen, 'and the parent can close it')
-    assert.strictEqual(example.parentState, 'closed')
+    // and the parent can close it
+    await example.controlled.read('isOpen').should.be.false()
+    await example.read('parentState').should.equal('closed')
     await a11yAudit()
   })
 })

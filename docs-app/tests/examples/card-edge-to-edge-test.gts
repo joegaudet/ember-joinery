@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { flexAlignment, setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, CardHarness, child } from '@ember-joinery/test-support'
+import { ButtonHarness, CardHarness, child, the } from '@ember-joinery/test-support'
 import CardEdgeToEdge from 'docs-app/examples/card-edge-to-edge'
 
 /** The terms card: a page object, with its footer's buttons declared by position. */
@@ -19,28 +19,29 @@ class TermsCard extends CardHarness {
 module('Example | card-edge-to-edge', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the terms run edge to edge, and scroll, above the footer', async function (assert) {
+  test('the terms run edge to edge, and scroll, above the footer', async function () {
     await render(<template><CardEdgeToEdge /></template>)
     const card = new TermsCard()
-    assert.strictEqual(card.title, 'Terms of Service')
+    await card.read('title').should.equal('Terms of Service')
 
     const terms = card.terms
-    assert.strictEqual(terms.offsetWidth, card.element.clientWidth, 'as wide as the card')
-    assert.strictEqual(getComputedStyle(terms).paddingLeft, '16px', 'aligned with the inset')
-    assert.strictEqual(getComputedStyle(terms).overflowY, 'scroll')
-    assert.ok(terms.scrollHeight > terms.clientHeight, 'it scrolls')
-    assert.strictEqual(terms.tabIndex, 0, 'a keyboard can scroll it')
-    assert.strictEqual(
-      getComputedStyle(card.content).marginBottom,
-      '-16px',
-      'no section gap before the footer',
-    )
+    // as wide as the card
+    await the(terms.offsetWidth).should.equal(card.element.clientWidth)
+    // aligned with the inset
+    await the(getComputedStyle(terms).paddingLeft).should.equal('16px')
+    await the(getComputedStyle(terms).overflowY).should.equal('scroll')
+    // it scrolls
+    await the(terms.scrollHeight > terms.clientHeight).should.be.true()
+    // a keyboard can scroll it
+    await the(terms.tabIndex).should.equal(0)
+    // no section gap before the footer
+    await card.styleOf('content', 'margin-bottom').should.equal('-16px')
 
-    assert.strictEqual(card.decline.label, 'Decline')
-    assert.strictEqual(card.decline.variant, 'outline')
-    assert.strictEqual(card.accept.label, 'Accept')
-    assert.strictEqual(card.accept.variant, 'default')
-    assert.strictEqual(flexAlignment(getComputedStyle(card.footer).justifyContent), 'flex-end')
+    await card.decline.read('label').should.equal('Decline')
+    await card.decline.read('variant').should.equal('outline')
+    await card.accept.read('label').should.equal('Accept')
+    await card.accept.read('variant').should.equal('default')
+    await the(flexAlignment(getComputedStyle(card.footer).justifyContent)).should.equal('flex-end')
     await a11yAudit()
   })
 })

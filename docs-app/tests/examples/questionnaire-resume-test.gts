@@ -3,14 +3,19 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { click, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Toaster } from '@ember-joinery/ember'
-import { QuestionnaireHarness, ToasterHarness, setupToaster } from '@ember-joinery/test-support'
+import {
+  QuestionnaireHarness,
+  ToasterHarness,
+  setupToaster,
+  the,
+} from '@ember-joinery/test-support'
 import QuestionnaireResume from 'docs-app/examples/questionnaire-resume'
 
 module('Example | questionnaire-resume', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('saved answers come back, and a reset restores them', async function (assert) {
+  test('saved answers come back, and a reset restores them', async function () {
     await render(
       <template>
         <QuestionnaireResume />
@@ -18,19 +23,20 @@ module('Example | questionnaire-resume', function (hooks) {
       </template>,
     )
     const q = new QuestionnaireHarness()
-    assert.strictEqual(q.activeItem, 'verification', 'it resumes on the saved item')
-    assert.deepEqual(q.checked(), ['tests', 'typecheck'])
-    assert.deepEqual(q.checked('change'), ['incremental'])
+    // it resumes on the saved item
+    await q.read('activeItem').should.equal('verification')
+    await q.read('checked').should.eql(['tests', 'typecheck'])
+    await q.read('checked', 'change').should.eql(['incremental'])
     await q.choose('manual')
     await q.next()
-    assert.strictEqual(q.input()!.value, 'Keep the existing public API stable.')
+    await the(q.input()!.value).should.equal('Keep the existing public API stable.')
     await q.fillIn('Ship behind a flag.')
 
     await click(q.form.querySelector('button[type="reset"]')!)
-    assert.strictEqual(new ToasterHarness().toast().title, 'Saved answers restored')
-    assert.strictEqual(q.activeItem, 'verification')
-    assert.deepEqual(q.checked(), ['tests', 'typecheck'])
-    assert.strictEqual(q.input('notes')!.value, 'Keep the existing public API stable.')
+    await new ToasterHarness().toast().read('title').should.equal('Saved answers restored')
+    await q.read('activeItem').should.equal('verification')
+    await q.read('checked').should.eql(['tests', 'typecheck'])
+    await the(q.input('notes')!.value).should.equal('Keep the existing public API stable.')
     await a11yAudit()
   })
 })

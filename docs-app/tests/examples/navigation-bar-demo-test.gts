@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, NavigationBarHarness, child } from '@ember-joinery/test-support'
+import { ButtonHarness, NavigationBarHarness, child, the } from '@ember-joinery/test-support'
 import NavigationBarDemo from 'docs-app/examples/navigation-bar-demo'
 
 /** The contact's bar: a page object, with its back and edit buttons. */
@@ -14,19 +14,19 @@ class ContactBar extends NavigationBarHarness {
 module('Example | navigation-bar-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a bar with a back button, a title and an action', async function (assert) {
+  test('a bar with a back button, a title and an action', async function () {
     await render(<template><NavigationBarDemo /></template>)
     const bar = new ContactBar()
 
-    assert.strictEqual(bar.title, 'Ada Lovelace')
-    assert.dom(bar.titleElement).hasTagName('h1')
-    assert.false(bar.hasLargeTitle)
-    assert.true(bar.isSticky)
+    await bar.read('title').should.equal('Ada Lovelace')
+    await bar.tagNameOf('titleElement').should.equal('h1')
+    await bar.read('hasLargeTitle').should.be.false()
+    await bar.read('isSticky').should.be.true()
     const { back, edit } = bar
-    assert.strictEqual(back.text, 'Contacts')
-    assert.true(bar.leading!.contains(back.element))
-    assert.strictEqual(edit.text, 'Edit')
-    assert.true(bar.trailing!.contains(edit.element))
+    await back.read('text').should.equal('Contacts')
+    await the(bar.leading!.contains(back.element)).should.be.true()
+    await edit.read('text').should.equal('Edit')
+    await the(bar.trailing!.contains(edit.element)).should.be.true()
     await a11yAudit()
   })
 })

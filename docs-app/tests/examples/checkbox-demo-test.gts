@@ -8,28 +8,33 @@ import CheckboxDemo from 'docs-app/examples/checkbox-demo'
 module('Example | checkbox-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('four checkboxes in fields: plain, described, disabled, and a card', async function (assert) {
+  test('four checkboxes in fields: plain, described, disabled, and a card', async function () {
     await render(<template><CheckboxDemo /></template>)
     const [terms, described, disabled, card] = FieldHarness.findAll()
 
-    assert.strictEqual(terms!.find(CheckboxHarness).label, 'Accept terms and conditions')
-    assert.false(terms!.find(CheckboxHarness).isChecked)
+    await terms!.find(CheckboxHarness).read('label').should.equal('Accept terms and conditions')
+    await terms!.find(CheckboxHarness).read('isChecked').should.be.false()
     await terms!.find(LabelHarness).click()
-    assert.true(terms!.find(CheckboxHarness).isChecked, 'a press on the label checks it')
+    // a press on the label checks it
+    await terms!.find(CheckboxHarness).read('isChecked').should.be.true()
 
-    assert.true(described!.find(CheckboxHarness).isChecked)
-    assert.strictEqual(described!.description, 'By clicking this checkbox, you agree to the terms.')
+    await described!.find(CheckboxHarness).read('isChecked').should.be.true()
+    await described!
+      .read('description')
+      .should.equal('By clicking this checkbox, you agree to the terms.')
 
-    assert.true(disabled!.isDisabled)
-    assert.true(disabled!.find(CheckboxHarness).isDisabled)
-    assert.strictEqual(getComputedStyle(disabled!.labelElement!).opacity, '0.5', 'its label dims')
+    await disabled!.read('isDisabled').should.be.true()
+    await disabled!.find(CheckboxHarness).read('isDisabled').should.be.true()
+    // its label dims
+    await disabled!.styleOf('labelElement', 'opacity').should.equal('0.5')
 
     const notifications = card!.find(CheckboxHarness)
-    assert.strictEqual(card!.label, 'Enable notifications')
-    assert.strictEqual(notifications.label, 'Enable notifications')
-    assert.false(notifications.isChecked)
+    await card!.read('label').should.equal('Enable notifications')
+    await notifications.read('label').should.equal('Enable notifications')
+    await notifications.read('isChecked').should.be.false()
     await click(card!.part('description'))
-    assert.true(notifications.isChecked, 'a press anywhere on the card checks it')
+    // a press anywhere on the card checks it
+    await notifications.read('isChecked').should.be.true()
     await a11yAudit()
   })
 })

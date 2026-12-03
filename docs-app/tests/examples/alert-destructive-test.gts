@@ -8,20 +8,17 @@ import AlertDestructive from 'docs-app/examples/alert-destructive'
 module('Example | alert-destructive', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a destructive alert, in the destructive colour', async function (assert) {
+  test('a destructive alert, in the destructive colour', async function () {
     await render(<template><AlertDestructive /></template>)
     const alert = new AlertHarness()
-    assert.strictEqual(alert.variant, 'destructive')
-    assert.strictEqual(alert.title, 'Payment failed')
-    assert.true(alert.hasIcon)
+    await alert.read('variant').should.equal('destructive')
+    await alert.read('title').should.equal('Payment failed')
+    await alert.read('hasIcon').should.be.true()
     const probe = document.createElement('span')
     probe.style.color = 'var(--destructive)'
     alert.element.append(probe)
-    assert.strictEqual(
-      getComputedStyle(alert.element).color,
-      getComputedStyle(probe).color,
-      'its text is --destructive',
-    )
+    // its text is --destructive
+    await alert.styleOf('element', 'color').should.equal(getComputedStyle(probe).color)
     probe.remove()
 
     // Upstream's description is 90% of --destructive on --card: 4.49:1 by axe, a hair under

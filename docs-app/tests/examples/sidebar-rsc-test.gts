@@ -8,23 +8,19 @@ import SidebarRsc from 'docs-app/examples/sidebar-rsc'
 module('Example | sidebar-rsc', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('skeletons stand in for the projects while they load', async function (assert) {
+  test('skeletons stand in for the projects while they load', async function () {
     // Not awaited: render() would wait the three seconds the projects take to load.
     void render(<template><SidebarRsc /></template>)
     await waitFor('[data-sidebar="menu-skeleton"]')
     const sidebar = new SidebarHarness()
-    assert.strictEqual(sidebar.elements('menu-skeleton').length, 5)
-    assert.strictEqual(sidebar.menuButtons.length, 0)
+    await sidebar.read('elements', 'menu-skeleton').should.have.length(5)
+    await sidebar.read('menuButtons').should.have.length(0)
 
     await settled()
-    assert.strictEqual(sidebar.elements('menu-skeleton').length, 0)
-    assert.deepEqual(sidebar.menuButtonLabels, [
-      'Design Engineering',
-      'Sales & Marketing',
-      'Travel',
-      'Support',
-      'Feedback',
-    ])
+    await sidebar.read('elements', 'menu-skeleton').should.have.length(0)
+    await sidebar
+      .read('menuButtonLabels')
+      .should.eql(['Design Engineering', 'Sales & Marketing', 'Travel', 'Support', 'Feedback'])
     await a11yAudit()
   })
 })

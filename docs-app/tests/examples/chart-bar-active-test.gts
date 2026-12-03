@@ -12,11 +12,11 @@ module('Example | chart-bar-active', function (hooks) {
   test('the third bar drawn dashed by the shape', async function (assert) {
     await render(<template><ChartBarActive /></template>)
     const card = new CardHarness()
-    assert.strictEqual(card.title, 'Bar Chart - Active')
-    assert.strictEqual(card.description, 'January - June 2024')
+    await card.read('title').should.equal('Bar Chart - Active')
+    await card.read('description').should.equal('January - June 2024')
     const chart = card.find(ChartHarness)
     const bars = chart.bars('visitors')
-    assert.deepEqual(chart.xTicks, ['Chrome', 'Safari', 'Firefox', 'Edge', 'Other'])
+    await chart.read('xTicks').should.eql(['Chrome', 'Safari', 'Firefox', 'Edge', 'Other'])
     assert
       .dom(bars[2])
       .hasAttribute('fill', 'var(--color-firefox)')
@@ -27,7 +27,7 @@ module('Example | chart-bar-active', function (hooks) {
     assert.dom(bars[0]).hasAttribute('stroke-width', '2')
 
     await chart.hover(2)
-    assert.deepEqual(chart.tooltip!.entryValues, ['275'])
+    await chart.tooltip!.read('entryValues').should.eql(['275'])
     await a11yAudit()
   })
 })

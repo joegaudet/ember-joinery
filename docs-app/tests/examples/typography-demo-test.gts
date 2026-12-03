@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, findAll, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -11,35 +12,36 @@ module('Example | typography-demo', function (hooks) {
 
   test('the story, with every style on the page', async function (assert) {
     await render(<template><TypographyDemo /></template>)
-    assert.deepEqual(
+    // one outline, in order
+    await the(
       findAll('h1, h2, h3').map(heading => `${heading.tagName} ${heading.textContent!.trim()}`),
-      [
-        'H1 Taxing Laughter: The Joke Tax Chronicles',
-        "H2 The King's Plan",
-        'H3 The Joke Tax',
-        "H3 Jokester's Revolt",
-        "H3 The People's Rebellion",
-      ],
-      'one outline, in order',
-    )
+    ).should.eql([
+      'H1 Taxing Laughter: The Joke Tax Chronicles',
+      "H2 The King's Plan",
+      'H3 The Joke Tax',
+      "H3 Jokester's Revolt",
+      "H3 The People's Rebellion",
+    ])
     const [lead, plan] = findAll('p')
-    assert.strictEqual(getComputedStyle(lead!).fontSize, '20px', 'the lead is text-xl')
-    assert.strictEqual(getComputedStyle(lead!).marginTop, '24px', 'mt-6 after the title')
+    // the lead is text-xl
+    await the(getComputedStyle(lead!).fontSize).should.equal('20px')
+    // mt-6 after the title
+    await the(getComputedStyle(lead!).marginTop).should.equal('24px')
 
     // The link's text runs into the colon after it, with no space inside the link.
-    assert.strictEqual(
-      plan!.textContent!.replace(/\s+/g, ' ').trim(),
+    await the(plan!.textContent!.replace(/\s+/g, ' ').trim()).should.equal(
       'The king thought long and hard, and finally came up with a brilliant plan: he would tax the jokes in the kingdom.',
     )
     const link = find('a')!
-    assert.strictEqual(link.textContent, 'a brilliant plan')
-    assert.strictEqual(getComputedStyle(link).textDecorationLine, 'underline')
-    assert.strictEqual(getComputedStyle(link).fontWeight, '500', 'font-medium')
+    await the(link.textContent).should.equal('a brilliant plan')
+    await the(getComputedStyle(link).textDecorationLine).should.equal('underline')
+    // font-medium
+    await the(getComputedStyle(link).fontWeight).should.equal('500')
 
-    assert.strictEqual(getComputedStyle(find('blockquote')!).fontStyle, 'italic')
+    await the(getComputedStyle(find('blockquote')!).fontStyle).should.equal('italic')
     assert.dom('ul li').exists({ count: 3 })
     assert.dom('tbody tr').exists({ count: 3 })
-    assert.strictEqual(getComputedStyle(find('h2')!).borderBottomWidth, '1px')
+    await the(getComputedStyle(find('h2')!).borderBottomWidth).should.equal('1px')
     await a11yAudit()
   })
 })

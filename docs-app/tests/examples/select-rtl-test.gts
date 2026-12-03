@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { SelectHarness } from '@ember-joinery/test-support'
+import { SelectHarness, the } from '@ember-joinery/test-support'
 import SelectRtl from 'docs-app/examples/select-rtl'
 
 module('Example | select-rtl', function (hooks) {
@@ -17,20 +17,20 @@ module('Example | select-rtl', function (hooks) {
       </template>,
     )
     const select = new SelectHarness()
-    assert.strictEqual(select.valueText, 'اختر فاكهة')
-    assert.dom(select.trigger).hasAttribute('dir', 'rtl')
+    await select.read('valueText').should.equal('اختر فاكهة')
+    await select.attributeOf('trigger', 'dir').should.equal('rtl')
     await select.open()
     assert.dom(select.content).hasAttribute('dir', 'rtl').hasAttribute('data-lang', 'ar')
-    assert.deepEqual(select.groups, ['الفواكه', 'الخضروات'])
+    await select.read('groups').should.eql(['الفواكه', 'الخضروات'])
     const option = select.option('banana')
     const indicator = option.querySelector('.jn-select-item-indicator')!
-    assert.true(
+    // the check mark is at the left, the end right to left
+    await the(
       indicator.getBoundingClientRect().left < option.getBoundingClientRect().left + 20,
-      'the check mark is at the left, the end right to left',
-    )
+    ).should.be.true()
     await select.pressOption('banana')
-    assert.strictEqual(select.valueText, 'موز')
-    assert.strictEqual(select.value, 'banana')
+    await select.read('valueText').should.equal('موز')
+    await select.read('value').should.equal('banana')
     await a11yAudit()
   })
 })

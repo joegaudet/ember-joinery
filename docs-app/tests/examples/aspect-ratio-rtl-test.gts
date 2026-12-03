@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { AspectRatioHarness } from '@ember-joinery/test-support'
+import { AspectRatioHarness, the } from '@ember-joinery/test-support'
 import AspectRatioRtl from 'docs-app/examples/aspect-ratio-rtl'
 
 module('Example | aspect-ratio-rtl', function (hooks) {
@@ -17,10 +17,12 @@ module('Example | aspect-ratio-rtl', function (hooks) {
       </template>,
     )
     const photo = new AspectRatioHarness()
-    assert.deepEqual([photo.width, photo.height], [384, 216], 'max-w-sm at 16:9')
+    // max-w-sm at 16:9
+    await the([photo.width, photo.height]).should.eql([384, 216])
     assert.dom('figcaption').hasText('منظر طبيعي جميل')
-    assert.strictEqual(getComputedStyle(find('figure')!).marginLeft, '0px', "m-0, as preflight's")
-    assert.strictEqual(getComputedStyle(find('figcaption')!).direction, 'rtl')
+    // m-0, as preflight's
+    await the(getComputedStyle(find('figure')!).marginLeft).should.equal('0px')
+    await the(getComputedStyle(find('figcaption')!).direction).should.equal('rtl')
     await a11yAudit()
   })
 })

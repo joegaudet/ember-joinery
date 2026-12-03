@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { PaginationHarness } from '@ember-joinery/test-support'
+import { PaginationHarness, the } from '@ember-joinery/test-support'
 import PaginationRtl from 'docs-app/examples/pagination-rtl'
 
 module('Example | pagination-rtl', function (hooks) {
@@ -18,17 +18,18 @@ module('Example | pagination-rtl', function (hooks) {
     )
     const pagination = new PaginationHarness()
 
-    assert.deepEqual(pagination.pages, ['١', '٢', '٣'])
-    assert.strictEqual(pagination.current, '٢')
+    await pagination.read('pages').should.eql(['١', '٢', '٣'])
+    await pagination.read('current').should.equal('٢')
     assert.dom(pagination.previous).hasText('السابق').hasAttribute('aria-label', 'انتقل إلى السابق')
     assert.dom(pagination.next).hasText('التالي').hasAttribute('aria-label', 'انتقل إلى التالي')
-    assert.ok(
+    // previous is on the right
+    await the(
       pagination.previous.getBoundingClientRect().left >
         pagination.next.getBoundingClientRect().left,
-      'previous is on the right',
-    )
+    ).should.be.true()
     const arrow = pagination.previous.querySelector('svg')!
-    assert.strictEqual(getComputedStyle(arrow).rotate, '180deg', 'its arrow points right')
+    // its arrow points right
+    await the(getComputedStyle(arrow).rotate).should.equal('180deg')
     await a11yAudit()
   })
 })

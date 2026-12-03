@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { PaginationHarness } from '@ember-joinery/test-support'
+import { PaginationHarness, the } from '@ember-joinery/test-support'
 import PaginationDemo from 'docs-app/examples/pagination-demo'
 
 module('Example | pagination-demo', function (hooks) {
@@ -12,12 +12,12 @@ module('Example | pagination-demo', function (hooks) {
     await render(<template><PaginationDemo /></template>)
     const pagination = new PaginationHarness()
 
-    assert.strictEqual(pagination.label, 'pagination')
-    assert.deepEqual(pagination.pages, ['1', '2', '3'])
-    assert.strictEqual(pagination.current, '2')
-    assert.strictEqual(pagination.page('2').getAttribute('data-variant'), 'outline')
-    assert.strictEqual(pagination.page('1').getAttribute('data-variant'), 'ghost')
-    assert.true(pagination.hasEllipsis)
+    await pagination.read('label').should.equal('pagination')
+    await pagination.read('pages').should.eql(['1', '2', '3'])
+    await pagination.read('current').should.equal('2')
+    await the(pagination.page('2').getAttribute('data-variant')).should.equal('outline')
+    await the(pagination.page('1').getAttribute('data-variant')).should.equal('ghost')
+    await pagination.read('hasEllipsis').should.be.true()
     assert
       .dom(pagination.previous)
       .hasAttribute('aria-label', 'Go to previous page')

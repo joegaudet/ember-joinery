@@ -7,6 +7,7 @@ import {
   MarkerHarness,
   MessageHarness,
   MessageScrollerHarness,
+  the,
 } from '@ember-joinery/test-support'
 import MessageScrollerGroupChat from 'docs-app/examples/message-scroller-group-chat'
 
@@ -23,26 +24,24 @@ module('Example | message-scroller-group-chat', function (hooks) {
     await render(<template><MessageScrollerGroupChat /></template>)
     const chat = new MessageScrollerHarness()
     await chat.settle()
-    assert.deepEqual(chat.messageIds, ['group-1', 'group-2', 'group-3'])
+    await chat.read('messageIds').should.eql(['group-1', 'group-2', 'group-3'])
     const messages = MessageHarness.findAll()
-    assert.deepEqual(
-      messages.map(message => [message.align, message.headerText]),
-      [
-        ['end', ''],
-        ['start', 'Mary (Agent)'],
-        ['end', ''],
-      ],
-      "others' messages carry their name",
-    )
-    assert.deepEqual(
-      messages.map(message => message.bubbles[0]!.variant),
-      ['muted', 'ghost', 'muted'],
-    )
+    // others' messages carry their name
+    await the(messages.map(message => [message.align, message.headerText])).should.eql([
+      ['end', ''],
+      ['start', 'Mary (Agent)'],
+      ['end', ''],
+    ])
+    await the(messages.map(message => message.bubbles[0]!.variant)).should.eql([
+      'muted',
+      'ghost',
+      'muted',
+    ])
 
     await button('Add Rocky').click()
     await chat.settle()
     const marker = new MarkerHarness()
-    assert.strictEqual(marker.text, 'Rocky has joined the chat')
+    await marker.read('text').should.equal('Rocky has joined the chat')
     const row = chat.items.at(-1)!
     assert
       .dom(row)
@@ -52,18 +51,19 @@ module('Example | message-scroller-group-chat', function (hooks) {
     const top =
       (row.getBoundingClientRect().top - chat.viewport.getBoundingClientRect().top) /
       (chat.viewport.getBoundingClientRect().height / chat.viewport.offsetHeight)
-    assert.true(near(top, padding + 64), 'the marker settles near the top')
+    // the marker settles near the top
+    await the(near(top, padding + 64)).should.be.true()
 
     await button('Send Message as Rocky').click()
     await chat.settle()
     const rocky = MessageHarness.findAll().at(-1)!
-    assert.strictEqual(rocky.headerText, 'Rocky')
-    assert.strictEqual(rocky.bubbles[0]!.variant, 'tinted')
-    assert.true(button('Send Message as Rocky').isDisabled)
+    await rocky.read('headerText').should.equal('Rocky')
+    await rocky.bubbles[0]!.read('variant').should.equal('tinted')
+    await button('Send Message as Rocky').read('isDisabled').should.be.true()
 
     await button('Reset conversation').click()
     await chat.settle()
-    assert.deepEqual(chat.messageIds, ['group-1', 'group-2', 'group-3'])
+    await chat.read('messageIds').should.eql(['group-1', 'group-2', 'group-3'])
     await a11yAudit()
   })
 })

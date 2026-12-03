@@ -12,12 +12,12 @@ module('Example | breadcrumb-link', function (hooks) {
     await render(<template><BreadcrumbLink /></template>)
     const breadcrumb = new BreadcrumbHarness()
 
-    assert.deepEqual(breadcrumb.links, ['Home', 'Components'])
+    await breadcrumb.read('links').should.eql(['Home', 'Components'])
     for (const link of breadcrumb.parts('link')) {
       assert.dom(link).hasClass('jn-breadcrumb-link').hasAttribute('data-slot', 'breadcrumb-link')
     }
     assert.dom(breadcrumb.link('Home')).hasAttribute('href', '/')
-    assert.strictEqual(breadcrumb.current, 'Breadcrumb')
+    await breadcrumb.read('current').should.equal('Breadcrumb')
     await a11yAudit()
   })
 })

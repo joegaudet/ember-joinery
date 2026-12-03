@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { DialogHarness, tab } from '@ember-joinery/test-support'
+import { DialogHarness, tab, the } from '@ember-joinery/test-support'
 import DialogScrollableContent from 'docs-app/examples/dialog-scrollable-content'
 
 module('Example | dialog-scrollable-content', function (hooks) {
@@ -13,14 +13,16 @@ module('Example | dialog-scrollable-content', function (hooks) {
     const dialog = new DialogHarness()
     await dialog.open()
     const scroller = dialog.content!.querySelector('.overflow-y-auto')!
-    assert.ok(scroller.scrollHeight > scroller.clientHeight, 'it scrolls')
+    // it scrolls
+    await the(scroller.scrollHeight > scroller.clientHeight).should.be.true()
     assert.dom(scroller).isFocused('the scrolling text takes focus first')
     await tab()
-    assert.dom(dialog.closeButton).isFocused('then the close button')
+    // then the close button
+    await dialog.isFocusedAt('closeButton').should.be.true()
     await a11yAudit()
 
     await dialog.close()
-    assert.false(dialog.isOpen)
+    await dialog.read('isOpen').should.be.false()
     await a11yAudit()
   })
 })

@@ -13,6 +13,7 @@ import {
   SidebarHarness,
   TableHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebAside from 'docs-app/examples/web-aside'
 import { Example } from 'docs-app/components/example'
@@ -58,89 +59,103 @@ class Shell extends SidebarHarness {
 module('Example | web-aside', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a sidebar, a page with a table, and an inspector at the end', async function (assert) {
+  test('the desktop layout: a sidebar, a page with a table, and an inspector at the end', async function () {
     await render(<template><WebAside /></template>)
     const app = new Shell()
-    assert.strictEqual(app.frame.layout, 'alt')
-    assert.true(app.frame.isFullscreen)
-    assert.true(app.frame.sidebar.contains(app.container), 'the Sidebar is in the sidebar region')
-    assert.true(app.page.isHeaderSticky, 'the page header is the bar')
-    assert.true(app.page.nav.contains(app.trigger), "the sidebar's trigger is in the page header")
-    assert.true(
-      app.page.actions.contains(app.inspector.trigger),
-      "the inspector's trigger is in the page header",
-    )
-    assert.strictEqual(app.mainCount, 1)
-    assert.strictEqual(app.h1Count, 1)
+    await app.frame.read('layout').should.equal('alt')
+    await app.frame.read('isFullscreen').should.be.true()
+    // the Sidebar is in the sidebar region
+    await the(app.frame.sidebar.contains(app.container)).should.be.true()
+    // the page header is the bar
+    await app.page.read('isHeaderSticky').should.be.true()
+    // the sidebar's trigger is in the page header
+    await the(app.page.nav.contains(app.trigger)).should.be.true()
+    // the inspector's trigger is in the page header
+    await the(app.page.actions.contains(app.inspector.trigger)).should.be.true()
+    await app.read('mainCount').should.equal(1)
+    await app.read('h1Count').should.equal(1)
 
-    assert.deepEqual(app.menuButtonLabels, ['Orders', 'Suppliers', 'Products', 'Reports'])
-    assert.true(app.menuButton('Orders').isActive)
-    assert.dom(app.menuButton('Orders').element).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.page.title, 'Orders')
-    assert.deepEqual(app.table.columns, ['Order', 'Supplier', 'Status', 'Placed', 'Total'])
-    assert.strictEqual(app.table.rowCount, 16)
+    await app.read('menuButtonLabels').should.eql(['Orders', 'Suppliers', 'Products', 'Reports'])
+    await app.menuButton('Orders').read('isActive').should.be.true()
+    await app.menuButton('Orders').attributeOf('element', 'aria-current').should.equal('page')
+    await app.page.read('title').should.equal('Orders')
+    await app.table.read('columns').should.eql(['Order', 'Supplier', 'Status', 'Placed', 'Total'])
+    await app.table.read('rowCount').should.equal(16)
 
-    assert.false(app.inspector.isCompact)
-    assert.true(app.inspector.isOpen)
-    assert.strictEqual(app.inspector.label, 'Order details')
-    assert.strictEqual(app.inspector.title, 'PO-3184', 'the first order, to start')
-    assert.dom(app.inspector.pane).includesText('Marlow Foods')
+    await app.inspector.read('isCompact').should.be.false()
+    await app.inspector.read('isOpen').should.be.true()
+    await app.inspector.read('label').should.equal('Order details')
+    // the first order, to start
+    await app.inspector.read('title').should.equal('PO-3184')
+    await app.inspector.textOf('pane').should.include('Marlow Foods')
 
     await app.order('PO-3181').click()
-    assert.strictEqual(app.inspector.title, 'PO-3181', 'the inspector follows the selection')
-    assert.dom(app.inspector.pane).includesText('Rheinwerk Steel')
-    assert.dom(app.order('PO-3181').element).hasAttribute('aria-pressed', 'true')
+    // the inspector follows the selection
+    await app.inspector.read('title').should.equal('PO-3181')
+    await app.inspector.textOf('pane').should.include('Rheinwerk Steel')
+    await app.order('PO-3181').attributeOf('element', 'aria-pressed').should.equal('true')
 
-    assert.strictEqual(app.status.value, 'ordered')
+    await app.status.read('value').should.equal('ordered')
     await app.status.select('shipped')
-    assert.strictEqual(app.table.rows[3]![2], 'Shipped', 'the table shows the new status')
+    // the table shows the new status
+    await the(app.table.rows[3]![2]).should.equal('Shipped')
 
     await app.inspector.toggle()
-    assert.false(app.inspector.isOpen, 'the trigger closes the pane')
+    // the trigger closes the pane
+    await app.inspector.read('isOpen').should.be.false()
     await app.order('PO-3179').click()
-    assert.true(app.inspector.isOpen, 'a row opens it again')
-    assert.strictEqual(app.inspector.title, 'PO-3179')
+    // a row opens it again
+    await app.inspector.read('isOpen').should.be.true()
+    await app.inspector.read('title').should.equal('PO-3179')
     await a11yAudit()
 
     await app.menuButton('Suppliers').click()
-    assert.strictEqual(app.page.title, 'Suppliers')
-    assert.strictEqual(app.page.find(EmptyHarness).title, 'No Suppliers yet')
-    assert.strictEqual(app.inspector.pane, null, 'the inspector is for the orders only')
+    await app.page.read('title').should.equal('Suppliers')
+    await app.page.find(EmptyHarness).read('title').should.equal('No Suppliers yet')
+    // the inspector is for the orders only
+    await app.inspector.read('pane').should.be.null()
     await a11yAudit()
   })
 
-  test('on a phone: the inspector is a sheet, and the sidebar is a sheet', async function (assert) {
+  test('on a phone: the inspector is a sheet, and the sidebar is a sheet', async function () {
     const page = await phoneFrame('web-aside')
     const app = new Shell({ within: page })
     await waitUntil(() => app.isMobile && app.inspector.isCompact)
-    assert.false(app.inspector.isOpen, 'the inspector is a sheet, closed')
+    // the inspector is a sheet, closed
+    await app.inspector.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.inspector.trigger!.getBoundingClientRect().height >= 44)
-    assert.ok(app.inspector.trigger!.getBoundingClientRect().height >= 44, 'a 44px target')
-    assert.ok(app.order('PO-3182').element.getBoundingClientRect().height >= 44, 'a 44px target')
+    // a 44px target
+    await the(app.inspector.trigger!.getBoundingClientRect().height >= 44).should.be.true()
+    // a 44px target
+    await the(app.order('PO-3182').element.getBoundingClientRect().height >= 44).should.be.true()
 
     await app.order('PO-3182').click()
     await waitUntil(() => app.inspector.isOpen)
-    assert.true(app.inspector.sheet.isOpen, 'a row opens the sheet')
-    assert.strictEqual(app.inspector.title, 'PO-3182')
+    // a row opens the sheet
+    await app.inspector.sheet.read('isOpen').should.be.true()
+    await app.inspector.read('title').should.equal('PO-3182')
     await app.inspector.sheet.close()
-    assert.false(app.inspector.isOpen)
+    await app.inspector.read('isOpen').should.be.false()
 
     await app.inspector.toggle()
-    assert.true(app.inspector.isOpen, 'the trigger opens the sheet too')
+    // the trigger opens the sheet too
+    await app.inspector.read('isOpen').should.be.true()
     await app.inspector.sheet.close()
 
-    assert.false(app.isOpen, 'the app navigation is a sheet, closed')
+    // the app navigation is a sheet, closed
+    await app.read('isOpen').should.be.false()
     await app.toggle()
-    assert.true(app.isOpen)
+    await app.read('isOpen').should.be.true()
     await app.menuButton('Reports').click()
     await waitUntil(() => !app.isOpen)
-    assert.strictEqual(app.page.title, 'Reports', 'a link closes the sheet and shows its screen')
+    // a link closes the sheet and shows its screen
+    await app.page.read('title').should.equal('Reports')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the sidebar is on the right, and the inspector is on the left', async function (assert) {
+  test('right to left: the sidebar is on the right, and the inspector is on the left', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebAside /></DirectionProvider>
@@ -151,25 +166,31 @@ module('Example | web-aside', function (hooks) {
     const nav = app.container!.getBoundingClientRect()
     const content = app.inspector.content.getBoundingClientRect()
     const pane = app.inspector.pane!.getBoundingClientRect()
-    assert.ok(nav.left >= content.right - 1, 'the sidebar starts where the content ends')
-    assert.ok(pane.right <= content.left + 1, 'the inspector ends where the content starts')
+    // the sidebar starts where the content ends
+    await the(nav.left >= content.right - 1).should.be.true()
+    // the inspector ends where the content starts
+    await the(pane.right <= content.left + 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebAside /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().page.header, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the page header is glass')
-    assert.dom(new Shell().frame.sidebar).hasClass('jn-material', 'the sidebar is a material')
-    assert.dom(new Shell().inspector.pane).hasClass('jn-material', 'the inspector is a material')
+    // the page header is glass
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the sidebar is a material
+    await new Shell().frame.classesOf('sidebar').should.include('jn-material')
+    // the inspector is a material
+    await new Shell().inspector.classesOf('pane').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebAside /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

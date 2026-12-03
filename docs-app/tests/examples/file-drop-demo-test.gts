@@ -12,22 +12,22 @@ const notes = new File(['notes'], 'notes.txt', { type: 'text/plain' })
 module('Example | file-drop-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('drop or pick images, and see their names', async function (assert) {
+  test('drop or pick images, and see their names', async function () {
     await render(<template><FileDropDemo /></template>)
     const zone = new FileDropHarness()
 
-    assert.strictEqual(zone.text, 'Drag images here, or click to choose')
-    assert.strictEqual(zone.accept, 'image/*')
-    assert.true(zone.isMultiple)
-    assert.dom(zone.element.parentElement!).containsText('Nothing picked yet.')
+    await zone.read('text').should.equal('Drag images here, or click to choose')
+    await zone.read('accept').should.equal('image/*')
+    await zone.read('isMultiple').should.be.true()
+    await zone.element.textOf('parentElement').should.include('Nothing picked yet.')
 
     await zone.drag([cat])
-    assert.strictEqual(zone.text, 'Drop to upload')
+    await zone.read('text').should.equal('Drop to upload')
     await zone.drop([cat, notes, dog])
-    assert.dom(zone.element.parentElement!).containsText('Picked: cat.png, dog.jpg')
+    await zone.element.textOf('parentElement').should.include('Picked: cat.png, dog.jpg')
 
     await zone.pick([dog])
-    assert.dom(zone.element.parentElement!).containsText('Picked: dog.jpg')
+    await zone.element.textOf('parentElement').should.include('Picked: dog.jpg')
     await a11yAudit()
   })
 })

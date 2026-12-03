@@ -10,6 +10,7 @@ import {
   SpinnerHarness,
   ToasterHarness,
   setupToaster,
+  the,
 } from '@ember-joinery/test-support'
 import {
   CheckboxGroupFieldHarness,
@@ -68,23 +69,24 @@ module('Example | formwright-next-complex', function (hooks) {
     const { subscription, saveButton } = card
 
     assert.dom('[data-slot="card-header"]', card.element).doesNotExist('no header, as upstream')
-    assert.strictEqual(subscription.plan.value, 'basic')
-    assert.strictEqual(subscription.billingPeriod.value, 'monthly', 'billed monthly to start')
-    assert.strictEqual(subscription.billingPeriod.text, 'Monthly')
-    assert.deepEqual(subscription.addons.value, [])
-    assert.false(subscription.emailNotifications.value)
+    await the(subscription.plan.value).should.equal('basic')
+    // billed monthly to start
+    await the(subscription.billingPeriod.value).should.equal('monthly')
+    await the(subscription.billingPeriod.text).should.equal('Monthly')
+    await the(subscription.addons.value).should.eql([])
+    await the(subscription.emailNotifications.value).should.be.false()
     assert
       .dom('[data-slot="field-legend"]', subscription.plan.element)
       .hasAttribute('data-variant', 'legend', "the plan's legend is a section's, not a label's")
-    assert.strictEqual(saveButton.text, 'Save Preferences')
-    assert.dom(saveButton.element.parentElement).hasClass('justify-end')
+    await saveButton.read('text').should.equal('Save Preferences')
+    await saveButton.element.classesOf('parentElement').should.include('justify-end')
     assert.dom('[data-test-fw-reset]', card.element).doesNotExist('no Reset, as upstream has none')
 
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_CHOSEN_CARD, { runOnly: ['color-contrast'] })
   })
 
-  test('while it saves, every field waits and the button spins; then a toast says it is saved', async function (assert) {
+  test('while it saves, every field waits and the button spins; then a toast says it is saved', async function () {
     await render(
       <template>
         <FormwrightNextComplex />
@@ -95,9 +97,11 @@ module('Example | formwright-next-complex', function (hooks) {
     const { subscription, saveButton } = card
 
     await subscription.submit()
-    assert.false(subscription.isSubmitting, 'an invalid form never starts saving')
-    assert.deepEqual(subscription.addons.errors, ['Please select at least one add-on'])
-    assert.deepEqual(subscription.billingPeriod.errors, [], 'the billing period is set')
+    // an invalid form never starts saving
+    await the(subscription.isSubmitting).should.be.false()
+    await the(subscription.addons.errors).should.eql(['Please select at least one add-on'])
+    // the billing period is set
+    await the(subscription.billingPeriod.errors).should.eql([])
 
     await subscription.plan.select('pro')
     await subscription.billingPeriod.select('yearly')
@@ -105,30 +109,34 @@ module('Example | formwright-next-complex', function (hooks) {
     await subscription.emailNotifications.check()
     const submitted = subscription.submit()
     await waitUntil(() => subscription.isSubmitting)
-    assert.true(saveButton.isDisabled, 'the button waits')
-    assert.dom(saveButton.element).hasAttribute('aria-busy', 'true')
-    assert.strictEqual(new SpinnerHarness({ within: saveButton }).label, 'Loading')
-    assert.true(subscription.plan.radioGroup.isDisabled, 'and so does every field')
-    assert.true(subscription.billingPeriod.selectHarness.isDisabled)
-    assert.true(subscription.addons.isDisabled)
-    assert.true(subscription.emailNotifications.switch.isDisabled)
+    // the button waits
+    await saveButton.read('isDisabled').should.be.true()
+    await saveButton.attributeOf('element', 'aria-busy').should.equal('true')
+    await new SpinnerHarness({ within: saveButton }).read('label').should.equal('Loading')
+    // and so does every field
+    await subscription.plan.radioGroup.read('isDisabled').should.be.true()
+    await subscription.billingPeriod.selectHarness.read('isDisabled').should.be.true()
+    await the(subscription.addons.isDisabled).should.be.true()
+    await subscription.emailNotifications.switch.read('isDisabled').should.be.true()
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_DISABLED_FIELDS, { runOnly: ['color-contrast'] })
 
     await submitted
-    assert.false(subscription.isSubmitting)
-    assert.false(saveButton.isDisabled)
-    assert.dom(saveButton.element).doesNotHaveAttribute('aria-busy')
-    assert.strictEqual(saveButton.text, 'Save Preferences', 'the Spinner goes')
-    assert.false(subscription.plan.radioGroup.isDisabled)
+    await the(subscription.isSubmitting).should.be.false()
+    await saveButton.read('isDisabled').should.be.false()
+    await saveButton.attributeOf('element', 'aria-busy').should.be.null()
+    // the Spinner goes
+    await saveButton.read('text').should.equal('Save Preferences')
+    await subscription.plan.radioGroup.read('isDisabled').should.be.false()
     const toast = new ToasterHarness().toast()
-    assert.strictEqual(toast.type, 'success')
-    assert.strictEqual(toast.title, 'Preferences saved')
-    assert.strictEqual(toast.description, 'Your subscription plan has been updated.')
-    assert.strictEqual(subscription.plan.value, 'pro', 'the form keeps what was saved')
-    assert.strictEqual(subscription.billingPeriod.value, 'yearly')
-    assert.deepEqual(subscription.addons.value, ['analytics', 'backup'])
-    assert.true(subscription.emailNotifications.value)
+    await toast.read('type').should.equal('success')
+    await toast.read('title').should.equal('Preferences saved')
+    await toast.read('description').should.equal('Your subscription plan has been updated.')
+    // the form keeps what was saved
+    await the(subscription.plan.value).should.equal('pro')
+    await the(subscription.billingPeriod.value).should.equal('yearly')
+    await the(subscription.addons.value).should.eql(['analytics', 'backup'])
+    await the(subscription.emailNotifications.value).should.be.true()
 
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_CHOSEN_CARD, { runOnly: ['color-contrast'] })

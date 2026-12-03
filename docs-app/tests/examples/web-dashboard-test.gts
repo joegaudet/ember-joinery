@@ -14,6 +14,7 @@ import {
   TableHarness,
   TabsHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebDashboard from 'docs-app/examples/web-dashboard'
 import { Example } from 'docs-app/components/example'
@@ -76,94 +77,103 @@ class Shell extends SidebarHarness {
 module('Example | web-dashboard', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: metric cards, a bar chart and a table, in the sidebar frame', async function (assert) {
+  test('the desktop layout: metric cards, a bar chart and a table, in the sidebar frame', async function () {
     await render(<template><WebDashboard /></template>)
     const app = new Shell()
-    assert.strictEqual(app.frame.layout, 'alt')
-    assert.true(app.frame.sidebar.contains(app.container), 'the Sidebar is in the sidebar region')
-    assert.true(app.frame.header.contains(app.trigger), 'the trigger is in the header')
-    assert.deepEqual(app.groupLabels, ['Analytics', 'Workspace'])
-    assert.deepEqual(app.menuButtonLabels.slice(1, -1), [
+    await app.frame.read('layout').should.equal('alt')
+    // the Sidebar is in the sidebar region
+    await the(app.frame.sidebar.contains(app.container)).should.be.true()
+    // the trigger is in the header
+    await the(app.frame.header.contains(app.trigger)).should.be.true()
+    await app.read('groupLabels').should.eql(['Analytics', 'Workspace'])
+    await the(app.menuButtonLabels.slice(1, -1)).should.eql([
       'Dashboard',
       'Visitors',
       'Campaigns',
       'Team',
       'Settings',
     ])
-    assert.true(app.menuButton('Dashboard').isActive)
-    assert.dom(app.menuButton('Dashboard').element).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.mainCount, 1)
-    assert.strictEqual(app.h1Count, 1)
+    await app.menuButton('Dashboard').read('isActive').should.be.true()
+    await app.menuButton('Dashboard').attributeOf('element', 'aria-current').should.equal('page')
+    await app.read('mainCount').should.equal(1)
+    await app.read('h1Count').should.equal(1)
 
-    assert.strictEqual(app.page.title, 'Dashboard')
-    assert.true(app.page.actions.contains(app.range.trigger), 'the date range is an action')
-    assert.strictEqual(app.range.label, 'Date range')
-    assert.strictEqual(app.range.valueText, 'Last 30 days')
-    assert.dom(app.page.actions).includesText('Export')
-    assert.true(app.page.headerFooter.contains(app.tabs.list), 'the tabs are in the header')
-    assert.deepEqual(app.tabs.tabValues, ['overview', 'analytics', 'reports'])
-    assert.strictEqual(app.tabs.selected, 'overview')
+    await app.page.read('title').should.equal('Dashboard')
+    // the date range is an action
+    await the(app.page.actions.contains(app.range.trigger)).should.be.true()
+    await app.range.read('label').should.equal('Date range')
+    await app.range.read('valueText').should.equal('Last 30 days')
+    await app.page.textOf('actions').should.include('Export')
+    // the tabs are in the header
+    await the(app.page.headerFooter.contains(app.tabs.list)).should.be.true()
+    await app.tabs.read('tabValues').should.eql(['overview', 'analytics', 'reports'])
+    await app.tabs.read('selected').should.equal('overview')
 
-    assert.deepEqual(
-      app.metrics.map(card => [card.description, card.title]),
-      [
-        ['Revenue', '$48,290'],
-        ['Visitors', '128,400'],
-        ['Sign-ups', '3,912'],
-        ['Conversion', '3.05%'],
-      ],
-    )
-    assert.ok(
-      app.chart.getAttribute('aria-label')?.includes('Visitors by week'),
-      'the chart has a text alternative',
-    )
-    assert.deepEqual(app.activity.columns, ['Event', 'Account', 'Plan', 'Date', 'Amount'])
-    assert.strictEqual(app.activity.rowCount, 12)
-    assert.dom(app.activityRegion).hasAria('labelledby', 'web-dashboard-activity')
-    assert.dom(app.activityName).hasText('Recent activity', 'the region has a name')
-    assert.dom(app.activityRegion).hasAttribute('tabindex', '0')
+    await the(app.metrics.map(card => [card.description, card.title])).should.eql([
+      ['Revenue', '$48,290'],
+      ['Visitors', '128,400'],
+      ['Sign-ups', '3,912'],
+      ['Conversion', '3.05%'],
+    ])
+    // the chart has a text alternative
+    await the(app.chart.getAttribute('aria-label')?.includes('Visitors by week')).should.be.true()
+    await app.activity.read('columns').should.eql(['Event', 'Account', 'Plan', 'Date', 'Amount'])
+    await app.activity.read('rowCount').should.equal(12)
+    await app
+      .attributeOf('activityRegion', 'aria-labelledby')
+      .should.equal('web-dashboard-activity')
+    // the region has a name
+    await app.textOf('activityName').should.equal('Recent activity')
+    await app.attributeOf('activityRegion', 'tabindex').should.equal('0')
 
     await app.range.open()
     await app.range.select('7d')
-    assert.strictEqual(app.range.valueText, 'Last 7 days')
-    assert.strictEqual(app.metrics[0]!.title, '$11,740', 'the metrics follow the range')
+    await app.range.read('valueText').should.equal('Last 7 days')
+    // the metrics follow the range
+    await app.metrics[0]!.read('title').should.equal('$11,740')
 
     await app.tabs.select('reports')
-    assert.true(app.tabs.isShown('reports'))
-    assert.strictEqual(app.page.find(EmptyHarness).title, 'No reports yet')
+    await app.tabs.read('isShown', 'reports').should.be.true()
+    await app.page.find(EmptyHarness).read('title').should.equal('No reports yet')
     await app.tabs.select('analytics')
-    assert.dom(app.tabs.panel).includesText('Traffic by channel')
+    await app.tabs.textOf('panel').should.include('Traffic by channel')
 
     await app.user.open()
-    assert.deepEqual(app.user.items, ['Account', 'Billing', 'Log out'])
+    await app.user.read('items').should.eql(['Account', 'Billing', 'Log out'])
     await app.user.close()
     await a11yAudit()
   })
 
-  test('on a phone: the sidebar is a sheet, the cards stack, and the table scrolls sideways', async function (assert) {
+  test('on a phone: the sidebar is a sheet, the cards stack, and the table scrolls sideways', async function () {
     const page = await phoneFrame('web-dashboard')
     const app = new Shell({ within: page })
     await waitUntil(() => app.isMobile)
-    assert.false(app.isOpen, 'a sheet, closed')
+    // a sheet, closed
+    await app.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.trigger.getBoundingClientRect().height >= 44)
-    assert.ok(app.trigger.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    // a touch target of 44px
+    await the(app.trigger.getBoundingClientRect().height >= 44).should.be.true()
     await app.toggle()
-    assert.true(app.sheet.isOpen)
-    assert.true(app.menuButtonLabels.includes('Campaigns'), 'the same sidebar, in the sheet')
+    await app.sheet.read('isOpen').should.be.true()
+    // the same sidebar, in the sheet
+    await the(app.menuButtonLabels.includes('Campaigns')).should.be.true()
     await app.sheet.close()
-    assert.false(app.isOpen)
+    await app.read('isOpen').should.be.false()
 
     const [first, second] = app.metrics.map(card => card.element.getBoundingClientRect())
-    assert.strictEqual(first!.left, second!.left, 'one column')
-    assert.ok(second!.top >= first!.bottom, 'the cards stack')
+    // one column
+    await the(first!.left).should.equal(second!.left)
+    // the cards stack
+    await the(second!.top >= first!.bottom).should.be.true()
     const region = app.activityRegion
-    assert.ok(region.scrollWidth > region.clientWidth, 'the table is wider than its region')
+    // the table is wider than its region
+    await the(region.scrollWidth > region.clientWidth).should.be.true()
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the sidebar is on the right of the content', async function (assert) {
+  test('right to left: the sidebar is on the right of the content', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebDashboard /></DirectionProvider>
@@ -173,23 +183,27 @@ module('Example | web-dashboard', function (hooks) {
     await waitUntil(() => app.side === 'right')
     const nav = app.container!.getBoundingClientRect()
     const content = app.page.element.getBoundingClientRect()
-    assert.ok(nav.left >= content.right - 1, 'the sidebar starts where the content ends')
+    // the sidebar starts where the content ends
+    await the(nav.left >= content.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebDashboard /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().frame.header, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the header blurs what scrolls under it')
-    assert.dom(new Shell().frame.sidebar).hasClass('jn-material', 'the sidebar is a material')
+    // the header blurs what scrolls under it
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the sidebar is a material
+    await new Shell().frame.classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebDashboard /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

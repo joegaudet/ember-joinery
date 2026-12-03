@@ -38,17 +38,18 @@ class LayoutHarness extends Harness {
 module('Example | portal-layout', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('two components fill the layout’s regions, each appending to them', async function (assert) {
+  test('two components fill the layout’s regions, each appending to them', async function () {
     await render(
       <template>
         <div data-test-jn="portal-layout"><PortalLayout /></div>
       </template>,
     )
     const layout = new LayoutHarness()
-    assert.deepEqual(layout.header, ['ExampleA header'])
-    assert.deepEqual(layout.main, ['ExampleA main', 'ExampleB main'], 'appended, in order')
-    assert.deepEqual(layout.sidebar, ['ExampleA sidebar', 'ExampleB sidebar'])
-    assert.deepEqual(layout.footer, ['ExampleB footer'])
+    await layout.read('header').should.eql(['ExampleA header'])
+    // appended, in order
+    await layout.read('main').should.eql(['ExampleA main', 'ExampleB main'])
+    await layout.read('sidebar').should.eql(['ExampleA sidebar', 'ExampleB sidebar'])
+    await layout.read('footer').should.eql(['ExampleB footer'])
     await a11yAudit()
   })
 })

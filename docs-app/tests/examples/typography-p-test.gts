@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -12,7 +13,8 @@ module('Example | typography-p', function (hooks) {
   test('a paragraph with a roomy line height', async function (assert) {
     await render(<template><TypographyP /></template>)
     assert.dom('p').includesText('repealed the joke tax.')
-    assert.strictEqual(getComputedStyle(find('p')!).lineHeight, '28px', 'leading-7')
+    // leading-7
+    await the(getComputedStyle(find('p')!).lineHeight).should.equal('28px')
     await a11yAudit()
   })
 })

@@ -22,7 +22,7 @@ module('Example | questionnaire-controlled', function (hooks) {
     assert.dom(status).hasText('Current checkpoint: Change scope')
     await q.choose('tests')
     await q.next()
-    assert.strictEqual(q.activeItem, 'checks')
+    await q.read('activeItem').should.equal('checks')
     assert.dom(status).hasText('Current checkpoint: Verification', '@onItemChange')
     await q.previous()
     assert.dom(status).hasText('Current checkpoint: Change scope')

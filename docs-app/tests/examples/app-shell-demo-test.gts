@@ -23,19 +23,21 @@ class Shop extends AppShellHarness {
 module('Example | app-shell-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a header over a sidebar, the content and an aside', async function (assert) {
+  test('a header over a sidebar, the content and an aside', async function () {
     await render(<template><AppShellDemo /></template>)
     const shell = new Shop()
-    assert.strictEqual(shell.layout, 'default')
-    assert.dom(shell.header).includesText('Acme')
-    assert.strictEqual(shell.notifications.label, 'Notifications')
-    assert.dom(shell.sidebar).hasAttribute('aria-label', 'Main')
-    assert.dom(shell.currentLink).hasText('Home', 'the current link is marked')
-    assert.dom(shell.heading).hasText('Orders')
-    assert.dom(shell.aside).includesText('Activity')
+    await shell.read('layout').should.equal('default')
+    await shell.textOf('header').should.include('Acme')
+    await shell.notifications.read('label').should.equal('Notifications')
+    await shell.attributeOf('sidebar', 'aria-label').should.equal('Main')
+    // the current link is marked
+    await shell.textOf('currentLink').should.equal('Home')
+    await shell.textOf('heading').should.equal('Orders')
+    await shell.textOf('aside').should.include('Activity')
 
     await shell.skipToMain()
-    assert.true(shell.mainHasFocus, 'the skip link goes to the content')
+    // the skip link goes to the content
+    await shell.read('mainHasFocus').should.be.true()
     await a11yAudit()
   })
 })

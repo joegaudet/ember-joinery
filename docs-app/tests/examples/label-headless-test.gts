@@ -11,8 +11,8 @@ module('Example | label-headless', function (hooks) {
   test('a label names its input, and a click on it focuses the input', async function (assert) {
     await render(<template><LabelHeadless /></template>)
     const label = new LabelHarness()
-    assert.strictEqual(label.text, 'Your email address')
-    assert.strictEqual(label.control, find('#email-headless'))
+    await label.read('text').should.equal('Your email address')
+    await label.read('control').should.equal(find('#email-headless'))
     await label.click()
     assert.dom('#email-headless').isFocused()
     await a11yAudit()

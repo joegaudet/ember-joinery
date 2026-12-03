@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ComboboxHarness } from '@ember-joinery/test-support'
+import { ComboboxHarness, the } from '@ember-joinery/test-support'
 import ComboboxDisabled from 'docs-app/examples/combobox-disabled'
 
 module('Example | combobox-disabled', function (hooks) {
@@ -11,10 +11,10 @@ module('Example | combobox-disabled', function (hooks) {
   test('the input and its chevron are disabled, and the group fades', async function (assert) {
     await render(<template><ComboboxDisabled /></template>)
     const combobox = new ComboboxHarness()
-    assert.true(combobox.isDisabled)
+    await combobox.read('isDisabled').should.be.true()
     assert.dom(combobox.trigger).isDisabled()
-    assert.strictEqual(getComputedStyle(combobox.part('input-group')).opacity, '0.5')
-    assert.false(combobox.isOpen)
+    await the(getComputedStyle(combobox.part('input-group')).opacity).should.equal('0.5')
+    await combobox.read('isOpen').should.be.false()
     await a11yAudit()
   })
 })

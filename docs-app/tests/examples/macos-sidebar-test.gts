@@ -10,6 +10,7 @@ import {
   TitleBarHarness,
   WindowFrameHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import MacosSidebar from 'docs-app/examples/macos-sidebar'
 import { Example } from 'docs-app/components/example'
@@ -85,15 +86,16 @@ module('Example | macos-sidebar', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    assert.true(app.isFill, 'the window is the viewport')
-    assert.deepEqual(app.view.columnNames, ['sidebar', 'detail'])
-    assert.strictEqual(app.view.sidebar.tagName, 'NAV')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
-    assert.strictEqual(app.bar.controls, 'none')
+    // the window is the viewport
+    await app.read('isFill').should.be.true()
+    await app.view.read('columnNames').should.eql(['sidebar', 'detail'])
+    await the(app.view.sidebar.tagName).should.equal('NAV')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
+    await app.bar.read('controls').should.equal('none')
 
-    assert.deepEqual(app.groupLabels, ['Library', 'Folders'])
-    assert.deepEqual(app.links.map(text), [
+    await app.read('groupLabels').should.eql(['Library', 'Folders'])
+    await the(app.links.map(text)).should.eql([
       'All notes',
       'Favourites',
       'Recently deleted',
@@ -105,51 +107,58 @@ module('Example | macos-sidebar', function (hooks) {
       'Travel',
     ])
     assert.dom(app.link('All notes')).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.bar.title, 'All notes')
-    assert.strictEqual(app.notes.length, 14)
+    await app.bar.read('title').should.equal('All notes')
+    await app.read('notes').should.have.length(14)
 
     await app.openFolder('Meetings')
-    assert.strictEqual(app.bar.title, 'Meetings')
+    await app.bar.read('title').should.equal('Meetings')
     assert.dom(app.link('Meetings')).hasAttribute('aria-current', 'page')
     assert.dom(app.link('All notes')).doesNotHaveAttribute('aria-current')
-    assert.deepEqual(app.notes, ['Weekly planning', 'Design review', 'Budget call'])
+    await app.read('notes').should.eql(['Weekly planning', 'Design review', 'Budget call'])
 
     await app.action('New note').click()
-    assert.strictEqual(app.notes[0], 'Untitled note', 'the action adds a note to the folder')
+    // the action adds a note to the folder
+    await the(app.notes[0]).should.equal('Untitled note')
 
     await app.filter.fillIn('tra')
-    assert.deepEqual(app.links.map(text), ['Personal', 'Travel'], 'the field filters the list')
+    // the field filters the list
+    await the(app.links.map(text)).should.eql(['Personal', 'Travel'])
     await app.filter.fillIn('')
 
-    assert.true(app.bar.leading!.contains(app.view.sidebarToggle), 'the toggle is in the title bar')
+    // the toggle is in the title bar
+    await the(app.bar.leading!.contains(app.view.sidebarToggle)).should.be.true()
     await app.view.toggleSidebar()
-    assert.deepEqual(app.view.columnNames, ['detail'])
+    await app.view.read('columnNames').should.eql(['detail'])
     await app.view.toggleSidebar()
-    assert.deepEqual(app.view.columnNames, ['sidebar', 'detail'])
+    await app.view.read('columnNames').should.eql(['sidebar', 'detail'])
     await a11yAudit()
   })
 
-  test('on a phone: the source list is the first screen, and Back returns to it', async function (assert) {
+  test('on a phone: the source list is the first screen, and Back returns to it', async function () {
     const page = await phoneFrame('macos-sidebar')
     const app = new Shell({ within: page })
     await waitUntil(() => app.view.isCompact)
-    assert.deepEqual(app.view.columnNames, ['sidebar'], 'one column at a time')
-    assert.ok(app.link('Meetings').getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    // one column at a time
+    await app.view.read('columnNames').should.eql(['sidebar'])
+    // a touch target of 44px
+    await the(app.link('Meetings').getBoundingClientRect().height >= 44).should.be.true()
 
     await app.openFolder('Meetings')
-    assert.deepEqual(app.view.columnNames, ['detail'], 'a link shows its folder')
-    assert.strictEqual(app.bar.title, 'Meetings')
+    // a link shows its folder
+    await app.view.read('columnNames').should.eql(['detail'])
+    await app.bar.read('title').should.equal('Meetings')
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.view.backButton!.getBoundingClientRect().height >= 44)
-    assert.ok(app.view.backButton!.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    // a touch target of 44px
+    await the(app.view.backButton!.getBoundingClientRect().height >= 44).should.be.true()
 
     await app.view.back()
-    assert.deepEqual(app.view.columnNames, ['sidebar'])
+    await app.view.read('columnNames').should.eql(['sidebar'])
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the source list is on the right of the content', async function (assert) {
+  test('right to left: the source list is on the right of the content', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl">
@@ -160,22 +169,26 @@ module('Example | macos-sidebar', function (hooks) {
     const app = new Shell()
     const nav = app.view.sidebar.getBoundingClientRect()
     const content = app.view.detail.getBoundingClientRect()
-    assert.ok(nav.left >= content.right - 1, 'the sidebar starts where the content ends')
+    // the sidebar starts where the content ends
+    await the(nav.left >= content.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass" style="width: 1100px"><MacosSidebar /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the title bar blurs what scrolls under it')
-    assert.dom(new Shell().view.sidebar).hasClass('jn-material', 'the sidebar is a material')
-    assert
-      .dom(new Shell().view.sidebar)
-      .hasAttribute('data-material-blending', 'behind-window', 'for native vibrancy')
+    // the title bar blurs what scrolls under it
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the sidebar is a material
+    await new Shell().view.classesOf('sidebar').should.include('jn-material')
+    // for native vibrancy
+    await new Shell().view
+      .attributeOf('sidebar', 'data-material-blending')
+      .should.equal('behind-window')
     await a11yAudit()
 
     await render(
@@ -183,7 +196,8 @@ module('Example | macos-sidebar', function (hooks) {
         <div style="width: 1100px"><MacosSidebar /></div>
       </template>,
     )
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

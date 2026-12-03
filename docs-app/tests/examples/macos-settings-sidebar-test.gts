@@ -12,6 +12,7 @@ import {
   TitleBarHarness,
   WindowFrameHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import MacosSettingsSidebar from 'docs-app/examples/macos-settings-sidebar'
 import { Example } from 'docs-app/components/example'
@@ -87,14 +88,14 @@ module('Example | macos-settings-sidebar', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    assert.true(app.isFill)
-    assert.deepEqual(app.view.columnNames, ['sidebar', 'detail'])
-    assert.strictEqual(app.view.sidebar.tagName, 'NAV')
-    assert.strictEqual(app.mainLandmarks, 1)
-    assert.strictEqual(app.topHeadings, 1)
-    assert.strictEqual(app.bar.controls, 'none')
+    await app.read('isFill').should.be.true()
+    await app.view.read('columnNames').should.eql(['sidebar', 'detail'])
+    await the(app.view.sidebar.tagName).should.equal('NAV')
+    await app.read('mainLandmarks').should.equal(1)
+    await app.read('topHeadings').should.equal(1)
+    await app.bar.read('controls').should.equal('none')
 
-    assert.deepEqual(app.links.map(text), [
+    await the(app.links.map(text)).should.eql([
       'General',
       'Appearance',
       'Notifications',
@@ -107,71 +108,77 @@ module('Example | macos-settings-sidebar', function (hooks) {
       'Updates',
     ])
     assert.dom(app.link('General')).hasAttribute('aria-current', 'page')
-    assert.strictEqual(app.bar.title, 'General')
-    assert.deepEqual(app.rows, [
-      'Open at login',
-      'Show in the menu bar',
-      'Default view',
-      'Language',
-      'Region',
-      'First day of the week',
-    ])
+    await app.bar.read('title').should.equal('General')
+    await app
+      .read('rows')
+      .should.eql([
+        'Open at login',
+        'Show in the menu bar',
+        'Default view',
+        'Language',
+        'Region',
+        'First day of the week',
+      ])
     const first = new SwitchHarness({ within: app.view.detail })
-    assert.strictEqual(first.label, 'Open at login', 'the label names the control')
-    assert.true(first.isChecked)
+    // the label names the control
+    await first.read('label').should.equal('Open at login')
+    await first.read('isChecked').should.be.true()
     await first.toggle()
-    assert.false(first.isChecked)
+    await first.read('isChecked').should.be.false()
 
-    assert.true(app.history('Back').isDisabled, 'no history at the start')
-    assert.true(app.history('Forward').isDisabled)
+    // no history at the start
+    await app.history('Back').read('isDisabled').should.be.true()
+    await app.history('Forward').read('isDisabled').should.be.true()
     await app.openPane('Network')
-    assert.strictEqual(app.bar.title, 'Network')
+    await app.bar.read('title').should.equal('Network')
     assert.dom(app.link('Network')).hasAttribute('aria-current', 'page')
     await app.openPane('Sound')
-    assert.strictEqual(app.bar.title, 'Sound')
+    await app.bar.read('title').should.equal('Sound')
     await app.history('Back').click()
-    assert.strictEqual(app.bar.title, 'Network', 'Back shows the pane before')
+    // Back shows the pane before
+    await app.bar.read('title').should.equal('Network')
     await app.history('Back').click()
-    assert.strictEqual(app.bar.title, 'General')
-    assert.false(
-      new SwitchHarness({ within: app.view.detail }).isChecked,
-      'a pane keeps its values',
-    )
+    await app.bar.read('title').should.equal('General')
+    // a pane keeps its values
+    await new SwitchHarness({ within: app.view.detail }).read('isChecked').should.be.false()
     await app.history('Forward').click()
-    assert.strictEqual(app.bar.title, 'Network', 'Forward shows the pane after')
+    // Forward shows the pane after
+    await app.bar.read('title').should.equal('Network')
 
     await app.search.fillIn('no')
-    assert.deepEqual(app.links.map(text), ['Notifications'], 'the field searches the panes')
+    // the field searches the panes
+    await the(app.links.map(text)).should.eql(['Notifications'])
     await app.search.fillIn('')
     await a11yAudit()
   })
 
-  test('on a phone: the list of panes is the first screen, and Back returns to it', async function (assert) {
+  test('on a phone: the list of panes is the first screen, and Back returns to it', async function () {
     const page = await phoneFrame('macos-settings-sidebar')
     const app = new Shell({ within: page })
     await waitUntil(() => app.view.isCompact)
-    assert.deepEqual(app.view.columnNames, ['sidebar'], 'a stack: the list first')
-    assert.ok(app.link('Sound').getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    // a stack: the list first
+    await app.view.read('columnNames').should.eql(['sidebar'])
+    // a touch target of 44px
+    await the(app.link('Sound').getBoundingClientRect().height >= 44).should.be.true()
 
     await app.openPane('Sound')
-    assert.deepEqual(app.view.columnNames, ['detail'], 'then the pane')
-    assert.strictEqual(app.bar.title, 'Sound')
-    assert.strictEqual(
-      getComputedStyle(app.history('Back').element).display,
-      'none',
-      'no history here',
-    )
+    // then the pane
+    await app.view.read('columnNames').should.eql(['detail'])
+    await app.bar.read('title').should.equal('Sound')
+    // no history here
+    await app.history('Back').styleOf('element', 'display').should.equal('none')
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.view.backButton!.getBoundingClientRect().height >= 44)
-    assert.ok(app.view.backButton!.getBoundingClientRect().height >= 44, 'a touch target of 44px')
+    // a touch target of 44px
+    await the(app.view.backButton!.getBoundingClientRect().height >= 44).should.be.true()
 
     await app.view.back()
-    assert.deepEqual(app.view.columnNames, ['sidebar'])
+    await app.view.read('columnNames').should.eql(['sidebar'])
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the list of panes is on the right of the pane', async function (assert) {
+  test('right to left: the list of panes is on the right of the pane', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl">
@@ -182,25 +189,30 @@ module('Example | macos-settings-sidebar', function (hooks) {
     const app = new Shell()
     const nav = app.view.sidebar.getBoundingClientRect()
     const content = app.view.detail.getBoundingClientRect()
-    assert.ok(nav.left >= content.right - 1, 'the sidebar starts where the pane ends')
+    // the sidebar starts where the pane ends
+    await the(nav.left >= content.right - 1).should.be.true()
     const label = app.rowLabels[0]!.element.getBoundingClientRect()
     const control = new SwitchHarness({ within: app.view.detail }).element.getBoundingClientRect()
-    assert.ok(label.left >= control.right - 1, 'the label of a row is on the right of its control')
+    // the label of a row is on the right of its control
+    await the(label.left >= control.right - 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass" style="width: 1100px"><MacosSettingsSidebar /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the title bar blurs what scrolls under it')
-    assert.dom(new Shell().view.sidebar).hasClass('jn-material', 'the sidebar is a material')
-    assert
-      .dom(new Shell().view.sidebar)
-      .hasAttribute('data-material-blending', 'behind-window', 'for native vibrancy')
+    // the title bar blurs what scrolls under it
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the sidebar is a material
+    await new Shell().view.classesOf('sidebar').should.include('jn-material')
+    // for native vibrancy
+    await new Shell().view
+      .attributeOf('sidebar', 'data-material-blending')
+      .should.equal('behind-window')
     await a11yAudit()
 
     await render(
@@ -208,7 +220,8 @@ module('Example | macos-settings-sidebar', function (hooks) {
         <div style="width: 1100px"><MacosSettingsSidebar /></div>
       </template>,
     )
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

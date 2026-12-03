@@ -14,6 +14,7 @@ import {
   NavigationStackHarness,
   TabBarHarness,
   child,
+  the,
 } from '@ember-joinery/test-support'
 import WebChat from 'docs-app/examples/web-chat'
 import { Example } from 'docs-app/components/example'
@@ -91,94 +92,108 @@ module('Example | web-chat', function (hooks) {
   test('the desktop layout: the conversations, one conversation and its details', async function (assert) {
     await render(<template><WebChat /></template>)
     const app = new Shell()
-    assert.true(app.isFullscreen)
-    assert.dom(app.sidebar).hasAttribute('aria-label', 'Chats')
-    assert.dom(app.sidebar).includesText('Lanternworks')
-    assert.strictEqual(app.count('main'), 1)
-    assert.strictEqual(app.count('h1'), 1)
+    await app.read('isFullscreen').should.be.true()
+    await app.attributeOf('sidebar', 'aria-label').should.equal('Chats')
+    await app.textOf('sidebar').should.include('Lanternworks')
+    await app.read('count', 'main').should.equal(1)
+    await app.read('count', 'h1').should.equal(1)
 
-    assert.deepEqual(app.channelNames, [
-      'general',
-      'design',
-      'support',
-      'launch',
-      'Mateo Rossi',
-      'Aiko Sato',
-      'Lena Fischer',
-    ])
+    await app
+      .read('channelNames')
+      .should.eql([
+        'general',
+        'design',
+        'support',
+        'launch',
+        'Mateo Rossi',
+        'Aiko Sato',
+        'Lena Fischer',
+      ])
     assert.dom(app.channel('general')).hasAttribute('aria-current', 'page')
     assert.dom(app.channel('design')).includesText('3', 'a conversation shows its unread count')
-    assert.dom(app.conversationTitle).includesText('general')
+    await app.textOf('conversationTitle').should.include('general')
 
     await app.scroller.settle()
-    assert.strictEqual(app.scroller.label, 'Messages in general')
-    assert.strictEqual(app.messages.length, 14)
-    assert.dom(app.scroller.content).hasAttribute('role', 'log', 'new messages are announced')
-    assert.strictEqual(app.messages[0]!.align, 'start')
-    assert.strictEqual(app.messages[3]!.align, 'end', "the user's own messages are at the end")
+    await app.scroller.read('label').should.equal('Messages in general')
+    await app.read('messages').should.have.length(14)
+    // new messages are announced
+    await app.scroller.attributeOf('content', 'role').should.equal('log')
+    await app.messages[0]!.read('align').should.equal('start')
+    // the user's own messages are at the end
+    await app.messages[3]!.read('align').should.equal('end')
 
     await app.send('The plants are watered.')
-    assert.strictEqual(app.messages.length, 15, 'the composer adds a message')
-    assert.true(app.messages[14]!.text.includes('The plants are watered.'))
-    assert.strictEqual(app.messages[14]!.align, 'end')
-    assert.strictEqual(app.composer.value, '', 'the composer is empty again')
+    // the composer adds a message
+    await app.read('messages').should.have.length(15)
+    await the(app.messages[14]!.text.includes('The plants are watered.')).should.be.true()
+    await app.messages[14]!.read('align').should.equal('end')
+    // the composer is empty again
+    await app.composer.read('value').should.equal('')
 
-    assert.true(app.inspector.isOpen)
-    assert.strictEqual(app.inspector.label, 'Conversation details')
-    assert.dom(app.inspector.pane).includesText('News for the whole company.')
-    assert.dom(app.inspector.pane).includesText('Members (5)')
+    await app.inspector.read('isOpen').should.be.true()
+    await app.inspector.read('label').should.equal('Conversation details')
+    await app.inspector.textOf('pane').should.include('News for the whole company.')
+    await app.inspector.textOf('pane').should.include('Members (5)')
     await a11yAudit()
 
     await click(app.channel('design'))
     assert.dom(app.channel('design')).hasAttribute('aria-current', 'page')
-    assert.dom(app.conversationTitle).includesText('design')
+    await app.textOf('conversationTitle').should.include('design')
     await app.scroller.settle()
-    assert.strictEqual(app.messages.length, 5)
-    assert.dom(app.inspector.pane).includesText('Members (3)')
+    await app.read('messages').should.have.length(5)
+    await app.inspector.textOf('pane').should.include('Members (3)')
 
     await app.inspector.toggle()
-    assert.false(app.inspector.isOpen, 'the trigger closes the details')
+    // the trigger closes the details
+    await app.inspector.read('isOpen').should.be.false()
     await a11yAudit()
   })
 
-  test('on a phone: a tab bar, and the Chats tab is a stack', async function (assert) {
+  test('on a phone: a tab bar, and the Chats tab is a stack', async function () {
     const app = new Shell({ within: await phoneFrame('web-chat') })
-    assert.false(app.has('sidebar'), 'no sidebar')
-    assert.true(app.footer.contains(app.tabs.element), 'the tab bar is in the footer')
-    assert.deepEqual(app.tabs.labels, ['Chats', 'Mentions', 'Search', 'You'])
-    assert.strictEqual(app.tabs.current, 'Chats')
-    assert.strictEqual(app.tabs.badgeOf('Mentions'), '2')
-    assert.strictEqual(app.bar.title, 'Chats')
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.channels.length, 7, 'the Chats tab is the list of conversations')
-    assert.ok(app.channel('support').getBoundingClientRect().height >= 44, 'a 44px target')
+    // no sidebar
+    await the(app.has('sidebar')).should.be.false()
+    // the tab bar is in the footer
+    await the(app.footer.contains(app.tabs.element)).should.be.true()
+    await app.tabs.read('labels').should.eql(['Chats', 'Mentions', 'Search', 'You'])
+    await app.tabs.read('current').should.equal('Chats')
+    await app.tabs.read('badgeOf', 'Mentions').should.equal('2')
+    await app.bar.read('title').should.equal('Chats')
+    await app.stack.read('depth').should.equal(0)
+    // the Chats tab is the list of conversations
+    await app.read('channels').should.have.length(7)
+    // a 44px target
+    await the(app.channel('support').getBoundingClientRect().height >= 44).should.be.true()
 
     await click(app.channel('support'))
-    assert.strictEqual(app.stack.depth, 1, 'a conversation is on the stack')
-    assert.dom(app.conversationTitle).includesText('support')
-    assert.strictEqual(app.stack.backLabel, 'Chats')
+    // a conversation is on the stack
+    await app.stack.read('depth').should.equal(1)
+    await app.textOf('conversationTitle').should.include('support')
+    await app.stack.read('backLabel').should.equal('Chats')
     await app.scroller.settle()
-    assert.strictEqual(app.messages.length, 4)
-    assert.strictEqual(app.count('h1'), 1)
+    await app.read('messages').should.have.length(4)
+    await app.read('count', 'h1').should.equal(1)
 
     await waitUntil(() => app.inspector.isCompact)
-    assert.false(app.inspector.isOpen, 'the details are a sheet, closed')
+    // the details are a sheet, closed
+    await app.inspector.read('isOpen').should.be.false()
     await app.inspector.toggle()
-    assert.true(app.inspector.sheet.isOpen)
+    await app.inspector.sheet.read('isOpen').should.be.true()
     await app.inspector.sheet.close()
 
     await app.stack.back()
-    assert.strictEqual(app.stack.depth, 0)
-    assert.strictEqual(app.bar.title, 'Chats', 'back returns to the list')
+    await app.stack.read('depth').should.equal(0)
+    // back returns to the list
+    await app.bar.read('title').should.equal('Chats')
 
     await app.tabs.select('Mentions')
-    assert.strictEqual(app.tabs.current, 'Mentions')
-    assert.strictEqual(app.bar.title, 'Mentions')
+    await app.tabs.read('current').should.equal('Mentions')
+    await app.bar.read('title').should.equal('Mentions')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
 
-  test('right to left: the sidebar is on the right, and the details are on the left', async function (assert) {
+  test('right to left: the sidebar is on the right, and the details are on the left', async function () {
     await render(
       <template>
         <DirectionProvider @dir="rtl"><WebChat /></DirectionProvider>
@@ -188,25 +203,31 @@ module('Example | web-chat', function (hooks) {
     const nav = app.sidebar.getBoundingClientRect()
     const content = app.inspector.content.getBoundingClientRect()
     const pane = app.inspector.pane!.getBoundingClientRect()
-    assert.ok(nav.left >= content.right - 1, 'the sidebar starts where the conversation ends')
-    assert.ok(pane.right <= content.left + 1, 'the details end where the conversation starts')
+    // the sidebar starts where the conversation ends
+    await the(nav.left >= content.right - 1).should.be.true()
+    // the details end where the conversation starts
+    await the(pane.right <= content.left + 1).should.be.true()
     await a11yAudit()
   })
 
-  test('glass where the app asks for it, and opaque where it does not', async function (assert) {
+  test('glass where the app asks for it, and opaque where it does not', async function () {
     await render(
       <template>
         <div data-jn-material="glass"><WebChat /></div>
       </template>,
     )
     const bar = () => getComputedStyle(new Shell().conversationBar, '::before')
-    assert.true(bar().backdropFilter.includes('blur'), 'the bar blurs the messages under it')
-    assert.dom(new Shell().sidebar).hasClass('jn-material', 'the sidebar is a material')
-    assert.dom(new Shell().inspector.pane).hasClass('jn-material', 'the details are a material')
+    // the bar blurs the messages under it
+    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    // the sidebar is a material
+    await new Shell().classesOf('sidebar').should.include('jn-material')
+    // the details are a material
+    await new Shell().inspector.classesOf('pane').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebChat /></template>)
-    assert.strictEqual(bar().content, 'none', 'no glass without the attribute')
+    // no glass without the attribute
+    await the(bar().content).should.equal('none')
     await a11yAudit()
   })
 })

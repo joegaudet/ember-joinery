@@ -21,19 +21,20 @@ class InboxBar extends TitleBarHarness {
 module('Example | title-bar-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a unified title bar with mock controls, a title and a subtitle', async function (assert) {
+  test('a unified title bar with mock controls, a title and a subtitle', async function () {
     await render(<template><TitleBarDemo /></template>)
     const bar = new InboxBar()
 
-    assert.strictEqual(bar.title, 'Inbox')
-    assert.strictEqual(bar.subtitle, '3 messages')
-    assert.strictEqual(bar.variant, 'unified')
-    assert.strictEqual(bar.controls, 'none')
-    assert.true(bar.isDraggable)
-    assert.dom(bar.trafficLights).hasAttribute('aria-hidden', 'true')
-    assert.dom(bar.leadingButton.element).hasAttribute('aria-label', 'Toggle sidebar')
-    assert.dom(bar.trailingButton.element).hasAttribute('aria-label', 'Share')
-    assert.strictEqual(new WindowFrameHarness().label, 'Inbox', 'the title names the window')
+    await bar.read('title').should.equal('Inbox')
+    await bar.read('subtitle').should.equal('3 messages')
+    await bar.read('variant').should.equal('unified')
+    await bar.read('controls').should.equal('none')
+    await bar.read('isDraggable').should.be.true()
+    await bar.attributeOf('trafficLights', 'aria-hidden').should.equal('true')
+    await bar.leadingButton.attributeOf('element', 'aria-label').should.equal('Toggle sidebar')
+    await bar.trailingButton.attributeOf('element', 'aria-label').should.equal('Share')
+    // the title names the window
+    await new WindowFrameHarness().read('label').should.equal('Inbox')
     await a11yAudit()
   })
 })

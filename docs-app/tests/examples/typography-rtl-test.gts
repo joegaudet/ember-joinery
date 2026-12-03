@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, findAll, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -18,18 +19,22 @@ module('Example | typography-rtl', function (hooks) {
       </template>,
     )
     assert.dom('h1').hasText('فرض الضرائب على الضحك: سجلات ضريبة النكتة')
-    assert.strictEqual(findAll('h3').length, 3)
+    await the(findAll('h3')).should.have.length(3)
 
     const quote = getComputedStyle(find('blockquote')!)
-    assert.strictEqual(quote.borderRightWidth, '2px', 'border-s-2, on the right')
-    assert.strictEqual(quote.borderLeftWidth, '0px')
-    assert.strictEqual(quote.paddingRight, '24px', 'ps-6, on the right')
-    assert.strictEqual(getComputedStyle(find('ul')!).marginRight, '24px', 'ms-6, on the right')
+    // border-s-2, on the right
+    await the(quote.borderRightWidth).should.equal('2px')
+    await the(quote.borderLeftWidth).should.equal('0px')
+    // ps-6, on the right
+    await the(quote.paddingRight).should.equal('24px')
+    // ms-6, on the right
+    await the(getComputedStyle(find('ul')!).marginRight).should.equal('24px')
 
     const cell = find('td')!
     const row = cell.parentElement!.getBoundingClientRect()
-    assert.ok(cell.getBoundingClientRect().right === row.right, 'the first column is on the right')
-    assert.strictEqual(find('a')!.textContent, 'خطة عبقرية')
+    // the first column is on the right
+    await the(cell.getBoundingClientRect().right === row.right).should.be.true()
+    await the(find('a')!.textContent).should.equal('خطة عبقرية')
     await a11yAudit()
   })
 })

@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { click, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { HoverCardHarness, MessageScrollerHarness } from '@ember-joinery/test-support'
+import { HoverCardHarness, MessageScrollerHarness, the } from '@ember-joinery/test-support'
 import MessageScrollerVisibility from 'docs-app/examples/message-scroller-visibility'
 
 /** Two positions within a pixel: the test container's scale rounds a scroll to its pixels. */
@@ -20,28 +20,26 @@ module('Example | message-scroller-visibility', function (hooks) {
       [...outline.trigger.querySelectorAll('[data-current]')].map(bar =>
         bar.getAttribute('data-current'),
       )
-    assert.deepEqual(bars(), ['false', 'false', 'false', 'true'], 'it opens at the last turn')
+    // it opens at the last turn
+    await the(bars()).should.eql(['false', 'false', 'false', 'true'])
 
     await outline.hover()
-    assert.true(outline.isOpen)
+    await outline.read('isOpen').should.be.true()
     const entries = () => [...outline.content!.querySelectorAll('button')]
-    assert.deepEqual(
-      entries().map(entry => entry.textContent!.trim()),
-      [
-        'Review the incident handoff and tell me...',
-        'What was the customer impact?',
-        'What actions are open?',
-        'Give me the follow-up checklist.',
-      ],
-    )
+    await the(entries().map(entry => entry.textContent!.trim())).should.eql([
+      'Review the incident handoff and tell me...',
+      'What was the customer impact?',
+      'What actions are open?',
+      'Give me the follow-up checklist.',
+    ])
     assert.dom(entries()[3]).hasAttribute('aria-current', 'location')
     await click(entries()[1]!)
     await chat.settle()
-    assert.true(
+    // scrollMargin 12
+    await the(
       near(chat.itemTop('vis-impact'), parseFloat(getComputedStyle(chat.content).paddingTop) + 12),
-      'scrollMargin 12',
-    )
-    assert.deepEqual(bars(), ['false', 'true', 'false', 'false'])
+    ).should.be.true()
+    await the(bars()).should.eql(['false', 'true', 'false', 'false'])
     assert.dom(entries()[1]).hasAttribute('aria-current', 'location')
     await a11yAudit()
   })

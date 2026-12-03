@@ -13,7 +13,8 @@ module('Example | message-scroller-scrollable', function (hooks) {
     const chat = new MessageScrollerHarness()
     await chat.settle()
     const footer = new CardHarness().footer
-    assert.true(chat.isAtStart, 'it opens at the start')
+    // it opens at the start
+    await chat.read('isAtStart').should.be.true()
     assert.dom(footer).hasText('You are at the top. You can only scroll down.')
     await chat.scrollTo(chat.maxScrollTop / 2)
     assert.dom(footer).hasText('You can scroll both ways.')

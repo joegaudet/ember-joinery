@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { FieldHarness, InputOTPHarness, LabelHarness } from '@ember-joinery/test-support'
+import { FieldHarness, InputOTPHarness, LabelHarness, the } from '@ember-joinery/test-support'
 import InputOTPPattern from 'docs-app/examples/input-otp-pattern'
 
 module('Example | input-otp-pattern', function (hooks) {
@@ -12,19 +12,20 @@ module('Example | input-otp-pattern', function (hooks) {
     await render(<template><InputOTPPattern /></template>)
     const field = new FieldHarness()
     const otp = field.find(InputOTPHarness)
-    assert.strictEqual(otp.label, 'Digits Only', 'the FieldLabel names it')
-    assert.strictEqual(field.control, otp.input)
-    assert.strictEqual(otp.maxLength, 6)
+    // the FieldLabel names it
+    await otp.read('label').should.equal('Digits Only')
+    await field.read('control').should.equal(otp.input)
+    await otp.read('maxLength').should.equal(6)
     assert.dom(otp.input).hasAttribute('pattern', '^\\d+$').hasAttribute('inputmode', 'numeric')
-    assert.ok(
-      field.element.offsetWidth < field.element.parentElement!.clientWidth,
-      'w-fit: not the full width a Field takes by default',
-    )
+    // w-fit: not the full width a Field takes by default
+    await the(field.element.offsetWidth < field.element.parentElement!.clientWidth).should.be.true()
 
     await field.find(LabelHarness).click()
-    assert.true(otp.isFocused, 'a press on the label focuses it')
+    // a press on the label focuses it
+    await otp.read('isFocused').should.be.true()
     await otp.typeIn('12ab34')
-    assert.strictEqual(otp.value, '1234', 'letters are refused')
+    // letters are refused
+    await otp.read('value').should.equal('1234')
     await a11yAudit()
   })
 })

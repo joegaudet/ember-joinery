@@ -7,6 +7,7 @@ import {
   FieldHarness,
   InputHarness,
   SelectHarness,
+  the,
 } from '@ember-joinery/test-support'
 import InputForm from 'docs-app/examples/input-form'
 
@@ -19,7 +20,7 @@ module('Example | input-form', function (hooks) {
     const labels = [...fields.querySelectorAll('[data-slot="field-label"]')].map(label =>
       label.textContent!.trim(),
     )
-    assert.deepEqual(labels, ['Name', 'Email', 'Phone', 'Country', 'Address'])
+    await the(labels).should.eql(['Name', 'Email', 'Phone', 'Country', 'Address'])
 
     const inputs = new InputHarness().element.closest('form')!
     assert.dom('#form-name', inputs).hasAttribute('required')
@@ -27,24 +28,21 @@ module('Example | input-form', function (hooks) {
     assert.dom('#form-phone', inputs).hasAttribute('type', 'tel')
 
     const country = new SelectHarness()
-    assert.strictEqual(country.label, 'Country')
-    assert.strictEqual(country.valueText, 'United States')
+    await country.read('label').should.equal('Country')
+    await country.read('valueText').should.equal('United States')
     const phone = inputs.querySelector<HTMLElement>('#form-phone')!
-    assert.strictEqual(
-      country.trigger.offsetWidth,
-      phone.offsetWidth,
-      'the select fills its column, as the phone input does',
-    )
+    // the select fills its column, as the phone input does
+    await the(country.trigger.offsetWidth).should.equal(phone.offsetWidth)
     await country.open()
-    assert.deepEqual(country.optionTexts, ['United States', 'United Kingdom', 'Canada'])
+    await country.read('optionTexts').should.eql(['United States', 'United Kingdom', 'Canada'])
     await a11yAudit()
     await country.pressOption('ca')
-    assert.strictEqual(country.valueText, 'Canada')
+    await country.read('valueText').should.equal('Canada')
 
     const cancel = new ButtonHarness({ index: 0 })
-    assert.strictEqual(cancel.text, 'Cancel')
-    assert.strictEqual(cancel.variant, 'outline')
-    assert.strictEqual(new ButtonHarness({ index: 1 }).text, 'Submit')
+    await cancel.read('text').should.equal('Cancel')
+    await cancel.read('variant').should.equal('outline')
+    await new ButtonHarness({ index: 1 }).read('text').should.equal('Submit')
     await a11yAudit()
   })
 })

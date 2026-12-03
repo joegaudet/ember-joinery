@@ -13,13 +13,13 @@ module('Example | command-shortcuts', function (hooks) {
     await new ButtonHarness().click()
     const palette = new CommandDialogHarness()
     const command = palette.command
-    assert.deepEqual(command.headings, ['Settings'])
-    assert.deepEqual(command.texts, ['Profile ⌘P', 'Billing ⌘B', 'Settings ⌘S'])
+    await command.read('headings').should.eql(['Settings'])
+    await command.read('texts').should.eql(['Profile ⌘P', 'Billing ⌘B', 'Settings ⌘S'])
     for (const item of command.items) {
       assert.dom('[data-slot="command-shortcut"]', item).exists()
     }
     await command.press('End')
-    assert.strictEqual(command.selected, 'Settings ⌘S')
+    await command.read('selected').should.equal('Settings ⌘S')
     await a11yAudit()
   })
 })

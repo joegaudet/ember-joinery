@@ -24,8 +24,9 @@ module('Example | load-on-demand', function (hooks) {
     await render(<template><LoadOnDemand /></template>)
     // render() waits for the import; the loading state came and went.
     const revenue = new RevenueHarness()
-    assert.strictEqual(revenue.caption, 'Revenue in 2026', 'with the argument the block gave it')
-    assert.strictEqual(revenue.total, '$1.2M, up 14%')
+    // with the argument the block gave it
+    await revenue.read('caption').should.equal('Revenue in 2026')
+    await revenue.read('total').should.equal('$1.2M, up 14%')
     assert.dom('[role="status"]').doesNotExist()
     await a11yAudit()
   })

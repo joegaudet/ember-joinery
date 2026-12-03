@@ -11,22 +11,19 @@ module('Example | label-native', function (hooks) {
   test('each label names its checkbox, and dims beside a disabled one', async function (assert) {
     await render(<template><LabelNative /></template>)
     const [terms, marketing] = LabelHarness.findAll()
-    assert.strictEqual(terms!.text, 'Accept terms and conditions')
-    assert.dom(terms!.control).hasAttribute('type', 'checkbox')
+    await terms!.read('text').should.equal('Accept terms and conditions')
+    await terms!.attributeOf('control', 'type').should.equal('checkbox')
 
     await terms!.click()
     assert.dom(terms!.control).isChecked('a click on the label toggles its checkbox')
     await terms!.click()
     assert.dom(terms!.control).isNotChecked()
-    assert.strictEqual(getComputedStyle(terms!.element).opacity, '1')
+    await terms!.styleOf('element', 'opacity').should.equal('1')
 
-    assert.strictEqual(marketing!.text, 'Send me marketing emails')
-    assert.true(marketing!.isControlDisabled)
-    assert.strictEqual(
-      getComputedStyle(marketing!.element).opacity,
-      '0.5',
-      'peer-disabled:opacity-50',
-    )
+    await marketing!.read('text').should.equal('Send me marketing emails')
+    await marketing!.read('isControlDisabled').should.be.true()
+    // peer-disabled:opacity-50
+    await marketing!.styleOf('element', 'opacity').should.equal('0.5')
     await marketing!.click()
     assert.dom(marketing!.control).isNotChecked('a disabled checkbox stays as it is')
     await a11yAudit()

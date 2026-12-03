@@ -21,18 +21,19 @@ class ReplyHarness extends Harness {
 module('Example | store-drafts', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('each reply keeps its own draft', async function (assert) {
+  test('each reply keeps its own draft', async function () {
     await render(<template><StoreDrafts /></template>)
     const ada = new ReplyHarness('Ada')
     const grace = new ReplyHarness('Grace')
 
     await ada.write('Thanks!')
-    assert.strictEqual(ada.count, '7 characters')
-    assert.strictEqual(grace.count, '0 characters', "Grace's draft is another instance")
+    await ada.read('count').should.equal('7 characters')
+    // Grace's draft is another instance
+    await grace.read('count').should.equal('0 characters')
 
     await grace.write('See you then.')
-    assert.strictEqual(grace.count, '13 characters')
-    assert.strictEqual(ada.count, '7 characters')
+    await grace.read('count').should.equal('13 characters')
+    await ada.read('count').should.equal('7 characters')
     await a11yAudit()
   })
 })

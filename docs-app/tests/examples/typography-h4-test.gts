@@ -1,4 +1,5 @@
 import { module, test } from 'qunit'
+import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { find, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -13,8 +14,10 @@ module('Example | typography-h4', function (hooks) {
     await render(<template><TypographyH4 /></template>)
     assert.dom('h4').hasText('People stopped telling jokes')
     const style = getComputedStyle(find('h4')!)
-    assert.strictEqual(style.fontSize, '20px', 'text-xl')
-    assert.strictEqual(style.fontWeight, '600', 'font-semibold')
+    // text-xl
+    await the(style.fontSize).should.equal('20px')
+    // font-semibold
+    await the(style.fontWeight).should.equal('600')
     await a11yAudit()
   })
 })

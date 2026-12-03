@@ -16,12 +16,14 @@ module('Example | message-scroller-headless', function (hooks) {
     await render(<template><MessageScrollerHeadless /></template>)
     const chat = new MessageScrollerHarness()
     await chat.settle()
-    assert.dom(chat.element).doesNotHaveAttribute('data-slot', 'no styled frame')
-    assert.strictEqual(chat.messageIds.length, 2)
+    // no styled frame
+    await chat.attributeOf('element', 'data-slot').should.be.null()
+    await chat.read('messageIds').should.have.length(2)
     assert.dom(chat.button()).hasText('Jump to latest').hasAttribute('inert')
     await click('button:not([data-test-jn-part])')
     await chat.settle()
-    assert.strictEqual(chat.messageIds.length, 4, 'a turn and its streamed reply')
+    // a turn and its streamed reply
+    await chat.read('messageIds').should.have.length(4)
     assert.dom('button:not([data-test-jn-part])').isDisabled('the script has run out')
     await a11yAudit()
   })

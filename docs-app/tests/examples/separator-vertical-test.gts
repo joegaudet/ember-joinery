@@ -14,10 +14,9 @@ module('Example | separator-vertical', function (hooks) {
     await the(separators).should.have.length(2)
     for (const separator of separators) {
       await separator.read('orientation').should.equal('vertical')
-      const line = getComputedStyle(separator.element)
-      await the(line.width).should.equal('1px')
+      await separator.styleOf('element', 'width').should.equal('1px')
       // the h-5 row
-      await the(line.height).should.equal('20px')
+      await separator.styleOf('element', 'height').should.equal('20px')
     }
     await a11yAudit()
   })

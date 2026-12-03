@@ -5,17 +5,26 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ScrollAreaHarness, SeparatorHarness, the } from '@ember-joinery/test-support'
 import ScrollAreaDemo from 'docs-app/examples/scroll-area-demo'
 
+/** The scroll area, with the heading of its list. */
+class TagList extends ScrollAreaHarness {
+  /** The heading of the list. */
+  get heading(): HTMLElement | null {
+    return this.viewport.querySelector('h4')
+  }
+}
+
 module('Example | scroll-area-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('fifty tags, each over a separator, in a 288px area that scrolls', async function (assert) {
+  test('fifty tags, each over a separator, in a 288px area that scrolls', async function () {
     await render(<template><ScrollAreaDemo /></template>)
-    const tags = new ScrollAreaHarness()
+    const tags = new TagList()
+    const area = await tags.boxOf()
     // h-72
-    await the(tags.element.offsetHeight).should.equal(288)
+    await the(area.height).should.equal(288)
     // w-48
-    await the(tags.element.offsetWidth).should.equal(192)
-    assert.dom('h4', tags.viewport).hasText('Tags')
+    await the(area.width).should.equal(192)
+    await tags.textOf('heading').should.equal('Tags')
     await tags.textOf('viewport').should.include('v1.2.0-beta.50')
     await tags.textOf('viewport').should.include('v1.2.0-beta.1')
 
@@ -26,10 +35,9 @@ module('Example | scroll-area-demo', function (hooks) {
     // they only draw a line, as upstream’s
     await first!.read('isDecorative').should.be.true()
     await first!.read('orientation').should.equal('horizontal')
-    const style = getComputedStyle(first!.element)
     // my-2
-    await the(style.marginTop).should.equal('8px')
-    await the(style.height).should.equal('1px')
+    await first!.styleOf('element', 'margin-top').should.equal('8px')
+    await first!.styleOf('element', 'height').should.equal('1px')
 
     // no scrollbar until the pointer is over it
     await tags.read('scrollbar').should.be.null()

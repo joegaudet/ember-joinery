@@ -39,13 +39,23 @@ class BugReportCard extends CardHarness {
   get submitButton(): ButtonHarness {
     return this.find(ButtonHarness)
   }
+
+  /** Whether the control of the field `name` is disabled. */
+  isDisabled(name: 'title' | 'description'): boolean {
+    return (this.report[name].control as HTMLInputElement).disabled
+  }
+
+  /** The form's Reset button, or `null`: the example has none. */
+  get resetButton(): HTMLElement | null {
+    return this.element.querySelector('[data-test-fw-reset]')
+  }
 }
 
 module('Example | formwright-next-demo', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('while it saves, the fields wait and the button spins; then it thanks you and empties', async function (assert) {
+  test('while it saves, the fields wait and the button spins; then it thanks you and empties', async function () {
     await render(
       <template>
         <FormwrightNextDemo />
@@ -54,7 +64,8 @@ module('Example | formwright-next-demo', function (hooks) {
     )
     const card = new BugReportCard()
     const { report, submitButton } = card
-    assert.dom('[data-test-fw-reset]', card.element).doesNotExist('no Reset, as upstream has none')
+    // no Reset, as upstream has none
+    await card.locate('resetButton').should.be.absent()
     await submitButton.read('text').should.equal('Submit')
 
     await report.submit()
@@ -71,8 +82,9 @@ module('Example | formwright-next-demo', function (hooks) {
     await submitButton.read('isDisabled').should.be.true()
     await submitButton.attributeOf('element', 'aria-busy').should.equal('true')
     await new SpinnerHarness({ within: submitButton }).read('label').should.equal('Loading')
-    assert.dom(report.title.control).isDisabled('and so do the fields')
-    assert.dom(report.description.control).isDisabled()
+    // and so do the fields
+    await card.read('isDisabled', 'title').should.be.true()
+    await card.read('isDisabled', 'description').should.be.true()
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_DISABLED_COUNT, { runOnly: ['color-contrast'] })
 

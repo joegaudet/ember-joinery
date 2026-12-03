@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   EmptyHarness,
+  Harness,
   ItemHarness,
   NavigationBarHarness,
   NavigationStackHarness,
@@ -18,6 +19,27 @@ import {
 import WebRail from 'docs-app/examples/web-rail'
 import { Example } from 'docs-app/components/example'
 
+/** The guide's example block: its width switcher, and the frame that it renders in. */
+class ExampleBlock extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The body of the frame at `width` once it shows `ready`, or `null` until then. */
+  frameBody(width: number, ready: string): HTMLElement | null {
+    const frame = this.element.querySelector<HTMLIFrameElement>(`iframe[width="${width}"]`)
+    const body = frame?.contentDocument?.body
+    return body?.querySelector(ready) ? body : null
+  }
+
+  /** Shows the example at `width`, and gives the body of its frame once it shows `ready`. */
+  async showAt(width: number, ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector(`[data-test-example-width="${width}"]`)!)
+    await waitUntil(() => this.frameBody(width, ready))
+    return this.frameBody(width, ready)!
+  }
+}
+
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -25,10 +47,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
-  return frame()!.contentDocument!.body
+  return new ExampleBlock().showAt(375, '[data-test-jn="tab-bar"]')
 }
 
 /** The shell, as a page object: the frame is its root. */
@@ -84,12 +103,17 @@ class Shell extends AppShellHarness {
   link(links: HTMLElement[], text: string): HTMLElement {
     return links.find(link => this.label(link) === text)!
   }
+
+  /** Whether the tab bar is inside the footer. */
+  get tabBarInFooter(): boolean {
+    return this.footer.contains(this.tabs.element)
+  }
 }
 
 module('Example | web-rail', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a rail of apps, the views of the app beside it, and the content', async function (assert) {
+  test('the desktop layout: a rail of apps, the views of the app beside it, and the content', async function () {
     await render(<template><WebRail /></template>)
     const app = new Shell()
     // the rail runs the full height
@@ -100,12 +124,12 @@ module('Example | web-rail', function (hooks) {
     await app.read('count', 'h1').should.equal(1)
 
     await app.read('appLabels').should.eql(['Mail', 'Calendar', 'Files', 'Settings'])
-    assert.dom(app.link(app.apps, 'Mail')).hasAttribute('aria-current', 'page')
+    await app.attributeOf(app.link(app.apps, 'Mail'), 'aria-current').should.equal('page')
     // the rail is narrow
     await the((await app.boxOf('rail')).width <= 64).should.be.true()
     await app.attributeOf('viewList', 'aria-label').should.equal('Mail')
     await app.read('viewLabels').should.eql(['Inbox', 'Drafts', 'Sent', 'Archive'])
-    assert.dom(app.link(app.views, 'Inbox')).hasAttribute('aria-current', 'page')
+    await app.attributeOf(app.link(app.views, 'Inbox'), 'aria-current').should.equal('page')
     await app.page.read('title').should.equal('Inbox')
     await app.read('items').should.have.length(14)
 
@@ -116,8 +140,8 @@ module('Example | web-rail', function (hooks) {
     await tip.blur()
 
     await click(app.link(app.apps, 'Files'))
-    assert.dom(app.link(app.apps, 'Files')).hasAttribute('aria-current', 'page')
-    assert.dom(app.link(app.apps, 'Mail')).doesNotHaveAttribute('aria-current')
+    await app.attributeOf(app.link(app.apps, 'Files'), 'aria-current').should.equal('page')
+    await app.attributeOf(app.link(app.apps, 'Mail'), 'aria-current').should.be.null()
     // the second tier changes with the app
     await app.read('viewLabels').should.eql(['Recent', 'Shared with me', 'Trash'])
     // an app opens on its first view
@@ -137,7 +161,7 @@ module('Example | web-rail', function (hooks) {
     // no desktop header
     await the(app.has('header')).should.be.false()
     // the tab bar is in the footer
-    await the(app.footer.contains(app.tabs.element)).should.be.true()
+    await app.read('tabBarInFooter').should.be.true()
     await app.tabs.read('labels').should.eql(['Mail', 'Calendar', 'Files', 'Settings'])
     await app.tabs.read('current').should.equal('Mail')
     await app.bar.read('title').should.equal('Mail')
@@ -150,7 +174,7 @@ module('Example | web-rail', function (hooks) {
     await app.read('viewLabels').should.eql(['Today', 'This week', 'Invitations'])
     const row = app.link(app.views, 'Today')
     // a touch target of 44px
-    await the(row.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(row)).height >= 44).should.be.true()
 
     await click(row)
     // a view is on the stack
@@ -191,16 +215,15 @@ module('Example | web-rail', function (hooks) {
         <div data-jn-material="glass"><WebRail /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().header, '::before')
     // the header blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     // the sidebar is a material
     await new Shell().classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebRail /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

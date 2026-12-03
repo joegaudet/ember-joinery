@@ -1,9 +1,21 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { find, render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { InputHarness, the } from '@ember-joinery/test-support'
+import { Harness, InputHarness } from '@ember-joinery/test-support'
 import InputControlled from 'docs-app/examples/input-controlled'
+
+/** The test's root, with the profile link that the example shows. */
+class Page extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The profile link, made from the username. */
+  get profile(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('[data-test-username]')!
+  }
+}
 
 module('Example | input-controlled', function (hooks) {
   setupRenderingTest(hooks)
@@ -11,7 +23,7 @@ module('Example | input-controlled', function (hooks) {
   test('the parent owns the username, and keeps it lower case without spaces', async function () {
     await render(<template><InputControlled /></template>)
     const username = new InputHarness('username')
-    const profile = () => find('[data-test-username]')!.textContent!.trim()
+    const page = new Page()
 
     // it shows @value
     await username.read('value').should.equal('ada')
@@ -20,7 +32,7 @@ module('Example | input-controlled', function (hooks) {
     await username.fillIn('Grace Hopper')
     // it shows what the parent made of it
     await username.read('value').should.equal('gracehopper')
-    await the(profile()).should.equal('example.com/@gracehopper')
+    await page.textOf('profile').should.equal('example.com/@gracehopper')
     await a11yAudit()
   })
 })

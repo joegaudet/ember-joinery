@@ -11,12 +11,19 @@ import {
 import { CodeBlockHarness } from '@ember-joinery/code-block/test-support'
 import TraceSteps from 'docs-app/examples/trace-steps'
 
+/** A trace collapsible, with the first element in its content. */
+class TraceStep extends TraceCollapsibleHarness {
+  get firstContentChild(): Element | null {
+    return this.content.firstElementChild
+  }
+}
+
 module('Example | trace-steps', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a running summary that opens onto its steps', async function () {
     await render(<template><TraceSteps /></template>)
-    const [summary, search, cacheKey] = TraceCollapsibleHarness.findAll()
+    const [summary, search, cacheKey] = TraceStep.findAll()
     await summary!.read('isOpen').should.be.true()
     await summary!.line.read('isRunning').should.be.true()
     // the summary has no icon of its own
@@ -35,7 +42,7 @@ module('Example | trace-steps', function (hooks) {
       'vercel.com',
       'github.com',
     ])
-    await search!.content.styleOf('firstElementChild', 'display').should.equal('flex')
+    await search!.styleOf('firstContentChild', 'display').should.equal('flex')
     await cacheKey!.line.read('isRunning').should.be.true()
     await cacheKey!.open()
     await cacheKey!.find(CodeBlockHarness).read('code').should.equal('cache key image optimization')

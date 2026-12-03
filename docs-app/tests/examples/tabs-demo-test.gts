@@ -41,7 +41,7 @@ module('Example | tabs-demo', function (hooks) {
       // `${value}: its description`
       await the(card.description.startsWith(description)).should.be.true()
       // `${value}: its content`
-      await the(card.content.textContent!.trim()).should.equal(content)
+      await card.textOf('content').should.equal(content)
       for (const other of tabs.tabValues) {
         if (other !== value)
           // `${value}: ${other} is hidden`
@@ -49,9 +49,9 @@ module('Example | tabs-demo', function (hooks) {
       }
     }
 
-    const content = new CardHarness({ within: tabs.panel! }).content
+    const last = new CardHarness({ within: tabs.panel! })
     // text-sm
-    await the(getComputedStyle(content).fontSize).should.equal('14px')
+    await last.styleOf('content', 'font-size').should.equal('14px')
     await a11yAudit()
   })
 

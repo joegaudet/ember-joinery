@@ -18,17 +18,26 @@ const near = (actual: number, expected: number) => Math.abs(actual - expected) <
 /** The button with this accessible name. */
 const button = (label: string) => ButtonHarness.findAll().find(button => button.label === label)!
 
-/**
- * Whether the composer stacks its block-end addon below its 56px text (a column, as upstream's
- * does), rather than squeezing both into one row.
- */
-function composerStacks(): boolean {
-  const composer = new InputGroupHarness()
-  const addon = composer.addon('block-end')
-  return (
-    getComputedStyle(composer.element).flexDirection === 'column' &&
-    composer.element.offsetHeight >= 56 + addon.offsetHeight
-  )
+/** The composer: an input group with an addon at its block end. */
+class Composer extends InputGroupHarness {
+  /**
+   * Whether the composer stacks its block-end addon below its 56px text (a column, as upstream's
+   * does), rather than squeezing both into one row.
+   */
+  get stacks(): boolean {
+    const addon = this.addon('block-end')
+    return (
+      getComputedStyle(this.element).flexDirection === 'column' &&
+      this.element.offsetHeight >= 56 + addon.offsetHeight
+    )
+  }
+}
+
+/** The peek slider, with the element around it that shows its value. */
+class Peek extends SliderHarness {
+  get container(): HTMLElement | null {
+    return this.element.parentElement
+  }
 }
 
 module('Example | message-scroller-previous-context', function (hooks) {
@@ -40,12 +49,12 @@ module('Example | message-scroller-previous-context', function (hooks) {
   test('the slider sets how much of the previous reply peeks above a new turn', async function () {
     await render(<template><MessageScrollerPreviousContext /></template>)
     // the composer lays its buttons out below its text
-    await the(composerStacks()).should.be.true()
+    await new Composer().read('stacks').should.be.true()
     const chat = new MessageScrollerHarness()
     await chat.settle()
     // it opens on the first exchange
     await chat.read('messageIds').should.have.length(2)
-    const peek = new SliderHarness()
+    const peek = new Peek()
     await peek.read('value').should.eql([64])
     await the([peek.min, peek.max]).should.eql([64, 128])
 
@@ -58,7 +67,7 @@ module('Example | message-scroller-previous-context', function (hooks) {
 
     await peek.press('End')
     await peek.read('value').should.eql([128])
-    await peek.element.textOf('parentElement').should.include('128px')
+    await peek.textOf('container').should.include('128px')
     await button('Send').click()
     await chat.settle()
     const third = chat.anchorIds[2]!

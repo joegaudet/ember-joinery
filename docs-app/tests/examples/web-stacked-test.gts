@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -8,6 +8,7 @@ import {
   CardHarness,
   DropdownMenuHarness,
   EmptyHarness,
+  Harness,
   PageHarness,
   SheetHarness,
   child,
@@ -18,6 +19,25 @@ import { Example } from 'docs-app/components/example'
 
 const texts = (links: Iterable<Element>) => [...links].map(link => link.textContent?.trim())
 
+/** The guide's example frame, with its width switcher. */
+class Frame extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The document of the frame at 375px, once it shows. */
+  get phoneDocument(): Document | null | undefined {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')?.contentDocument
+  }
+
+  /** Shows the example at 375px, and waits for the page title in the frame. */
+  async showPhone(): Promise<HTMLElement> {
+    await click(this.element.querySelector('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phoneDocument?.querySelector('[data-jn-page-title]'))
+    return this.phoneDocument!.body
+  }
+}
+
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -25,10 +45,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
-  return frame()!.contentDocument!.body
+  return new Frame().showPhone()
 }
 
 /** The shell, as a page object: the frame, its page, the phone's menu and the user menu. */
@@ -57,9 +74,19 @@ class Shell extends AppShellHarness {
     return [...this.nav.querySelectorAll<HTMLAnchorElement>('a')]
   }
 
+  /** The text of each link of the primary navigation. */
+  get navTexts(): (string | undefined)[] {
+    return texts(this.navLinks)
+  }
+
   /** The links of the navigation in the phone's menu. */
   get menuLinks(): HTMLAnchorElement[] {
     return [...this.menu.content!.querySelectorAll<HTMLAnchorElement>('nav a')]
+  }
+
+  /** The text of each link in the phone's menu. */
+  get menuTexts(): (string | undefined)[] {
+    return texts(this.menuLinks)
   }
 
   /** A link of the primary navigation, by its text. */
@@ -67,22 +94,27 @@ class Shell extends AppShellHarness {
     const links = [...within.querySelectorAll<HTMLAnchorElement>('a')]
     return links.find(link => link.textContent?.trim() === label)!
   }
+
+  /** Clicks a link of the primary navigation, or of the element given, by its text. */
+  async follow(label: string, within: Element = this.nav): Promise<void> {
+    await click(this.link(label, within))
+  }
 }
 
 module('Example | web-stacked', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a sticky header with the navigation, a page, and a footer', async function (assert) {
+  test('the desktop layout: a sticky header with the navigation, a page, and a footer', async function () {
     await render(<template><WebStacked /></template>)
     const app = new Shell()
     // no sidebar
-    await the(app.has('sidebar')).should.be.false()
+    await app.read('has', 'sidebar').should.be.false()
     // the page scrolls
     await app.read('isFullscreen').should.be.false()
     await app.styleOf('header', 'position').should.equal('sticky')
     await app.textOf('header').should.include('Fernway')
-    await the(texts(app.navLinks)).should.eql(['Home', 'Projects', 'Team', 'Billing'])
-    assert.dom(app.link('Home')).hasAttribute('aria-current', 'page')
+    await app.read('navTexts').should.eql(['Home', 'Projects', 'Team', 'Billing'])
+    await app.attributeOf(app.link('Home'), 'aria-current').should.equal('page')
     await app.read('count', 'main').should.equal(1)
     await app.read('count', 'h1').should.equal(1)
 
@@ -95,10 +127,10 @@ module('Example | web-stacked', function (hooks) {
     await app.styleOf('footer', 'position').should.equal('static')
     await app.classesOf('footer').should.not.include('jn-material')
 
-    await click(app.link('Team'))
+    await app.follow('Team')
     await app.page.read('title').should.equal('Team')
-    assert.dom(app.link('Team')).hasAttribute('aria-current', 'page')
-    assert.dom(app.link('Home')).doesNotHaveAttribute('aria-current')
+    await app.attributeOf(app.link('Team'), 'aria-current').should.equal('page')
+    await app.attributeOf(app.link('Home'), 'aria-current').should.be.null()
     await app.page.find(EmptyHarness).read('title').should.equal('No teammates yet')
 
     await app.user.open()
@@ -109,19 +141,19 @@ module('Example | web-stacked', function (hooks) {
 
   test('on a phone: a menu button opens a sheet with the same links', async function () {
     const page = await phoneFrame('web-stacked')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // no link row
-    await the(view.getComputedStyle(app.nav).display).should.equal('none')
-    await the(app.menu.trigger.getAttribute('aria-label')).should.equal('Open menu')
+    await app.styleOf('nav', 'display').should.equal('none')
+    await app.menu.attributeOf('trigger', 'aria-label').should.equal('Open menu')
+    const trigger = await app.menu.boxOf('trigger')
     // a touch target of 44px
-    await the((await app.menu.boxOf('trigger')).height >= 44).should.be.true()
+    await the(trigger.height >= 44).should.be.true()
     await app.menu.read('isOpen').should.be.false()
 
     await app.menu.open()
     await app.menu.read('isOpen').should.be.true()
-    await the(texts(app.menuLinks)).should.eql(['Home', 'Projects', 'Team', 'Billing'])
-    await click(app.link('Projects', app.menu.content!))
+    await app.read('menuTexts').should.eql(['Home', 'Projects', 'Team', 'Billing'])
+    await app.follow('Projects', app.menu.content!)
     await waitUntil(() => !app.menu.isOpen)
     // a link closes the sheet and shows its screen
     await app.page.read('title').should.equal('Projects')
@@ -157,14 +189,13 @@ module('Example | web-stacked', function (hooks) {
         <div data-jn-material="glass"><WebStacked /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().header, '::before')
     // the header blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><WebStacked /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

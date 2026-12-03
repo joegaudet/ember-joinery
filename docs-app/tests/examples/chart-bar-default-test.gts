@@ -9,17 +9,17 @@ import ChartBarDefault from 'docs-app/examples/chart-bar-default'
 module('Example | chart-bar-default', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a bar per month, rounded, with a label-less tooltip', async function (assert) {
+  test('a bar per month, rounded, with a label-less tooltip', async function () {
     await render(<template><ChartBarDefault /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Bar Chart')
     await card.read('description').should.equal('January - June 2024')
     const chart = card.find(ChartHarness)
     const bars = chart.bars('desktop')
-    await the(bars).should.have.length(6)
-    assert.dom(bars[0]).hasAttribute('fill', 'var(--color-desktop)')
+    await chart.read('bars', 'desktop').should.have.length(6)
+    await chart.attributeOf(bars[0]!, 'fill').should.equal('var(--color-desktop)')
     // radius 8
-    await the(bars[0]!.getAttribute('d')!.includes('A 8,8')).should.be.true()
+    await chart.attributeOf(bars[0]!, 'd').should.include('A 8,8')
     await chart.read('xTicks').should.eql(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'])
     // no vertical grid lines
     await the(chart.gridLines.vertical).should.eql([])

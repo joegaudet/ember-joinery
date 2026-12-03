@@ -5,8 +5,6 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ButtonGroupHarness, DropdownMenuHarness, the } from '@ember-joinery/test-support'
 import ButtonGroupDemo from 'docs-app/examples/button-group-demo'
 
-const style = (element: Element) => getComputedStyle(element)
-
 module('Example | button-group-demo', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -15,20 +13,20 @@ module('Example | button-group-demo', function (hooks) {
     const toolbar = new ButtonGroupHarness()
     await toolbar.read('groups').should.have.length(3)
     // groups of groups are spaced
-    await the(style(toolbar.element).columnGap).should.equal('8px')
+    await toolbar.styleOf('element', 'column-gap').should.equal('8px')
     const [snooze, more] = toolbar.groups[2]!.buttons
     await snooze!.read('label').should.equal('Snooze')
     await more!.read('label').should.equal('More Options')
 
     // The menu's trigger is inside the menu's root, which the group's rules reach through.
     // joined to the menu
-    await the(style(snooze!.element).borderTopRightRadius).should.equal('0px')
-    await the(style(snooze!.element).borderBottomRightRadius).should.equal('0px')
-    await the(style(more!.element).borderTopLeftRadius).should.equal('0px')
+    await snooze!.styleOf('element', 'border-top-right-radius').should.equal('0px')
+    await snooze!.styleOf('element', 'border-bottom-right-radius').should.equal('0px')
+    await more!.styleOf('element', 'border-top-left-radius').should.equal('0px')
     // one border between them
-    await the(style(more!.element).borderLeftWidth).should.equal('0px')
+    await more!.styleOf('element', 'border-left-width').should.equal('0px')
     // the end is rounded
-    await the(style(more!.element).borderTopRightRadius).should.not.equal('0px')
+    await more!.styleOf('element', 'border-top-right-radius').should.not.equal('0px')
 
     const menu = new DropdownMenuHarness()
     await menu.read('trigger').should.equal(more!.element)

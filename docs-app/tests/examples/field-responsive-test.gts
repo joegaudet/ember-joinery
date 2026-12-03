@@ -1,15 +1,29 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
   ButtonHarness,
   FieldHarness,
   FieldSetHarness,
+  Harness,
   InputHarness,
   the,
 } from '@ember-joinery/test-support'
 import FieldResponsive from 'docs-app/examples/field-responsive'
+
+/** The test's root, with the box that sets the example's width. */
+class Page extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** Sets the width of the box, and waits for the next frame. */
+  async resize(width: string): Promise<void> {
+    this.element.querySelector<HTMLElement>('[data-test-width]')!.style.width = width
+    await new Promise(requestAnimationFrame)
+  }
+}
 
 module('Example | field-responsive', function (hooks) {
   setupRenderingTest(hooks)
@@ -35,8 +49,7 @@ module('Example | field-responsive', function (hooks) {
     // wide: side by side
     await name!.styleOf('element', 'flex-direction').should.equal('row')
 
-    document.querySelector<HTMLElement>('[data-test-width]')!.style.width = '320px'
-    await new Promise(requestAnimationFrame)
+    await new Page().resize('320px')
     // narrow: stacked
     await name!.styleOf('element', 'flex-direction').should.equal('column')
     await a11yAudit()

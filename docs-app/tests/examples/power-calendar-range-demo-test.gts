@@ -8,7 +8,7 @@ import PowerCalendarRangeDemo from 'docs-app/examples/power-calendar-range-demo'
 module('Example | power-calendar-range-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a stay is its first night to its last', async function (assert) {
+  test('a stay is its first night to its last', async function () {
     await render(<template><PowerCalendarRangeDemo /></template>)
     const stay = new PowerCalendarHarness('stay')
 
@@ -17,9 +17,9 @@ module('Example | power-calendar-range-demo', function (hooks) {
     await stay
       .read('selected')
       .should.eql(['2026-11-12', '2026-11-13', '2026-11-14', '2026-11-15', '2026-11-16'])
-    assert.dom(stay.day('2026-11-12')).hasAttribute('data-range-start', 'true')
-    assert.dom(stay.day('2026-11-14')).hasAttribute('data-range-middle', 'true')
-    assert.dom(stay.day('2026-11-16')).hasAttribute('data-range-end', 'true')
+    await stay.attributeOf(stay.day('2026-11-12'), 'data-range-start').should.equal('true')
+    await stay.attributeOf(stay.day('2026-11-14'), 'data-range-middle').should.equal('true')
+    await stay.attributeOf(stay.day('2026-11-16'), 'data-range-end').should.equal('true')
 
     await stay.selectRange('2026-11-24', '2026-11-20')
     await stay

@@ -8,15 +8,16 @@ import AttachmentImage from 'docs-app/examples/attachment-image'
 module('Example | attachment-image', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('image attachments that open their image, with an action of their own each', async function (assert) {
+  test('image attachments that open their image, with an action of their own each', async function () {
     await render(<template><AttachmentImage /></template>)
     const [workspace, desk, office] = new AttachmentGroupHarness().attachments
     for (const image of [workspace!, desk!, office!]) {
       await image.read('orientation').should.equal('vertical')
       await image.read('mediaVariant').should.equal('image')
-      assert.dom(image.trigger).hasTagName('a').hasAttribute('target', '_blank')
+      await image.tagNameOf('trigger').should.equal('a')
+      await image.attributeOf('trigger', 'target').should.equal('_blank')
       // it links to the image
-      await image.read('href').should.equal(image.image!.getAttribute('src'))
+      await image.read('href').should.equal(await image.attributeOf('image', 'src'))
     }
     await workspace!.read('triggerLabel').should.equal('Open workspace.png')
     await desk!.read('actionLabels').should.eql(['Remove desk-reference.jpg'])

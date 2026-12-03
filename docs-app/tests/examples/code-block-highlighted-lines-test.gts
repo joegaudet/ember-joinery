@@ -19,10 +19,9 @@ module('Example | code-block-highlighted-lines', function (hooks) {
     ])
     const [, , look] = block.parts('line')
     const [plain] = block.parts('line')
+    const plainBackground = await block.styleOf(plain!, 'background-color')
     // tinted
-    await the(getComputedStyle(look!).backgroundColor).should.not.equal(
-      getComputedStyle(plain!).backgroundColor,
-    )
+    await block.styleOf(look!, 'background-color').should.not.equal(plainBackground)
     await a11yAudit()
   })
 })

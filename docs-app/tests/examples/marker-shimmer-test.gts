@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { MarkerHarness, the } from '@ember-joinery/test-support'
+import { MarkerHarness } from '@ember-joinery/test-support'
 import MarkerShimmer from 'docs-app/examples/marker-shimmer'
 
 module('Example | marker-shimmer', function (hooks) {
@@ -16,11 +16,10 @@ module('Example | marker-shimmer', function (hooks) {
     await reading!.read('variant').should.equal('separator')
     for (const marker of [thinking!, reading!]) {
       await marker.read('isStatus').should.be.true()
-      const style = getComputedStyle(marker.content)
       // the shimmer animates
-      await the(style.animationName).should.not.equal('none')
+      await marker.styleOf('content', 'animation-name').should.not.equal('none')
       // a gradient, clipped to the text
-      await the(style.backgroundImage).should.not.equal('none')
+      await marker.styleOf('content', 'background-image').should.not.equal('none')
     }
     await a11yAudit()
   })

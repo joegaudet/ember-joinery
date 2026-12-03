@@ -1,12 +1,13 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
   ContextMenuHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   EmptyHarness,
   ItemHarness,
@@ -50,6 +51,16 @@ class Shell extends AppShellHarness {
     return [...this.main.querySelectorAll<HTMLElement>('h2')]
   }
 
+  /** The text of each section header, in order. */
+  get headerTexts(): (string | undefined)[] {
+    return this.headers.map(header => header.textContent?.trim())
+  }
+
+  /** Whether the list is taller than the content that scrolls it. */
+  get mainScrolls(): boolean {
+    return this.main.scrollHeight > this.main.clientHeight
+  }
+
   /** A button of the bar, by its name. */
   action(label: string): ButtonHarness {
     return this.bar.findAll(ButtonHarness).find(button => button.label === label)!
@@ -65,8 +76,25 @@ class Shell extends AppShellHarness {
   }
 }
 
-const texts = (elements: Element[]) => elements.map(element => element.textContent?.trim())
 const refreshed = (app: Shell) => waitUntil(() => !app.pull.isRefreshing, { timeout: 3000 })
+
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -75,10 +103,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-test-jn="item"]')
 }
 
 module('Example | ios-list', function (hooks) {
@@ -89,32 +114,33 @@ module('Example | ios-list', function (hooks) {
     const app = new Shell()
     // only the content scrolls
     await app.read('isFullscreen').should.be.true()
-    const frame = getComputedStyle(app.element)
     // a column of 30rem at most
-    await the(frame.maxWidth).should.equal('480px')
+    await app.styleOf('element', 'max-width').should.equal('480px')
     // in the centre
-    await the(frame.marginLeft).should.equal(frame.marginRight)
+    await app
+      .styleOf('element', 'margin-left')
+      .should.equal(await app.styleOf('element', 'margin-right'))
     // with a border at each side
-    await the(frame.borderLeftWidth).should.equal('1px')
+    await app.styleOf('element', 'border-left-width').should.equal('1px')
     await app.read('mainLandmarks').should.equal(1)
     await app.read('topHeadings').should.equal(1)
 
     await app.bar.read('title').should.equal('Notifications')
     await app.bar.read('largeTitle').should.equal('Notifications')
-    await the(texts(app.headers)).should.eql(['Today', 'Yesterday', 'Earlier'])
-    const header = getComputedStyle(app.headers[0]!)
-    await the(header.position).should.equal('sticky')
+    await app.read('headerTexts').should.eql(['Today', 'Yesterday', 'Earlier'])
+    const header = app.headers[0]!
+    await app.styleOf(header, 'position').should.equal('sticky')
     // a header sticks below the bar
-    await the(header.top).should.equal('44px')
+    await app.styleOf(header, 'top').should.equal('44px')
     // the indicator too
     await app.pull.styleOf('indicator', 'top').should.equal('44px')
     await app.read('rows').should.have.length(16)
 
     const row = app.row('Build 482 passed')
     await row.read('isUnread').should.be.true()
-    await the(row.more.trigger.getAttribute('aria-label')).should.equal(
-      'More actions: Build 482 passed',
-    )
+    await row.more
+      .attributeOf('trigger', 'aria-label')
+      .should.equal('More actions: Build 482 passed')
     await row.more.open()
     await row.more.read('items').should.eql(['Mark as read', 'Delete'])
     await row.more.select('Mark as read')
@@ -156,18 +182,18 @@ module('Example | ios-list', function (hooks) {
 
   test('on a phone: the list fills the screen, and a pull refreshes it', async function () {
     const page = await phoneFrame('ios-list')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // the full width
     await the((await app.boxOf()).width).should.equal(375)
     // no border
-    await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
+    await app.styleOf('element', 'border-left-width').should.equal('0px')
     // the list scrolls
-    await the(app.main.scrollHeight > app.main.clientHeight).should.be.true()
-    for (const button of [app.action('Clear'), app.action('Refresh'), app.rows[0]!.more.trigger]) {
-      const element = button instanceof ButtonHarness ? button.element : button
+    await app.read('mainScrolls').should.be.true()
+    const targets = [app.action('Clear').element, app.action('Refresh').element]
+    for (const target of [...targets, app.rows[0]!.more.trigger]) {
+      const box = await app.boxOf(target)
       // a 44px target
-      await the(element.getBoundingClientRect().height >= 44).should.be.true()
+      await the(box.height >= 44).should.be.true()
     }
 
     await app.pull.refresh()
@@ -203,14 +229,13 @@ module('Example | ios-list', function (hooks) {
         <div data-jn-material="glass"><IosList /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
     // the bar blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><IosList /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

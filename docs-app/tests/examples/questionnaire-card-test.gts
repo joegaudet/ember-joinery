@@ -6,23 +6,40 @@ import { Toaster } from '@ember-joinery/ember'
 import { CardHarness, QuestionnaireHarness, setupToaster, the } from '@ember-joinery/test-support'
 import QuestionnaireCard from 'docs-app/examples/questionnaire-card'
 
+/** A questionnaire in a card, with the title of each item and the id that names the item. */
+class CardQuestionnaire extends QuestionnaireHarness {
+  /** The title of the item `name`, or of the active item. */
+  titleOf(name: string | null = this.activeItem): HTMLElement {
+    return this.item(name).querySelector<HTMLElement>('[data-slot="questionnaire-title"]')!
+  }
+
+  titleId(name: string | null = this.activeItem): string {
+    return this.titleOf(name).id
+  }
+
+  /** The id in the `aria-labelledby` of the item `name`. */
+  labelledBy(name: string): string | null {
+    return this.item(name).getAttribute('aria-labelledby')
+  }
+}
+
 module('Example | questionnaire-card', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test("each question is the card's title, and names its item", async function (assert) {
+  test("each question is the card's title, and names its item", async function () {
     await render(
       <template>
         <QuestionnaireCard />
         <Toaster />
       </template>,
     )
-    const q = new QuestionnaireHarness()
+    const q = new CardQuestionnaire()
     const card = new CardHarness()
     await card.read('exists').should.be.true()
-    const title = q.item().querySelector('[data-slot="questionnaire-title"]')!
-    assert.dom(title).hasClass('jn-card-title').hasClass('jn-questionnaire-title')
-    assert.dom(q.item()).hasAttribute('aria-labelledby', title.id)
+    await q.classesOf(q.titleOf()).should.include('jn-card-title')
+    await q.classesOf(q.titleOf()).should.include('jn-questionnaire-title')
+    await q.attributeOf(q.item(), 'aria-labelledby').should.equal(q.titleId())
     await q.read('title').should.equal('What should the agent work on?')
     await q.read('describedBy').should.equal('Choose the task that should be handled next.')
     // number shortcuts
@@ -44,19 +61,15 @@ module('Example | questionnaire-card', function (hooks) {
         <Toaster />
       </template>,
     )
-    const cards = QuestionnaireHarness.findAll()
+    const cards = CardQuestionnaire.findAll()
     await the(cards).should.have.length(2)
-    const ids = cards.flatMap(q =>
-      q.itemNames.map(name => q.item(name).getAttribute('aria-labelledby')),
-    )
+    const ids = cards.flatMap(q => q.itemNames.map(name => q.labelledBy(name)))
     // four items, four ids
     await the(new Set(ids).size).should.equal(4)
     for (const q of cards) {
       for (const name of q.itemNames) {
-        const item = q.item(name)
-        const title = item.querySelector('[data-slot="questionnaire-title"]')!
         // `${name}: its own title`
-        await the(item.getAttribute('aria-labelledby')).should.equal(title.id)
+        await q.read('labelledBy', name).should.equal(q.titleId(name))
       }
     }
     await a11yAudit()

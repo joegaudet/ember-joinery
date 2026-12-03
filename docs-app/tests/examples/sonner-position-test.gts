@@ -46,7 +46,7 @@ module('Example | sonner-position', function (hooks) {
       await the(toast?.title).should.equal('Event has been created')
     }
     const topLeft = toaster.lists.find(list => list.dataset['testJnValue'] === 'top-left')!
-    const box = topLeft.getBoundingClientRect()
+    const box = await toaster.boxOf(topLeft)
     // 24px from the left
     await the(box.left).should.equal(24)
     // and the top

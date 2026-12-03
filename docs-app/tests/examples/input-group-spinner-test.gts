@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { InputGroupHarness, SpinnerHarness, the } from '@ember-joinery/test-support'
+import { InputGroupHarness, SpinnerHarness } from '@ember-joinery/test-support'
 import InputGroupSpinner from 'docs-app/examples/input-group-spinner'
 
 module('Example | input-group-spinner', function (hooks) {
@@ -19,7 +19,7 @@ module('Example | input-group-spinner', function (hooks) {
     await refreshing!.read('texts').should.eql(['Please wait...'])
     const loader = refreshing!.icons[0]!
     // animate-spin
-    await the(getComputedStyle(loader).animationName).should.not.equal('none')
+    await refreshing!.styleOf(loader, 'animation-name').should.not.equal('none')
     await a11yAudit()
   })
 })

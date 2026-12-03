@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   ItemHarness,
   NavigationBarHarness,
   NavigationStackHarness,
@@ -49,6 +50,24 @@ class Shell extends AppShellHarness {
   }
 }
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -56,10 +75,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-test-jn="item"]')
 }
 
 module('Example | ios-stack', function (hooks) {
@@ -70,14 +86,14 @@ module('Example | ios-stack', function (hooks) {
     const app = new Shell()
     // only the content scrolls
     await app.read('isFullscreen').should.be.true()
-    const frame = getComputedStyle(app.element)
     // a column of 30rem at most
-    await the(frame.maxWidth).should.equal('480px')
+    await app.styleOf('element', 'max-width').should.equal('480px')
     // in the centre
-    await the(frame.marginLeft).should.equal(frame.marginRight)
+    const marginRight = await app.styleOf('element', 'margin-right')
+    await app.styleOf('element', 'margin-left').should.equal(marginRight)
     // with a border at each side
-    await the(frame.borderLeftWidth).should.equal('1px')
-    await the(frame.borderRightWidth).should.equal('1px')
+    await app.styleOf('element', 'border-left-width').should.equal('1px')
+    await app.styleOf('element', 'border-right-width').should.equal('1px')
     await app.read('mainLandmarks').should.equal(1)
     await app.read('topHeadings').should.equal(1)
 
@@ -119,12 +135,11 @@ module('Example | ios-stack', function (hooks) {
 
   test('on a phone: the column fills the screen, a row pushes a screen and Back returns', async function () {
     const page = await phoneFrame('ios-stack')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // the full width
     await the((await app.boxOf()).width).should.equal(375)
     // no border
-    await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
+    await app.styleOf('element', 'border-left-width').should.equal('0px')
     const row = app.row('Cedar Hollow Loop')
     // a row is a 44px target
     await the((await row.boxOf()).height >= 44).should.be.true()
@@ -176,14 +191,13 @@ module('Example | ios-stack', function (hooks) {
         <div data-jn-material="glass"><IosStack /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
     // the bar blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><IosStack /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

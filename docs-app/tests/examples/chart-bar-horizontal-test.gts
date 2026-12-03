@@ -18,11 +18,13 @@ module('Example | chart-bar-horizontal', function (hooks) {
     await chart.read('yTicks').should.eql(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'])
     // the x-axis is hidden
     await chart.read('xTicks').should.eql([])
-    const [january, february] = chart.bars('desktop').map(bar => bar.getBoundingClientRect())
+    const [januaryBar, februaryBar] = chart.bars('desktop')
+    const january = await chart.boxOf(januaryBar!)
+    const february = await chart.boxOf(februaryBar!)
     // January above February
-    await the(january!.top < february!.top).should.be.true()
+    await the(january.top < february.top).should.be.true()
     // February (305) longer than January (186)
-    await the(february!.width > january!.width).should.be.true()
+    await the(february.width > january.width).should.be.true()
 
     await chart.hover(1)
     await chart.tooltip!.read('entryValues').should.eql(['305'])

@@ -8,7 +8,7 @@ import DropdownMenuHeadless from 'docs-app/examples/dropdown-menu-headless'
 module('Example | dropdown-menu-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('ember-primitives’ Menu: items, a separator and a link item, 8px below', async function (assert) {
+  test('ember-primitives’ Menu: items, a separator and a link item, 8px below', async function () {
     await render(<template><DropdownMenuHeadless /></template>)
     const menu = new DropdownMenuHarness()
     await menu.attributeOf('trigger', 'aria-label').should.equal('Options')
@@ -16,7 +16,8 @@ module('Example | dropdown-menu-headless', function (hooks) {
     await menu.read('items').should.eql(['Item 1', 'Item 2', 'Item 3'])
     await menu.read('separators').should.equal(1)
     await menu.read('highlighted').should.equal('Item 1')
-    assert.dom(menu.item('Item 3')).hasTagName('a').hasAttribute('href', '/')
+    await menu.tagNameOf(menu.item('Item 3')).should.equal('a')
+    await menu.attributeOf(menu.item('Item 3'), 'href').should.equal('/')
     const trigger = await menu.boxOf('trigger')
     const content = await menu.boxOf('content')
     // @offsetOptions={{8}}

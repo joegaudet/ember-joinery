@@ -8,7 +8,7 @@ import RatingDisplay from 'docs-app/examples/rating-display'
 module('Example | rating-display', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('ratings to show, which say what they are and keep their value', async function (assert) {
+  test('ratings to show, which say what they are and keep their value', async function () {
     await render(<template><RatingDisplay /></template>)
     const [summarised, labelled, readonly] = RatingHarness.findAll()
 
@@ -17,7 +17,7 @@ module('Example | rating-display', function (hooks) {
     await summarised!.read('isReadonly').should.be.true()
     await summarised!.attributeOf('element', 'data-size').should.equal('sm')
 
-    assert.dom(labelled!.part('label')).hasText('3 of 5')
+    await labelled!.textOf(labelled!.part('label')).should.equal('3 of 5')
     await labelled!.read('summary').should.equal('')
 
     await readonly!.read('label').should.equal('Your rating')

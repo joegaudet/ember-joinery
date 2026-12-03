@@ -6,6 +6,16 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { CardHarness, TabsHarness, the } from '@ember-joinery/test-support'
 import TabsRtl from 'docs-app/examples/tabs-rtl'
 
+/** The card in a tab's panel, with the box of its title's words. */
+class PanelCard extends CardHarness {
+  /** Where the words of the title are, not the box of the title's element. */
+  get titleTextBox(): DOMRect {
+    const words = document.createRange()
+    words.selectNodeContents(this.part('title'))
+    return words.getBoundingClientRect()
+  }
+}
+
 module('Example | tabs-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -24,17 +34,15 @@ module('Example | tabs-rtl', function (hooks) {
       'الإعدادات',
     ])
     await tabs.read('selected').should.equal('overview')
-    const card = new CardHarness({ within: tabs.panel! })
+    const card = new PanelCard({ within: tabs.panel! })
     await card.read('title').should.equal('نظرة عامة')
-    await the(card.content.textContent!.trim()).should.equal('لديك ١٢ مشروعًا نشطًا و٣ مهام معلقة.')
+    await card.textOf('content').should.equal('لديك ١٢ مشروعًا نشطًا و٣ مهام معلقة.')
 
     const first = await tabs.boxOf(tabs.trigger('overview'))
     const second = await tabs.boxOf(tabs.trigger('analytics'))
     // the first tab is on the right
     await the(first.left > second.left).should.be.true()
-    const words = document.createRange()
-    words.selectNodeContents(card.part('title'))
-    const title = words.getBoundingClientRect()
+    const title = await card.read('titleTextBox')
     const box = await card.boxOf()
     // its title starts at the right
     await the(box.right - title.right < title.left - box.left).should.be.true()

@@ -6,6 +6,13 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { ButtonHarness, CollapsibleHarness, the } from '@ember-joinery/test-support'
 import CollapsibleRtl from 'docs-app/examples/collapsible-rtl'
 
+/** The order collapsible, with its title. */
+class Order extends CollapsibleHarness {
+  get heading(): HTMLHeadingElement | null {
+    return this.element.querySelector('h4')
+  }
+}
+
 module('Example | collapsible-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -16,13 +23,14 @@ module('Example | collapsible-rtl', function (hooks) {
         <DirectionProvider @dir="rtl"><CollapsibleRtl /></DirectionProvider>
       </template>,
     )
-    const order = new CollapsibleHarness()
+    const order = new Order()
     const toggle = order.find(ButtonHarness)
     await toggle.read('label').should.equal('تبديل التفاصيل')
 
-    const title = order.element.querySelector('h4')!
+    const toggleBox = await toggle.boxOf()
+    const titleBox = await order.boxOf('heading')
     // the title starts on the right, the toggle ends the row on the left
-    await the((await toggle.boxOf()).right <= title.getBoundingClientRect().left).should.be.true()
+    await the(toggleBox.right <= titleBox.left).should.be.true()
 
     await order.open()
     await order

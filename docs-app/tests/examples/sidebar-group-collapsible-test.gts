@@ -2,17 +2,25 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { CollapsibleHarness, SidebarHarness, the } from '@ember-joinery/test-support'
+import { CollapsibleHarness, SidebarHarness } from '@ember-joinery/test-support'
 import SidebarGroupCollapsible from 'docs-app/examples/sidebar-group-collapsible'
+
+/** A collapsible, with the chevron in its trigger. */
+class Collapsible extends CollapsibleHarness {
+  get chevron(): SVGElement | null {
+    return this.trigger.querySelector('svg')
+  }
+}
 
 module('Example | sidebar-group-collapsible', function (hooks) {
   setupRenderingTest(hooks)
 
-  test("the group's label opens and closes it", async function (assert) {
+  test("the group's label opens and closes it", async function () {
     await render(<template><SidebarGroupCollapsible /></template>)
     const sidebar = new SidebarHarness()
-    const help = sidebar.find(CollapsibleHarness)
-    assert.dom(help.trigger).hasTagName('button').hasClass('jn-sidebar-group-label')
+    const help = sidebar.find(Collapsible)
+    await help.tagNameOf('trigger').should.equal('button')
+    await help.classesOf('trigger').should.include('jn-sidebar-group-label')
     // As upstream's asChild merges them, the CollapsibleTrigger's data-slot wins the label's.
     await help.attributeOf('trigger', 'data-slot').should.equal('collapsible-trigger')
     await help.attributeOf('trigger', 'data-sidebar').should.equal('group-label')
@@ -20,9 +28,8 @@ module('Example | sidebar-group-collapsible', function (hooks) {
     // open to start with
     await help.read('isOpen').should.be.true()
     await sidebar.read('menuButtonLabels').should.eql(['Support', 'Feedback'])
-    const chevron = help.trigger.querySelector('svg')!
     // the chevron points up
-    await the(getComputedStyle(chevron).rotate).should.equal('180deg')
+    await help.styleOf('chevron', 'rotate').should.equal('180deg')
 
     await help.toggle()
     await help.read('isOpen').should.be.false()

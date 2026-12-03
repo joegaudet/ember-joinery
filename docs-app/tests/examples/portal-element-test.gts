@@ -23,7 +23,7 @@ class PortalElementHarness extends Harness {
 module('Example | portal-element', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the content renders in the element, wherever that is', async function (assert) {
+  test('the content renders in the element, wherever that is', async function () {
     await render(
       <template>
         <div data-test-jn="portal-element"><PortalElement /></div>
@@ -32,7 +32,9 @@ module('Example | portal-element', function (hooks) {
     const example = new PortalElementHarness()
     // not where the portal is
     await example.textOf('origin').should.not.include('content')
-    assert.dom(example.target).hasTagName('div').hasText('content', 'but in the element')
+    // but in the element
+    await example.tagNameOf('target').should.equal('div')
+    await example.textOf('target').should.equal('content')
     await a11yAudit()
   })
 })

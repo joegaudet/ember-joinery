@@ -9,21 +9,23 @@ import ChartLineDotsColors from 'docs-app/examples/chart-line-dots-colors'
 module('Example | chart-line-dots-colors', function (hooks) {
   setupRenderingTest(hooks)
 
-  test("each dot in its browser's colour", async function (assert) {
+  test("each dot in its browser's colour", async function () {
     await render(<template><ChartLineDotsColors /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Line Chart - Dots Colors')
     await card.read('description').should.equal('January - June 2024')
     const chart = card.find(ChartHarness)
     const dots = chart.dots('visitors')
-    await the(dots.map(dot => dot.getAttribute('fill'))).should.eql([
+    const fills = await Promise.all(dots.map(dot => chart.attributeOf(dot, 'fill')))
+    await the(fills).should.eql([
       'var(--color-chrome)',
       'var(--color-safari)',
       'var(--color-firefox)',
       'var(--color-edge)',
       'var(--color-other)',
     ])
-    assert.dom(dots[0]).hasAttribute('r', '5').hasClass('recharts-dot')
+    await chart.attributeOf(dots[0]!, 'r').should.equal('5')
+    await chart.classesOf(dots[0]!).should.include('recharts-dot')
     await chart.hover(1)
     await chart.tooltip!.read('names').should.eql(['Visitors'])
     await chart.tooltip!.read('entryValues').should.eql(['200'])

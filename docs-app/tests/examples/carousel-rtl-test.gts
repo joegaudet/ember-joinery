@@ -26,9 +26,9 @@ module('Example | carousel-rtl', function (hooks) {
     await the(carousel.slideLabels[1]).should.equal('٢ من ٥')
     const [first, second] = carousel.slides
     // the second card waits on the left
-    await the(
-      second!.getBoundingClientRect().left < first!.getBoundingClientRect().left,
-    ).should.be.true()
+    const secondBox = await carousel.boxOf(second!)
+    const firstBox = await carousel.boxOf(first!)
+    await the(secondBox.left < firstBox.left).should.be.true()
 
     const [previous, next] = carousel.findAll(ButtonHarness)
     await previous!.read('label').should.equal('الشريحة السابقة')

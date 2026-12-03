@@ -11,9 +11,7 @@ module('Example | context-menu-demo', function (hooks) {
   test('a right click on the dashed area opens a browser-like menu there', async function () {
     await render(<template><ContextMenuDemo /></template>)
     const menu = new ContextMenuHarness()
-    await the(menu.trigger.textContent?.replace(/\s+/g, ' ').trim()).should.equal(
-      'Right click here Long press here',
-    )
+    await menu.textOf('trigger').should.equal('Right click here Long press here')
     await menu.styleOf('trigger', 'border-style').should.equal('dashed')
 
     const area = await menu.boxOf('trigger')
@@ -44,7 +42,7 @@ module('Example | context-menu-demo', function (hooks) {
     const tools = menu.sub('More Tools')
     await tools.open()
     // w-44
-    await the(getComputedStyle(tools.content).width).should.equal('176px')
+    await menu.styleOf(tools.content, 'width').should.equal('176px')
     await the(tools.items).should.eql([
       'Save Page...',
       'Create Shortcut...',

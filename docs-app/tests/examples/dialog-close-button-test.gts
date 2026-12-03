@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, DialogHarness, InputHarness, child, the } from '@ember-joinery/test-support'
+import { ButtonHarness, DialogHarness, InputHarness, child } from '@ember-joinery/test-support'
 import DialogCloseButton from 'docs-app/examples/dialog-close-button'
 
 /** The share dialog: a page object, with its link and its own Close button declared. */
@@ -14,6 +14,11 @@ class ShareDialog extends DialogHarness {
     return this.findAll(ButtonHarness).find(
       button => button.text === 'Close' && button.element !== this.closeButton,
     )!
+  }
+
+  /** The layout width of the link's label. */
+  get labelWidth(): number {
+    return this.content!.querySelector('label')!.offsetWidth
   }
 }
 
@@ -34,9 +39,8 @@ module('Example | dialog-close-button', function (hooks) {
     await dialog.link.read('isReadOnly').should.be.true()
     // its label names it
     await dialog.link.read('label').should.equal('Link')
-    const label = dialog.content!.querySelector('label')!
     // sr-only: the label is not seen
-    await the(label.offsetWidth).should.equal(1)
+    await dialog.read('labelWidth').should.equal(1)
     // focus goes to the first thing in it, the link
     await dialog.link.read('isFocused').should.be.true()
     // the corner close button stays

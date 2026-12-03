@@ -14,21 +14,22 @@ module('Example | theming-scoped-tokens', function (hooks) {
     await plain!.read('title').should.equal('Default')
     await blue!.read('title').should.equal('Blue')
 
-    const background = (element: Element) => getComputedStyle(element).backgroundColor
     const blueSave = blue!.find(ButtonHarness)
     const plainSave = plain!.find(ButtonHarness)
     // its --primary
-    await the(background(blueSave.element)).should.equal('oklch(0.488 0.243 264.376)')
-    await the(background(plainSave.element)).should.not.equal(background(blueSave.element))
+    await blueSave.styleOf('element', 'background-color').should.equal('oklch(0.488 0.243 264.376)')
+    const bluePrimary = await blueSave.styleOf('element', 'background-color')
+    await plainSave.styleOf('element', 'background-color').should.not.equal(bluePrimary)
     // the badge takes it too
-    await the(background(blue!.find(BadgeHarness).element)).should.equal(
-      'oklch(0.488 0.243 264.376)',
-    )
+    await blue!
+      .find(BadgeHarness)
+      .styleOf('element', 'background-color')
+      .should.equal('oklch(0.488 0.243 264.376)')
 
-    const radius = (card: CardHarness) =>
-      parseFloat(getComputedStyle(card.element).borderTopLeftRadius)
+    const blueRadius = parseFloat(await blue!.styleOf('element', 'border-top-left-radius'))
+    const plainRadius = parseFloat(await plain!.styleOf('element', 'border-top-left-radius'))
     // and its --radius rounds it more
-    await the(radius(blue!) > radius(plain!)).should.be.true()
+    await the(blueRadius > plainRadius).should.be.true()
     await a11yAudit()
   })
 })

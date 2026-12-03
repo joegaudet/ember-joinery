@@ -10,7 +10,7 @@ import ChartRtl from 'docs-app/examples/chart-rtl'
 module('Example | chart-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('right to left, January is on the right', async function (assert) {
+  test('right to left, January is on the right', async function () {
     // The guide shows it with dir="rtl" on the preview; a provider does the same here.
     await render(
       <template>
@@ -28,7 +28,7 @@ module('Example | chart-rtl', function (hooks) {
     const tooltip = chart.tooltip!
     // labelFormatter
     await tooltip.read('label').should.equal('يناير')
-    assert.dom(tooltip.element.querySelector('[data-test-jn-part="label"]')).hasClass('w-32')
+    await tooltip.classesOf(tooltip.part('label')).should.include('w-32')
     await a11yAudit()
   })
 })

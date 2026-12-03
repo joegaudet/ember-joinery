@@ -1,15 +1,32 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { AppShellHarness, ButtonHarness, InputHarness, the } from '@ember-joinery/test-support'
+import {
+  AppShellHarness,
+  ButtonHarness,
+  DocumentHarness,
+  InputHarness,
+  the,
+} from '@ember-joinery/test-support'
 import WebAuthSplit from 'docs-app/examples/web-auth-split'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-const shown = (element: Element) =>
-  element.ownerDocument.defaultView!.getComputedStyle(element).display !== 'none'
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -18,11 +35,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-jn-app-shell-main] h1'))
-  return body()!
+  return new GuideFrame().phoneBody('[data-jn-app-shell-main] h1')
 }
 
 /** The shell, as a page object: the brand panel and the sign-in form. */
@@ -84,7 +97,7 @@ module('Example | web-auth-split', function (hooks) {
   test('the desktop layout: a brand panel beside the sign-in form', async function () {
     await render(<template><WebAuthSplit /></template>)
     const shell = new AuthSplit()
-    await the(shell.brand.tagName).should.equal('ASIDE')
+    await shell.tagNameOf('brand').should.equal('aside')
     await shell.attributeOf('brand', 'aria-label').should.equal('About Fernbank')
     // a quote
     await shell.locate('quote').should.not.be.absent()
@@ -111,7 +124,8 @@ module('Example | web-auth-split', function (hooks) {
   test('on a phone: the brand panel hides, and the form fills the screen', async function () {
     const page = await phoneFrame('web-auth-split')
     const shell = new AuthSplit({ within: page })
-    await the(shown(shell.brand)).should.be.false()
+    // hidden
+    await shell.styleOf('brand', 'display').should.equal('none')
     await the((await shell.boxOf('main')).width).should.equal(375)
     await shell.email.fillIn('ada@fernbank.test')
     await shell.password.fillIn('correct horse')

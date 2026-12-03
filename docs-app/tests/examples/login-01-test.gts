@@ -26,6 +26,30 @@ class LoginCard extends CardHarness {
     return this.element.querySelector('form')!
   }
 
+  /** Whether the form would submit now. */
+  get isValid(): boolean {
+    return this.form.checkValidity()
+  }
+
+  /** The "Forgot your password?" link, and the label row it sits in. */
+  get forgot(): HTMLAnchorElement {
+    return this.link('Forgot your password?')
+  }
+
+  get forgotRow(): HTMLElement {
+    return this.forgot.parentElement!
+  }
+
+  /** The page around the card. */
+  get page(): HTMLElement {
+    return this.element.closest<HTMLElement>('.min-h-svh')!
+  }
+
+  /** The card's width as layout gives it, which the test container's scale() leaves alone. */
+  get width(): number {
+    return this.element.offsetWidth
+  }
+
   /** A link in the card, by its text. */
   link(text: string): HTMLAnchorElement {
     const found = [...this.element.querySelectorAll('a')].find(a => a.textContent?.trim() === text)
@@ -54,20 +78,20 @@ module('Example | login-01', function (hooks) {
     await card.password.read('type').should.equal('password')
     await card.password.read('isRequired').should.be.true()
 
-    const forgot = card.link('Forgot your password?')
-    const row = forgot.parentElement!.getBoundingClientRect()
+    const row = await card.boxOf('forgotRow')
+    const forgot = await card.boxOf('forgot')
     // ml-auto: the link sits at the end of the label row
-    await the(Math.abs(forgot.getBoundingClientRect().right - row.right) < 1).should.be.true()
+    await the(Math.abs(forgot.right - row.right) < 1).should.be.true()
 
     await card.login.read('label').should.equal('Login')
-    await the(card.login.element.getAttribute('type')).should.equal('submit')
+    await card.login.attributeOf('element', 'type').should.equal('submit')
     await card.google.read('label').should.equal('Login with Google')
     await card.google.read('variant').should.equal('outline')
-    await the(card.google.element.getAttribute('type')).should.equal('button')
+    await card.google.attributeOf('element', 'type').should.equal('button')
     // the field stacks its buttons
     await the((await card.google.boxOf()).top >= (await card.login.boxOf()).bottom).should.be.true()
     await card.actions.read('description').should.equal("Don't have an account? Sign up")
-    await the(card.link('Sign up').getAttribute('href')).should.equal('#')
+    await card.attributeOf(card.link('Sign up'), 'href').should.equal('#')
     await a11yAudit()
   })
 
@@ -75,15 +99,15 @@ module('Example | login-01', function (hooks) {
     await render(<template><Login01 /></template>)
     const card = new LoginCard()
     // empty, it is invalid
-    await card.form.read('checkValidity').should.be.false()
+    await card.read('isValid').should.be.false()
 
     await card.email.fillIn('not an email')
     await card.password.fillIn('secret')
     // the email has to be one
-    await card.form.read('checkValidity').should.be.false()
+    await card.read('isValid').should.be.false()
 
     await card.email.fillIn('m@example.com')
-    await card.form.read('checkValidity').should.be.true()
+    await card.read('isValid').should.be.true()
     await card.email.read('value').should.equal('m@example.com')
     await a11yAudit()
   })
@@ -91,10 +115,10 @@ module('Example | login-01', function (hooks) {
   test('the card is centred on the page, no wider than max-w-sm', async function () {
     await render(<template><Login01 /></template>)
     const card = new LoginCard()
-    const page = card.element.closest('.min-h-svh')!.getBoundingClientRect()
+    const page = await card.boxOf('page')
     const box = await card.boxOf()
     // max-w-sm
-    await the(card.element.offsetWidth <= 384).should.be.true()
+    await the(card.width <= 384).should.be.true()
     // centred across the page
     await the(Math.abs(box.left - page.left - (page.right - box.right)) < 1).should.be.true()
     // and down it, which is at least the viewport tall (min-h-svh)

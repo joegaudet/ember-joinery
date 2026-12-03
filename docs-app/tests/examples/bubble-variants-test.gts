@@ -22,12 +22,40 @@ const BUT_THE_DESTRUCTIVE_TEXT = {
   exclude: [['[data-slot="bubble"][data-variant="destructive"] > [data-slot="bubble-content"]']],
 }
 
+/** A bubble, with its width in the thread and its Markdown. */
+class ThreadBubble extends BubbleHarness {
+  /** The bubble's width. */
+  get width(): number {
+    return this.element.offsetWidth
+  }
+
+  /** The width of the thread around the bubble. */
+  get threadWidth(): number {
+    return this.element.parentElement!.clientWidth
+  }
+
+  /** Each paragraph in the bubble's content. */
+  get paragraphs(): HTMLElement[] {
+    return [...this.content.querySelectorAll('p')]
+  }
+
+  /** The first inline code in the content. */
+  get code(): HTMLElement | null {
+    return this.content.querySelector('code')
+  }
+
+  /** The first span in the content: the bold text. */
+  get bold(): HTMLElement | null {
+    return this.content.querySelector('span')
+  }
+}
+
 module('Example | bubble-variants', function (hooks) {
   setupRenderingTest(hooks)
 
   test('the seven variants, alternating sides, and a ghost bubble that takes the row', async function () {
     await render(<template><BubbleVariants /></template>)
-    const bubbles = BubbleHarness.findAll()
+    const bubbles = ThreadBubble.findAll()
     await the(bubbles.map(bubble => bubble.variant)).should.eql([
       'default',
       'secondary',
@@ -51,18 +79,16 @@ module('Example | bubble-variants', function (hooks) {
     await bubbles[5]!.read('reactionsLabel').should.equal('Reaction: fire')
 
     const ghost = bubbles[6]!
-    const container = ghost.element.parentElement!
     // a ghost bubble is as wide as the thread
-    await the(ghost.element.offsetWidth).should.equal(container.clientWidth)
+    await ghost.read('width').should.equal(ghost.threadWidth)
     // up to 80%
-    await the(bubbles[0]!.element.offsetWidth < container.clientWidth * 0.8 + 1).should.be.true()
-    const paragraphs = ghost.content.querySelectorAll('p')
+    await the(bubbles[0]!.width < ghost.threadWidth * 0.8 + 1).should.be.true()
     // the Markdown's three paragraphs
-    await the(paragraphs).should.have.length(3)
+    await ghost.read('paragraphs').should.have.length(3)
     // space-y-4 between them
-    await the(getComputedStyle(paragraphs[0]!).marginBottom).should.equal('16px')
-    await the(ghost.content.querySelector('code')!.textContent).should.equal('code')
-    await the(getComputedStyle(ghost.content.querySelector('span')!).fontWeight).should.equal('600')
+    await ghost.styleOf(ghost.paragraphs[0]!, 'margin-bottom').should.equal('16px')
+    await ghost.textOf('code').should.equal('code')
+    await ghost.styleOf('bold', 'font-weight').should.equal('600')
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_DESTRUCTIVE_TEXT, { runOnly: ['color-contrast'] })
   })

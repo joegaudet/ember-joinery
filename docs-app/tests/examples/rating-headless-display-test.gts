@@ -8,7 +8,7 @@ import RatingHeadlessDisplay from 'docs-app/examples/rating-headless-display'
 module('Example | rating-headless-display', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('three ratings to show: summarised, in a label block, and in a block of their own', async function (assert) {
+  test('three ratings to show: summarised, in a label block, and in a block of their own', async function () {
     await render(<template><RatingHeadlessDisplay /></template>)
     const [summarised, labelled, laidOut] = RatingHarness.findAll()
 
@@ -16,7 +16,7 @@ module('Example | rating-headless-display', function (hooks) {
     await summarised!.read('stars').should.equal('★ ★ ☆ ☆ ☆')
     await summarised!.read('isReadonly').should.be.true()
 
-    assert.dom(labelled!.part('label')).hasText('4 of 5')
+    await labelled!.textOf(labelled!.part('label')).should.equal('4 of 5')
     // the label block shows the rating instead
     await labelled!.read('summary').should.equal('')
     await labelled!.read('stars').should.equal('★ ★ ★ ★ ☆')

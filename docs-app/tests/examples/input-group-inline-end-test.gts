@@ -15,10 +15,10 @@ module('Example | input-group-inline-end', function (hooks) {
     // the FieldLabel names the input
     await group.read('label').should.equal('Input')
     await field.read('description').should.equal('Icon positioned at the end.')
-    await the(group.control.type).should.equal('password')
+    await group.attributeOf('control', 'type').should.equal('password')
     await group.read('placeholder').should.equal('Enter password')
     await group.read('aligns').should.eql(['inline-end'])
-    const icon = group.icons[0]!.getBoundingClientRect()
+    const icon = await group.boxOf(group.icons[0]!)
     const input = await group.boxOf('control')
     // the icon comes after the input
     await the(input.right <= icon.left).should.be.true()

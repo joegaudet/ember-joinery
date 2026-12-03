@@ -22,12 +22,13 @@ module('Example | button-rtl', function (hooks) {
     await add!.read('label').should.equal('إضافة')
 
     // The icon at the inline end is on the left, mirrored, with the narrower padding beside it.
-    const arrow = submit!.find(IconHarness).element
+    const arrow = submit!.find(IconHarness)
+    const arrowBox = await arrow.boxOf()
     const box = await submit!.boxOf()
     // the icon is on the left
-    await the(arrow.getBoundingClientRect().left < box.left + box.width / 2).should.be.true()
+    await the(arrowBox.left < box.left + box.width / 2).should.be.true()
     // rtl:rotate-180
-    await the(getComputedStyle(arrow).rotate).should.equal('180deg')
+    await arrow.styleOf('element', 'rotate').should.equal('180deg')
     await submit!.styleOf('element', 'padding-left').should.equal('8px')
     await submit!.styleOf('element', 'padding-right').should.equal('10px')
 

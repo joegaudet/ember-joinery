@@ -19,8 +19,8 @@ module('Example | code-block-diff', function (hooks) {
     // the marker isn't part of the code
     await the(block.lines[1]!.text).should.equal('  return <p>Hello, {name}</p>')
     const lines = block.parts('line')
-    await the(getComputedStyle(lines[1]!, '::after').content).should.equal('"−"')
-    await the(getComputedStyle(lines[2]!, '::after').content).should.equal('"+"')
+    await block.styleOf(lines[1]!, 'content', '::after').should.equal('"−"')
+    await block.styleOf(lines[2]!, 'content', '::after').should.equal('"+"')
 
     await block.copy()
     // copy copies the patch

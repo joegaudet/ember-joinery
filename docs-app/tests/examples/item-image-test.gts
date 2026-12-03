@@ -2,16 +2,27 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ItemGroupHarness, the } from '@ember-joinery/test-support'
+import { ItemGroupHarness, ItemHarness, the } from '@ember-joinery/test-support'
 import ItemImage from 'docs-app/examples/item-image'
+
+/** A song, with the list item around it and the cover in its media. */
+class SongItem extends ItemHarness {
+  get listItem(): HTMLElement {
+    return this.element.parentElement!
+  }
+
+  get cover(): HTMLImageElement {
+    return this.media.querySelector('img')!
+  }
+}
 
 module('Example | item-image', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('songs, each a link with its cover, artist and length', async function (assert) {
+  test('songs, each a link with its cover, artist and length', async function () {
     await render(<template><ItemImage /></template>)
     const group = new ItemGroupHarness()
-    const songs = group.items
+    const songs = group.findAll(SongItem)
     await the(songs.map(song => song.title)).should.eql([
       'Midnight City Lights - Electric Nights',
       'Coffee Shop Conversations - Urban Stories',
@@ -21,11 +32,11 @@ module('Example | item-image', function (hooks) {
     for (const song of songs) {
       await song.read('isLink').should.be.true()
       // each in a list item
-      await song.element.attributeOf('parentElement', 'role').should.equal('listitem')
+      await song.attributeOf('listItem', 'role').should.equal('listitem')
       await song.read('mediaVariant').should.equal('image')
       // the image media is size-10
       await song.styleOf('media', 'width').should.equal('40px')
-      assert.dom('img', song.media).hasAttribute('alt', song.title.split(' - ')[0]!)
+      await song.attributeOf('cover', 'alt').should.equal(song.title.split(' - ')[0]!)
     }
     // gap-4
     await group.styleOf('element', 'row-gap').should.equal('16px')

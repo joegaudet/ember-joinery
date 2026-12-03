@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, KbdHarness, TooltipHarness, child, the } from '@ember-joinery/test-support'
+import { ButtonHarness, KbdHarness, TooltipHarness, child } from '@ember-joinery/test-support'
 import TooltipKeyboard from 'docs-app/examples/tooltip-keyboard'
 
 /** The save button's tooltip: a page object, with the key it shows declared. */
@@ -30,10 +30,9 @@ module('Example | tooltip-keyboard', function (hooks) {
     await tooltip.shortcut.read('label').should.equal('S')
     // a screen reader hears it, shortcut and all, with the button
     await tooltip.read('description').should.equal('Save Changes S')
-    const key = getComputedStyle(tooltip.shortcut.element)
-    const content = getComputedStyle(tooltip.content!)
+    const contentColor = await tooltip.styleOf('content', 'color')
     // the key takes the tooltip’s text colour
-    await the(key.color).should.equal(content.color)
+    await tooltip.shortcut.styleOf('element', 'color').should.equal(contentColor)
     await a11yAudit()
 
     await tooltip.unhover()

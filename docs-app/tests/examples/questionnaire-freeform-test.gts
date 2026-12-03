@@ -10,7 +10,7 @@ module('Example | questionnaire-freeform', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('a written answer instead of a fixed one', async function (assert) {
+  test('a written answer instead of a fixed one', async function () {
     await render(
       <template>
         <QuestionnaireFreeform />
@@ -18,7 +18,7 @@ module('Example | questionnaire-freeform', function (hooks) {
       </template>,
     )
     const q = new QuestionnaireHarness()
-    assert.dom(q.input()).hasAttribute('aria-label', 'Another refactoring approach')
+    await q.attributeOf(q.input(), 'aria-label').should.equal('Another refactoring approach')
     await q.choose('module')
     await q.fillIn('Pair on the riskiest module first')
     // the written answer takes over

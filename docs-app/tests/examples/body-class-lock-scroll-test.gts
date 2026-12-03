@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { click, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { DocumentHarness, Harness, the } from '@ember-joinery/test-support'
+import { DocumentHarness, Harness } from '@ember-joinery/test-support'
 import BodyClassLockScroll from 'docs-app/examples/body-class-lock-scroll'
 
 class ScrollLockHarness extends Harness {

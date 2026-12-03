@@ -48,7 +48,7 @@ module('Example | message-scroller-animation', function (hooks) {
       await chat.settle()
       await the(played).should.have.length(2)
       // then the pop
-      await played[1]![0]!.read('transform').should.equal('translateY(6px) scale(0.94)')
+      await the(played[1]![0]!.transform).should.equal('translateY(6px) scale(0.94)')
     } finally {
       HTMLElement.prototype.animate = animate
     }

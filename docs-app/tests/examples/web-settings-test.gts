@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   InputHarness,
   PageHarness,
   SwitchHarness,
@@ -16,8 +17,24 @@ import WebSettings from 'docs-app/examples/web-settings'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-const shown = (element: Element) =>
-  element.ownerDocument.defaultView!.getComputedStyle(element).display !== 'none'
+
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -26,11 +43,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-jn-app-shell-sidebar] a'))
-  return body()!
+  return new ExampleFrame().phoneBody('[data-jn-app-shell-sidebar] a')
 }
 
 /** The shell, as a page object: its sub-navigation and the page it shows. */
@@ -39,6 +52,11 @@ class Settings extends AppShellHarness {
 
   get links(): HTMLAnchorElement[] {
     return [...this.sidebar.querySelectorAll('a')]
+  }
+
+  /** The text of each link in the sub-navigation. */
+  get linkLabels(): string[] {
+    return this.links.map(text)
   }
 
   get current(): string {
@@ -66,16 +84,12 @@ module('Example | web-settings', function (hooks) {
   test('the desktop layout: a header, the sub-navigation and a settings page', async function () {
     await render(<template><WebSettings /></template>)
     const shell = new Settings()
-    await the(text(shell.header).includes('Back to app')).should.be.true()
-    await the(shell.sidebar.tagName).should.equal('NAV')
+    await shell.textOf('header').should.include('Back to app')
+    await shell.tagNameOf('sidebar').should.equal('nav')
     await shell.attributeOf('sidebar', 'aria-label').should.equal('Settings')
-    await the(shell.links.map(text)).should.eql([
-      'Profile',
-      'Account',
-      'Notifications',
-      'Billing',
-      'Team',
-    ])
+    await shell
+      .read('linkLabels')
+      .should.eql(['Profile', 'Account', 'Notifications', 'Billing', 'Team'])
     await shell.read('current').should.equal('Profile')
     await shell.page.read('variant').should.equal('settings')
     await shell.page.read('title').should.equal('Profile')
@@ -84,7 +98,7 @@ module('Example | web-settings', function (hooks) {
     await name.read('label').should.equal('Name')
     await name.read('value').should.equal('Ada Okafor')
     // a wide window has no back button
-    await the(shown(shell.page.nav)).should.be.false()
+    await shell.page.styleOf('nav', 'display').should.equal('none')
 
     await shell.pick('Notifications')
     await shell.read('current').should.equal('Notifications')
@@ -105,24 +119,24 @@ module('Example | web-settings', function (hooks) {
     const page = await phoneFrame('web-settings')
     const shell = new Settings({ within: page })
     // the list of sections is the first screen
-    await the(shown(shell.sidebar)).should.be.true()
-    await the(shown(shell.main)).should.be.false()
+    await shell.styleOf('sidebar', 'display').should.not.equal('none')
+    await shell.styleOf('main', 'display').should.equal('none')
     // at the full width
     await the((await shell.boxOf('sidebar')).width).should.equal(375)
     // a touch target
-    await the(shell.links[0]!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await shell.boxOf(shell.links[0]!)).height >= 44).should.be.true()
 
     await shell.pick('Billing')
-    await the(shown(shell.sidebar)).should.be.false()
-    await the(shown(shell.main)).should.be.true()
+    await shell.styleOf('sidebar', 'display').should.equal('none')
+    await shell.styleOf('main', 'display').should.not.equal('none')
     await shell.page.read('title').should.equal('Billing')
     const back = new ButtonHarness({ name: 'back', within: shell.page })
     // the back button is in the page's nav
     await the(shell.page.nav.contains(back.element)).should.be.true()
     await back.click()
     // back to the list
-    await the(shown(shell.sidebar)).should.be.true()
-    await the(shown(shell.main)).should.be.false()
+    await shell.styleOf('sidebar', 'display').should.not.equal('none')
+    await shell.styleOf('main', 'display').should.equal('none')
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
   })
@@ -147,8 +161,8 @@ module('Example | web-settings', function (hooks) {
       </template>,
     )
     const shell = new Settings()
-    for (const bar of [shell.header, shell.sidebar]) {
-      await the(getComputedStyle(bar, '::before').backdropFilter.includes('blur')).should.be.true()
+    for (const bar of ['header', 'sidebar'] as const) {
+      await shell.styleOf(bar, 'backdrop-filter', '::before').should.include('blur')
     }
     shell.removeGlass()
     // opaque

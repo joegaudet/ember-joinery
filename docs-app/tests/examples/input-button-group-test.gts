@@ -20,12 +20,10 @@ module('Example | input-button-group', function (hooks) {
     await search!.read('label').should.equal('Search')
     await search!.read('variant').should.equal('outline')
 
-    const inputStyle = getComputedStyle(input.element)
-    const buttonStyle = getComputedStyle(search!.element)
     // joined: the input’s end is square
-    await the(inputStyle.borderTopRightRadius).should.equal('0px')
+    await input.styleOf('element', 'border-top-right-radius').should.equal('0px')
     // and the button’s start
-    await the(buttonStyle.borderTopLeftRadius).should.equal('0px')
+    await search!.styleOf('element', 'border-top-left-radius').should.equal('0px')
     // side by side
     await the(Math.round((await input.boxOf()).right)).should.equal(
       Math.round((await search!.boxOf()).left),

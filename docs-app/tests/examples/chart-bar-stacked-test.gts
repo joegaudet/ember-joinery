@@ -17,8 +17,8 @@ module('Example | chart-bar-stacked', function (hooks) {
     const chart = card.find(ChartHarness)
     const [desktop] = chart.bars('desktop')
     const [mobile] = chart.bars('mobile')
-    const desktopBox = desktop!.getBoundingClientRect()
-    const mobileBox = mobile!.getBoundingClientRect()
+    const desktopBox = await chart.boxOf(desktop!)
+    const mobileBox = await chart.boxOf(mobile!)
     // mobile sits on top of desktop
     await the(Math.round(mobileBox.bottom)).should.equal(Math.round(desktopBox.top))
     // in one bar

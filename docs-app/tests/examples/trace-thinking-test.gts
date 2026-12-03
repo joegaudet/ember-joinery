@@ -24,7 +24,7 @@ module('Example | trace-thinking', function (hooks) {
   test('a reasoning part streams in as a row, then the reply', async function () {
     await render(<template><TraceThinking /></template>)
     // it starts empty
-    await the(MessageHarness.findAll).should.have.length(0)
+    await the(MessageHarness.findAll()).should.have.length(0)
     const send = new ButtonHarness()
     await send.read('label').should.equal('Send message')
     await send.click()
@@ -42,7 +42,7 @@ module('Example | trace-thinking', function (hooks) {
 
     await send.read('label').should.equal('Reset')
     await send.click()
-    await the(MessageHarness.findAll).should.have.length(0)
+    await the(MessageHarness.findAll()).should.have.length(0)
     await a11yAudit()
   })
 })

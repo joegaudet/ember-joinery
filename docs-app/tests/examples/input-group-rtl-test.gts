@@ -12,6 +12,13 @@ import {
 } from '@ember-joinery/test-support'
 import InputGroupRtl from 'docs-app/examples/input-group-rtl'
 
+/** An input group, with the text in its block-end addon. */
+class InputGroup extends InputGroupHarness {
+  get counter(): HTMLElement | null {
+    return this.addon('block-end').querySelector<HTMLElement>('[data-test-jn-part="text"]')
+  }
+}
+
 module('Example | input-group-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -22,7 +29,7 @@ module('Example | input-group-rtl', function (hooks) {
         <DirectionProvider @dir="rtl"><InputGroupRtl /></DirectionProvider>
       </template>,
     )
-    const [search, searching, saving, comment] = InputGroupHarness.findAll()
+    const [search, searching, saving, comment] = InputGroup.findAll()
 
     // its placeholder names it
     await search!.read('label').should.equal('بحث...')
@@ -53,9 +60,10 @@ module('Example | input-group-rtl', function (hooks) {
     await comment!.read('texts').should.eql(['٠/٢٨٠'])
     const post = comment!.find(ButtonHarness)
     await post.read('label').should.equal('نشر')
-    const count = comment!.addon('block-end').querySelector('[data-test-jn-part="text"]')!
+    const postBox = await post.boxOf()
+    const count = await comment!.boxOf('counter')
     // the counter at the right, Post at the left
-    await the((await post.boxOf()).right < count.getBoundingClientRect().left).should.be.true()
+    await the(postBox.right < count.left).should.be.true()
     // Upstream's ml-auto is a physical margin, so right to left it takes the room on Post's
     // left, and Post stays beside the counter, as on ui.shadcn.com.
     await a11yAudit()

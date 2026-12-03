@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { CalendarHarness, the } from '@ember-joinery/test-support'
+import { CalendarHarness } from '@ember-joinery/test-support'
 import CalendarBookedDates from 'docs-app/examples/calendar-booked-dates'
 
 module('Example | calendar-booked-dates', function (hooks) {
@@ -17,10 +17,11 @@ module('Example | calendar-booked-dates', function (hooks) {
     const booked = new Date(year, 1, 12)
     await calendar.read('isDisabled', booked).should.be.true()
     await calendar.read('disabledDays').should.have.length(15)
-    const button = getComputedStyle(calendar.button(booked))
-    await the(button.textDecorationLine).should.equal('line-through')
+    await calendar
+      .styleOf(calendar.button(booked), 'text-decoration-line')
+      .should.equal('line-through')
     // opacity-100
-    await the(await calendar.styleOf(calendar.cell(booked), 'opacity')).should.equal('1')
+    await calendar.styleOf(calendar.cell(booked), 'opacity').should.equal('1')
     await calendar.read('isDisabled', new Date(year, 1, 11)).should.be.false()
     await calendar.select(new Date(year, 1, 9))
     await calendar.read('isSelected', new Date(year, 1, 9)).should.be.true()

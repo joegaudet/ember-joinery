@@ -19,11 +19,10 @@ module('Example | marker-border', function (hooks) {
     for (const marker of rows) {
       await marker.read('variant').should.equal('border')
       await marker.read('hasIcon').should.be.true()
-      const style = getComputedStyle(marker.element)
       // border-b
-      await the(style.borderBottomWidth).should.equal('1px')
+      await marker.styleOf('element', 'border-bottom-width').should.equal('1px')
       // pb-2
-      await the(style.paddingBottom).should.equal('8px')
+      await marker.styleOf('element', 'padding-bottom').should.equal('8px')
     }
     await a11yAudit()
   })

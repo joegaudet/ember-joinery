@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   NavigationStackHarness,
   PageHarness,
   SidebarHarness,
@@ -37,9 +38,38 @@ class Larder extends AppShellHarness {
     await click(this.links.find(link => link.dataset['recipe'] === name)!)
   }
 
+  /** Whether the content is taller than its box, so that it scrolls. */
+  get mainScrolls(): boolean {
+    return this.main.scrollHeight > this.main.clientHeight
+  }
+
+  /** The element around the sidebar button, which is the material. */
+  get sidebarButtonWrapper(): HTMLElement {
+    return this.showSidebar.element.parentElement!
+  }
+
+  /** The height of an element on the page. */
+  heightOf(element: Element): number {
+    return element.getBoundingClientRect().height
+  }
+
   /** Takes away the request for glass of the element around the example. */
   dropGlass(): void {
     this.element.parentElement!.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
+  }
+}
+
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
   }
 }
 
@@ -50,10 +80,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-app-shell-footer]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[data-jn-app-shell-footer]')
 }
 
 module('Example | ipados-tabs-sidebar', function (hooks) {
@@ -73,10 +100,10 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     await shell.tabs.read('labels').should.eql(['Today', 'Recipes', 'Plans', 'Shopping'])
     await shell.tabs.read('current').should.equal('Today')
     await shell.showSidebar.read('label').should.equal('Show sidebar')
-    const capsule = shell.tabs.part('surface')
+    const capsule = await shell.tabs.boxOf(shell.tabs.part('surface'))
     const button = await shell.showSidebar.boxOf()
     // the button is beside it
-    await the(button.right <= capsule.getBoundingClientRect().left).should.be.true()
+    await the(button.right <= capsule.left).should.be.true()
     await shell.page.read('title').should.equal('Today')
     await shell.page.tagNameOf('titleElement').should.equal('h1')
     await shell.read('recipes').should.have.length(4)
@@ -87,12 +114,10 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     await shell.page.read('title').should.equal('Recipes')
     await shell.read('recipes').should.have.length(16)
     // the recipes scroll
-    await the(shell.main.scrollHeight > shell.main.clientHeight).should.be.true()
+    await shell.read('mainScrolls').should.be.true()
     await shell.tabs.select('Plans')
     await shell.read('recipes').should.eql([])
-    await the(
-      (shell.page.body.textContent ?? '').includes('You have no plan for this week.'),
-    ).should.be.true()
+    await shell.page.textOf('body').should.include('You have no plan for this week.')
     await a11yAudit()
   })
 
@@ -175,13 +200,14 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     // at the bottom of the screen
     await the(bar.bottom > 750 && bar.bottom <= 800).should.be.true()
     // a touch target
-    await the(shell.tabs.item('Recipes').getBoundingClientRect().height >= 44).should.be.true()
+    const recipesTab = await shell.tabs.boxOf(shell.tabs.item('Recipes'))
+    await the(recipesTab.height >= 44).should.be.true()
 
     await shell.tabs.select('Recipes')
     await shell.tabs.read('current').should.equal('Recipes')
     await shell.page.read('title').should.equal('Recipes')
     // a touch target
-    await the(shell.links[0]!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await shell.boxOf(shell.links[0]!)).height >= 44).should.be.true()
 
     await shell.open('Chickpea curry')
     await stack.read('depth').should.equal(1)
@@ -189,7 +215,7 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     await stack.read('backLabel').should.equal('Recipes')
     const back = stack.backButton!
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    await waitUntil(() => back.getBoundingClientRect().height >= 44)
+    await waitUntil(() => shell.heightOf(back) >= 44)
     await stack.back()
     await stack.read('depth').should.equal(0)
     await shell.page.read('title').should.equal('Recipes')
@@ -204,11 +230,9 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
       </template>,
     )
     const shell = new Larder()
-    const middle = () => {
-      const main = shell.main.getBoundingClientRect()
-      return main.left + main.width / 2
-    }
-    await the((await shell.showSidebar.boxOf()).left > middle()).should.be.true()
+    const main = await shell.boxOf('main')
+    const middle = main.left + main.width / 2
+    await the((await shell.showSidebar.boxOf()).left > middle).should.be.true()
     await shell.showSidebar.click()
     // the sidebar starts where the content ends
     await the(
@@ -224,16 +248,17 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
       </template>,
     )
     const shell = new Larder()
-    const blurs = (element: Element) =>
-      getComputedStyle(element, '::before').backdropFilter.includes('blur')
-    const capsule = shell.tabs.part('surface')
-    await the(blurs(capsule)).should.be.true()
-    await the(blurs(shell.showSidebar.element.parentElement!)).should.be.true()
+    await shell.tabs
+      .styleOf(shell.tabs.part('surface'), 'backdrop-filter', '::before')
+      .should.include('blur')
+    await shell
+      .styleOf('sidebarButtonWrapper', 'backdrop-filter', '::before')
+      .should.include('blur')
     // a clear header
     await shell.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
     await shell.showSidebar.click()
-    await the(blurs(shell.sidebar)).should.be.true()
+    await shell.styleOf('sidebar', 'backdrop-filter', '::before').should.include('blur')
     shell.dropGlass()
     // opaque
     await shell.styleOf('sidebar', 'content', '::before').should.equal('none')

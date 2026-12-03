@@ -11,13 +11,20 @@ import {
 } from '@ember-joinery/test-support'
 import FieldGroupExample from 'docs-app/examples/field-group'
 
+/** A field set, with the link in its description. */
+class NotificationSet extends FieldSetHarness {
+  get descriptionLink(): HTMLAnchorElement {
+    return this.part('description').querySelector('a')!
+  }
+}
+
 module('Example | field-group', function (hooks) {
   setupRenderingTest(hooks)
 
   test('two sets of notification checkboxes, divided by a separator', async function () {
     await render(<template><FieldGroupExample /></template>)
     const group = new FieldGroupHarness({ index: 0 })
-    const [responses, tasks] = FieldSetHarness.findAll()
+    const [responses, tasks] = NotificationSet.findAll()
 
     await group.read('separators').should.eql([''])
     await responses!.find(LabelHarness).read('text').should.equal('Responses')
@@ -33,9 +40,8 @@ module('Example | field-group', function (hooks) {
     await tasks!
       .read('description')
       .should.equal("Get notified when tasks you've created have updates. Manage tasks")
-    const link = tasks!.part('description').querySelector('a')!
     // [&>a]:underline
-    await the(getComputedStyle(link).textDecorationLine).should.equal('underline')
+    await tasks!.styleOf('descriptionLink', 'text-decoration-line').should.equal('underline')
     await the(tasks!.fields.map(field => field.label)).should.eql([
       'Push notifications',
       'Email notifications',

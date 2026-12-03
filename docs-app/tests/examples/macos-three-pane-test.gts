@@ -1,10 +1,18 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, focus, render, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
+import {
+  click,
+  focus,
+  getRootElement,
+  render,
+  triggerKeyEvent,
+  waitUntil,
+} from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   ButtonHarness,
+  DocumentHarness,
   InputHarness,
   SplitViewHarness,
   TitleBarHarness,
@@ -30,6 +38,11 @@ class Shell extends WindowFrameHarness {
     return [...this.view.sidebar.querySelectorAll<HTMLElement>('a')]
   }
 
+  /** The text of each mailbox link, in order. */
+  get linkTexts(): string[] {
+    return this.links.map(text)
+  }
+
   link(name: string): HTMLElement {
     return this.links.find(link => text(link) === name)!
   }
@@ -46,6 +59,11 @@ class Shell extends WindowFrameHarness {
 
   get options(): HTMLElement[] {
     return [...this.list.querySelectorAll<HTMLElement>('[role="option"]')]
+  }
+
+  /** The text of each option in the list, in order. */
+  get optionTexts(): string[] {
+    return this.options.map(text)
   }
 
   /** The subject of each message in the list, in order. */
@@ -109,6 +127,11 @@ class Shell extends WindowFrameHarness {
       )!
   }
 
+  /** The height of the back button, which grows in a transition. */
+  get backHeight(): number {
+    return this.back.element.getBoundingClientRect().height
+  }
+
   /** The button in the title bar that hides and shows the mailboxes. */
   get sidebarButton(): ButtonHarness {
     return new ButtonHarness({ within: this.bar.leading! })
@@ -125,6 +148,24 @@ class Shell extends WindowFrameHarness {
   }
 }
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -132,16 +173,13 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-split-view]')
 }
 
 module('Example | macos-three-pane', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: mailboxes, messages and a message, below one title bar', async function (assert) {
+  test('the desktop layout: mailboxes, messages and a message, below one title bar', async function () {
     await render(
       <template>
         <div style="width: 1200px"><MacosThreePane /></div>
@@ -157,15 +195,8 @@ module('Example | macos-three-pane', function (hooks) {
     await app.read('mainLandmarks').should.equal(1)
     await app.read('topHeadings').should.equal(1)
 
-    await the(app.links.map(text)).should.eql([
-      'Inbox',
-      'Flagged',
-      'Drafts',
-      'Sent',
-      'Archive',
-      'Bin',
-    ])
-    assert.dom(app.link('Inbox')).hasAttribute('aria-current', 'page')
+    await app.read('linkTexts').should.eql(['Inbox', 'Flagged', 'Drafts', 'Sent', 'Archive', 'Bin'])
+    await app.attributeOf(app.link('Inbox'), 'aria-current').should.equal('page')
     // the actions are in the centre
     await the(app.bar.center!.contains(app.toolbar.element)).should.be.true()
     await app.toolbar.read('labels').should.eql(['New message', 'Reply', 'Archive', 'Delete'])
@@ -185,7 +216,7 @@ module('Example | macos-three-pane', function (hooks) {
     await app.pressInList('ArrowUp')
     await app.read('selected').should.equal('Harbour schedule for week 24')
     await app.pressInList('End')
-    await the(app.options.at(-1)!.getAttribute('aria-selected')).should.equal('true')
+    await app.attributeOf(app.options.at(-1)!, 'aria-selected').should.equal('true')
 
     await app.search.fillIn('invoice')
     // the search field filters the messages
@@ -199,7 +230,7 @@ module('Example | macos-three-pane', function (hooks) {
     await app.openMailbox('Archive')
     await app.bar.read('title').should.equal('Archive')
     await the(
-      app.options.map(text).some(option => option.includes('Invoice 2041 is due')),
+      app.optionTexts.some(option => option.includes('Invoice 2041 is due')),
     ).should.be.true()
 
     await app.sidebarButton.click()
@@ -221,13 +252,13 @@ module('Example | macos-three-pane', function (hooks) {
     // a mailbox shows its messages
     await app.view.read('columnNames').should.eql(['content'])
     await app.bar.read('title').should.equal('Sent')
-    const second = app.subjects[1]
+    const second = app.subjects[1]!
     await app.pick(1)
     // a message shows its text
     await app.view.read('columnNames').should.eql(['detail'])
     await app.read('subject').should.equal(second)
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.back.element.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.backHeight >= 44)
     // a touch target of 44px
     await the((await app.back.boxOf()).height >= 44).should.be.true()
 
@@ -264,9 +295,8 @@ module('Example | macos-three-pane', function (hooks) {
         <div data-jn-material="glass" style="width: 1200px"><MacosThreePane /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
     // the title bar is glass
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     // the sidebar is a material
     await new Shell().view.classesOf('sidebar').should.include('jn-material')
     // for native vibrancy
@@ -281,7 +311,7 @@ module('Example | macos-three-pane', function (hooks) {
       </template>,
     )
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

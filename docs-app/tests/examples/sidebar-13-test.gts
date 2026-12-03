@@ -15,6 +15,33 @@ class SettingsDialog extends DialogHarness {
     return new BreadcrumbHarness({ within: this.content! })
   }
 
+  /** The main area of the dialog, beside the sidebar. */
+  get main(): HTMLElement {
+    return this.content!.querySelector('main')!
+  }
+
+  get mainHeight(): number {
+    return this.main.offsetHeight
+  }
+
+  get contentWidth(): number {
+    return this.content!.offsetWidth
+  }
+
+  get contentHeight(): number {
+    return this.content!.offsetHeight
+  }
+
+  /** The placeholders in the panel. */
+  get placeholders(): Element[] {
+    return Array.from(this.panel.children)
+  }
+
+  /** Whether the panel scrolls. */
+  get panelScrolls(): boolean {
+    return this.panel.scrollHeight > this.panel.clientHeight
+  }
+
   /** The panel beside the sidebar, which scrolls. */
   get panel(): HTMLElement {
     return this.content!.querySelector<HTMLElement>('main > .overflow-y-auto')!
@@ -62,13 +89,12 @@ module('Example | sidebar-13', function (hooks) {
     await dialog.breadcrumb.read('links').should.eql(['Settings'])
     await dialog.breadcrumb.read('current').should.equal('Messages & media')
 
-    const main = dialog.content!.querySelector('main')!
     // h-[480px]
-    await the(main.offsetHeight).should.equal(480)
+    await dialog.read('mainHeight').should.equal(480)
     // ten placeholders
-    await the(dialog.panel.children).should.have.length(10)
+    await dialog.read('placeholders').should.have.length(10)
     // they scroll inside the panel, not the dialog
-    await the(dialog.panel.scrollHeight > dialog.panel.clientHeight).should.be.true()
+    await dialog.read('panelScrolls').should.be.true()
     await a11yAudit()
   })
 
@@ -78,7 +104,7 @@ module('Example | sidebar-13', function (hooks) {
     await dialog.read('hasFocus').should.be.true()
     // the panel, which scrolls, so the keyboard can scroll it
     await dialog.isFocusedAt('panel').should.be.true()
-    await the(dialog.panel.getAttribute('tabindex')).should.equal('0')
+    await dialog.attributeOf('panel', 'tabindex').should.equal('0')
     await a11yAudit()
   })
 
@@ -87,7 +113,7 @@ module('Example | sidebar-13', function (hooks) {
     const dialog = new SettingsDialog()
     await dialog.pressEscape()
     await dialog.read('isOpen').should.be.false()
-    await the(dialog.trigger.textContent?.trim()).should.equal('Open Dialog')
+    await dialog.textOf('trigger').should.equal('Open Dialog')
     await a11yAudit()
 
     await dialog.open()
@@ -106,14 +132,13 @@ module('Example | sidebar-13', function (hooks) {
   test('at md and up, the dialog is 700px wide at most and the sidebar shows', async function () {
     await render(<template><Sidebar13 /></template>)
     const dialog = new SettingsDialog()
-    const content = dialog.content!
     // The test runs at 1440px: lg's max-w-[800px] applies over md's 700px.
     // lg:max-w-[800px]
-    await the(content.offsetWidth <= 800).should.be.true()
+    await dialog.read('contentWidth').should.not.be.above(800)
     // md:max-h-[500px]
-    await the(content.offsetHeight <= 500).should.be.true()
+    await dialog.read('contentHeight').should.not.be.above(500)
     // p-0
-    await the(getComputedStyle(content).paddingTop).should.equal('0px')
+    await dialog.styleOf('content', 'padding-top').should.equal('0px')
     // md:flex
     await dialog.sidebar.styleOf('panel', 'display').should.not.equal('none')
     await a11yAudit()

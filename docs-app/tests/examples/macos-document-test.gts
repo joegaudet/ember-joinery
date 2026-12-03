@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   ButtonHarness,
+  DocumentHarness,
   SelectHarness,
   StatusBarHarness,
   TextareaHarness,
@@ -37,6 +38,38 @@ class Shell extends WindowFrameHarness {
   get topHeadings(): number {
     return this.element.querySelectorAll('h1').length
   }
+
+  /** The editor's width, and the body's width inside its borders, as layout gives them. */
+  get editorWidth(): number {
+    return this.editor.element.offsetWidth
+  }
+
+  get bodyWidth(): number {
+    return this.body.clientWidth
+  }
+
+  /** The heights of the save button and of the encoding trigger, on the page. */
+  get saveHeight(): number {
+    return this.save.element.getBoundingClientRect().height
+  }
+
+  get encodingHeight(): number {
+    return this.encoding.trigger.getBoundingClientRect().height
+  }
+}
+
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
 }
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
@@ -46,10 +79,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-window-frame]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[data-jn-window-frame]')
 }
 
 module('Example | macos-document', function (hooks) {
@@ -68,7 +98,7 @@ module('Example | macos-document', function (hooks) {
     await the(app.body.contains(app.editor.element)).should.be.true()
     await app.editor.read('label').should.equal('Text of the document')
     // the editor has the full width
-    await the(app.editor.element.offsetWidth >= app.body.clientWidth - 1).should.be.true()
+    await the(app.editorWidth >= app.bodyWidth - 1).should.be.true()
     await app.read('mainLandmarks').should.equal(1)
     await app.read('topHeadings').should.equal(1)
 
@@ -97,11 +127,10 @@ module('Example | macos-document', function (hooks) {
     const page = await phoneFrame('macos-document')
     const app = new Shell({ within: page })
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    const save = () => app.save.element.getBoundingClientRect()
-    await waitUntil(() => save().height >= 44)
+    await waitUntil(() => app.saveHeight >= 44)
     // a touch target of 44px
-    await the(save().height >= 44).should.be.true()
-    await waitUntil(() => app.encoding.trigger.getBoundingClientRect().height >= 44)
+    await the((await app.save.boxOf()).height >= 44).should.be.true()
+    await waitUntil(() => app.encodingHeight >= 44)
     // a touch target of 44px
     await the((await app.encoding.boxOf('trigger')).height >= 44).should.be.true()
     // as wide as the screen
@@ -139,18 +168,18 @@ module('Example | macos-document', function (hooks) {
         <div data-jn-material="glass"><MacosDocument /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
-    const status = () => getComputedStyle(new Shell().status.element, '::before')
     // the title bar is glass
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     // the status bar is glass
-    await the(status().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().status
+      .styleOf('element', 'backdrop-filter', '::before')
+      .should.include('blur')
     await a11yAudit()
 
     await render(<template><MacosDocument /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
-    await the(status().content).should.equal('none')
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
+    await new Shell().status.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

@@ -2,15 +2,23 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { SidebarHarness, the } from '@ember-joinery/test-support'
+import { SidebarHarness } from '@ember-joinery/test-support'
 import SidebarMenuSub from 'docs-app/examples/sidebar-menu-sub'
+
+/** The sidebar, with the submenu around each link. */
+class DocsSidebar extends SidebarHarness {
+  /** The submenu that holds the link with this text. */
+  submenuOf(label: string): HTMLElement | null {
+    return this.menuSubButton(label).element.closest('[data-slot="sidebar-menu-sub"]')
+  }
+}
 
 module('Example | sidebar-menu-sub', function (hooks) {
   setupRenderingTest(hooks)
 
   test("each section's links, in a submenu under it", async function () {
     await render(<template><SidebarMenuSub /></template>)
-    const sidebar = new SidebarHarness()
+    const sidebar = new DocsSidebar()
     await sidebar
       .read('menuButtonLabels')
       .should.eql(['Getting Started', 'Build Your Application', 'API Reference', 'Architecture'])
@@ -20,9 +28,10 @@ module('Example | sidebar-menu-sub', function (hooks) {
     await fetching.read('size').should.equal('md')
     // upstream's data marks it, and never passes it on
     await fetching.read('isActive').should.be.false()
-    const sub = fetching.element.closest('[data-slot="sidebar-menu-sub"]')!
     // a line at its start
-    await the(getComputedStyle(sub).borderLeftWidth).should.equal('1px')
+    await sidebar
+      .styleOf(sidebar.submenuOf('Data Fetching'), 'border-left-width')
+      .should.equal('1px')
     // h-7
     await fetching.styleOf('element', 'height').should.equal('28px')
     await a11yAudit()

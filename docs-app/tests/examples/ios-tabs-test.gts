@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  Harness,
   InputHarness,
   ItemHarness,
   NavigationBarHarness,
@@ -40,10 +41,51 @@ class Shell extends AppShellHarness {
   get topHeadings(): number {
     return this.element.querySelectorAll('h1').length
   }
+
+  /** Whether the tab bar is in the footer. */
+  get tabsInFooter(): boolean {
+    return this.footer.contains(this.tabs.element)
+  }
+
+  /** Clicks the search tab. */
+  async openSearch(): Promise<void> {
+    await click(this.tabs.search!)
+  }
+
+  /** Sets the height of the shell, as a short window does. */
+  resize(height: string): void {
+    this.element.style.height = height
+  }
+
+  /** Scrolls the content to `top`, and waits for the scroll event. */
+  async scrollMainTo(top: number): Promise<void> {
+    const done = scrolled(this.main)
+    this.main.scrollTop = top
+    await done
+  }
 }
 
 const scrolled = (element: Element) =>
   new Promise(resolve => element.addEventListener('scroll', resolve, { once: true }))
+
+/** The guide's example frame, with its width switcher. */
+class Frame extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The document of the frame at 375px, once it shows. */
+  get phoneDocument(): Document | null | undefined {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')?.contentDocument
+  }
+
+  /** Shows the example at 375px, and waits for the first item in the frame. */
+  async showPhone(): Promise<HTMLElement> {
+    await click(this.element.querySelector('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phoneDocument?.querySelector('[data-test-jn="item"]'))
+    return this.phoneDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -52,10 +94,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="item"]'))
-  return frame()!.contentDocument!.body
+  return new Frame().showPhone()
 }
 
 module('Example | ios-tabs', function (hooks) {
@@ -66,18 +105,18 @@ module('Example | ios-tabs', function (hooks) {
     const app = new Shell()
     // only the content scrolls
     await app.read('isFullscreen').should.be.true()
-    const frame = getComputedStyle(app.element)
     // a column of 30rem at most
-    await the(frame.maxWidth).should.equal('480px')
+    await app.styleOf('element', 'max-width').should.equal('480px')
+    const marginLeft = await app.styleOf('element', 'margin-left')
     // in the centre
-    await the(frame.marginLeft).should.equal(frame.marginRight)
+    await app.styleOf('element', 'margin-right').should.equal(marginLeft)
     // with a border at each side
-    await the(frame.borderLeftWidth).should.equal('1px')
+    await app.styleOf('element', 'border-left-width').should.equal('1px')
     await app.read('mainLandmarks').should.equal(1)
     await app.read('topHeadings').should.equal(1)
 
     // the tab bar is in the footer
-    await the(app.footer.contains(app.tabs.element)).should.be.true()
+    await app.read('tabsInFooter').should.be.true()
     // the capsule is the material
     await app.classesOf('footer').should.not.include('jn-material')
     await app.tabs.read('variant').should.equal('floating')
@@ -106,7 +145,7 @@ module('Example | ios-tabs', function (hooks) {
     // the current tab goes back to its first screen
     await app.stack.read('depth').should.equal(0)
 
-    await click(app.tabs.search!)
+    await app.openSearch()
     await app.tabs.read('current').should.be.null()
     await app.tabs.attributeOf('search', 'aria-current').should.equal('page')
     await app.bar.read('title').should.equal('Search')
@@ -121,11 +160,10 @@ module('Example | ios-tabs', function (hooks) {
     await render(<template><IosTabs /></template>)
     const app = new Shell()
     // A short window, so the list scrolls at each size of the test's browser.
-    app.element.style.height = '400px'
+    app.resize('400px')
     await app.tabs.read('isMinimized').should.be.false()
-    app.main.scrollTop = 40
-    await scrolled(app.main)
-    app.main.scrollTop = 300
+    await app.scrollMainTo(40)
+    await app.scrollMainTo(300)
     await waitUntil(() => app.tabs.isMinimized)
     await app.tabs.read('isMinimized').should.be.true()
 
@@ -138,14 +176,14 @@ module('Example | ios-tabs', function (hooks) {
 
   test('on a phone: the tab bar changes the screen, a row pushes a screen and Back returns', async function () {
     const page = await phoneFrame('ios-tabs')
-    const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
+    const box = await app.boxOf()
     // the full width
-    await the((await app.boxOf()).width).should.equal(375)
+    await the(box.width).should.equal(375)
     // no border
-    await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
+    await app.styleOf('element', 'border-left-width').should.equal('0px')
     for (const item of [...app.tabs.items, app.tabs.search!]) {
-      const { width, height } = item.getBoundingClientRect()
+      const { width, height } = await app.tabs.boxOf(item)
       // a tab is a 44px target
       await the(width >= 44 && height >= 44).should.be.true()
     }
@@ -161,8 +199,9 @@ module('Example | ios-tabs', function (hooks) {
     await app.row('Tidewater FM').click()
     await app.stack.read('depth').should.equal(1)
     await app.bar.read('title').should.equal('Tidewater FM')
+    const backButton = await app.stack.boxOf('backButton')
     // Back is 44px
-    await the((await app.stack.boxOf('backButton')).height >= 44).should.be.true()
+    await the(backButton.height >= 44).should.be.true()
 
     await app.stack.back()
     await app.stack.read('depth').should.equal(0)
@@ -178,8 +217,8 @@ module('Example | ios-tabs', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const first = app.tabs.item('Listen').getBoundingClientRect()
-    const last = app.tabs.item('Library').getBoundingClientRect()
+    const first = await app.tabs.boxOf(app.tabs.item('Listen'))
+    const last = await app.tabs.boxOf(app.tabs.item('Library'))
     const search = await app.tabs.boxOf('search')
     // the first tab is on the right of the last
     await the(first.left >= last.right).should.be.true()
@@ -200,14 +239,17 @@ module('Example | ios-tabs', function (hooks) {
         <div data-jn-material="glass"><IosTabs /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().tabs.part('surface'), '::before')
+    const bar = (property: string) => {
+      const tabs = new Shell().tabs
+      return tabs.styleOf(tabs.part('surface'), property, '::before')
+    }
     // the tab bar blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await bar('backdrop-filter').should.include('blur')
     await a11yAudit()
 
     await render(<template><IosTabs /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await bar('content').should.equal('none')
     await a11yAudit()
   })
 })

@@ -2,8 +2,23 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonHarness, CardHarness, CollapsibleHarness, the } from '@ember-joinery/test-support'
+import { ButtonHarness, CardHarness, CollapsibleHarness } from '@ember-joinery/test-support'
 import CollapsibleBasic from 'docs-app/examples/collapsible-basic'
+
+/** The details collapsible, with the chevron in its trigger and the widths to compare. */
+class ProductDetails extends CollapsibleHarness {
+  get chevron(): SVGSVGElement {
+    return this.trigger.querySelector('svg')!
+  }
+
+  get triggerWidth(): number {
+    return this.trigger.offsetWidth
+  }
+
+  get innerWidth(): number {
+    return this.element.clientWidth
+  }
+}
 
 module('Example | collapsible-basic', function (hooks) {
   setupRenderingTest(hooks)
@@ -11,7 +26,7 @@ module('Example | collapsible-basic', function (hooks) {
   test('a full-width ghost button in a card shows and hides the product details', async function () {
     await render(<template><CollapsibleBasic /></template>)
     const card = new CardHarness()
-    const details = card.find(CollapsibleHarness)
+    const details = card.find(ProductDetails)
     const toggle = details.find(ButtonHarness)
 
     // the ghost Button is the trigger
@@ -20,10 +35,9 @@ module('Example | collapsible-basic', function (hooks) {
     await details.read('label').should.equal('Product details')
     await details.read('controlsContent').should.be.true()
     // w-full
-    await the(toggle.element.offsetWidth).should.equal(details.element.clientWidth)
-    const chevron = toggle.element.querySelector('svg')!
+    await details.read('triggerWidth').should.equal(details.innerWidth)
     // the chevron points down
-    await the(getComputedStyle(chevron).rotate).should.equal('none')
+    await details.styleOf('chevron', 'rotate').should.equal('none')
     // no fill while closed
     await details.styleOf('element', 'background-color').should.equal('rgba(0, 0, 0, 0)')
     // the details start hidden
@@ -39,7 +53,7 @@ module('Example | collapsible-basic', function (hooks) {
     // the open panel takes the muted fill
     await details.styleOf('element', 'background-color').should.not.equal('rgba(0, 0, 0, 0)')
     // the chevron turns up
-    await the(getComputedStyle(chevron).rotate).should.equal('180deg')
+    await details.styleOf('chevron', 'rotate').should.equal('180deg')
     const learnMore = new ButtonHarness({ within: details.content! })
     await learnMore.read('label').should.equal('Learn More')
     await learnMore.read('size').should.equal('xs')

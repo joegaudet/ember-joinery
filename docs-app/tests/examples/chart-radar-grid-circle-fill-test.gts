@@ -9,7 +9,7 @@ import ChartRadarGridCircleFill from 'docs-app/examples/chart-radar-grid-circle-
 module('Example | chart-radar-grid-circle-fill', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('filled round rings', async function (assert) {
+  test('filled round rings', async function () {
     await render(<template><ChartRadarGridCircleFill /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Radar Chart - Grid Circle Filled')
@@ -17,8 +17,9 @@ module('Example | chart-radar-grid-circle-fill', function (hooks) {
     const chart = card.find(PolarChartHarness)
     const grid = chart.polarGrid!
     await the(grid.type).should.equal('circle')
-    assert.dom(grid.rings[4]).hasClass('opacity-20').hasClass('fill-(--color-desktop)')
-    assert.dom(chart.polygon('desktop')).hasAttribute('fill-opacity', '0.5')
+    await chart.classesOf(grid.rings[4]!).should.include('opacity-20')
+    await chart.classesOf(grid.rings[4]!).should.include('fill-(--color-desktop)')
+    await chart.attributeOf(chart.polygon('desktop'), 'fill-opacity').should.equal('0.5')
     await a11yAudit()
   })
 })

@@ -1,38 +1,59 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import {
-  ButtonHarness,
-  FieldHarness,
-  InputHarness,
-  SelectHarness,
-  the,
-} from '@ember-joinery/test-support'
+import { ButtonHarness, Harness, SelectHarness, the } from '@ember-joinery/test-support'
 import InputForm from 'docs-app/examples/input-form'
+
+/** The rendered example: the form, with its labels and its inputs. */
+class Example extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  get form(): HTMLFormElement {
+    return this.element.querySelector('form')!
+  }
+
+  /** The text of each field label in the form, in order. */
+  get labels(): string[] {
+    return [...this.form.querySelectorAll('[data-slot="field-label"]')].map(label =>
+      label.textContent!.trim(),
+    )
+  }
+
+  get name(): HTMLInputElement | null {
+    return this.form.querySelector('#form-name')
+  }
+
+  get email(): HTMLInputElement | null {
+    return this.form.querySelector('#form-email')
+  }
+
+  get phone(): HTMLInputElement | null {
+    return this.form.querySelector('#form-phone')
+  }
+}
 
 module('Example | input-form', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('name, email, phone, country and address, then Cancel and Submit', async function (assert) {
+  test('name, email, phone, country and address, then Cancel and Submit', async function () {
     await render(<template><InputForm /></template>)
-    const fields = new FieldHarness().element.closest('form')!
-    const labels = [...fields.querySelectorAll('[data-slot="field-label"]')].map(label =>
-      label.textContent!.trim(),
-    )
-    await the(labels).should.eql(['Name', 'Email', 'Phone', 'Country', 'Address'])
+    const example = new Example()
+    await example.read('labels').should.eql(['Name', 'Email', 'Phone', 'Country', 'Address'])
 
-    const inputs = new InputHarness().element.closest('form')!
-    assert.dom('#form-name', inputs).hasAttribute('required')
-    assert.dom('#form-email', inputs).hasAttribute('type', 'email')
-    assert.dom('#form-phone', inputs).hasAttribute('type', 'tel')
+    await example.attributeOf('name', 'required').should.not.be.null()
+    await example.attributeOf('email', 'type').should.equal('email')
+    await example.attributeOf('phone', 'type').should.equal('tel')
 
     const country = new SelectHarness()
     await country.read('label').should.equal('Country')
     await country.read('valueText').should.equal('United States')
-    const phone = inputs.querySelector<HTMLElement>('#form-phone')!
+    const trigger = await country.boxOf('trigger')
+    const phone = await example.boxOf('phone')
     // the select fills its column, as the phone input does
-    await the(country.trigger.offsetWidth).should.equal(phone.offsetWidth)
+    await the(trigger.width).should.equal(phone.width)
     await country.open()
     await country.read('optionTexts').should.eql(['United States', 'United Kingdom', 'Canada'])
     await a11yAudit()

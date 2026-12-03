@@ -11,16 +11,27 @@ import {
 } from '@ember-joinery/test-support'
 import FieldDemo from 'docs-app/examples/field-demo'
 
+/** A field set, with the field sets beside it. */
+class FieldSet extends FieldSetHarness {
+  /** This field set and the ones beside it, in order. */
+  get siblings(): HTMLElement[] {
+    return [
+      ...this.element.parentElement!.querySelectorAll<HTMLElement>(
+        ':scope > [data-test-jn="field-set"]',
+      ),
+    ]
+  }
+}
+
 module('Example | field-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a payment form: card, expiry month and year, billing address and comments', async function (assert) {
+  test('a payment form: card, expiry month and year, billing address and comments', async function () {
     await render(<template><FieldDemo /></template>)
-    const [payment, billing] = new FieldSetHarness().element.parentElement!.querySelectorAll(
-      ':scope > [data-test-jn="field-set"]',
-    )
-    assert.dom(payment).containsText('Payment Method')
-    assert.dom(billing).containsText('Billing Address')
+    const sets = new FieldSet()
+    const [payment, billing] = sets.siblings
+    await sets.textOf(payment!).should.include('Payment Method')
+    await sets.textOf(billing!).should.include('Billing Address')
 
     const month = new SelectHarness({ index: 0 })
     const year = new SelectHarness({ index: 1 })
@@ -30,7 +41,9 @@ module('Example | field-demo', function (hooks) {
     await year.read('valueText').should.equal('YYYY')
     const cvv = new InputHarness({ index: 2 })
     // each select fills its grid column, as the CVV input does
-    await the(month.trigger.offsetWidth).should.equal(cvv.element.offsetWidth)
+    const trigger = await month.boxOf('trigger')
+    const input = await cvv.boxOf()
+    await the(trigger.width).should.equal(input.width)
 
     await month.open()
     await month.read('optionTexts').should.have.length(12)

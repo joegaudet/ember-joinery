@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, focus, render, waitUntil } from '@ember/test-helpers'
+import { click, focus, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Toaster } from '@ember-joinery/ember'
 import {
   CardHarness,
+  DocumentHarness,
   DrawerHarness,
   DropdownMenuHarness,
   InputHarness,
@@ -40,6 +41,17 @@ const BUT_UPSTREAM_COLOURS = {
     ['tr[data-state="selected"] [data-slot="select-value"]'],
   ],
   runOnly: ['color-contrast'],
+}
+
+/** The block's sidebar, with the page header in its inset. */
+class DashboardSidebar extends SidebarHarness {
+  get pageHeader(): HTMLElement {
+    return this.inset!.querySelector('header')!
+  }
+
+  get pageTitle(): HTMLHeadingElement | null {
+    return this.pageHeader.querySelector('h1')
+  }
 }
 
 /** The block's table, as a page object: its sections, their handles, and its pagination. */
@@ -87,9 +99,40 @@ class Sections extends DataTableHarness {
     return this.findAll(SelectHarness).find(select => select.trigger.id === 'view-selector')!
   }
 
+  /** The element that `handle`'s `aria-describedby` names: the drag instructions. */
+  instructionsFor(handle: HTMLElement): HTMLElement | null {
+    return handle.ownerDocument.getElementById(handle.getAttribute('aria-describedby')!)
+  }
+
+  /** The inline `transform` of row `index` on this page, which a drag sets. */
+  transformOf(index: number): string {
+    return this.row(index).style.transform
+  }
+
+  /** The text of each view tab, with its count. */
+  get viewTriggerTexts(): string[] {
+    return this.views.triggers.map(
+      trigger => trigger.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+    )
+  }
+
   /** The drawer each row's header opens. */
   viewer(index: number): DrawerHarness {
     return new DrawerHarness({ within: this.cell(index, 'header') })
+  }
+}
+
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
   }
 }
 
@@ -99,7 +142,7 @@ module('Example | dashboard-01', function (hooks) {
 
   test('a dashboard: an inset sidebar, four section cards, a chart and a table', async function () {
     await render(<template><Dashboard01 /></template>)
-    const sidebar = new SidebarHarness()
+    const sidebar = new DashboardSidebar()
     await sidebar.read('variant').should.equal('inset')
     await sidebar.read('state').should.equal('expanded')
     await sidebar
@@ -124,20 +167,24 @@ module('Example | dashboard-01', function (hooks) {
     await sidebar.read('groupLabels').should.eql(['Documents'])
     // --sidebar-width: calc(var(--spacing) * 72)
     await sidebar.styleOf('container', 'width').should.equal('288px')
-    const header = sidebar.inset!.querySelector('header')!
-    await the(header.querySelector('h1')?.textContent).should.equal('Documents')
+    await sidebar.textOf('pageTitle').should.equal('Documents')
     // --header-height
-    await the(getComputedStyle(header).height).should.equal('48px')
+    await sidebar.styleOf('pageHeader', 'height').should.equal('48px')
 
     const cards = CardHarness.findAll().slice(0, 4)
-    await the(
-      cards.map(card => [card.description, card.title, card.action.textContent?.trim()]),
-    ).should.eql([
+    const expected: [string, string, string][] = [
       ['Total Revenue', '$1,250.00', '+12.5%'],
       ['New Customers', '1,234', '-20%'],
       ['Active Accounts', '45,678', '+12.5%'],
       ['Growth Rate', '4.5%', '+4.5%'],
-    ])
+    ]
+    await the(cards).should.have.length(4)
+    for (const [index, card] of cards.entries()) {
+      const [description, title, change] = expected[index]!
+      await card.read('description').should.equal(description)
+      await card.read('title').should.equal(title)
+      await card.textOf('action').should.equal(change)
+    }
 
     const chart = new ChartHarness()
     // the last 3 months, stacked
@@ -234,18 +281,17 @@ module('Example | dashboard-01', function (hooks) {
     await a11yAudit(BUT_UPSTREAM_COLOURS)
   })
 
-  test('the keyboard drags a row to a new place, and says so', async function (assert) {
+  test('the keyboard drags a row to a new place, and says so', async function () {
     await render(<template><Dashboard01 /></template>)
     const table = new Sections()
     const handle = table.handle(0)
-    await the(handle.getAttribute('aria-roledescription')).should.equal('sortable')
-    const instructions = document.getElementById(handle.getAttribute('aria-describedby')!)
-    await the(instructions?.textContent?.startsWith('To pick up a draggable item')).should.be.true()
+    await table.attributeOf(handle, 'aria-roledescription').should.equal('sortable')
+    await table.textOf(table.instructionsFor(handle)).should.match(/^To pick up a draggable item/)
 
     await focus(handle)
     await pressKey(' ')
-    await the(handle.getAttribute('aria-pressed')).should.equal('true')
-    await the(table.row(0).getAttribute('data-dragging')).should.equal('true')
+    await table.attributeOf(handle, 'aria-pressed').should.equal('true')
+    await table.attributeOf(table.row(0), 'data-dragging').should.equal('true')
     await table.read('announcement').should.equal('Picked up draggable item 1.')
 
     await pressKey('ArrowDown')
@@ -254,7 +300,7 @@ module('Example | dashboard-01', function (hooks) {
       .read('announcement')
       .should.equal('Draggable item 1 was moved over droppable area 3.')
     // the row moves down
-    await the(table.row(0).style.transform).should.not.equal('')
+    await table.read('transformOf', 0).should.not.equal('')
 
     await pressKey(' ')
     await the(table.headers.slice(0, 3)).should.eql([
@@ -265,8 +311,9 @@ module('Example | dashboard-01', function (hooks) {
     await table
       .read('announcement')
       .should.equal('Draggable item 1 was dropped over droppable area 3')
-    await the(table.handle(2).hasAttribute('aria-pressed')).should.be.false()
-    assert.dom(table.handle(2)).isFocused('the moved row keeps focus')
+    await table.attributeOf(table.handle(2), 'aria-pressed').should.be.null()
+    // the moved row keeps focus
+    await table.isFocusedAt(table.handle(2)).should.be.true()
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_UPSTREAM_COLOURS)
 
@@ -287,7 +334,7 @@ module('Example | dashboard-01', function (hooks) {
     await the(right).should.be.true()
     // nor does the row move
     await table.read('announcement').should.equal('Picked up draggable item 1.')
-    await the(table.row(2).style.transform).should.equal('')
+    await table.read('transformOf', 2).should.equal('')
     await pressKey(' ')
     // it drops where it was
     await the(table.headers[2]).should.equal('Cover page')
@@ -300,7 +347,7 @@ module('Example | dashboard-01', function (hooks) {
     const table = new Sections()
     const handle = table.handle(0)
     const row = await table.boxOf(table.row(0))
-    const x = handle.getBoundingClientRect().left + 2
+    const x = (await table.boxOf(handle)).left + 2
     const y = row.top + row.height / 2
 
     await sendPointer(handle, 'pointerdown', { clientX: x, clientY: y })
@@ -324,9 +371,9 @@ module('Example | dashboard-01', function (hooks) {
     const table = new Sections()
     const handle = table.handle(1)
     // a touch on the handle drags the row; it doesn’t scroll the page, which would cancel it
-    await the(getComputedStyle(handle).touchAction).should.equal('none')
+    await table.styleOf(handle, 'touch-action').should.equal('none')
     const row = await table.boxOf(table.row(1))
-    const x = handle.getBoundingClientRect().left + 2
+    const x = (await table.boxOf(handle)).left + 2
     const y = row.top + row.height / 2
     const touch = { pointerType: 'touch', pointerId: 7 }
 
@@ -355,9 +402,9 @@ module('Example | dashboard-01', function (hooks) {
     await render(<template><Dashboard01 /></template>)
     const table = new Sections()
     const views = table.views
-    await the(
-      views.triggers.map(trigger => trigger.textContent?.replace(/\s+/g, ' ').trim()),
-    ).should.eql(['Outline', 'Past Performance 3', 'Key Personnel 2', 'Focus Documents'])
+    await table
+      .read('viewTriggerTexts')
+      .should.eql(['Outline', 'Past Performance 3', 'Key Personnel 2', 'Focus Documents'])
     await views.read('isShown', 'outline').should.be.true()
 
     await views.select('past-performance')
@@ -397,10 +444,7 @@ module('Example | dashboard-01', function (hooks) {
         <Example @name="dashboard-01" @title="dashboard-01" @block={{true}} @blockHeight={{1000}} />
       </template>,
     )
-    await click('[data-test-example-width="375"]')
-    const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-    await waitUntil(() => frame()?.contentDocument?.querySelector('[data-slot="chart"] svg'))
-    const page = frame()!.contentDocument!.body
+    const page = await new GuideFrame().phoneBody('[data-slot="chart"] svg')
     const sidebar = new SidebarHarness({ within: page })
     await waitUntil(() => sidebar.isMobile)
     // a sheet, closed
@@ -432,7 +476,7 @@ module('Example | dashboard-01', function (hooks) {
     await drawer.afterOpening()
     // from the bottom of the screen
     await drawer.read('direction').should.equal('bottom')
-    await the(drawer.title?.textContent?.trim()).should.equal('Cover page')
+    await drawer.textOf('title').should.equal('Cover page')
     // without its chart
     await drawer.read('findAll', ChartHarness).should.have.length(0)
     await drawer.close()
@@ -455,7 +499,7 @@ module('Example | dashboard-01', function (hooks) {
     await drawer.read('isOpen').should.be.true()
     // beside the page, on a wide screen
     await drawer.read('direction').should.equal('right')
-    await the(drawer.title?.textContent?.trim()).should.equal('Cover page')
+    await drawer.textOf('title').should.equal('Cover page')
     const fields = drawer.findAll(InputHarness)
     await the(fields.map(field => [field.label, field.value])).should.eql([
       ['Header', 'Cover page'],

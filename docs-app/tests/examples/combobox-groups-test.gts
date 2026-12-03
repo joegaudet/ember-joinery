@@ -5,16 +5,23 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ComboboxHarness } from '@ember-joinery/test-support'
 import ComboboxGroups from 'docs-app/examples/combobox-groups'
 
+/** A combobox, with the separators between its groups. */
+class Combobox extends ComboboxHarness {
+  get separators(): Element[] {
+    return [...(this.content?.querySelectorAll('[data-slot="combobox-separator"]') ?? [])]
+  }
+}
+
 module('Example | combobox-groups', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('timezones in three groups, filtered group by group', async function (assert) {
+  test('timezones in three groups, filtered group by group', async function () {
     await render(<template><ComboboxGroups /></template>)
-    const combobox = new ComboboxHarness()
+    const combobox = new Combobox()
     await combobox.open()
     await combobox.read('groups').should.eql(['Americas', 'Europe', 'Asia/Pacific'])
     await combobox.read('items').should.have.length(18)
-    assert.dom('[data-slot="combobox-separator"]', combobox.content).exists({ count: 2 })
+    await combobox.read('separators').should.have.length(2)
     await a11yAudit()
 
     await combobox.type('gmt+1)')

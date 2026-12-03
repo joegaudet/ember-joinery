@@ -8,16 +8,17 @@ import InputOTPSeparator from 'docs-app/examples/input-otp-separator'
 module('Example | input-otp-separator', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('three groups of two, with a separator between each', async function (assert) {
+  test('three groups of two, with a separator between each', async function () {
     await render(<template><InputOTPSeparator /></template>)
     const otp = new InputOTPHarness()
     await otp.read('groups').should.have.length(3)
     await otp.read('separators').should.have.length(2)
-    assert.dom(otp.separators[0]).hasAttribute('role', 'separator')
-    const [first, second] = otp.groups.map(group => group.getBoundingClientRect())
-    const separator = otp.separators[0]!.getBoundingClientRect()
+    await otp.attributeOf(otp.separators[0]!, 'role').should.equal('separator')
+    const first = await otp.boxOf(otp.groups[0]!)
+    const second = await otp.boxOf(otp.groups[1]!)
+    const separator = await otp.boxOf(otp.separators[0]!)
     // between them
-    await the(first!.right <= separator.left && separator.right <= second!.left).should.be.true()
+    await the(first.right <= separator.left && separator.right <= second.left).should.be.true()
 
     await otp.typeIn('1234')
     // one code across the groups

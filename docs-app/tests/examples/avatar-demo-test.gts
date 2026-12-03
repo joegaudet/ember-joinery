@@ -42,8 +42,8 @@ module('Example | avatar-demo', function (hooks) {
     ).should.eql(
       group.avatars.map((avatar, index) =>
         avatar.isLoaded
-          ? ['@shadcn', '@maxleiter', '@evilrabbit'][index]
-          : ['CN', 'LR', 'ER'][index],
+          ? ['@shadcn', '@maxleiter', '@evilrabbit'][index]!
+          : ['CN', 'LR', 'ER'][index]!,
       ),
     )
     await group.read('count').should.equal('+3')

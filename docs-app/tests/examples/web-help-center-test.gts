@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -8,6 +8,7 @@ import {
   AppShellHarness,
   BreadcrumbHarness,
   ButtonHarness,
+  Harness,
   InputHarness,
   ItemHarness,
   PageHarness,
@@ -19,6 +20,25 @@ import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
 
+/** The guide's example frame, with its width switcher. */
+class Frame extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The document of the frame at 375px, once it shows. */
+  get phoneDocument(): Document | null | undefined {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')?.contentDocument
+  }
+
+  /** Shows the example at 375px, and waits for the category links in the frame. */
+  async showPhone(): Promise<HTMLElement> {
+    await click(this.element.querySelector('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phoneDocument?.querySelector('nav[aria-label="Categories"] a'))
+    return this.phoneDocument!.body
+  }
+}
+
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -26,10 +46,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('nav[aria-label="Categories"] a'))
-  return frame()!.contentDocument!.body
+  return new Frame().showPhone()
 }
 
 /** The help center, as a page object: the home screen and a category's page. */
@@ -87,6 +104,16 @@ class HelpCenter extends AppShellHarness {
     return new ButtonHarness({ name: 'back', within: this.main })
   }
 
+  /** Whether the back button is in the page's nav. */
+  get backInPageNav(): boolean {
+    return this.page.nav.contains(this.back.element)
+  }
+
+  /** The height of the back button, in pixels. */
+  get backHeight(): number {
+    return this.back.element.getBoundingClientRect().height
+  }
+
   async pick(category: string): Promise<void> {
     await this.categories.find(card => card.title === category)!.click()
   }
@@ -101,7 +128,7 @@ module('Example | web-help-center', function (hooks) {
     await shell.styleOf('header', 'position').should.equal('sticky')
     await shell.contact.read('text').should.equal('Contact support')
     // no sidebar
-    await the(shell.has('sidebar')).should.be.false()
+    await shell.read('has', 'sidebar').should.be.false()
     // a plain footer
     await shell.styleOf('footer', 'position').should.equal('static')
     await shell.read('title').should.equal('How can we help?')
@@ -114,7 +141,7 @@ module('Example | web-help-center', function (hooks) {
       'Integrations',
       'Security',
     ])
-    const [first, second] = shell.categories.map(card => card.element.getBoundingClientRect())
+    const [first, second] = await Promise.all(shell.categories.map(card => card.boxOf()))
     // a grid
     await the(first!.top).should.equal(second!.top)
     await shell.read('articles', 'popular').should.have.length(6)
@@ -157,7 +184,7 @@ module('Example | web-help-center', function (hooks) {
 
   test('on a phone: one column, and a category is a screen with a back button', async function () {
     const shell = new HelpCenter({ within: await phoneFrame('web-help-center') })
-    const [first, second] = shell.categories.map(card => card.element.getBoundingClientRect())
+    const [first, second] = await Promise.all(shell.categories.map(card => card.boxOf()))
     // one column
     await the(first!.left).should.equal(second!.left)
     await the(second!.top > first!.top).should.be.true()
@@ -165,12 +192,12 @@ module('Example | web-help-center', function (hooks) {
     await shell.pick('Account')
     await shell.page.read('title').should.equal('Account')
     // the back link is in the page's nav
-    await the(shell.page.nav.contains(shell.back.element)).should.be.true()
+    await shell.read('backInPageNav').should.be.true()
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    const back = shell.back.element
-    await waitUntil(() => back.getBoundingClientRect().height >= 44)
+    await waitUntil(() => shell.backHeight >= 44)
+    const back = await shell.back.boxOf()
     // a touch target
-    await the(back.getBoundingClientRect().height >= 44).should.be.true()
+    await the(back.height >= 44).should.be.true()
     await shell.back.click()
     await shell.read('title').should.equal('How can we help?')
     // axe does not go into the frame. This audit is for the frame's surround.
@@ -197,9 +224,7 @@ module('Example | web-help-center', function (hooks) {
       </template>,
     )
     const shell = new HelpCenter()
-    await the(
-      (await shell.styleOf('header', 'backdrop-filter', '::before')).includes('blur'),
-    ).should.be.true()
+    await shell.styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     // the footer is content
     await shell.classesOf('footer').should.not.include('jn-material')
     shell.dropMaterial()

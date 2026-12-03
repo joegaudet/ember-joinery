@@ -6,15 +6,22 @@ import { CardHarness } from '@ember-joinery/test-support'
 import { PolarChartHarness } from '@ember-joinery/chart/test-support'
 import ChartRadarLabelCustom from 'docs-app/examples/chart-radar-label-custom'
 
+/** The radar, with the first label on its angle axis. */
+class LabelledRadar extends PolarChartHarness {
+  get firstAngleLabel(): SVGTextElement {
+    return this.angleAxis!.querySelector('text')!
+  }
+}
+
 module('Example | chart-radar-label-custom', function (hooks) {
   setupRenderingTest(hooks)
 
-  test("each month's values over its name", async function (assert) {
+  test("each month's values over its name", async function () {
     await render(<template><ChartRadarLabelCustom /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Radar Chart - Custom Label')
     await card.read('description').should.equal('Showing total visitors for the last 6 months')
-    const chart = card.find(PolarChartHarness)
+    const chart = card.find(LabelledRadar)
     await chart
       .read('angleTicks')
       .should.eql([
@@ -25,8 +32,9 @@ module('Example | chart-radar-label-custom', function (hooks) {
         '209/130May',
         '214/140June',
       ])
-    const [january] = Array.from(chart.angleAxis!.querySelectorAll('text'))
-    assert.dom(january).hasAttribute('font-size', '13').hasAttribute('font-weight', '500')
+    // January's label
+    await chart.attributeOf('firstAngleLabel', 'font-size').should.equal('13')
+    await chart.attributeOf('firstAngleLabel', 'font-weight').should.equal('500')
     await chart.read('series').should.have.length(2)
     await a11yAudit()
   })

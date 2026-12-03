@@ -7,19 +7,27 @@ import CheckboxIndeterminate from 'docs-app/examples/checkbox-indeterminate'
 
 const ITEMS = ['hard-disks', 'external-disks', 'cds-dvds', 'connected-servers']
 
+/** The "select all" checkbox, with the path of its indicator icon. */
+class SelectAll extends CheckboxHarness {
+  get indicatorPath(): SVGPathElement | null {
+    return this.indicator?.querySelector('path') ?? null
+  }
+}
+
 module('Example | checkbox-indeterminate', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('"select all" is indeterminate while only some items are checked', async function (assert) {
+  test('"select all" is indeterminate while only some items are checked', async function () {
     await render(<template><CheckboxIndeterminate /></template>)
-    const all = new CheckboxHarness('all')
+    const all = new SelectAll('all')
     const items = ITEMS.map(id => new CheckboxHarness(id))
     const checked = () => items.map(item => item.isChecked)
 
     await all.read('label').should.equal('Show these items on the desktop')
     await all.read('isIndeterminate').should.be.true()
     await the(checked()).should.eql([true, true, false, false])
-    assert.dom(all.indicator!.querySelector('path')).hasAttribute('d', 'M5 12h14', 'a minus')
+    // a minus
+    await all.attributeOf('indicatorPath', 'd').should.equal('M5 12h14')
 
     await all.click()
     // a click on it checks everything

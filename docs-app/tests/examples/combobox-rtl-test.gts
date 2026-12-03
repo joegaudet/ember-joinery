@@ -9,7 +9,7 @@ import ComboboxRtl from 'docs-app/examples/combobox-rtl'
 module('Example | combobox-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('right to left, in Arabic, categories pile up as chips', async function (assert) {
+  test('right to left, in Arabic, categories pile up as chips', async function () {
     // The guide shows it with dir="rtl" on the preview; a provider does the same here.
     await render(
       <template>
@@ -21,7 +21,7 @@ module('Example | combobox-rtl', function (hooks) {
     const combobox = new ComboboxHarness()
     // it starts with the first
     await combobox.read('chips').should.eql(['technology'])
-    assert.dom(combobox.chip('technology')).hasText('التكنولوجيا')
+    await combobox.textOf(combobox.chip('technology')).should.equal('التكنولوجيا')
     await combobox.read('placeholder').should.equal('أضف فئات')
 
     const chips = await combobox.boxOf(combobox.part('chips'))
@@ -30,7 +30,8 @@ module('Example | combobox-rtl', function (hooks) {
     await the(chip.right > chips.right - 20).should.be.true()
 
     await combobox.open()
-    assert.dom(combobox.content).hasAttribute('dir', 'rtl').hasAttribute('data-lang', 'ar')
+    await combobox.attributeOf('content', 'dir').should.equal('rtl')
+    await combobox.attributeOf('content', 'data-lang').should.equal('ar')
     // autoHighlight
     await combobox.read('highlighted').should.equal('technology')
     await combobox

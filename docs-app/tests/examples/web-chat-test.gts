@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  Harness,
   InputGroupHarness,
   InspectorHarness,
   MessageHarness,
@@ -19,6 +20,27 @@ import {
 import WebChat from 'docs-app/examples/web-chat'
 import { Example } from 'docs-app/components/example'
 
+/** The guide's example block: its width switcher, and the frame that it renders in. */
+class ExampleBlock extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The body of the frame at `width` once it shows `ready`, or `null` until then. */
+  frameBody(width: number, ready: string): HTMLElement | null {
+    const frame = this.element.querySelector<HTMLIFrameElement>(`iframe[width="${width}"]`)
+    const body = frame?.contentDocument?.body
+    return body?.querySelector(ready) ? body : null
+  }
+
+  /** Shows the example at `width`, and gives the body of its frame once it shows `ready`. */
+  async showAt(width: number, ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector(`[data-test-example-width="${width}"]`)!)
+    await waitUntil(() => this.frameBody(width, ready))
+    return this.frameBody(width, ready)!
+  }
+}
+
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -26,10 +48,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
-  return frame()!.contentDocument!.body
+  return new ExampleBlock().showAt(375, '[data-test-jn="tab-bar"]')
 }
 
 /** The shell, as a page object: the frame is its root. */
@@ -79,6 +98,11 @@ class Shell extends AppShellHarness {
     return this.scroller.findAll(MessageHarness)
   }
 
+  /** Whether the tab bar is inside the footer. */
+  get tabBarInFooter(): boolean {
+    return this.footer.contains(this.tabs.element)
+  }
+
   async send(text: string): Promise<void> {
     await this.composer.fillIn(text)
     await this.composer.find(ButtonHarness).click()
@@ -89,7 +113,7 @@ class Shell extends AppShellHarness {
 module('Example | web-chat', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: the conversations, one conversation and its details', async function (assert) {
+  test('the desktop layout: the conversations, one conversation and its details', async function () {
     await render(<template><WebChat /></template>)
     const app = new Shell()
     await app.read('isFullscreen').should.be.true()
@@ -109,8 +133,9 @@ module('Example | web-chat', function (hooks) {
         'Aiko Sato',
         'Lena Fischer',
       ])
-    assert.dom(app.channel('general')).hasAttribute('aria-current', 'page')
-    assert.dom(app.channel('design')).includesText('3', 'a conversation shows its unread count')
+    await app.attributeOf(app.channel('general'), 'aria-current').should.equal('page')
+    // a conversation shows its unread count
+    await app.textOf(app.channel('design')).should.include('3')
     await app.textOf('conversationTitle').should.include('general')
 
     await app.scroller.settle()
@@ -125,7 +150,7 @@ module('Example | web-chat', function (hooks) {
     await app.send('The plants are watered.')
     // the composer adds a message
     await app.read('messages').should.have.length(15)
-    await the(app.messages[14]!.text.includes('The plants are watered.')).should.be.true()
+    await app.messages[14]!.read('text').should.include('The plants are watered.')
     await app.messages[14]!.read('align').should.equal('end')
     // the composer is empty again
     await app.composer.read('value').should.equal('')
@@ -137,7 +162,7 @@ module('Example | web-chat', function (hooks) {
     await a11yAudit()
 
     await click(app.channel('design'))
-    assert.dom(app.channel('design')).hasAttribute('aria-current', 'page')
+    await app.attributeOf(app.channel('design'), 'aria-current').should.equal('page')
     await app.textOf('conversationTitle').should.include('design')
     await app.scroller.settle()
     await app.read('messages').should.have.length(5)
@@ -154,7 +179,7 @@ module('Example | web-chat', function (hooks) {
     // no sidebar
     await the(app.has('sidebar')).should.be.false()
     // the tab bar is in the footer
-    await the(app.footer.contains(app.tabs.element)).should.be.true()
+    await app.read('tabBarInFooter').should.be.true()
     await app.tabs.read('labels').should.eql(['Chats', 'Mentions', 'Search', 'You'])
     await app.tabs.read('current').should.equal('Chats')
     await app.tabs.read('badgeOf', 'Mentions').should.equal('2')
@@ -216,9 +241,10 @@ module('Example | web-chat', function (hooks) {
         <div data-jn-material="glass"><WebChat /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().conversationBar, '::before')
     // the bar blurs the messages under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell()
+      .styleOf('conversationBar', 'backdrop-filter', '::before')
+      .should.include('blur')
     // the sidebar is a material
     await new Shell().classesOf('sidebar').should.include('jn-material')
     // the details are a material
@@ -227,7 +253,7 @@ module('Example | web-chat', function (hooks) {
 
     await render(<template><WebChat /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().styleOf('conversationBar', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

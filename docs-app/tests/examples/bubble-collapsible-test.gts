@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { BubbleHarness, ButtonHarness, CollapsibleHarness, the } from '@ember-joinery/test-support'
+import { BubbleHarness, ButtonHarness, CollapsibleHarness } from '@ember-joinery/test-support'
 import BubbleCollapsible from 'docs-app/examples/bubble-collapsible'
 
 /**
@@ -17,27 +17,40 @@ const BUT_SHOW_MORE = {
   exclude: [['[data-slot="bubble-content"] [data-slot="collapsible-trigger"]']],
 }
 
+/** The Show more collapsible, with the message text inside its content. */
+class ShowMore extends CollapsibleHarness {
+  get message(): HTMLElement {
+    return this.content!.querySelector('div')!
+  }
+
+  /** The height of the message, as the layout gives it. */
+  get messageHeight(): number {
+    return this.message.offsetHeight
+  }
+
+  /** The message text as it is, white space kept. */
+  get messageText(): string {
+    return this.message.textContent!
+  }
+}
+
 module('Example | bubble-collapsible', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a long bubble shows a preview, and Show more reveals the rest', async function () {
     await render(<template><BubbleCollapsible /></template>)
     const [, long] = BubbleHarness.findAll()
-    const more = new CollapsibleHarness()
+    const more = new ShowMore()
     const button = more.find(ButtonHarness)
 
     await long!.read('align').should.equal('end')
     await more.read('isOpen').should.be.false()
     await button.read('label').should.equal('Show more')
     await button.read('variant').should.equal('link')
-    const text = () => more.content!.querySelector('div')!
-    const shown = () => text().textContent!
-    await the(
-      shown().startsWith('The accessibility review found two focus states'),
-    ).should.be.true()
+    await more.read('messageText').should.match(/^The accessibility review found two focus states/)
     // a preview: the first 180 characters, and "..."
-    await the(shown()).should.have.length(183)
-    await the(shown().endsWith('...')).should.be.true()
+    await more.read('messageText').should.have.length(183)
+    await more.read('messageText').should.match(/\.\.\.$/)
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_SHOW_MORE, { runOnly: ['color-contrast'] })
 
@@ -45,12 +58,12 @@ module('Example | bubble-collapsible', function (hooks) {
     await more.read('isOpen').should.be.true()
     await button.read('label').should.equal('Show less')
     // the whole text
-    await the(shown().endsWith('choose their own focus treatment later.')).should.be.true()
+    await more.read('messageText').should.match(/choose their own focus treatment later\.$/)
     // whitespace-pre-line keeps its paragraphs apart
-    await the(getComputedStyle(text()).whiteSpace).should.equal('pre-line')
-    const line = Number.parseFloat(getComputedStyle(text()).lineHeight)
+    await more.styleOf('message', 'white-space').should.equal('pre-line')
+    const line = Number.parseFloat(await more.styleOf('message', 'line-height'))
     // four paragraphs, with blank lines between them
-    await the(text().offsetHeight > line * 8).should.be.true()
+    await more.read('messageHeight').should.be.above(line * 8)
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_SHOW_MORE, { runOnly: ['color-contrast'] })
 

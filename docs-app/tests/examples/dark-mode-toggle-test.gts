@@ -4,6 +4,7 @@ import { render, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
   ButtonHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   setupColorScheme,
   the,
@@ -15,8 +16,8 @@ module('Example | dark-mode-toggle', function (hooks) {
   // Each test starts with nothing saved, on a system that prefers light.
   const system = setupColorScheme(hooks, { system: 'light' })
 
-  test('an icon button opens Light, Dark and System; the choice is applied and saved', async function (assert) {
-    const html = document.documentElement
+  test('an icon button opens Light, Dark and System; the choice is applied and saved', async function () {
+    const page = new DocumentHarness()
     await render(<template><DarkModeToggle /></template>)
     const toggle = new ButtonHarness()
     const menu = new DropdownMenuHarness()
@@ -34,16 +35,18 @@ module('Example | dark-mode-toggle', function (hooks) {
     await menu.select('Dark')
     // choosing closes the menu
     await menu.read('isOpen').should.be.false()
-    assert.dom(html).hasClass('dark')
+    await page.classesOf('html').should.include('dark')
     // saved for the next visit
     await the(system.stored).should.equal('dark')
 
     await menu.open()
     await menu.select('System')
-    assert.dom(html).doesNotHaveClass('dark', 'the system prefers light')
+    // the system prefers light
+    await page.classesOf('html').should.not.include('dark')
     system.setSystem('dark')
     await settled()
-    assert.dom(html).hasClass('dark', 'and it follows the system')
+    // and it follows the system
+    await page.classesOf('html').should.include('dark')
     await a11yAudit()
   })
 })

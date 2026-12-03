@@ -4,7 +4,7 @@ import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { FormHarness, field } from '@ember-formwright/test-support'
 import { Toaster } from '@ember-joinery/ember'
-import { ToasterHarness, setupToaster, the } from '@ember-joinery/test-support'
+import { FieldHarness, ToasterHarness, setupToaster, the } from '@ember-joinery/test-support'
 import { SelectFieldHarness } from '@ember-joinery/formwright/test-support'
 import FormwrightSelect from 'docs-app/examples/formwright-select'
 
@@ -17,7 +17,7 @@ module('Example | formwright-select', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('a language must be chosen, and not Auto', async function (assert) {
+  test('a language must be chosen, and not Auto', async function () {
     await render(
       <template>
         <FormwrightSelect />
@@ -25,8 +25,9 @@ module('Example | formwright-select', function (hooks) {
       </template>,
     )
     const preferences = new LanguageForm()
-    const field = preferences.language.element.querySelector('[data-slot="field"]')!
-    assert.dom(field).hasAttribute('data-orientation', 'responsive')
+    // the Joinery Field that lays the field out
+    const field = new FieldHarness({ within: preferences.language.element })
+    await field.attributeOf('element', 'data-orientation').should.equal('responsive')
     await the(preferences.language.text).should.equal('Select')
 
     await preferences.submit()

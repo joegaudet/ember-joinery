@@ -19,9 +19,9 @@ module('Example | chart-bar-multiple', function (hooks) {
     const [desktop] = chart.bars('desktop')
     const [mobile] = chart.bars('mobile')
     // January's mobile bar beside its desktop bar
-    await the(
-      desktop!.getBoundingClientRect().right <= mobile!.getBoundingClientRect().left,
-    ).should.be.true()
+    const desktopBox = await chart.boxOf(desktop!)
+    const mobileBox = await chart.boxOf(mobile!)
+    await the(desktopBox.right <= mobileBox.left).should.be.true()
 
     await chart.hover(3)
     await chart.tooltip!.read('indicator').should.equal('dashed')

@@ -17,6 +17,21 @@ class LoginCard extends CardHarness {
   get forgot(): HTMLAnchorElement {
     return this.content.querySelector('a')!
   }
+
+  /** Whether the sign up button is in the header's action. */
+  get signUpIsAction(): boolean {
+    return this.action.contains(this.signUp.element)
+  }
+
+  /** The inner width of the footer, in pixels. */
+  get footerWidth(): number {
+    return this.footer.clientWidth
+  }
+
+  /** The layout width of a button, in whole pixels. */
+  widthOf(button: ButtonHarness): number {
+    return button.element.offsetWidth
+  }
 }
 
 module('Example | card-demo', function (hooks) {
@@ -28,7 +43,7 @@ module('Example | card-demo', function (hooks) {
     await card.read('title').should.equal('Login to your account')
     await card.read('description').should.equal('Enter your email below to login to your account')
     // sign up is the header's action
-    await the(card.action.contains(card.signUp.element)).should.be.true()
+    await card.read('signUpIsAction').should.be.true()
     await card.signUp.read('label').should.equal('Sign Up')
     await card.signUp.read('variant').should.equal('link')
 
@@ -48,22 +63,22 @@ module('Example | card-demo', function (hooks) {
 
     const field = await card.password.boxOf()
     const forgot = await card.boxOf('forgot')
-    await the(card.forgot.textContent?.trim()).should.equal('Forgot your password?')
+    await card.textOf('forgot').should.equal('Forgot your password?')
     // ml-auto: the link sits at the end
     await the(Math.abs(forgot.right - field.right) < 1).should.be.true()
 
     await card.login.read('label').should.equal('Login')
     await card.google.read('label').should.equal('Login with Google')
     await card.google.read('variant').should.equal('outline')
-    const login = card.login.element
-    const google = card.google.element
+    const login = await card.login.boxOf()
+    const google = await card.google.boxOf()
     // flex-col: one under the other
-    await the(
-      google.getBoundingClientRect().top >= login.getBoundingClientRect().bottom,
-    ).should.be.true()
+    await the(google.top >= login.bottom).should.be.true()
     // w-full
-    await the(login.offsetWidth).should.equal(card.footer.clientWidth - 32)
-    await the(google.offsetWidth).should.equal(login.offsetWidth)
+    const footerWidth = await card.read('footerWidth')
+    const loginWidth = await card.read('widthOf', card.login)
+    await the(loginWidth).should.equal(footerWidth - 32)
+    await card.read('widthOf', card.google).should.equal(loginWidth)
     await a11yAudit()
   })
 })

@@ -5,22 +5,30 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { RadioGroupHarness } from '@ember-joinery/test-support'
 import RadioGroupHeadless from 'docs-app/examples/radio-group-headless'
 
+/** The radio group, with the indicator of each item. */
+class DrinkGroup extends RadioGroupHarness {
+  /** The indicator inside the item for `value`, when it shows. */
+  indicator(value: string): HTMLElement | null {
+    return this.item(value).querySelector('[data-test-jn-part="indicator"]')
+  }
+}
+
 module('Example | radio-group-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a radio group with styles of its own, named by its label', async function (assert) {
+  test('a radio group with styles of its own, named by its label', async function () {
     await render(<template><RadioGroupHeadless /></template>)
-    const drink = new RadioGroupHarness()
+    const drink = new DrinkGroup()
 
     await drink.read('label').should.equal('Drink')
     await drink.read('options').should.eql(['coffee', 'tea', 'water'])
     await drink.read('value').should.equal('tea')
-    assert.dom(drink.item('tea').querySelector('[data-test-jn-part="indicator"]')).exists()
+    await drink.locate(drink.indicator('tea')).should.not.be.absent()
 
     await drink.focus('tea')
     await drink.press('ArrowDown')
     await drink.read('value').should.equal('water')
-    assert.dom(drink.item('tea').querySelector('[data-test-jn-part="indicator"]')).doesNotExist()
+    await drink.locate(drink.indicator('tea')).should.be.absent()
     await drink.choose('coffee')
     await drink.read('value').should.equal('coffee')
     await a11yAudit()

@@ -5,13 +5,20 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { BubbleHarness, the } from '@ember-joinery/test-support'
 import BubbleAlignment from 'docs-app/examples/bubble-alignment'
 
+/** A bubble, with the thread that holds it. */
+class ThreadBubble extends BubbleHarness {
+  get thread(): HTMLElement {
+    return this.element.parentElement!
+  }
+}
+
 module('Example | bubble-alignment', function (hooks) {
   setupRenderingTest(hooks)
 
   test('one bubble at the start, the default, and one at the end', async function () {
     await render(<template><BubbleAlignment /></template>)
-    const [start, end] = BubbleHarness.findAll()
-    const thread = start!.element.parentElement!.getBoundingClientRect()
+    const [start, end] = ThreadBubble.findAll()
+    const thread = await start!.boxOf('thread')
 
     await start!.read('align').should.equal('start')
     await start!.read('variant').should.equal('muted')

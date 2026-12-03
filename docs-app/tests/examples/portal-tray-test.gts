@@ -12,12 +12,17 @@ class CardHarness extends Harness {
   get note() {
     return this.part('note')
   }
+
+  /** The tray that holds the note, or `null` when the note is not in a tray. */
+  get tray(): Element | null {
+    return this.note.closest('[aria-label="Tray"]')
+  }
 }
 
 module('Example | portal-tray', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the card’s note renders in the tray, and is still the card’s', async function (assert) {
+  test('the card’s note renders in the tray, and is still the card’s', async function () {
     await render(<template><PortalTray /></template>)
     const card = new CardHarness()
 
@@ -25,7 +30,8 @@ module('Example | portal-tray', function (hooks) {
     await card.textOf('note').should.equal('A note from the card.')
     // not inside the card
     await the(card.element.contains(card.note)).should.be.false()
-    assert.dom(card.note.closest('[aria-label="Tray"]')).exists('but in the tray')
+    // but in the tray
+    await card.locate('tray').should.not.be.absent()
     await a11yAudit()
   })
 })

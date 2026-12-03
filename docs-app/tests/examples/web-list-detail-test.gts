@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
+  DocumentHarness,
   EmptyHarness,
   InputHarness,
   PageHarness,
@@ -16,6 +17,24 @@ import {
 import WebListDetail from 'docs-app/examples/web-list-detail'
 import { Example } from 'docs-app/components/example'
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -23,11 +42,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-jn-split-view]'))
-  return body()!
+  return new ExampleFrame().phoneBody('[data-jn-split-view]')
 }
 
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
@@ -56,6 +71,11 @@ class Shell extends SidebarHarness {
     return this.rows[this.rowNames.indexOf(contact)]!
   }
 
+  /** The height of the split view's back button now, or 0 without one. */
+  get backButtonHeight(): number {
+    return this.split.backButton?.getBoundingClientRect().height ?? 0
+  }
+
   /** The number of `<main>` landmarks in the shell. */
   get mainCount(): number {
     return this.element.querySelectorAll('main').length
@@ -70,7 +90,7 @@ class Shell extends SidebarHarness {
 module('Example | web-list-detail', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a sidebar, a list of contacts and the detail of one', async function (assert) {
+  test('the desktop layout: a sidebar, a list of contacts and the detail of one', async function () {
     await render(<template><WebListDetail /></template>)
     const app = new Shell()
     await app.frame.read('layout').should.equal('alt')
@@ -90,7 +110,7 @@ module('Example | web-list-detail', function (hooks) {
     await app.split.read('isCompact').should.be.false()
     await app.split.read('columnNames').should.eql(['sidebar', 'detail'])
     await app.read('rows').should.have.length(16)
-    assert.dom(app.row('Adele Fontaine')).hasAttribute('aria-current', 'page')
+    await app.attributeOf(app.row('Adele Fontaine'), 'aria-current').should.equal('page')
     // the first contact, to start
     await app.page.read('title').should.equal('Adele Fontaine')
 
@@ -98,8 +118,8 @@ module('Example | web-list-detail', function (hooks) {
     // the detail follows the list
     await app.page.read('title').should.equal('Dmitri Volkov')
     await app.page.read('description').should.equal('IT Director, Baltic Freight')
-    assert.dom(app.row('Dmitri Volkov')).hasAttribute('aria-current', 'page')
-    assert.dom(app.row('Adele Fontaine')).doesNotHaveAttribute('aria-current')
+    await app.attributeOf(app.row('Dmitri Volkov'), 'aria-current').should.equal('page')
+    await app.attributeOf(app.row('Adele Fontaine'), 'aria-current').should.be.null()
 
     await app.search.fillIn('baltic')
     // the search filters
@@ -140,7 +160,7 @@ module('Example | web-list-detail', function (hooks) {
     await app.split.read('compactColumn').should.equal('detail')
     await app.page.read('title').should.equal('Carmen Ortega')
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.split.backButton!.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.backButtonHeight >= 44)
     // a 44px target
     await the((await app.split.boxOf('backButton')).height >= 44).should.be.true()
     await app.split.back()
@@ -183,16 +203,15 @@ module('Example | web-list-detail', function (hooks) {
         <div data-jn-material="glass"><WebListDetail /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().frame.header, '::before')
     // the header is glass
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().frame.styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     // the sidebar is a material
     await new Shell().frame.classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebListDetail /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().frame.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

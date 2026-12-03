@@ -9,7 +9,7 @@ import ChartRadarGridFill from 'docs-app/examples/chart-radar-grid-fill'
 module('Example | chart-radar-grid-fill', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('filled polygon rings', async function (assert) {
+  test('filled polygon rings', async function () {
     await render(<template><ChartRadarGridFill /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Radar Chart - Grid Filled')
@@ -17,8 +17,8 @@ module('Example | chart-radar-grid-fill', function (hooks) {
     const chart = card.find(PolarChartHarness)
     const grid = chart.polarGrid!
     await the(grid.type).should.equal('polygon')
-    assert.dom(grid.rings[2]).hasClass('opacity-20')
-    assert.dom(grid.spokes[2]).hasClass('opacity-20')
+    await chart.classesOf(grid.rings[2]!).should.include('opacity-20')
+    await chart.classesOf(grid.spokes[2]!).should.include('opacity-20')
     await a11yAudit()
   })
 })

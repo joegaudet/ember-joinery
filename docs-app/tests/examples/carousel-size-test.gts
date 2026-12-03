@@ -15,10 +15,11 @@ module('Example | carousel-size', function (hooks) {
 
     // The test runs in a 1440px window, so the lg: and md: classes apply.
     // md:max-w-sm
-    await the(carousel.element.offsetWidth).should.equal(384)
+    const box = await carousel.boxOf()
+    await the(box.width).should.equal(384)
     const [first] = carousel.slides
     // lg:basis-1/3
-    await the(getComputedStyle(first!).flexBasis).should.equal('33.3333%')
+    await carousel.styleOf(first!, 'flex-basis').should.equal('33.3333%')
     // three at once, from the start
     await carousel.read('slidesInView').should.eql([0, 1, 2])
 

@@ -30,7 +30,7 @@ class FadingPanelHarness extends Harness {
 module('Example | presence-fade', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the panel animates out, then goes', async function (assert) {
+  test('the panel animates out, then goes', async function () {
     await render(<template><PresenceFade /></template>)
     const example = new FadingPanelHarness()
     await example.attributeOf('panel', 'data-state').should.equal('open')
@@ -43,7 +43,8 @@ module('Example | presence-fade', function (hooks) {
     await example.textOf('toggle').should.equal('Show')
 
     await example.press()
-    assert.dom(example.panel).exists().hasAttribute('data-state', 'open')
+    await example.locate('panel').should.not.be.absent()
+    await example.attributeOf('panel', 'data-state').should.equal('open')
     await a11yAudit()
   })
 })

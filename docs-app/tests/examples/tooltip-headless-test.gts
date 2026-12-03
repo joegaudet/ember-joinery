@@ -5,12 +5,19 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { TooltipHarness, the } from '@ember-joinery/test-support'
 import TooltipHeadless from 'docs-app/examples/tooltip-headless'
 
+/** A tooltip, with the svg in its arrow. */
+class ArrowTooltip extends TooltipHarness {
+  get arrowSvg(): SVGElement {
+    return this.arrow!.querySelector('svg')!
+  }
+}
+
 module('Example | tooltip-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the first tooltip waits for the provider’s delay; the next opens at once', async function (assert) {
+  test('the first tooltip waits for the provider’s delay; the next opens at once', async function () {
     await render(<template><TooltipHeadless /></template>)
-    const [bold, italic] = TooltipHarness.findAll()
+    const [bold, italic] = ArrowTooltip.findAll()
 
     const started = performance.now()
     await bold!.hover()
@@ -23,7 +30,7 @@ module('Example | tooltip-headless', function (hooks) {
     await italic!.hover()
     // moving along, at once
     await italic!.read('state').should.equal('instant-open')
-    assert.dom('svg', italic!.arrow!).hasClass('fill-gray-900')
+    await italic!.classesOf('arrowSvg').should.include('fill-gray-900')
     await a11yAudit()
   })
 })

@@ -6,6 +6,22 @@ import { CardHarness, SelectHarness, the } from '@ember-joinery/test-support'
 import { ChartHarness } from '@ember-joinery/chart/test-support'
 import ChartPieInteractive from 'docs-app/examples/chart-pie-interactive'
 
+/** The donut, with the text in its hole and the radius of each sector. */
+class DonutChart extends ChartHarness {
+  /** Looked up each time: the pie is drawn anew when its Label's value changes. */
+  get visitors(): (string | null)[] {
+    return Array.from(
+      this.seriesFor('desktop').element.querySelectorAll('tspan'),
+      t => t.textContent,
+    )
+  }
+
+  /** The outer radius of a sector, from its path. */
+  radius(sector: SVGPathElement): number {
+    return Number(/A (\d+(?:\.\d+)?),/.exec(sector.getAttribute('d')!.replace(/\s+/g, ' '))![1])
+  }
+}
+
 module('Example | chart-pie-interactive', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -14,16 +30,10 @@ module('Example | chart-pie-interactive', function (hooks) {
     const card = new CardHarness()
     await card.read('title').should.equal('Pie Chart - Interactive')
     await card.read('description').should.equal('January - June 2024')
-    const chart = card.find(ChartHarness)
+    const chart = card.find(DonutChart)
     const select = card.find(SelectHarness)
     await select.read('label').should.equal('Select a value')
     await select.read('valueText').should.equal('January')
-
-    // Looked up each time: the pie is drawn anew when its Label's value changes.
-    const visitors = () =>
-      Array.from(chart.seriesFor('desktop').element.querySelectorAll('tspan'), t => t.textContent)
-    const radius = (sector: SVGPathElement) =>
-      Number(/A (\d+(?:\.\d+)?),/.exec(sector.getAttribute('d')!.replace(/\s+/g, ' '))![1])
 
     // The active month's sector is drawn twice: 10px further out, and a ring 12-25px past it.
     await chart
@@ -31,10 +41,10 @@ module('Example | chart-pie-interactive', function (hooks) {
       .should.eql(['january', 'january', 'february', 'march', 'april', 'may'])
     const [active, ring, february] = chart.sectors('desktop')
     // the active sector reaches out
-    await the(radius(active!) - radius(february!)).should.equal(10)
+    await the(chart.radius(active!) - chart.radius(february!)).should.equal(10)
     // and the ring past it
-    await the(radius(ring!) - radius(february!)).should.equal(25)
-    await the(visitors()).should.eql(['186', 'Visitors'])
+    await the(chart.radius(ring!) - chart.radius(february!)).should.equal(25)
+    await chart.read('visitors').should.eql(['186', 'Visitors'])
 
     await select.open()
     await select.read('optionTexts').should.eql(['January', 'February', 'March', 'April', 'May'])
@@ -43,7 +53,7 @@ module('Example | chart-pie-interactive', function (hooks) {
     await select.pressOption('march')
     await select.read('valueText').should.equal('March')
     // the hole shows March
-    await the(visitors()).should.eql(['237', 'Visitors'])
+    await chart.read('visitors').should.eql(['237', 'Visitors'])
     await chart
       .read('sectorNames', 'desktop')
       .should.eql(['january', 'february', 'march', 'march', 'april', 'may'])

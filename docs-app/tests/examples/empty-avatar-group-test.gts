@@ -37,19 +37,18 @@ module('Example | empty-avatar-group', function (hooks) {
     await the(avatars.map(avatar => avatar.label)).should.eql(
       avatars.map((avatar, index) =>
         avatar.isLoaded
-          ? ['@shadcn', '@maxleiter', '@evilrabbit'][index]
-          : ['CN', 'LR', 'ER'][index],
+          ? ['@shadcn', '@maxleiter', '@evilrabbit'][index]!
+          : ['CN', 'LR', 'ER'][index]!,
       ),
     )
     await the(avatars).should.have.length(3)
     for (const avatar of avatars) {
-      const style = getComputedStyle(avatar.element)
       // *:data-[slot=avatar]:size-12
-      await the(style.width).should.equal('48px')
+      await avatar.styleOf('element', 'width').should.equal('48px')
       // *:data-[slot=avatar]:grayscale
-      await the(style.filter).should.equal('grayscale(1)')
+      await avatar.styleOf('element', 'filter').should.equal('grayscale(1)')
       // *:data-[slot=avatar]:ring-2
-      await the(style.boxShadow).should.not.equal('none')
+      await avatar.styleOf('element', 'box-shadow').should.not.equal('none')
     }
     // -space-x-2: they overlap
     await avatars[0]!.styleOf('element', 'margin-inline-end').should.equal('-8px')

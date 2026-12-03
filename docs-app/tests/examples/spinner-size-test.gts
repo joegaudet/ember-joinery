@@ -11,12 +11,8 @@ module('Example | spinner-size', function (hooks) {
   test('a size-* class sizes each spinner', async function () {
     await render(<template><SpinnerSize /></template>)
     const spinners = SpinnerHarness.findAll()
-    await the(spinners.map(spinner => getComputedStyle(spinner.element).width)).should.eql([
-      '12px',
-      '16px',
-      '24px',
-      '32px',
-    ])
+    const widths = await Promise.all(spinners.map(spinner => spinner.styleOf('element', 'width')))
+    await the(widths).should.eql(['12px', '16px', '24px', '32px'])
     for (const spinner of spinners) {
       await spinner.read('label').should.equal('Loading')
       await spinner.read('role').should.equal('status')

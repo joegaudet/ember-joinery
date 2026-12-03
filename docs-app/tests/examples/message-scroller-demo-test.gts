@@ -20,17 +20,24 @@ const near = (actual: number, expected: number) => Math.abs(actual - expected) <
 /** The button with this accessible name. */
 const button = (label: string) => ButtonHarness.findAll().find(button => button.label === label)!
 
-/**
- * Whether the composer stacks its block-end addon below its 56px text (a column, as upstream's
- * does), rather than squeezing both into one row.
- */
-function composerStacks(): boolean {
-  const composer = new InputGroupHarness()
-  const addon = composer.addon('block-end')
-  return (
-    getComputedStyle(composer.element).flexDirection === 'column' &&
-    composer.element.offsetHeight >= 56 + addon.offsetHeight
-  )
+/** The composer: its next message, and its layout. */
+class Composer extends InputGroupHarness {
+  /** The next message that Send sends. */
+  get nextMessage(): HTMLElement {
+    return this.element.querySelector<HTMLElement>('[data-status]')!
+  }
+
+  /**
+   * Whether the composer stacks its block-end addon below its 56px text (a column, as upstream's
+   * does), rather than squeezing both into one row.
+   */
+  get stacks(): boolean {
+    const addon = this.addon('block-end')
+    return (
+      getComputedStyle(this.element).flexDirection === 'column' &&
+      this.element.offsetHeight >= 56 + addon.offsetHeight
+    )
+  }
 }
 
 /**
@@ -51,13 +58,14 @@ module('Example | message-scroller-demo', function (hooks) {
   hooks.beforeEach(() => void (chatTiming.scale = 0))
   hooks.afterEach(() => void (chatTiming.scale = 1))
 
-  test('a new chat: send streams a scripted reply, and the next turn settles near the top', async function (assert) {
+  test('a new chat: send streams a scripted reply, and the next turn settles near the top', async function () {
     await render(<template><MessageScrollerDemo /></template>)
     // the composer lays its buttons out below its text
-    await the(composerStacks()).should.be.true()
+    const composer = new Composer()
+    await composer.read('stacks').should.be.true()
     // it opens empty
     await new EmptyHarness().read('exists').should.be.true()
-    assert.dom('[data-status]').includesText("I'm building a chat for our app")
+    await composer.textOf('nextMessage').should.include("I'm building a chat for our app")
 
     await button('Send').click()
     const chat = new MessageScrollerHarness()
@@ -66,11 +74,11 @@ module('Example | message-scroller-demo', function (hooks) {
     await question!.read('align').should.equal('end')
     await answer!.read('align').should.equal('start')
     // the whole reply streamed in
-    await the(
-      answer!.bubbles[0]!.text.startsWith("That's the classic streaming scroll problem."),
-    ).should.be.true()
+    await answer!.bubbles[0]!.read('text').should.match(
+      /^That's the classic streaming scroll problem\./,
+    )
     // the user's turn is the anchor
-    await chat.read('anchorIds').should.eql([chat.messageIds[0]])
+    await chat.read('anchorIds').should.eql([chat.messageIds[0]!])
     // done streaming
     await chat.attributeOf('content', 'aria-busy').should.equal('false')
 

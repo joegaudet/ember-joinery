@@ -20,18 +20,19 @@ class SpotlightHarness extends Harness {
 module('Example | hide-others-spotlight', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the spotlit card is the only thing left to use', async function (assert) {
+  test('the spotlit card is the only thing left to use', async function () {
     await render(<template><HideOthersSpotlight /></template>)
     const spotlight = new SpotlightHarness()
     await spotlight.press('Billing')
 
-    assert.dom(spotlight.card('Profile')).hasAttribute('inert')
-    assert.dom(spotlight.card('Security')).hasAttribute('inert')
-    assert.dom(spotlight.card('Billing')).doesNotHaveAttribute('inert')
+    await spotlight.attributeOf(spotlight.card('Profile'), 'inert').should.not.be.null()
+    await spotlight.attributeOf(spotlight.card('Security'), 'inert').should.not.be.null()
+    await spotlight.attributeOf(spotlight.card('Billing'), 'inert').should.be.null()
     await a11yAudit()
 
     await spotlight.press('Billing')
-    assert.dom(spotlight.card('Profile')).doesNotHaveAttribute('inert', 'Done puts it back')
+    // Done puts it back
+    await spotlight.attributeOf(spotlight.card('Profile'), 'inert').should.be.null()
     await a11yAudit()
   })
 })

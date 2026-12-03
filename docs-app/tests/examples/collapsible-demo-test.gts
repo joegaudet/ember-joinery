@@ -8,7 +8,7 @@ import CollapsibleDemo from 'docs-app/examples/collapsible-demo'
 module('Example | collapsible-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('an icon button shows and hides the order details', async function (assert) {
+  test('an icon button shows and hides the order details', async function () {
     await render(<template><CollapsibleDemo /></template>)
     const order = new CollapsibleHarness()
     const toggle = order.find(ButtonHarness)
@@ -22,7 +22,8 @@ module('Example | collapsible-demo', function (hooks) {
     await order.read('isOpen').should.be.false()
     // the details start hidden
     await order.read('isShown').should.be.false()
-    assert.dom(order.element).includesText('Status').includesText('Shipped')
+    await order.textOf().should.include('Status')
+    await order.textOf().should.include('Shipped')
 
     await order.open()
     await order.read('isOpen').should.be.true()

@@ -9,7 +9,7 @@ import ChartRadarGridCustom from 'docs-app/examples/chart-radar-grid-custom'
 module('Example | chart-radar-grid-custom', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('one ring at a given radius', async function (assert) {
+  test('one ring at a given radius', async function () {
     await render(<template><ChartRadarGridCustom /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Radar Chart - Grid Custom')
@@ -17,7 +17,7 @@ module('Example | chart-radar-grid-custom', function (hooks) {
     const chart = card.find(PolarChartHarness)
     await the(chart.polarGrid?.radii).should.eql([90])
     await the(chart.polarGrid?.spokes).should.eql([])
-    assert.dom(chart.polarGrid!.rings[0]).hasAttribute('stroke-width', '1')
+    await chart.attributeOf(chart.polarGrid!.rings[0]!, 'stroke-width').should.equal('1')
     await a11yAudit()
   })
 })

@@ -5,12 +5,19 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { SelectHarness } from '@ember-joinery/test-support'
 import SelectHeadless from 'docs-app/examples/select-headless'
 
+/** The select, with the indicator of each option. */
+class HeadlessSelect extends SelectHarness {
+  indicatorOf(value: string): HTMLElement | null {
+    return this.option(value).querySelector('[data-test-jn-part="option-indicator"]')
+  }
+}
+
 module('Example | select-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the headless select, below its trigger, named by its label', async function (assert) {
+  test('the headless select, below its trigger, named by its label', async function () {
     await render(<template><SelectHeadless /></template>)
-    const select = new SelectHarness()
+    const select = new HeadlessSelect()
     await select.read('label').should.equal('Fruit')
     await select.read('valueText').should.equal('Banana')
     await select.open()
@@ -18,7 +25,7 @@ module('Example | select-headless', function (hooks) {
     await select.read('side').should.equal('bottom')
     await select.read('isOptionSelected', 'banana').should.be.true()
     await select.read('isOptionDisabled', 'cherry').should.be.true()
-    assert.dom('[data-test-jn-part="option-indicator"]', select.option('banana')).hasText('✓')
+    await select.textOf(select.indicatorOf('banana')).should.equal('✓')
     await select.pressKey('ArrowUp')
     await select.pressKey('Enter')
     await select.read('valueText').should.equal('Apple')

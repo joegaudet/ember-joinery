@@ -18,7 +18,7 @@ class Feed extends PullToRefreshHarness {
 module('Example | pull-to-refresh-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a pull gets a new message, and announces it', async function (assert) {
+  test('a pull gets a new message, and announces it', async function () {
     await render(<template><PullToRefreshDemo /></template>)
     const feed = new Feed()
     await feed.read('messages').should.have.length(3)
@@ -29,20 +29,20 @@ module('Example | pull-to-refresh-demo', function (hooks) {
     await waitUntil(() => !feed.isRefreshing, { timeout: 3000 })
     await feed.read('announcement').should.equal('Updated')
     await feed.read('messages').should.have.length(4)
-    assert.dom(feed.messages[0]).hasText('Message 4')
+    await feed.textOf(feed.messages[0]!).should.equal('Message 4')
     await a11yAudit()
   })
 
-  test('the Refresh button does the same, for a user with no touch screen', async function (assert) {
+  test('the Refresh button does the same, for a user with no touch screen', async function () {
     await render(<template><PullToRefreshDemo /></template>)
     const feed = new Feed()
     const button = feed.refreshButton
     await button.textOf().should.equal('Refresh')
     await button.click()
     await feed.read('isRefreshing').should.be.true()
-    assert.dom(button.element).isDisabled()
+    await button.read('isDisabled').should.be.true()
     await waitUntil(() => !feed.isRefreshing, { timeout: 3000 })
-    assert.dom(button.element).isNotDisabled()
+    await button.read('isDisabled').should.be.false()
     await feed.read('messages').should.have.length(4)
     await a11yAudit()
   })

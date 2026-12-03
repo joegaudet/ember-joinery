@@ -29,7 +29,7 @@ module('Example | code-block-tabs', function (hooks) {
     ])
     await tabs.read('selected').should.equal('route')
     // only the selected file renders
-    await the(CodeBlockHarness.findAll).should.have.length(1)
+    await the(CodeBlockHarness.findAll()).should.have.length(1)
 
     for (const [value, [, title, firstLine]] of Object.entries(FILES)) {
       await tabs.select(value)

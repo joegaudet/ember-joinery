@@ -24,12 +24,9 @@ module('Example | avatar-size', function (hooks) {
     await render(<template><AvatarSize /></template>)
     const avatars = AvatarHarness.findAll()
     await the(avatars.map(avatar => avatar.size)).should.eql(['sm', 'default', 'lg'])
-    await the(avatars.map(avatar => getComputedStyle(avatar.element).width)).should.eql([
-      '24px',
-      '32px',
-      '40px',
-    ])
-    for (const avatar of avatars) {
+    const widths = ['24px', '32px', '40px']
+    for (const [index, avatar] of avatars.entries()) {
+      await avatar.styleOf('element', 'width').should.equal(widths[index]!)
       await avatar.read('label').should.equal(avatar.isLoaded ? '@shadcn' : 'CN')
     }
     await a11yAudit(ALL_BUT_CONTRAST)

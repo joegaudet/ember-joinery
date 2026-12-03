@@ -9,13 +9,15 @@ module('Example | sidebar-group-action', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test("the group's action shows a toast", async function (assert) {
+  test("the group's action shows a toast", async function () {
     await render(<template><SidebarGroupAction /></template>)
     const sidebar = new SidebarHarness()
     await sidebar.read('groupLabels').should.eql(['Projects'])
     const action = sidebar.part('group-action')
-    assert.dom(action).hasTagName('button').hasAttribute('title', 'Add Project')
-    assert.dom(action).hasText('Add Project', 'named by its hidden label')
+    await sidebar.tagNameOf(action).should.equal('button')
+    await sidebar.attributeOf(action, 'title').should.equal('Add Project')
+    // named by its hidden label
+    await sidebar.textOf(action).should.equal('Add Project')
     await sidebar
       .read('menuButtonLabels')
       .should.eql(['Design Engineering', 'Sales & Marketing', 'Travel'])

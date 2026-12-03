@@ -8,7 +8,7 @@ import ChartTooltip from 'docs-app/examples/chart-tooltip'
 module('Example | chart-tooltip', function (hooks) {
   setupRenderingTest(hooks)
 
-  test("the tooltip's label, names and indicators", async function (assert) {
+  test("the tooltip's label, names and indicators", async function () {
     await render(<template><ChartTooltip /></template>)
     const [label, name, line, dot] = ChartTooltipHarness.findAll()
     await label!.read('label').should.equal('Page Views')
@@ -27,7 +27,9 @@ module('Example | chart-tooltip', function (hooks) {
     await line!.read('entryValues').should.eql(['12,486'])
 
     await dot!.read('label').should.be.null()
-    assert.dom(dot!.items[0]!.indicator).hasStyle({ width: '10px', height: '10px' })
+    const indicator = dot!.items[0]!.indicator
+    await dot!.styleOf(indicator, 'width').should.equal('10px')
+    await dot!.styleOf(indicator, 'height').should.equal('10px')
     await a11yAudit()
   })
 })

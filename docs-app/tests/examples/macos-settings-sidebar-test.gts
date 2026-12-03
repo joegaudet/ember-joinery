@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   ButtonHarness,
+  DocumentHarness,
   InputHarness,
   LabelHarness,
   SplitViewHarness,
@@ -54,6 +55,16 @@ class Shell extends WindowFrameHarness {
     return this.rowLabels.map(label => label.text)
   }
 
+  /** The names of the links, in order. */
+  get linkNames(): string[] {
+    return this.links.map(text)
+  }
+
+  /** The height of the Back button of the split view. */
+  get backButtonHeight(): number {
+    return this.view.backButton!.getBoundingClientRect().height
+  }
+
   /** The number of `main` landmarks in the window. */
   get mainLandmarks(): number {
     return this.element.querySelectorAll('main').length
@@ -65,6 +76,20 @@ class Shell extends WindowFrameHarness {
   }
 }
 
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -72,16 +97,13 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[data-jn-split-view]')
 }
 
 module('Example | macos-settings-sidebar', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a list of panes, a pane of grouped rows, and a history', async function (assert) {
+  test('the desktop layout: a list of panes, a pane of grouped rows, and a history', async function () {
     await render(
       <template>
         <div style="width: 1100px"><MacosSettingsSidebar /></div>
@@ -90,24 +112,26 @@ module('Example | macos-settings-sidebar', function (hooks) {
     const app = new Shell()
     await app.read('isFill').should.be.true()
     await app.view.read('columnNames').should.eql(['sidebar', 'detail'])
-    await the(app.view.sidebar.tagName).should.equal('NAV')
+    await app.view.tagNameOf('sidebar').should.equal('nav')
     await app.read('mainLandmarks').should.equal(1)
     await app.read('topHeadings').should.equal(1)
     await app.bar.read('controls').should.equal('none')
 
-    await the(app.links.map(text)).should.eql([
-      'General',
-      'Appearance',
-      'Notifications',
-      'Sound',
-      'Network',
-      'Privacy',
-      'Accounts',
-      'Storage',
-      'Keyboard',
-      'Updates',
-    ])
-    assert.dom(app.link('General')).hasAttribute('aria-current', 'page')
+    await app
+      .read('linkNames')
+      .should.eql([
+        'General',
+        'Appearance',
+        'Notifications',
+        'Sound',
+        'Network',
+        'Privacy',
+        'Accounts',
+        'Storage',
+        'Keyboard',
+        'Updates',
+      ])
+    await app.attributeOf(app.link('General'), 'aria-current').should.equal('page')
     await app.bar.read('title').should.equal('General')
     await app
       .read('rows')
@@ -131,7 +155,7 @@ module('Example | macos-settings-sidebar', function (hooks) {
     await app.history('Forward').read('isDisabled').should.be.true()
     await app.openPane('Network')
     await app.bar.read('title').should.equal('Network')
-    assert.dom(app.link('Network')).hasAttribute('aria-current', 'page')
+    await app.attributeOf(app.link('Network'), 'aria-current').should.equal('page')
     await app.openPane('Sound')
     await app.bar.read('title').should.equal('Sound')
     await app.history('Back').click()
@@ -147,7 +171,7 @@ module('Example | macos-settings-sidebar', function (hooks) {
 
     await app.search.fillIn('no')
     // the field searches the panes
-    await the(app.links.map(text)).should.eql(['Notifications'])
+    await app.read('linkNames').should.eql(['Notifications'])
     await app.search.fillIn('')
     await a11yAudit()
   })
@@ -168,7 +192,7 @@ module('Example | macos-settings-sidebar', function (hooks) {
     // no history here
     await app.history('Back').styleOf('element', 'display').should.equal('none')
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.view.backButton!.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.backButtonHeight >= 44)
     // a touch target of 44px
     await the((await app.view.boxOf('backButton')).height >= 44).should.be.true()
 
@@ -204,9 +228,8 @@ module('Example | macos-settings-sidebar', function (hooks) {
         <div data-jn-material="glass" style="width: 1100px"><MacosSettingsSidebar /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
     // the title bar blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.match(/blur/)
     // the sidebar is a material
     await new Shell().view.classesOf('sidebar').should.include('jn-material')
     // for native vibrancy
@@ -221,7 +244,7 @@ module('Example | macos-settings-sidebar', function (hooks) {
       </template>,
     )
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

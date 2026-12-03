@@ -5,15 +5,25 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { NavigationMenuHarness, pressKey, tab, the } from '@ember-joinery/test-support'
 import NavigationMenuDemo from 'docs-app/examples/navigation-menu-demo'
 
+/** The menu, with the titles of the links in an item's content. */
+class DocsNavigation extends NavigationMenuHarness {
+  /** The title of each link in the content of the item `label`, without its description. */
+  linkTitles(label: string): (string | null)[] {
+    return this.item(label).linkElements.map(
+      link => link.querySelector('.font-medium')?.textContent ?? null,
+    )
+  }
+}
+
 module('Example | navigation-menu-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('two triggers with their links, and a link with a trigger’s look', async function (assert) {
+  test('two triggers with their links, and a link with a trigger’s look', async function () {
     await render(<template><NavigationMenuDemo /></template>)
-    const nav = new NavigationMenuHarness()
+    const nav = new DocsNavigation()
     await nav.read('triggerLabels').should.eql(['Getting started', 'Components'])
     await nav.read('listLinks').should.eql(['Docs'])
-    assert.dom(nav.listLink('Docs')).hasClass('jn-navigation-menu-trigger')
+    await nav.classesOf(nav.listLink('Docs')).should.include('jn-navigation-menu-trigger')
     await a11yAudit()
 
     const start = nav.item('Getting started')
@@ -21,8 +31,8 @@ module('Example | navigation-menu-demo', function (hooks) {
     // the pointer resting on a trigger opens it
     await the(start.isOpen).should.be.true()
     await the(start.links).should.have.length(3)
-    assert.dom(start.link('Introduction')).hasAttribute('href', '/docs')
-    assert.dom(start.link('Installation')).hasText(/How to install dependencies/)
+    await nav.attributeOf(start.link('Introduction'), 'href').should.equal('/docs')
+    await nav.textOf(start.link('Installation')).should.match(/How to install dependencies/)
     // in the viewport
     await the(nav.viewport!.contains(start.content)).should.be.true()
     await a11yAudit()
@@ -32,13 +42,13 @@ module('Example | navigation-menu-demo', function (hooks) {
     // moving to another trigger opens it at once
     await the(components.isOpen).should.be.true()
     await the(components.motion).should.equal('from-end')
-    await the(
-      components.linkElements.map(link => link.querySelector('.font-medium')!.textContent),
-    ).should.eql(['Alert Dialog', 'Hover Card', 'Progress', 'Scroll-area', 'Tabs', 'Tooltip'])
+    await nav
+      .read('linkTitles', 'Components')
+      .should.eql(['Alert Dialog', 'Hover Card', 'Progress', 'Scroll-area', 'Tabs', 'Tooltip'])
     await a11yAudit()
   })
 
-  test('the keyboard: Enter, then Tab into the links, and Escape', async function (assert) {
+  test('the keyboard: Enter, then Tab into the links, and Escape', async function () {
     await render(<template><NavigationMenuDemo /></template>)
     const nav = new NavigationMenuHarness()
     const start = nav.item('Getting started')
@@ -49,10 +59,10 @@ module('Example | navigation-menu-demo', function (hooks) {
       .read('focused')
       .should.equal('Introduction Re-usable components built with Tailwind CSS.')
     await pressKey('ArrowDown')
-    assert.dom(start.link('Installation')).isFocused()
+    await nav.isFocusedAt(start.link('Installation')).should.be.true()
     await nav.pressEscape()
     await the(start.isOpen).should.be.false()
-    await start.isFocusedAt('trigger').should.be.true()
+    await nav.isFocusedAt(start.trigger).should.be.true()
     await a11yAudit()
   })
 })

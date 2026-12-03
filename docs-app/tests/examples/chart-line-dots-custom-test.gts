@@ -9,7 +9,7 @@ import ChartLineDotsCustom from 'docs-app/examples/chart-line-dots-custom'
 module('Example | chart-line-dots-custom', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('each point drawn as an icon', async function (assert) {
+  test('each point drawn as an icon', async function () {
     await render(<template><ChartLineDotsCustom /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Line Chart - Custom Dots')
@@ -19,9 +19,11 @@ module('Example | chart-line-dots-custom', function (hooks) {
     await the(dots).should.have.length(6)
     const [first] = dots
     const [point] = chart.seriesFor('desktop').points
-    assert.dom(first).hasAttribute('width', '24').hasAttribute('stroke', 'var(--color-desktop)')
+    await chart.attributeOf(first!, 'width').should.equal('24')
+    await chart.attributeOf(first!, 'stroke').should.equal('var(--color-desktop)')
     // centred on the point
-    await the(Math.abs(Number(first!.getAttribute('x')) - (point!.x - 12)) < 0.01).should.be.true()
+    const x = Number(await chart.attributeOf(first!, 'x'))
+    await the(Math.abs(x - (point!.x - 12)) < 0.01).should.be.true()
     await a11yAudit()
   })
 })

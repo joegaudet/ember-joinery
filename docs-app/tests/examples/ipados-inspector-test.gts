@@ -1,9 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
+  DocumentHarness,
   InputHarness,
   InspectorHarness,
   NavigationBarHarness,
@@ -49,6 +50,16 @@ class Storyboard extends InspectorHarness {
     return new ToggleGroupHarness({ within: this.pane! })
   }
 
+  /** Whether the frames are taller than the content, so that the content scrolls. */
+  get contentScrolls(): boolean {
+    return this.content.scrollHeight > this.content.clientHeight
+  }
+
+  /** The height of the trigger now. */
+  get triggerHeight(): number {
+    return this.trigger?.getBoundingClientRect().height ?? 0
+  }
+
   /** The storyboard: the `main` landmark of the document. */
   get storyboard(): HTMLElement | null {
     return this.content.querySelector('main')
@@ -60,6 +71,24 @@ class Storyboard extends InspectorHarness {
   }
 }
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -67,10 +96,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-inspector]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-inspector]')
 }
 
 module('Example | ipados-inspector', function (hooks) {
@@ -91,7 +117,7 @@ module('Example | ipados-inspector', function (hooks) {
     await the(inspector.bar.trailing!.contains(inspector.trigger)).should.be.true()
     await inspector.read('titles').should.have.length(24)
     // the frames scroll below the bar
-    await the(inspector.content.scrollHeight > inspector.content.clientHeight).should.be.true()
+    await inspector.read('contentScrolls').should.be.true()
     await inspector.read('selected').should.equal('1')
     await inspector.read('title').should.equal('Frame 1')
     await inspector.titleField.read('label').should.equal('Title')
@@ -107,7 +133,7 @@ module('Example | ipados-inspector', function (hooks) {
     await the(inspector.titles[1]).should.equal('The lamp room')
     await inspector.shot.read('value').should.eql(['Wide'])
     await inspector.shot.toggle('Close')
-    await the(text(inspector.frames[1]!).includes('Close')).should.be.true()
+    await inspector.textOf(inspector.frames[1]!).should.include('Close')
     await a11yAudit()
 
     await inspector.toggle()
@@ -120,18 +146,17 @@ module('Example | ipados-inspector', function (hooks) {
     await inspector.read('title').should.equal('Frame 2')
   })
 
-  test('on a phone: the inspector is a sheet', async function (assert) {
+  test('on a phone: the inspector is a sheet', async function () {
     const page = await phoneFrame('ipados-inspector')
     const inspector = new Storyboard({ within: page })
     await waitUntil(() => inspector.isCompact)
     // closed at the start
     await inspector.read('isOpen').should.be.false()
-    const trigger = inspector.trigger!
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    await waitUntil(() => trigger.getBoundingClientRect().height >= 44)
+    await waitUntil(() => inspector.triggerHeight >= 44)
     // a touch target
-    await the(trigger.getBoundingClientRect().width >= 44).should.be.true()
-    assert.dom(trigger).hasAttribute('aria-haspopup', 'dialog')
+    await the((await inspector.boxOf('trigger')).width >= 44).should.be.true()
+    await inspector.attributeOf('trigger', 'aria-haspopup').should.equal('dialog')
 
     await inspector.select(3)
     await inspector.open()
@@ -173,11 +198,8 @@ module('Example | ipados-inspector', function (hooks) {
       </template>,
     )
     const inspector = new Storyboard()
-    for (const material of [inspector.bar.element, inspector.pane!]) {
-      await the(
-        getComputedStyle(material, '::before').backdropFilter.includes('blur'),
-      ).should.be.true()
-    }
+    await inspector.bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
+    await inspector.styleOf('pane', 'backdrop-filter', '::before').should.include('blur')
     inspector.dropGlass()
     await inspector.bar.styleOf('element', 'content', '::before').should.equal('none')
     // opaque

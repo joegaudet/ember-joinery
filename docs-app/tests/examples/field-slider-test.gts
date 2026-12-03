@@ -8,7 +8,7 @@ import FieldSlider from 'docs-app/examples/field-slider'
 module('Example | field-slider', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a titled price range, whose description follows its two thumbs', async function (assert) {
+  test('a titled price range, whose description follows its two thumbs', async function () {
     await render(<template><FieldSlider /></template>)
     const field = new FieldHarness()
     const price = field.find(SliderHarness)
@@ -18,7 +18,8 @@ module('Example | field-slider', function (hooks) {
     await price.read('value').should.eql([200, 800])
     await price.read('max').should.equal(1000)
     await price.read('labels').should.eql(['Minimum', 'Maximum'])
-    assert.dom(price.element).hasAttribute('role', 'group').hasAria('label', 'Price Range')
+    await price.attributeOf('element', 'role').should.equal('group')
+    await price.attributeOf('element', 'aria-label').should.equal('Price Range')
 
     await price.focus(0)
     await price.press('ArrowRight')

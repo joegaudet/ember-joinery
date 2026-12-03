@@ -8,7 +8,7 @@ import SelectScrollable from 'docs-app/examples/select-scrollable'
 module('Example | select-scrollable', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a long list of timezones scrolls, with typeahead to find one', async function (assert) {
+  test('a long list of timezones scrolls, with typeahead to find one', async function () {
     await render(<template><SelectScrollable /></template>)
     const select = new SelectHarness()
     await select.read('valueText').should.equal('Select a timezone')
@@ -24,7 +24,8 @@ module('Example | select-scrollable', function (hooks) {
         'South America',
       ])
     await select.typeahead('Fiji')
-    assert.dom(select.option('fjt')).isFocused('typing finds Fiji Time')
+    // typing finds Fiji Time
+    await select.isFocusedAt(select.option('fjt')).should.be.true()
     await settled()
     // the options above it scroll up
     await select.read('canScrollUp').should.be.true()

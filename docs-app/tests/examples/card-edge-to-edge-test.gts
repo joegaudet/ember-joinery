@@ -14,6 +14,16 @@ class TermsCard extends CardHarness {
   get terms(): HTMLElement {
     return this.content.firstElementChild as HTMLElement
   }
+
+  /** Whether the terms are exactly as wide as the inside of the card. */
+  get termsFillCard(): boolean {
+    return this.terms.offsetWidth === this.element.clientWidth
+  }
+
+  /** Whether the terms hold more than they show. */
+  get termsOverflow(): boolean {
+    return this.terms.scrollHeight > this.terms.clientHeight
+  }
 }
 
 module('Example | card-edge-to-edge', function (hooks) {
@@ -24,16 +34,15 @@ module('Example | card-edge-to-edge', function (hooks) {
     const card = new TermsCard()
     await card.read('title').should.equal('Terms of Service')
 
-    const terms = card.terms
     // as wide as the card
-    await the(terms.offsetWidth).should.equal(card.element.clientWidth)
+    await card.read('termsFillCard').should.be.true()
     // aligned with the inset
-    await the(getComputedStyle(terms).paddingLeft).should.equal('16px')
-    await the(getComputedStyle(terms).overflowY).should.equal('scroll')
+    await card.styleOf('terms', 'padding-left').should.equal('16px')
+    await card.styleOf('terms', 'overflow-y').should.equal('scroll')
     // it scrolls
-    await the(terms.scrollHeight > terms.clientHeight).should.be.true()
+    await card.read('termsOverflow').should.be.true()
     // a keyboard can scroll it
-    await the(terms.tabIndex).should.equal(0)
+    await card.attributeOf('terms', 'tabindex').should.equal('0')
     // no section gap before the footer
     await card.styleOf('content', 'margin-bottom').should.equal('-16px')
 

@@ -5,8 +5,6 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ButtonGroupHarness, DropdownMenuHarness, the } from '@ember-joinery/test-support'
 import ButtonGroupRtl from 'docs-app/examples/button-group-rtl'
 
-const style = (element: Element) => getComputedStyle(element)
-
 module('Example | button-group-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -21,16 +19,16 @@ module('Example | button-group-rtl', function (hooks) {
     await snooze!.read('label').should.equal('تأجيل')
     // Right to left, the inline end is the left.
     // joined to the menu
-    await the(style(snooze!.element).borderTopLeftRadius).should.equal('0px')
-    await the(style(more!.element).borderTopRightRadius).should.equal('0px')
+    await snooze!.styleOf('element', 'border-top-left-radius').should.equal('0px')
+    await more!.styleOf('element', 'border-top-right-radius').should.equal('0px')
     // one border between them
-    await the(style(more!.element).borderRightWidth).should.equal('0px')
+    await more!.styleOf('element', 'border-right-width').should.equal('0px')
     // the end is rounded
-    await the(style(more!.element).borderTopLeftRadius).should.not.equal('0px')
+    await more!.styleOf('element', 'border-top-left-radius').should.not.equal('0px')
 
     const menu = new DropdownMenuHarness()
     await menu.open()
-    await the(menu.content!.getAttribute('data-lang')).should.equal('ar')
+    await menu.attributeOf('content', 'data-lang').should.equal('ar')
     await the(menu.items[0]).should.equal('وضع علامة كمقروء')
     const label = menu.sub('تصنيف كـ...')
     await label.openWithKeyboard()

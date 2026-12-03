@@ -1,41 +1,71 @@
 import { module, test } from 'qunit'
-import { the } from '@ember-joinery/test-support'
+import { Harness } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { find, findAll, render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import TypographyTable from 'docs-app/examples/typography-table'
+
+/** The test's root element. */
+class Page extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The header cells. */
+  get headers(): HTMLElement[] {
+    return [...this.element.querySelectorAll<HTMLElement>('th')]
+  }
+
+  /** The text of each header cell. */
+  get headerTexts(): string[] {
+    return this.headers.map(th => th.textContent!.trim())
+  }
+
+  /** The rows of the body. */
+  get rows(): HTMLElement[] {
+    return [...this.element.querySelectorAll<HTMLElement>('tbody tr')]
+  }
+
+  /** The layout width of the table. */
+  get tableWidth(): number {
+    return this.element.querySelector('table')!.offsetWidth
+  }
+
+  /** The inner width of the box around the table. */
+  get wrapperWidth(): number {
+    return this.element.querySelector('div')!.clientWidth
+  }
+}
 
 // Typography is upstream's own markup, styled with utility classes; there is no component, so
 // the test reads the elements and the styles the classes give them.
 module('Example | typography-table', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a bordered table, with every other row shaded', async function (assert) {
+  test('a bordered table, with every other row shaded', async function () {
     await render(<template><TypographyTable /></template>)
-    assert.dom('th').exists({ count: 2 })
-    await the(findAll('th').map(th => th.textContent!.trim())).should.eql([
-      "King's Treasury",
-      "People's happiness",
-    ])
-    assert.dom('tbody tr').exists({ count: 3 })
-    const th = getComputedStyle(find('th')!)
+    const page = new Page()
+    await page.read('headers').should.have.length(2)
+    await page.read('headerTexts').should.eql(["King's Treasury", "People's happiness"])
+    await page.read('rows').should.have.length(3)
+    const [th] = page.headers
     // font-bold
-    await the(th.fontWeight).should.equal('700')
+    await page.styleOf(th!, 'font-weight').should.equal('700')
     // text-left
-    await the(th.textAlign).should.equal('left')
+    await page.styleOf(th!, 'text-align').should.equal('left')
     // border
-    await the(th.borderTopWidth).should.equal('1px')
+    await page.styleOf(th!, 'border-top-width').should.equal('1px')
     // px-4
-    await the(th.paddingLeft).should.equal('16px')
+    await page.styleOf(th!, 'padding-left').should.equal('16px')
     // py-2
-    await the(th.paddingTop).should.equal('8px')
-    const [first, second] = findAll('tbody tr')
+    await page.styleOf(th!, 'padding-top').should.equal('8px')
+    const [first, second] = page.rows
     // even:bg-muted
-    await the(getComputedStyle(second!).backgroundColor).should.not.equal(
-      getComputedStyle(first!).backgroundColor,
-    )
+    await page
+      .styleOf(second!, 'background-color')
+      .should.not.equal(await page.styleOf(first!, 'background-color'))
     // w-full
-    await the(find('table')!.offsetWidth).should.equal(find('div')!.clientWidth)
+    await page.read('tableWidth').should.equal(page.wrapperWidth)
     await a11yAudit()
   })
 })

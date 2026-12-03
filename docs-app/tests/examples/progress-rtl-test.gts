@@ -6,6 +6,17 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { FieldHarness, ProgressHarness, the } from '@ember-joinery/test-support'
 import ProgressRtl from 'docs-app/examples/progress-rtl'
 
+/** The field, with the two parts of its label: the title and the percentage. */
+class UploadField extends FieldHarness {
+  get labelTitle(): HTMLElement | null {
+    return this.labelElement?.querySelectorAll('span')[0] ?? null
+  }
+
+  get labelPercent(): HTMLElement | null {
+    return this.labelElement?.querySelectorAll('span')[1] ?? null
+  }
+}
+
 module('Example | progress-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -16,16 +27,15 @@ module('Example | progress-rtl', function (hooks) {
         <DirectionProvider @dir="rtl"><ProgressRtl /></DirectionProvider>
       </template>,
     )
-    const field = new FieldHarness()
+    const field = new UploadField()
     const upload = field.find(ProgressHarness)
 
     await upload.read('value').should.equal(66)
     await upload.read('label').should.equal('تقدم الرفع ٦٦%')
-    const [title, percent] = field.labelElement!.querySelectorAll('span')
+    const title = await field.boxOf('labelTitle')
+    const percent = await field.boxOf('labelPercent')
     // right to left, the title first
-    await the(
-      title!.getBoundingClientRect().left > percent!.getBoundingClientRect().right,
-    ).should.be.true()
+    await the(title.left > percent.right).should.be.true()
     await a11yAudit()
   })
 })

@@ -5,12 +5,20 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { MessageHarness, the } from '@ember-joinery/test-support'
 import MessageHeaderFooter from 'docs-app/examples/message-header-footer'
 
+/** A message, with the time in its footer. */
+class ChatMessage extends MessageHarness {
+  /** The time in the footer. */
+  get time(): HTMLElement | null {
+    return this.footer.querySelector('span')
+  }
+}
+
 module('Example | message-header-footer', function (hooks) {
   setupRenderingTest(hooks)
 
   test("a sender's name above one message, and a read status below the other", async function () {
     await render(<template><MessageHeaderFooter /></template>)
-    const [olivia, mine] = MessageHarness.findAll()
+    const [olivia, mine] = ChatMessage.findAll()
 
     await olivia!.read('headerText').should.equal('Olivia')
     await olivia!.read('footerText').should.equal('')
@@ -25,7 +33,7 @@ module('Example | message-header-footer', function (hooks) {
     )
     await mine!.styleOf('footer', 'font-weight').should.equal('500')
     // font-normal on the time
-    await the(getComputedStyle(mine!.footer.querySelector('span')!).fontWeight).should.equal('400')
+    await mine!.styleOf('time', 'font-weight').should.equal('400')
     await a11yAudit()
   })
 })

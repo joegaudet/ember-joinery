@@ -10,9 +10,12 @@ import {
 } from '@ember-joinery/test-support'
 import InputGroupDropdown from 'docs-app/examples/input-group-dropdown'
 
-/** The addon a menu's trigger sits in: the menu goes around it, so it is the menu's part. */
-const addonOf = (menu: DropdownMenuHarness) =>
-  menu.trigger.closest<HTMLElement>('[data-slot="input-group-addon"]')!
+/** A menu, with the addon its trigger sits in: the menu goes around it, so it is the menu's part. */
+class AddonMenu extends DropdownMenuHarness {
+  get addon(): HTMLElement {
+    return this.trigger.closest<HTMLElement>('[data-slot="input-group-addon"]')!
+  }
+}
 
 module('Example | input-group-dropdown', function (hooks) {
   setupRenderingTest(hooks)
@@ -22,22 +25,22 @@ module('Example | input-group-dropdown', function (hooks) {
     const [file, search] = InputGroupHarness.findAll()
     await file!.read('placeholder').should.equal('Enter file name')
     await search!.read('placeholder').should.equal('Enter search query')
-    const more = file!.find(DropdownMenuHarness)
-    const searchIn = search!.find(DropdownMenuHarness)
+    const more = file!.find(AddonMenu)
+    const searchIn = search!.find(AddonMenu)
 
-    const moreButton = new ButtonHarness({ within: addonOf(more) })
+    const moreButton = new ButtonHarness({ within: more.addon })
     // the addon's button is the trigger
     await more.read('trigger').should.equal(moreButton.element)
     await moreButton.read('label').should.equal('More')
     await moreButton.read('variant').should.equal('ghost')
     await moreButton.read('size').should.equal('icon-xs')
-    await the(addonOf(more).getAttribute('data-align')).should.equal('inline-end')
+    await more.attributeOf('addon', 'data-align').should.equal('inline-end')
     // the addon pulls its button into its padding, as upstream has-[>button] does
-    await the(getComputedStyle(addonOf(more)).marginInlineEnd).should.equal('-4.8px')
+    await more.styleOf('addon', 'margin-inline-end').should.equal('-4.8px')
     // order-last: after the input, though the menu around it comes after it too
-    await the(getComputedStyle(addonOf(more)).order).should.equal('9999')
+    await more.styleOf('addon', 'order').should.equal('9999')
 
-    const searchButton = new ButtonHarness({ within: addonOf(searchIn) })
+    const searchButton = new ButtonHarness({ within: searchIn.addon })
     await searchIn.read('trigger').should.equal(searchButton.element)
     await searchButton.read('label').should.equal('Search In...')
     // pr-1.5!
@@ -56,9 +59,7 @@ module('Example | input-group-dropdown', function (hooks) {
     await searchIn.read('items').should.eql(['Documentation', 'Blog Posts', 'Changelog'])
     await searchIn.read('highlighted').should.equal('Documentation')
     // [--radius:0.95rem], as Tailwind writes it
-    await the(getComputedStyle(searchIn.content!).getPropertyValue('--radius').trim()).should.equal(
-      '.95rem',
-    )
+    await the((await searchIn.styleOf('content', '--radius')).trim()).should.equal('.95rem')
     await a11yAudit()
     await searchIn.pressEscape()
     await searchButton.isFocusedAt().should.be.true()

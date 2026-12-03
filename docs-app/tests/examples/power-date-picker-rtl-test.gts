@@ -7,6 +7,13 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { DatePickerHarness } from '@ember-joinery/power-calendar/test-support'
 import PowerDatePickerRtl from 'docs-app/examples/power-date-picker-rtl'
 
+/** A date picker, with the chevron in its trigger. */
+class DatePicker extends DatePickerHarness {
+  get chevron(): SVGElement | null {
+    return this.trigger.querySelector('svg')
+  }
+}
+
 module('Example | power-date-picker-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -17,13 +24,13 @@ module('Example | power-date-picker-rtl', function (hooks) {
         <DirectionProvider @dir="rtl"><PowerDatePickerRtl /></DirectionProvider>
       </template>,
     )
-    const picker = new DatePickerHarness('rtl')
+    const picker = new DatePicker('rtl')
     await picker.read('text').should.equal('اختر تاريخًا')
     // its placeholder names it
     await picker.read('label').should.equal('اختر تاريخًا')
 
     const button = await picker.boxOf('trigger')
-    const chevron = picker.trigger.querySelector('svg')!.getBoundingClientRect()
+    const chevron = await picker.boxOf('chevron')
     // the chevron is on the left
     await the(chevron.left < button.left + button.width / 2).should.be.true()
 

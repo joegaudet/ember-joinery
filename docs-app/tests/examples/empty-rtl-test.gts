@@ -23,12 +23,13 @@ module('Example | empty-rtl', function (hooks) {
     // the first action is on the right
     await the((await create!.boxOf()).left > (await imported!.boxOf()).left).should.be.true()
     await learn!.read('label').should.equal('تعرف على المزيد')
-    const arrow = learn!.find(IconHarness).element
+    const arrow = learn!.find(IconHarness)
     // rtl:rotate-270
-    await the(getComputedStyle(arrow).rotate).should.equal('270deg')
+    await arrow.styleOf('element', 'rotate').should.equal('270deg')
     const box = await learn!.boxOf()
+    const arrowBox = await arrow.boxOf()
     // at the inline end
-    await the(arrow.getBoundingClientRect().left < box.left + box.width / 2).should.be.true()
+    await the(arrowBox.left < box.left + box.width / 2).should.be.true()
     await a11yAudit()
   })
 })

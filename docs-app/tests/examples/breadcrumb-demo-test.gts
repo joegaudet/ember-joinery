@@ -15,23 +15,33 @@ class CollapsedBreadcrumb extends BreadcrumbHarness {
   @child(DropdownMenuHarness) declare menu: DropdownMenuHarness
 }
 
+/** The ghost button that holds the collapsed crumbs. */
+class EllipsisButton extends ButtonHarness {
+  /** The ellipsis inside the button. */
+  get ellipsis(): HTMLElement | null {
+    return this.element.querySelector('[data-slot="breadcrumb-ellipsis"]')
+  }
+
+  /** The hidden text that names the button. */
+  get hiddenName(): HTMLElement | null {
+    return this.element.querySelector('.sr-only')
+  }
+}
+
 module('Example | breadcrumb-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the collapsed crumbs are in a menu, behind a ghost button', async function (assert) {
+  test('the collapsed crumbs are in a menu, behind a ghost button', async function () {
     await render(<template><BreadcrumbDemo /></template>)
     const breadcrumb = new CollapsedBreadcrumb()
     await breadcrumb.read('links').should.eql(['Home', 'Components'])
     await breadcrumb.read('current').should.equal('Breadcrumb')
-    const button = new ButtonHarness({ within: breadcrumb })
-    assert
-      .dom('[data-slot="breadcrumb-ellipsis"]', button.element)
-      .exists('the ellipsis is the button')
+    const button = new EllipsisButton({ within: breadcrumb })
+    // the ellipsis is the button
+    await button.locate('ellipsis').should.not.be.absent()
     // Its name is its hidden "Toggle menu": the ellipsis inside, "More" and all, is aria-hidden.
-    assert.dom('.sr-only', button.element).hasText('Toggle menu')
-    assert
-      .dom('[data-slot="breadcrumb-ellipsis"]', button.element)
-      .hasAttribute('aria-hidden', 'true')
+    await button.textOf('hiddenName').should.equal('Toggle menu')
+    await button.attributeOf('ellipsis', 'aria-hidden').should.equal('true')
     await button.read('variant').should.equal('ghost')
     await button.read('size').should.equal('icon-sm')
     await breadcrumb.menu.read('trigger').should.equal(button.element)

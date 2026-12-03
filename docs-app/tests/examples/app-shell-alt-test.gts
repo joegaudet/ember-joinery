@@ -12,13 +12,12 @@ module('Example | app-shell-alt', function (hooks) {
     await render(<template><AppShellAlt /></template>)
     const shell = new AppShellHarness()
     await shell.read('layout').should.equal('alt')
-    const top = (element: Element) => element.getBoundingClientRect().top
+    const sidebar = await shell.boxOf('sidebar')
+    const header = await shell.boxOf('header')
     // they start together
-    await the(Math.abs(top(shell.sidebar) - top(shell.header)) <= 1).should.be.true()
+    await the(Math.abs(sidebar.top - header.top) <= 1).should.be.true()
     // the header is beside the sidebar
-    await the(
-      (await shell.boxOf('sidebar')).right <= (await shell.boxOf('header')).left + 1,
-    ).should.be.true()
+    await the(sidebar.right <= header.left + 1).should.be.true()
     await a11yAudit()
   })
 })

@@ -1,7 +1,6 @@
 import { module, test } from 'qunit'
-import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { formatDateRange, toIsoDate } from '@ember-joinery/power-calendar'
 import { PowerCalendarHarness } from '@ember-joinery/power-calendar/test-support'
@@ -12,14 +11,20 @@ const day = (offset: number) => {
   return new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset)
 }
 
+/** The calendar, with the summary that the example shows under it. */
+class NightsCalendar extends PowerCalendarHarness {
+  get summary(): string {
+    return getRootElement().querySelector('p[aria-live]')!.textContent!.trim()
+  }
+}
+
 module('Example | power-calendar-range-limits', function (hooks) {
   setupRenderingTest(hooks)
 
   test('one to seven nights, from today on', async function () {
     await render(<template><PowerCalendarRangeLimits /></template>)
-    const nights = new PowerCalendarHarness('nights')
-    const summary = () => document.querySelector('p[aria-live]')!.textContent!.trim()
-    await the(summary()).should.equal('One to seven nights')
+    const nights = new NightsCalendar('nights')
+    await nights.read('summary').should.equal('One to seven nights')
     if (new Date().getDate() > 1) {
       // yesterday is past
       await nights.read('isDayDisabled', toIsoDate(day(-1))).should.be.true()
@@ -36,9 +41,9 @@ module('Example | power-calendar-range-limits', function (hooks) {
 
     await nights.select(toIsoDate(day(4)))
     const range = { from: day(1), to: day(4) }
-    await the(summary()).should.equal(
-      formatDateRange(range, { locale: 'en-US', format: { dateStyle: 'medium' } }),
-    )
+    await nights
+      .read('summary')
+      .should.equal(formatDateRange(range, { locale: 'en-US', format: { dateStyle: 'medium' } }))
     await a11yAudit()
   })
 })

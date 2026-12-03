@@ -26,9 +26,10 @@ module('Example | trace-commit', function (hooks) {
     for (const line of files.lines) {
       const trigger = line.control!
       // each file's sheet trigger is the row
-      await the(getComputedStyle(trigger).display).should.equal('flex')
+      await line.styleOf(trigger, 'display').should.equal('flex')
       // as wide as its line
-      await the(trigger.getBoundingClientRect().width).should.equal((await line.boxOf()).width)
+      const triggerBox = await line.boxOf(trigger)
+      await the(triggerBox.width).should.equal((await line.boxOf()).width)
     }
     await files.lines[1]!.click()
     const [, added] = SheetHarness.findAll()

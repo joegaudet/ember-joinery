@@ -5,8 +5,6 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { SplitViewHarness, pressKey, the } from '@ember-joinery/test-support'
 import SplitViewModes from 'docs-app/examples/split-view-modes'
 
-const box = (element: Element) => element.getBoundingClientRect()
-
 module('Example | split-view-modes', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -39,7 +37,9 @@ module('Example | split-view-modes', function (hooks) {
 
     await view.toggleSidebar()
     await view.read('sidebarLayout').should.equal('displaced')
-    await the(box(view.detail).right > box(view.element).right + 50).should.be.true()
+    const detail = await view.boxOf('detail')
+    const frame = await view.boxOf()
+    await the(detail.right > frame.right + 50).should.be.true()
     await a11yAudit()
   })
 })

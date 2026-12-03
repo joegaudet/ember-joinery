@@ -1,11 +1,19 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, triggerKeyEvent, waitUntil } from '@ember/test-helpers'
+import {
+  click,
+  focus,
+  getRootElement,
+  render,
+  triggerKeyEvent,
+  waitUntil,
+} from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   InputHarness,
   SplitViewHarness,
   TextareaHarness,
@@ -19,6 +27,24 @@ import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null | undefined) => element?.textContent?.trim() ?? ''
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -26,10 +52,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-split-view]')
 }
 
 /** The shell, as a page object: the frame is its root. */
@@ -71,6 +94,16 @@ class Shell extends AppShellHarness {
     return [...this.list.querySelectorAll<HTMLElement>('[role="option"]')]
   }
 
+  /** The options that Tab stops on. */
+  get tabStops(): HTMLElement[] {
+    return this.options.filter(option => option.tabIndex === 0)
+  }
+
+  /** The height of the split view's back button now, or 0 without one. */
+  get backButtonHeight(): number {
+    return this.split.backButton?.getBoundingClientRect().height ?? 0
+  }
+
   /** The subject of the selected message in the list. */
   get selected(): string {
     const option = this.options.find(option => option.getAttribute('aria-selected') === 'true')
@@ -96,7 +129,7 @@ class Shell extends AppShellHarness {
 module('Example | web-mail', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: the mailboxes, the messages and one message', async function (assert) {
+  test('the desktop layout: the mailboxes, the messages and one message', async function () {
     await render(<template><WebMail /></template>)
     const app = new Shell()
     await app.read('isFullscreen').should.be.true()
@@ -112,8 +145,9 @@ module('Example | web-mail', function (hooks) {
     await app
       .read('mailboxTitles')
       .should.eql(['Inbox', 'Drafts', 'Sent', 'Archive', 'Trash', 'Work', 'Travel', 'Receipts'])
-    assert.dom(app.mailbox('Inbox')).hasAttribute('aria-current', 'page')
-    assert.dom(app.mailbox('Inbox')).includesText('3', 'the folder shows its unread count')
+    await app.attributeOf(app.mailbox('Inbox'), 'aria-current').should.equal('page')
+    // the folder shows its unread count
+    await app.textOf(app.mailbox('Inbox')).should.include('3')
 
     await app.attributeOf('list', 'aria-label').should.equal('Messages')
     await app.read('options').should.have.length(12)
@@ -153,18 +187,17 @@ module('Example | web-mail', function (hooks) {
   test('the keyboard: the arrows move the selection in the list, and in the toolbar', async function () {
     await render(<template><WebMail /></template>)
     const app = new Shell()
-    const tabStops = () => app.options.filter(option => option.tabIndex === 0)
     // the list is one tab stop
-    await the(tabStops()).should.have.length(1)
+    await app.read('tabStops').should.have.length(1)
 
-    app.options[0]!.focus()
+    await focus(app.options[0]!)
     await triggerKeyEvent(app.list, 'keydown', 'ArrowDown')
     await app.read('selected').should.equal('Your booking to Lisbon is confirmed')
     // the message follows
     await app.read('subject').should.equal('Your booking to Lisbon is confirmed')
     // focus moves with the selection
-    await the(document.activeElement).should.equal(app.options[1])
-    await the(tabStops()).should.eql([app.options[1]])
+    await app.isFocusedAt(app.options[1]!).should.be.true()
+    await app.read('tabStops').should.eql([app.options[1]!])
 
     await triggerKeyEvent(app.list, 'keydown', 'End')
     await app.read('selected').should.equal('Lunch on Friday?')
@@ -210,7 +243,7 @@ module('Example | web-mail', function (hooks) {
     // back returns to the messages
     await app.split.read('compactColumn').should.equal('content')
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.split.backButton!.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.backButtonHeight >= 44)
     // a 44px target
     await the((await app.split.boxOf('backButton')).height >= 44).should.be.true()
     await app.split.back()
@@ -243,16 +276,15 @@ module('Example | web-mail', function (hooks) {
         <div data-jn-material="glass"><WebMail /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().header, '::before')
     // the header is glass
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     // the mailboxes are a material
     await new Shell().split.classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebMail /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

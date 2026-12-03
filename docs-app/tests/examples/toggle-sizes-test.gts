@@ -12,11 +12,8 @@ module('Example | toggle-sizes', function (hooks) {
     await render(<template><ToggleSizes /></template>)
     const toggles = ToggleHarness.findAll()
     await the(toggles.map(toggle => toggle.size)).should.eql(['sm', 'default', 'lg'])
-    await the(toggles.map(toggle => getComputedStyle(toggle.element).height)).should.eql([
-      '28px',
-      '32px',
-      '36px',
-    ])
+    const heights = await Promise.all(toggles.map(toggle => toggle.styleOf('element', 'height')))
+    await the(heights).should.eql(['28px', '32px', '36px'])
     await a11yAudit()
   })
 })

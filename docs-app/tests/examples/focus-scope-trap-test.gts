@@ -33,25 +33,29 @@ class ProfileEditorHarness extends Harness {
 module('Example | focus-scope-trap', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('focus moves in, Tab goes round inside, and focus returns on close', async function (assert) {
+  test('focus moves in, Tab goes round inside, and focus returns on close', async function () {
     await render(<template><FocusScopeTrap /></template>)
     const editor = new ProfileEditorHarness()
     await editor.edit()
     await editor.read('isOpen').should.be.true()
-    assert.dom(editor.field('name')).isFocused('focus moves to the first field')
+    // focus moves to the first field
+    await editor.isFocusedAt(editor.field('name')).should.be.true()
 
     await tab()
-    assert.dom(editor.field('username')).isFocused()
+    await editor.isFocusedAt(editor.field('username')).should.be.true()
     await tab()
     await tab()
-    assert.dom(editor.field('save')).isFocused()
+    await editor.isFocusedAt(editor.field('save')).should.be.true()
     await tab()
-    assert.dom(editor.field('name')).isFocused('Tab from the last goes round to the first')
+    // Tab from the last goes round to the first
+    await editor.isFocusedAt(editor.field('name')).should.be.true()
     await tab({ shift: true })
-    assert.dom(editor.field('save')).isFocused('and Shift+Tab back to the last')
+    // and Shift+Tab back to the last
+    await editor.isFocusedAt(editor.field('save')).should.be.true()
 
     await focus(editor.editButton)
-    assert.dom(editor.field('save')).isFocused('focus can’t leave while it is open')
+    // focus can’t leave while it is open
+    await editor.isFocusedAt(editor.field('save')).should.be.true()
 
     await click(editor.field('cancel'))
     await editor.read('isOpen').should.be.false()

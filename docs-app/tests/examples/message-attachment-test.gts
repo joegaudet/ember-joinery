@@ -8,7 +8,7 @@ import MessageAttachment from 'docs-app/examples/message-attachment'
 module('Example | message-attachment', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('an image sent with a message, and a file sent back', async function (assert) {
+  test('an image sent with a message, and a file sent back', async function () {
     await render(<template><MessageAttachment /></template>)
     const [sent, reply, thanks] = MessageHarness.findAll()
     await sent!.read('align').should.equal('end')
@@ -26,7 +26,8 @@ module('Example | message-attachment', function (hooks) {
     const download = file.action('Download')
     await download.read('variant').should.equal('secondary')
     await download.read('size').should.equal('icon-sm')
-    assert.dom(download.element).hasAttribute('title', 'Download').hasAttribute('type', 'button')
+    await download.attributeOf('element', 'title').should.equal('Download')
+    await download.attributeOf('element', 'type').should.equal('button')
     await thanks!.bubbles[0]!.read('text').should.equal('Thanks. Looks good.')
     await a11yAudit()
   })

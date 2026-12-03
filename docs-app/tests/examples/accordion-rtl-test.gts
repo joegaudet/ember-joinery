@@ -6,6 +6,14 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { AccordionHarness, the } from '@ember-joinery/test-support'
 import AccordionRtl from 'docs-app/examples/accordion-rtl'
 
+/** The accordion, with the chevron that shows on each trigger. */
+class RtlAccordion extends AccordionHarness {
+  chevron(value: string): SVGSVGElement | null {
+    const icons = [...this.trigger(value).querySelectorAll('svg')]
+    return icons.find(svg => getComputedStyle(svg).display !== 'none') ?? null
+  }
+}
+
 module('Example | accordion-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -16,18 +24,16 @@ module('Example | accordion-rtl', function (hooks) {
         <DirectionProvider @dir="rtl"><AccordionRtl /></DirectionProvider>
       </template>,
     )
-    const faq = new AccordionHarness()
+    const faq = new RtlAccordion()
     await faq.read('title', 'item-1').should.equal('كيف يمكنني إعادة تعيين كلمة المرور؟')
     await faq.read('openValues').should.eql(['item-1'])
 
     const trigger = faq.trigger('item-2')
-    const chevron = [...trigger.querySelectorAll('svg')].find(
-      svg => getComputedStyle(svg).display !== 'none',
-    )!
-    const box = trigger.getBoundingClientRect()
+    const chevron = await faq.boxOf(faq.chevron('item-2'))
+    const box = await faq.boxOf(trigger)
     // the chevron is at the inline end, the left
-    await the(chevron.getBoundingClientRect().left < box.left + box.width / 2).should.be.true()
-    await the(getComputedStyle(trigger).textAlign).should.equal('start')
+    await the(chevron.left < box.left + box.width / 2).should.be.true()
+    await faq.styleOf(trigger, 'text-align').should.equal('start')
 
     await faq.open('item-3')
     await faq.read('openValues').should.eql(['item-3'])

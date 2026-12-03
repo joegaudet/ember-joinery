@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -9,6 +9,7 @@ import {
   EmptyHarness,
   InspectorHarness,
   PageHarness,
+  Harness,
   SelectHarness,
   SidebarHarness,
   TableHarness,
@@ -18,6 +19,26 @@ import {
 import WebAside from 'docs-app/examples/web-aside'
 import { Example } from 'docs-app/components/example'
 
+/** The guide's example frame, with its width switcher. */
+class Frame extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The body of the frame at 375px, once it shows. */
+  get phoneBody(): HTMLElement | undefined {
+    const frame = this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+    return frame?.contentDocument?.body
+  }
+
+  /** Shows the example at 375px, and waits for the inspector in the frame. */
+  async showPhone(): Promise<HTMLElement> {
+    await click(this.element.querySelector('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phoneBody?.querySelector('[data-jn-inspector]'))
+    return this.phoneBody!
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -25,11 +46,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-jn-inspector]'))
-  return body()!
+  return new Frame().showPhone()
 }
 
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
@@ -50,6 +67,26 @@ class Shell extends SidebarHarness {
     return this.element.querySelectorAll('h1').length
   }
 
+  /** Whether the Sidebar is in the frame's sidebar region. */
+  get sidebarInRegion(): boolean {
+    return this.frame.sidebar.contains(this.container)
+  }
+
+  /** Whether the sidebar's trigger is in the page header's nav. */
+  get triggerInHeader(): boolean {
+    return this.page.nav.contains(this.trigger)
+  }
+
+  /** Whether the inspector's trigger is in the page header's actions. */
+  get inspectorTriggerInHeader(): boolean {
+    return this.page.actions.contains(this.inspector.trigger)
+  }
+
+  /** The height of the inspector's trigger, in pixels. */
+  get inspectorTriggerHeight(): number {
+    return this.inspector.trigger!.getBoundingClientRect().height
+  }
+
   /** The button of a row, by the id of its order. */
   order(id: string): ButtonHarness {
     return this.page.findAll(ButtonHarness).find(button => button.text === id)!
@@ -65,13 +102,13 @@ module('Example | web-aside', function (hooks) {
     await app.frame.read('layout').should.equal('alt')
     await app.frame.read('isFullscreen').should.be.true()
     // the Sidebar is in the sidebar region
-    await the(app.frame.sidebar.contains(app.container)).should.be.true()
+    await app.read('sidebarInRegion').should.be.true()
     // the page header is the bar
     await app.page.read('isHeaderSticky').should.be.true()
     // the sidebar's trigger is in the page header
-    await the(app.page.nav.contains(app.trigger)).should.be.true()
+    await app.read('triggerInHeader').should.be.true()
     // the inspector's trigger is in the page header
-    await the(app.page.actions.contains(app.inspector.trigger)).should.be.true()
+    await app.read('inspectorTriggerInHeader').should.be.true()
     await app.read('mainCount').should.equal(1)
     await app.read('h1Count').should.equal(1)
 
@@ -124,11 +161,13 @@ module('Example | web-aside', function (hooks) {
     // the inspector is a sheet, closed
     await app.inspector.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.inspector.trigger!.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.inspectorTriggerHeight >= 44)
+    const trigger = await app.inspector.boxOf('trigger')
     // a 44px target
-    await the((await app.inspector.boxOf('trigger')).height >= 44).should.be.true()
+    await the(trigger.height >= 44).should.be.true()
+    const row = await app.order('PO-3182').boxOf()
     // a 44px target
-    await the((await app.order('PO-3182').boxOf()).height >= 44).should.be.true()
+    await the(row.height >= 44).should.be.true()
 
     await app.order('PO-3182').click()
     await waitUntil(() => app.inspector.isOpen)
@@ -179,9 +218,8 @@ module('Example | web-aside', function (hooks) {
         <div data-jn-material="glass"><WebAside /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().page.header, '::before')
     // the page header is glass
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().page.styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     // the sidebar is a material
     await new Shell().frame.classesOf('sidebar').should.include('jn-material')
     // the inspector is a material
@@ -190,7 +228,7 @@ module('Example | web-aside', function (hooks) {
 
     await render(<template><WebAside /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().page.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

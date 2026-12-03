@@ -19,7 +19,7 @@ module('Example | code-block-start-line', function (hooks) {
     await block.read('isHighlighted').should.be.true()
     // The gutter grows to fit four digits, so the code still lines up.
     const first = block.parts('line')[0]!
-    const gutter = Number.parseFloat(getComputedStyle(first, '::before').width)
+    const gutter = Number.parseFloat(await block.styleOf(first, 'width', '::before'))
     // `the gutter is wider than its min-w-6 (${gutter}px)`
     await the(gutter > 24).should.be.true()
     await a11yAudit()

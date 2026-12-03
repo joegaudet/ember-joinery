@@ -8,9 +8,16 @@ import { ProgressHarness, ToasterHarness, setupToaster, the } from '@ember-joine
 import { InputFieldHarness } from '@ember-joinery/formwright/test-support'
 import FormwrightPassword from 'docs-app/examples/formwright-password'
 
+/** The password field, with the type of its input. */
+class PasswordField extends InputFieldHarness {
+  get controlType(): string | null {
+    return this.control.getAttribute('type')
+  }
+}
+
 class PasswordForm extends FormHarness {
   static override formName = 'create-password'
-  @field(InputFieldHarness) declare password: InputFieldHarness
+  @field(PasswordField) declare password: PasswordField
 }
 
 module('Example | formwright-password', function (hooks) {
@@ -26,7 +33,7 @@ module('Example | formwright-password', function (hooks) {
     )
     const form = new PasswordForm()
     const meter = new ProgressHarness()
-    await form.password.attributeOf('control', 'type').should.equal('password')
+    await the(form.password.controlType).should.equal('password')
     await meter.read('value').should.equal(0)
 
     await form.password.fillIn('short')

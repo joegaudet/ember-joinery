@@ -30,6 +30,21 @@ class SignupCard extends CardHarness {
   field(index: number): FieldHarness {
     return new FieldHarness({ index, within: this })
   }
+
+  /** Whether the form's fields are all valid. */
+  get isValid(): boolean {
+    return this.form.checkValidity()
+  }
+
+  /** Whether the last field holds the Google button. */
+  get actionsHoldGoogle(): boolean {
+    return this.field(4).element.contains(this.google.element)
+  }
+
+  /** Whether the last field is in a field group other than the form's. */
+  get actionsHaveOwnGroup(): boolean {
+    return this.field(4).element.closest('[data-slot="field-group"]') !== this.fields.element
+  }
 }
 
 module('Example | signup-01', function (hooks) {
@@ -70,30 +85,28 @@ module('Example | signup-01', function (hooks) {
     await card.fields.read('fields').should.have.length(5)
     const actions = card.field(4)
     await card.create.read('label').should.equal('Create Account')
-    await the(card.create.element.getAttribute('type')).should.equal('submit')
+    await card.create.attributeOf('element', 'type').should.equal('submit')
     await card.google.read('label').should.equal('Sign up with Google')
     await card.google.read('variant').should.equal('outline')
     // the buttons share the last field
-    await the(actions.element.contains(card.google.element)).should.be.true()
+    await card.read('actionsHoldGoogle').should.be.true()
     await actions.read('description').should.equal('Already have an account? Sign in')
     // in a field group of their own, inside the form's
-    await the(actions.element.closest('[data-slot="field-group"]')).should.not.equal(
-      card.fields.element,
-    )
+    await card.read('actionsHaveOwnGroup').should.be.true()
     await a11yAudit()
   })
 
   test('the form takes every field before it submits', async function () {
     await render(<template><Signup01 /></template>)
     const card = new SignupCard()
-    await card.form.read('checkValidity').should.be.false()
+    await card.read('isValid').should.be.false()
     await card.name.fillIn('Ada Lovelace')
     await card.email.fillIn('ada@example.com')
     await card.password.fillIn('analytical')
     // the confirmation is still empty
-    await card.form.read('checkValidity').should.be.false()
+    await card.read('isValid').should.be.false()
     await card.confirm.fillIn('analytical')
-    await card.form.read('checkValidity').should.be.true()
+    await card.read('isValid').should.be.true()
     await a11yAudit()
   })
 })

@@ -15,13 +15,12 @@ module('Example | trace-dialog', function (hooks) {
     const dialog = new DialogHarness()
     // the line sits in the dialog trigger
     await line.read('control').should.equal(dialog.trigger)
-    const trigger = getComputedStyle(dialog.trigger)
     // the trace lays out its row, through the dialog's root
-    await the(trigger.display).should.equal('flex')
+    await dialog.styleOf('trigger', 'display').should.equal('flex')
     // as wide as its line
     await the((await dialog.boxOf('trigger')).width).should.equal((await line.boxOf()).width)
     // rounded, for the focus ring
-    await the(trigger.borderRadius).should.equal('8px')
+    await dialog.styleOf('trigger', 'border-radius').should.equal('8px')
     await line.click()
     await dialog.read('isOpen').should.be.true()
     await dialog.read('label').should.equal('Searched the web for cache keys')

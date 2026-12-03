@@ -8,7 +8,7 @@ import SelectDemo from 'docs-app/examples/select-demo'
 module('Example | select-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a fruit is chosen from the Fruits group', async function (assert) {
+  test('a fruit is chosen from the Fruits group', async function () {
     await render(<template><SelectDemo /></template>)
     const select = new SelectHarness()
     await select.read('valueText').should.equal('Select a fruit')
@@ -22,7 +22,8 @@ module('Example | select-demo', function (hooks) {
     await select
       .read('optionTexts')
       .should.eql(['Apple', 'Banana', 'Blueberry', 'Grapes', 'Pineapple'])
-    assert.dom(select.option('apple')).isFocused('the first option, with nothing chosen')
+    // the first option, with nothing chosen
+    await select.isFocusedAt(select.option('apple')).should.be.true()
     await a11yAudit()
 
     await select.pressOption('blueberry')

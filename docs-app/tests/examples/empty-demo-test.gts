@@ -8,7 +8,7 @@ import EmptyDemo from 'docs-app/examples/empty-demo'
 module('Example | empty-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('an empty state with an icon, two actions and a link', async function (assert) {
+  test('an empty state with an icon, two actions and a link', async function () {
     await render(<template><EmptyDemo /></template>)
     const empty = new EmptyHarness()
     await empty.read('title').should.equal('No Projects Yet')
@@ -26,7 +26,8 @@ module('Example | empty-demo', function (hooks) {
     await imported!.read('variant').should.equal('outline')
     // flex-row: the actions side by side
     await the((await create!.boxOf()).left < (await imported!.boxOf()).left).should.be.true()
-    assert.dom(learn!.element).hasTagName('a').hasAttribute('href', '#')
+    await learn!.tagNameOf().should.equal('a')
+    await learn!.attributeOf('element', 'href').should.equal('#')
     await learn!.read('label').should.equal('Learn More')
     await learn!.read('variant').should.equal('link')
     await learn!.read('size').should.equal('sm')

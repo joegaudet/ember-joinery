@@ -7,28 +7,36 @@ import { FormHarness, field } from '@ember-formwright/test-support'
 import { RatingFieldHarness } from '@ember-joinery/formwright/test-support'
 import FormwrightRating from 'docs-app/examples/formwright-rating'
 
+/** A rating field, with the id of its hint. */
+class HintedRatingField extends RatingFieldHarness {
+  get hintId(): string {
+    return this.element.querySelector('[data-test-fw-hint]')!.id
+  }
+}
+
 class ReviewForm extends FormHarness {
   static override formName = 'review'
-  @field(RatingFieldHarness) declare rating: RatingFieldHarness
+  @field(HintedRatingField) declare rating: HintedRatingField
   @field(RatingFieldHarness) declare value: RatingFieldHarness
 }
 
 module('Example | formwright-rating', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a rating stores the stars picked, its hint and errors on each one', async function (assert) {
+  test('a rating stores the stars picked, its hint and errors on each one', async function () {
     await render(<template><FormwrightRating /></template>)
     const review = new ReviewForm()
     await the(review.rating.label).should.equal('Rating')
     // which names the stars
     await review.rating.rating.read('label').should.equal('Rating')
     await the(review.rating.value).should.be.null()
-    const hint = review.rating.element.querySelector('[data-test-fw-hint]')!.id
-    assert.dom(review.rating.rating.input(1)).hasAttribute('aria-describedby', hint)
+    const stars = review.rating.rating
+    await stars.attributeOf(stars.input(1), 'aria-describedby').should.equal(review.rating.hintId)
 
     await review.submit()
     await the(review.rating.errors).should.eql(['Pick a rating.'])
-    assert.dom(review.rating.rating.input(1)).hasAttribute('aria-invalid', 'true').isFocused()
+    await stars.attributeOf(stars.input(1), 'aria-invalid').should.equal('true')
+    await stars.isFocusedAt(stars.input(1)).should.be.true()
     await a11yAudit()
 
     await review.rating.select(4)

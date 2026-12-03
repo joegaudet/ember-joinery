@@ -40,7 +40,8 @@ module('Example | layer-escape-overflow', function (hooks) {
     // in the top layer
     await the(isInTopLayer(popover)).should.be.true()
     // it reaches past the bottom of the card, unclipped
-    await the(popover.getBoundingClientRect().bottom > (await card.boxOf()).bottom).should.be.true()
+    const box = await card.boxOf('popover')
+    await the(box.bottom > (await card.boxOf()).bottom).should.be.true()
     // below its button
     await the(placementOf(popover).side).should.equal('bottom')
 

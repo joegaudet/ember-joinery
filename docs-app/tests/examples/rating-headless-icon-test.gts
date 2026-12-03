@@ -5,12 +5,25 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { RatingHarness } from '@ember-joinery/test-support'
 import RatingHeadlessIcon from 'docs-app/examples/rating-headless-icon'
 
+/** The rating, with the icons that turn over when picked. */
+class FlipRating extends RatingHarness {
+  /** The icons turned over (`rotate-180`). */
+  get flipped(): Element[] {
+    return [...this.element.querySelectorAll('.rotate-180')]
+  }
+
+  /** The icon of the item `value`. */
+  iconOf(value: number): Element {
+    return this.item(value).querySelector('[aria-hidden="true"] > div')!
+  }
+}
+
 module('Example | rating-headless-icon', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('each item draws its value, and the picked ones turn over', async function (assert) {
+  test('each item draws its value, and the picked ones turn over', async function () {
     await render(<template><RatingHeadlessIcon /></template>)
-    const rating = new RatingHarness()
+    const rating = new FlipRating()
 
     await rating.read('label').should.equal('Rate it')
     await rating.read('value').should.equal(0)
@@ -22,8 +35,9 @@ module('Example | rating-headless-icon', function (hooks) {
     await rating.select(3)
     await rating.read('value').should.equal(3)
     await rating.read('stars').should.equal('★ ★ ★ ☆ ☆')
-    assert.dom('.rotate-180', rating.element).exists({ count: 3 }, 'told @isSelected')
-    assert.dom('[aria-hidden="true"] > div', rating.item(4)).doesNotHaveClass('rotate-180')
+    // told @isSelected
+    await rating.read('flipped').should.have.length(3)
+    await rating.classesOf(rating.iconOf(4)).should.not.include('rotate-180')
 
     await rating.focus()
     await rating.press('ArrowRight')
@@ -32,7 +46,7 @@ module('Example | rating-headless-icon', function (hooks) {
     await rating.select(4)
     // picking it again clears it
     await rating.read('value').should.equal(0)
-    assert.dom('.rotate-180', rating.element).doesNotExist()
+    await rating.read('flipped').should.have.length(0)
     await a11yAudit()
   })
 })

@@ -8,12 +8,13 @@ import AlertDialogHeadless from 'docs-app/examples/alert-dialog-headless'
 module('Example | alert-dialog-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('it waits for an answer, with focus on the safe one', async function (assert) {
+  test('it waits for an answer, with focus on the safe one', async function () {
     await render(<template><AlertDialogHeadless /></template>)
     const alert = new AlertDialogHarness()
     await alert.open()
     await alert.read('role').should.equal('alertdialog')
-    assert.dom(alert.cancelButton).isFocused().hasText('Keep it')
+    await alert.isFocusedAt('cancelButton').should.be.true()
+    await alert.textOf('cancelButton').should.equal('Keep it')
 
     await alert.pressOutside()
     // a press outside keeps it

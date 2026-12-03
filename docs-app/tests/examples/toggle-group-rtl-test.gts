@@ -17,9 +17,10 @@ module('Example | toggle-group-rtl', function (hooks) {
     )
     const group = new ToggleGroupHarness()
     await group.read('value').should.eql(['list'])
-    const [list, grid] = group.items.map(item => item.getBoundingClientRect())
+    const list = await group.boxOf(group.items[0]!)
+    const grid = await group.boxOf(group.items[1]!)
     // the first item is on the right
-    await the(list!.left > grid!.left).should.be.true()
+    await the(list.left > grid.left).should.be.true()
     await group.focus('list')
     await group.press('ArrowLeft')
     // the left arrow moves forward

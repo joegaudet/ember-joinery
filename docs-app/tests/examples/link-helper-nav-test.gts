@@ -29,13 +29,14 @@ module('Example | link-helper-nav', function (hooks) {
   // Active links depend on the router's URL, so this visits the page the example is on.
   setupApplicationTest(hooks)
 
-  test('the link to this page is current, and a click is a transition', async function (assert) {
+  test('the link to this page is current, and a click is a transition', async function () {
     await visit('/primitives/link-helper.md')
     await waitFor('[data-test-jn="routing-nav"]')
     const nav = new RoutingNavHarness()
     await nav.read('current').should.eql(['Link helper'])
-    assert.dom(nav.link('ember-primitives')).hasAttribute('target', '_blank', 'external: a new tab')
-    assert.dom(nav.link('Proper links')).doesNotHaveAttribute('target')
+    // external: a new tab
+    await nav.attributeOf(nav.link('ember-primitives'), 'target').should.equal('_blank')
+    await nav.attributeOf(nav.link('Proper links'), 'target').should.be.null()
 
     await nav.follow('Proper links')
     await the(currentURL()).should.equal('/primitives/proper-links.md')

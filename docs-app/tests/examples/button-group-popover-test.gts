@@ -2,15 +2,8 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import {
-  ButtonGroupHarness,
-  PopoverHarness,
-  TextareaHarness,
-  the,
-} from '@ember-joinery/test-support'
+import { ButtonGroupHarness, PopoverHarness, TextareaHarness } from '@ember-joinery/test-support'
 import ButtonGroupPopover from 'docs-app/examples/button-group-popover'
-
-const style = (element: Element) => getComputedStyle(element)
 
 module('Example | button-group-popover', function (hooks) {
   setupRenderingTest(hooks)
@@ -20,9 +13,9 @@ module('Example | button-group-popover', function (hooks) {
     const [copilot, open] = new ButtonGroupHarness().buttons
     await copilot!.read('label').should.equal('Copilot')
     // joined
-    await the(style(copilot!.element).borderTopRightRadius).should.equal('0px')
-    await the(style(open!.element).borderTopLeftRadius).should.equal('0px')
-    await the(style(open!.element).borderLeftWidth).should.equal('0px')
+    await copilot!.styleOf('element', 'border-top-right-radius').should.equal('0px')
+    await open!.styleOf('element', 'border-top-left-radius').should.equal('0px')
+    await open!.styleOf('element', 'border-left-width').should.equal('0px')
 
     const popover = new PopoverHarness()
     await popover.read('trigger').should.equal(open!.element)

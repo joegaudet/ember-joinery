@@ -8,13 +8,14 @@ import TabBarFloating from 'docs-app/examples/tab-bar-floating'
 module('Example | tab-bar-floating', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a capsule, with a search beside it and an accessory above', async function (assert) {
+  test('a capsule, with a search beside it and an accessory above', async function () {
     await render(<template><TabBarFloating /></template>)
     const bar = new TabBarHarness()
     await bar.read('variant').should.equal('floating')
     await bar.read('labels').should.eql(['Home', 'Inbox', 'Settings'])
     await bar.read('current').should.equal('Home')
-    assert.dom(bar.search).hasAttribute('aria-label', 'Search').hasAttribute('href', '#search')
+    await bar.attributeOf('search', 'aria-label').should.equal('Search')
+    await bar.attributeOf('search', 'href').should.equal('#search')
     await bar.textOf('accessory').should.include('Now playing')
     const surface = await bar.boxOf(bar.part('surface'))
     // the search is beside

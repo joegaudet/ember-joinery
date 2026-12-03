@@ -2,8 +2,15 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { DatePickerHarness, FieldHarness, the } from '@ember-joinery/test-support'
+import { DatePickerHarness, FieldHarness } from '@ember-joinery/test-support'
 import DatePickerRange from 'docs-app/examples/date-picker-range'
+
+/** A date picker, with the icons in its trigger. */
+class DatePicker extends DatePickerHarness {
+  get triggerIcons(): SVGElement[] {
+    return [...this.trigger.querySelectorAll('svg')]
+  }
+}
 
 module('Example | date-picker-range', function (hooks) {
   setupRenderingTest(hooks)
@@ -12,11 +19,11 @@ module('Example | date-picker-range', function (hooks) {
     await render(<template><DatePickerRange /></template>)
     const year = new Date().getFullYear()
     const field = new FieldHarness()
-    const picker = new DatePickerHarness()
+    const picker = new DatePicker()
     await field.read('label').should.equal('Date Picker Range')
     await picker.read('text').should.equal(`Jan 20, ${year} - Feb 09, ${year}`)
     // a calendar icon
-    await the(picker.trigger.querySelectorAll('svg')).should.have.length(1)
+    await picker.read('triggerIcons').should.have.length(1)
     await a11yAudit()
 
     await picker.open()

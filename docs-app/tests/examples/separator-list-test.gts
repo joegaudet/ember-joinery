@@ -1,9 +1,26 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { findAll, render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { SeparatorHarness, the } from '@ember-joinery/test-support'
+import { Harness, SeparatorHarness, the } from '@ember-joinery/test-support'
 import SeparatorList from 'docs-app/examples/separator-list'
+
+/** The test's root, with the example's description lists. */
+class Page extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The description lists, one for each item. */
+  get lists(): HTMLElement[] {
+    return [...this.element.querySelectorAll<HTMLElement>('dl')]
+  }
+
+  /** The text of each list, with its white space collapsed. */
+  get listTexts(): string[] {
+    return this.lists.map(list => list.textContent!.replace(/\s+/g, ' ').trim())
+  }
+}
 
 module('Example | separator-list', function (hooks) {
   setupRenderingTest(hooks)
@@ -12,24 +29,21 @@ module('Example | separator-list', function (hooks) {
     await render(<template><SeparatorList /></template>)
     const separators = SeparatorHarness.findAll()
     await the(separators).should.have.length(2)
-    const lists = findAll('dl')
-    await the(lists.map(list => list.textContent!.replace(/\s+/g, ' ').trim())).should.eql([
-      'Item 1 Value 1',
-      'Item 2 Value 2',
-      'Item 3 Value 3',
-    ])
+    const page = new Page()
+    const { lists } = page
+    await page.read('listTexts').should.eql(['Item 1 Value 1', 'Item 2 Value 2', 'Item 3 Value 3'])
     for (const [index, separator] of separators.entries()) {
       await separator.read('orientation').should.equal('horizontal')
       await separator.styleOf('element', 'height').should.equal('1px')
       // Each line sits between two items, with the column's gap-2 on either side.
-      const above = lists[index]!.getBoundingClientRect()
-      const below = lists[index + 1]!.getBoundingClientRect()
+      const above = await page.boxOf(lists[index]!)
+      const below = await page.boxOf(lists[index + 1]!)
       const line = await separator.boxOf()
       // `line ${index + 1} is between`
       await the(above.bottom <= line.top && line.bottom <= below.top).should.be.true()
     }
     // m-0, as preflight's
-    await the(getComputedStyle(lists[0]!).marginTop).should.equal('0px')
+    await page.styleOf(lists[0]!, 'margin-top').should.equal('0px')
     await a11yAudit()
   })
 })

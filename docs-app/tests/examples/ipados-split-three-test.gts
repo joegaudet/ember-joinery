@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   ButtonHarness,
+  DocumentHarness,
   NavigationBarHarness,
   SplitViewHarness,
   ToggleGroupHarness,
@@ -80,9 +81,38 @@ class Helpdesk extends SplitViewHarness {
     return [...this.element.querySelectorAll<HTMLElement>('[data-message]')]
   }
 
+  /** The element in the detail column that scrolls the messages. */
+  get detailBody(): Element {
+    return this.detail.firstElementChild!
+  }
+
+  /** The view's width, as layout gives it. */
+  get width(): number {
+    return this.element.offsetWidth
+  }
+
+  /** The height of an element on the page. */
+  heightOf(element: Element): number {
+    return element.getBoundingClientRect().height
+  }
+
   /** Takes away the request for glass of the element around the example. */
   dropGlass(): void {
     this.element.parentElement!.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
+  }
+}
+
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
   }
 }
 
@@ -93,20 +123,18 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[data-jn-split-view]')
 }
 
 module('Example | ipados-split-three', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the tablet layout: queues, conversations and a conversation', async function (assert) {
+  test('the tablet layout: queues, conversations and a conversation', async function () {
     await render(<template><IpadosSplitThree /></template>)
     const view = new Helpdesk()
     await view.read('columnNames').should.eql(['sidebar', 'content', 'detail'])
-    assert.dom(view.sidebar).hasTagName('nav').hasAttribute('aria-label', 'Queues')
+    await view.tagNameOf('sidebar').should.equal('nav')
+    await view.attributeOf('sidebar', 'aria-label').should.equal('Queues')
     await view.attributeOf('content', 'aria-label').should.equal('Conversations')
     await view.tagNameOf('detail').should.equal('main')
     await view
@@ -123,7 +151,7 @@ module('Example | ipados-split-three', function (hooks) {
     await view.read('messages').should.have.length(7)
     // the messages scroll below the bar
     await view.detailBar.read('isSticky').should.be.true()
-    await view.detail.styleOf('firstElementChild', 'overflow-y').should.equal('auto')
+    await view.styleOf('detailBody', 'overflow-y').should.equal('auto')
 
     await view.openTicket('Invoice shows the wrong tax rate')
     await view.read('currentSubject').should.equal('Invoice shows the wrong tax rate')
@@ -156,7 +184,7 @@ module('Example | ipados-split-three', function (hooks) {
       </template>,
     )
     const view = new Helpdesk()
-    await waitUntil(() => view.element.offsetWidth === 1100)
+    await waitUntil(() => view.width === 1100)
     await the(view.detailBar.trailing!.contains(view.modes.element)).should.be.true()
     await view.modes.attributeOf('element', 'aria-label').should.equal('Columns')
     await view.modes.read('itemValues').should.eql(['tile', 'overlay', 'displace'])
@@ -168,7 +196,7 @@ module('Example | ipados-split-three', function (hooks) {
     // the view is too narrow for three columns
     await view.read('sidebarLayout').should.equal('overlaid')
     await view.attributeOf('sidebar', 'data-floating').should.not.be.null()
-    await the(Boolean(view.backdrop)).should.be.true()
+    await view.locate('backdrop').should.not.be.absent()
     await a11yAudit()
     await view.pressBackdrop()
     await view.read('visibility').should.equal('double-column')
@@ -214,7 +242,7 @@ module('Example | ipados-split-three', function (hooks) {
     await view.detailBar.read('title').should.equal('Add a second workspace')
     const back = view.backButtonIn('detail')
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    await waitUntil(() => back.element.getBoundingClientRect().height >= 44)
+    await waitUntil(() => view.heightOf(back.element) >= 44)
     // a touch target
     await the((await back.boxOf()).width >= 44).should.be.true()
 
@@ -253,9 +281,7 @@ module('Example | ipados-split-three', function (hooks) {
     )
     const view = new Helpdesk()
     for (const material of [view.sidebar, view.listBar.element, view.detailBar.element]) {
-      await the(
-        getComputedStyle(material, '::before').backdropFilter.includes('blur'),
-      ).should.be.true()
+      await view.styleOf(material, 'backdrop-filter', '::before').should.include('blur')
     }
     view.dropGlass()
     // opaque

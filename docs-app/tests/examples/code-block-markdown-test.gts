@@ -7,6 +7,19 @@ import { CodeBlockHarness } from '@ember-joinery/code-block/test-support'
 import CodeBlockMarkdown from 'docs-app/examples/code-block-markdown'
 import { chatTiming } from 'docs-app/examples/chat/scripted-chat'
 
+/** A message, with the paragraphs of its Markdown. */
+class ChatMessage extends MessageHarness {
+  /** Each paragraph in the message's content. */
+  get paragraphs(): HTMLElement[] {
+    return [...this.content.querySelectorAll('p')]
+  }
+
+  /** The text of each inline code in `paragraph`. */
+  codeIn(paragraph: Element): (string | null)[] {
+    return [...paragraph.querySelectorAll('code')].map(code => code.textContent)
+  }
+}
+
 module('Example | code-block-markdown', function (hooks) {
   setupRenderingTest(hooks)
   hooks.beforeEach(() => void (chatTiming.scale = 0))
@@ -14,22 +27,22 @@ module('Example | code-block-markdown', function (hooks) {
 
   test("a reply's Markdown, its fenced code a Code Block", async function () {
     await render(<template><CodeBlockMarkdown /></template>)
-    const [question, answer] = MessageHarness.findAll()
+    const [question, answer] = ChatMessage.findAll()
     await question!.read('align').should.equal('end')
     await question!.read('text').should.equal('How do I debounce a search input in React?')
 
-    const paragraphs = Array.from(answer!.content.querySelectorAll('p'))
-    await the(paragraphs).should.have.length(2)
-    await the(paragraphs[0]!.textContent).should.equal(
-      'Wrap the value in a useDebounce hook. It returns the latest value once it stops changing for delay milliseconds.',
-    )
+    const paragraphs = answer!.paragraphs
+    await answer!.read('paragraphs').should.have.length(2)
+    await answer!
+      .textOf(paragraphs[0]!)
+      .should.equal(
+        'Wrap the value in a useDebounce hook. It returns the latest value once it stops changing for delay milliseconds.',
+      )
     // inline code
-    await the(
-      Array.from(paragraphs[0]!.querySelectorAll('code')).map(code => code.textContent),
-    ).should.eql(['useDebounce', 'delay'])
-    await the(paragraphs[1]!.textContent).should.equal(
-      'Pass the debounced value to your fetch instead of the raw input.',
-    )
+    await answer!.read('codeIn', paragraphs[0]!).should.eql(['useDebounce', 'delay'])
+    await answer!
+      .textOf(paragraphs[1]!)
+      .should.equal('Pass the debounced value to your fetch instead of the raw input.')
 
     const block = answer!.find(CodeBlockHarness)
     // the fence names its language

@@ -2,10 +2,8 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ButtonGroupHarness, InputHarness, SelectHarness, the } from '@ember-joinery/test-support'
+import { ButtonGroupHarness, InputHarness, SelectHarness } from '@ember-joinery/test-support'
 import ButtonGroupSelect from 'docs-app/examples/button-group-select'
-
-const style = (element: Element) => getComputedStyle(element)
 
 module('Example | button-group-select', function (hooks) {
   setupRenderingTest(hooks)
@@ -19,10 +17,10 @@ module('Example | button-group-select', function (hooks) {
 
     // The select's trigger is inside its root, which the group's rules reach through.
     // joined to the input
-    await the(style(select.trigger).borderTopRightRadius).should.equal('0px')
-    await the(style(amount.element).borderTopLeftRadius).should.equal('0px')
-    await the(style(amount.element).borderLeftWidth).should.equal('0px')
-    await the(style(amount.element).borderTopRightRadius).should.not.equal('0px')
+    await select.styleOf('trigger', 'border-top-right-radius').should.equal('0px')
+    await amount.styleOf('element', 'border-top-left-radius').should.equal('0px')
+    await amount.styleOf('element', 'border-left-width').should.equal('0px')
+    await amount.styleOf('element', 'border-top-right-radius').should.not.equal('0px')
 
     const [, send] = new ButtonGroupHarness().groups
     await send!.buttons[0]!.read('label').should.equal('Send')

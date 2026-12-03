@@ -6,12 +6,19 @@ import { TraceCollapsibleHarness, the } from '@ember-joinery/test-support'
 import { CodeBlockHarness } from '@ember-joinery/code-block/test-support'
 import CodeBlockTrace from 'docs-app/examples/code-block-trace'
 
+/** A trace row, with the first element in its content. */
+class TraceRow extends TraceCollapsibleHarness {
+  get contentBody(): Element {
+    return this.content.firstElementChild!
+  }
+}
+
 module('Example | code-block-trace', function (hooks) {
   setupRenderingTest(hooks)
 
   test("small code blocks in a trace's rows, which keep their own text colour", async function () {
     await render(<template><CodeBlockTrace /></template>)
-    const [ran, failed] = TraceCollapsibleHarness.findAll()
+    const [ran, failed] = TraceRow.findAll()
     const output = ran!.find(CodeBlockHarness)
     await output.read('size').should.equal('sm')
     await output.read('isWrapped').should.be.true()
@@ -22,9 +29,8 @@ module('Example | code-block-trace', function (hooks) {
     await error.read('variant').should.equal('destructive')
     await the(error.code.includes('EADDRINUSE')).should.be.true()
     // the block sets its own colour, not the trace content muted one
-    await output
-      .styleOf('element', 'color')
-      .should.not.equal(getComputedStyle(ran!.content.firstElementChild!).color)
+    const mutedColor = await ran!.styleOf('contentBody', 'color')
+    await output.styleOf('element', 'color').should.not.equal(mutedColor)
     await a11yAudit()
   })
 })

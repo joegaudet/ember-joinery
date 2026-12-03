@@ -8,14 +8,15 @@ import ComboboxPopup from 'docs-app/examples/combobox-popup'
 module('Example | combobox-popup', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a button opens a popup with its own search, and shows the country chosen', async function (assert) {
+  test('a button opens a popup with its own search, and shows the country chosen', async function () {
     await render(<template><ComboboxPopup /></template>)
     const combobox = new ComboboxHarness()
     const button = new ButtonHarness()
     await button.read('variant').should.equal('outline')
     // the Button is the trigger
-    await button.read('element').should.equal(combobox.trigger)
-    assert.dom(combobox.trigger).hasText('Select country').hasAttribute('role', 'combobox')
+    await button.read('element').should.equal(combobox.trigger!)
+    await combobox.textOf('trigger').should.equal('Select country')
+    await combobox.attributeOf('trigger', 'role').should.equal('combobox')
 
     await combobox.pressTrigger()
     await combobox.read('isOpen').should.be.true()
@@ -28,7 +29,8 @@ module('Example | combobox-popup', function (hooks) {
     await combobox.read('items').should.eql(['Germany', 'Nigeria'])
     await combobox.pressItem('Germany')
     await combobox.read('isOpen').should.be.false()
-    assert.dom(combobox.trigger).hasText('Germany').isFocused()
+    await combobox.textOf('trigger').should.equal('Germany')
+    await combobox.isFocusedAt('trigger').should.be.true()
     await a11yAudit()
   })
 })

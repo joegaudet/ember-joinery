@@ -5,17 +5,36 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ScrollAreaHarness, the } from '@ember-joinery/test-support'
 import ScrollAreaHorizontalDemo from 'docs-app/examples/scroll-area-horizontal-demo'
 
+/** The scroll area, with the photos in its viewport. */
+class PhotoRow extends ScrollAreaHarness {
+  /** Each photo's figure. */
+  get figures(): HTMLElement[] {
+    return [...this.viewport.querySelectorAll('figure')]
+  }
+
+  /** The first photo. */
+  get image(): HTMLElement | null {
+    return this.viewport.querySelector('img')
+  }
+
+  /** The first photo's caption. */
+  get caption(): HTMLElement | null {
+    return this.viewport.querySelector('figcaption')
+  }
+}
+
 module('Example | scroll-area-horizontal-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('three photos in a row, scrolled across with the horizontal scrollbar', async function (assert) {
+  test('three photos in a row, scrolled across with the horizontal scrollbar', async function () {
     await render(<template><ScrollAreaHorizontalDemo /></template>)
-    const works = new ScrollAreaHarness()
-    assert.dom('figure', works.viewport).exists({ count: 3 })
-    assert.dom('img', works.viewport).hasAttribute('alt', 'Photo by Ornella Binni')
-    assert.dom('figcaption', works.viewport).hasText('Photo by Ornella Binni')
+    const works = new PhotoRow()
+    await works.read('figures').should.have.length(3)
+    await works.attributeOf('image', 'alt').should.equal('Photo by Ornella Binni')
+    await works.textOf('caption').should.equal('Photo by Ornella Binni')
     // w-96
-    await the(works.element.offsetWidth).should.equal(384)
+    const area = await works.boxOf()
+    await the(area.width).should.equal(384)
     // the row is wider than the area
     await the(works.maxScrollLeft > 0).should.be.true()
 

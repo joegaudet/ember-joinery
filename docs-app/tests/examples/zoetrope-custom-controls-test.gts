@@ -8,12 +8,13 @@ import ZoetropeCustomControls from 'docs-app/examples/zoetrope-custom-controls'
 module('Example | zoetrope-custom-controls', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('its own buttons scroll it, and are disabled at their ends', async function (assert) {
+  test('its own buttons scroll it, and are disabled at their ends', async function () {
     await render(<template><ZoetropeCustomControls /></template>)
     const zoetrope = new ZoetropeHarness()
     // no default controls
     await zoetrope.read('controls').should.be.null()
-    assert.dom(zoetrope.leftButton).hasText('<').hasAria('label', 'Scroll left')
+    await zoetrope.textOf('leftButton').should.equal('<')
+    await zoetrope.attributeOf('leftButton', 'aria-label').should.equal('Scroll left')
     await zoetrope.textOf('rightButton').should.equal('>')
     await zoetrope.read('canScrollLeft').should.be.false()
 

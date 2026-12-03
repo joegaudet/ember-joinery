@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -8,6 +8,7 @@ import {
   ButtonHarness,
   CollapsibleHarness,
   CommandDialogHarness,
+  DocumentHarness,
   SelectHarness,
   SheetHarness,
   child,
@@ -17,20 +18,33 @@ import WebDocs from 'docs-app/examples/web-docs'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-const shown = (element: Element) =>
-  element.ownerDocument.defaultView!.getComputedStyle(element).display !== 'none'
 
-/** Renders the example in its 375px frame, and gives the body of the frame's document. */
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
+/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
     <template>
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-app-shell-main] h1'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-app-shell-main] h1')
 }
 
 /** The documentation site, as a page object. */
@@ -67,6 +81,11 @@ class Docs extends AppShellHarness {
   /** The links to the previous and the next page, under the article. */
   get pager(): HTMLAnchorElement[] {
     return this.links(this.main.querySelector('nav[aria-label="Pages"]')!)
+  }
+
+  /** The text of each link of the pager, in order. */
+  get pagerTexts(): string[] {
+    return this.pager.map(text)
   }
 
   /** Removes `data-jn-material` from the element around the shell that has it. */
@@ -125,15 +144,15 @@ module('Example | web-docs', function (hooks) {
     await shell.read('current').should.equal('Introduction')
     await shell.read('title').should.equal('Introduction')
 
-    await the(shell.aside.tagName).should.equal('NAV')
+    await shell.tagNameOf('aside').should.equal('nav')
     await shell.attributeOf('aside', 'aria-label').should.equal('On this page')
     const headings = shell.headings
     // a link for each heading
     await shell.read('contents').should.eql(headings)
     // the first heading is current
-    await shell.read('currentHeading').should.equal(headings[0])
+    await shell.read('currentHeading').should.equal(headings[0]!)
     await shell.pick(headings[2]!, shell.aside)
-    await shell.read('currentHeading').should.equal(headings[2])
+    await shell.read('currentHeading').should.equal(headings[2]!)
 
     await shell.groups[2]!.close()
     // the group collapses
@@ -142,7 +161,7 @@ module('Example | web-docs', function (hooks) {
     await shell.pick('Installation')
     await shell.read('title').should.equal('Installation')
     await shell.read('current').should.equal('Installation')
-    await the(shell.pager.map(text)).should.eql(['Previous Introduction', 'Next Quick start'])
+    await shell.read('pagerTexts').should.eql(['Previous Introduction', 'Next Quick start'])
     await click(shell.pager[1]!)
     await shell.read('title').should.equal('Quick start')
     await a11yAudit()
@@ -172,9 +191,9 @@ module('Example | web-docs', function (hooks) {
   test('on a phone: a menu button opens the section tree in a sheet', async function () {
     const shell = new Docs({ within: await phoneFrame('web-docs') })
     // no sidebar
-    await the(shown(shell.sidebar)).should.be.false()
+    await shell.styleOf('sidebar', 'display').should.equal('none')
     // no table of contents
-    await the(shown(shell.aside)).should.be.false()
+    await shell.styleOf('aside', 'display').should.equal('none')
     await shell.drawer.read('isOpen').should.be.false()
     // a touch target
     await the((await shell.drawer.boxOf('trigger')).height >= 44).should.be.true()
@@ -217,7 +236,7 @@ module('Example | web-docs', function (hooks) {
     )
     const shell = new Docs()
     for (const bar of [shell.header, shell.sidebar]) {
-      await the(getComputedStyle(bar, '::before').backdropFilter.includes('blur')).should.be.true()
+      await shell.styleOf(bar, 'backdrop-filter', '::before').should.include('blur')
     }
     shell.dropMaterial()
     // opaque

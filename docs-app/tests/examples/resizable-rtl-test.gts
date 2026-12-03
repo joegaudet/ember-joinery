@@ -9,7 +9,7 @@ import ResizableRtl from 'docs-app/examples/resizable-rtl'
 module('Example | resizable-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('right to left, the first panel is on the right, and Left grows it', async function (assert) {
+  test('right to left, the first panel is on the right, and Left grows it', async function () {
     // The guide shows it with dir="rtl" on the preview; a provider does the same here.
     await render(
       <template>
@@ -18,9 +18,11 @@ module('Example | resizable-rtl', function (hooks) {
     )
     const [outer, inner] = ResizableHarness.findAll()
     const [first, second] = outer!.panels
-    assert.dom(first).containsText('واحد')
+    await outer!.textOf(first!).should.include('واحد')
+    const firstBox = await outer!.boxOf(first!)
+    const secondBox = await outer!.boxOf(second!)
     // the first panel is on the right
-    await the(first!.offsetLeft > second!.offsetLeft).should.be.true()
+    await the(firstBox.left > secondBox.left).should.be.true()
     await inner!.read('sizes').should.eql([25, 75])
 
     await outer!.press(0, 'ArrowLeft')

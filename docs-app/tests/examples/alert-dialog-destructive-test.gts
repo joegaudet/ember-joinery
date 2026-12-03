@@ -5,15 +5,22 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { AlertDialogHarness, ButtonHarness } from '@ember-joinery/test-support'
 import AlertDialogDestructive from 'docs-app/examples/alert-dialog-destructive'
 
+/** The alert dialog, with the link in its description. */
+class DeleteChatDialog extends AlertDialogHarness {
+  get descriptionLink(): HTMLAnchorElement | null {
+    return this.description?.querySelector('a') ?? null
+  }
+}
+
 module('Example | alert-dialog-destructive', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a destructive trigger and action, and a link in the description', async function (assert) {
+  test('a destructive trigger and action, and a link in the description', async function () {
     await render(<template><AlertDialogDestructive /></template>)
-    const alert = new AlertDialogHarness()
+    const alert = new DeleteChatDialog()
     await alert.open()
     await alert.read('label').should.equal('Delete chat?')
-    assert.dom('a', alert.description!).hasText('Settings')
+    await alert.textOf('descriptionLink').should.equal('Settings')
 
     // The trigger, then the content's two buttons, all Buttons.
     const [trigger, cancel, remove] = alert.findAll(ButtonHarness)

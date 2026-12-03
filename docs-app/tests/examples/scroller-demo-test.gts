@@ -27,12 +27,12 @@ class ScrollerDemoHarness extends Harness {
 module('Example | scroller-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the four buttons scroll the box to each edge', async function (assert) {
+  test('the four buttons scroll the box to each edge', async function () {
     await render(<template><ScrollerDemo /></template>)
     const demo = new ScrollerDemoHarness()
     const { scroller } = demo
     await the(scroller.isAtTop && scroller.isAtLeft).should.be.true()
-    assert.dom(demo.button('right')).hasAria('label', 'Scroll to the right')
+    await demo.attributeOf(demo.button('right'), 'aria-label').should.equal('Scroll to the right')
 
     // The box scrolls smoothly (its CSS); each click waits for the scroll to end.
     await demo.scrollTo('right')

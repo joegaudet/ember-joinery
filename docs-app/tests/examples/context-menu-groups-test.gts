@@ -5,12 +5,19 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ContextMenuHarness, typeKeys } from '@ember-joinery/test-support'
 import ContextMenuGroups from 'docs-app/examples/context-menu-groups'
 
+/** The context menu, with the groups in its content. */
+class GroupedMenu extends ContextMenuHarness {
+  get groups(): Element[] {
+    return Array.from(this.content?.querySelectorAll('[role=group]') ?? [])
+  }
+}
+
 module('Example | context-menu-groups', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('File and Edit groups with their labels, set apart by separators', async function (assert) {
+  test('File and Edit groups with their labels, set apart by separators', async function () {
     await render(<template><ContextMenuGroups /></template>)
-    const menu = new ContextMenuHarness()
+    const menu = new GroupedMenu()
     await menu.open()
     await menu.read('labels').should.eql(['File', 'Edit'])
     await menu
@@ -27,7 +34,7 @@ module('Example | context-menu-groups', function (hooks) {
         'Delete',
       ])
     await menu.read('separators').should.equal(3)
-    assert.dom('[role=group]', menu.content).exists({ count: 4 })
+    await menu.read('groups').should.have.length(4)
     await menu.read('shortcut', 'Delete').should.equal('⌫')
     await menu.read('variant', 'Delete').should.equal('destructive')
     await a11yAudit()

@@ -14,7 +14,7 @@ module('Example | code-block-streaming', function (hooks) {
     // Replay comes after the blocks, so its position moves as they stream in: find it each time.
     const replay = () => ButtonHarness.findAll().at(-1)!
     // it starts complete
-    await the(CodeBlockHarness.findAll).should.have.length(5)
+    await the(CodeBlockHarness.findAll()).should.have.length(5)
     await replay().read('label').should.equal('Replay')
     await replay().read('isDisabled').should.be.false()
 

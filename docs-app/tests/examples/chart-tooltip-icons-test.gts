@@ -3,8 +3,15 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { CardHarness, the } from '@ember-joinery/test-support'
-import { ChartHarness } from '@ember-joinery/chart/test-support'
+import { ChartHarness, ChartTooltipHarness } from '@ember-joinery/chart/test-support'
 import ChartTooltipIcons from 'docs-app/examples/chart-tooltip-icons'
+
+/** The chart's tooltip, with the icons it shows in place of the indicators. */
+class IconTooltip extends ChartTooltipHarness {
+  get icons(): SVGSVGElement[] {
+    return Array.from(this.element.querySelectorAll('svg'))
+  }
+}
 
 module('Example | chart-tooltip-icons', function (hooks) {
   setupRenderingTest(hooks)
@@ -18,7 +25,7 @@ module('Example | chart-tooltip-icons', function (hooks) {
     const items = chart.tooltip!.items
     await the(items.map(item => item.indicator)).should.eql([null, null])
     // the two icons
-    await the(chart.tooltip!.element.querySelectorAll('svg')).should.have.length(2)
+    await chart.find(IconTooltip).read('icons').should.have.length(2)
     await the(chart.tooltip?.label).should.be.null()
     await a11yAudit()
   })

@@ -8,10 +8,11 @@ import InputGroupTextareaExample from 'docs-app/examples/input-group-textarea'
 module('Example | input-group-textarea', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a code editor: a file header above the textarea and a status bar below', async function (assert) {
+  test('a code editor: a file header above the textarea and a status bar below', async function () {
     await render(<template><InputGroupTextareaExample /></template>)
     const editor = new InputGroupHarness()
-    assert.dom(editor.control).hasTagName('textarea').hasAttribute('id', 'textarea-code-32')
+    await editor.tagNameOf('control').should.equal('textarea')
+    await editor.attributeOf('control', 'id').should.equal('textarea-code-32')
     await editor.read('aligns').should.eql(['block-end', 'block-start'])
     const header = await editor.boxOf(editor.addon('block-start'))
     const footer = await editor.boxOf(editor.addon('block-end'))

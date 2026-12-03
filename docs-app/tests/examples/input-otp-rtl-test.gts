@@ -22,9 +22,10 @@ module('Example | input-otp-rtl', function (hooks) {
     await otp.read('label').should.equal('رمز التحقق')
     // @defaultValue
     await otp.read('chars').should.eql(['1', '2', '3', '4', '5', '6'])
-    const [first, , , , , last] = otp.slots.map(slot => slot.getBoundingClientRect())
+    const first = await otp.boxOf(otp.slots[0]!)
+    const last = await otp.boxOf(otp.slots[5]!)
     // the first slot is on the right
-    await the(first!.left > last!.left).should.be.true()
+    await the(first.left > last.left).should.be.true()
     // the label starts at the right
     await the(Math.round((await field.boxOf('labelElement')).right)).should.equal(
       Math.round((await field.boxOf()).right),

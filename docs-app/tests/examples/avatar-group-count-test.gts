@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { AvatarGroupHarness, the } from '@ember-joinery/test-support'
+import { AvatarGroupHarness } from '@ember-joinery/test-support'
 import AvatarGroupCount from 'docs-app/examples/avatar-group-count'
 
 /**
@@ -25,10 +25,9 @@ module('Example | avatar-group-count', function (hooks) {
     const group = new AvatarGroupHarness()
     await group.read('avatars').should.have.length(3)
     await group.read('count').should.equal('+3')
-    const count = getComputedStyle(group.countElement!)
     // the size of its avatars
-    await the(count.width).should.equal('32px')
-    await the(count.fontSize).should.equal('14px')
+    await group.styleOf('countElement', 'width').should.equal('32px')
+    await group.styleOf('countElement', 'font-size').should.equal('14px')
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_INITIALS, { runOnly: ['color-contrast'] })
   })

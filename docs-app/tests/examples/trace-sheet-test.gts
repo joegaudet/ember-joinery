@@ -5,6 +5,13 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { SheetHarness, TraceLineHarness, the } from '@ember-joinery/test-support'
 import TraceSheet from 'docs-app/examples/trace-sheet'
 
+/** The sheet, with the files that it lists. */
+class FilesSheet extends SheetHarness {
+  get files(): HTMLLIElement[] {
+    return Array.from(this.content?.querySelectorAll('li') ?? [])
+  }
+}
+
 module('Example | trace-sheet', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -12,20 +19,19 @@ module('Example | trace-sheet', function (hooks) {
     await render(<template><TraceSheet /></template>)
     const line = new TraceLineHarness()
     await line.read('title').should.equal('Explored 4 files')
-    const sheet = new SheetHarness()
-    const trigger = line.control!
+    const sheet = new FilesSheet()
     // the line sits in the sheet trigger
-    await the(trigger).should.equal(sheet.trigger)
+    await line.read('control').should.equal(sheet.trigger)
     // through the sheet's root
-    await the(getComputedStyle(trigger).display).should.equal('flex')
+    await line.styleOf('control', 'display').should.equal('flex')
     // as wide as its line
-    await the(trigger.getBoundingClientRect().width).should.equal((await line.boxOf()).width)
+    await the((await line.boxOf('control')).width).should.equal((await line.boxOf()).width)
     // rounded, for the focus ring
-    await the(getComputedStyle(trigger).borderRadius).should.equal('8px')
+    await line.styleOf('control', 'border-radius').should.equal('8px')
     await line.click()
     await sheet.read('isOpen').should.be.true()
     await sheet.read('label').should.equal('Explored 4 files')
-    await the(sheet.content!.querySelectorAll('li')).should.have.length(4)
+    await sheet.read('files').should.have.length(4)
     await a11yAudit()
   })
 })

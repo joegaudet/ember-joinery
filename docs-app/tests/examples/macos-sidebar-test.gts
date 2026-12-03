@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   ButtonHarness,
+  DocumentHarness,
   InputHarness,
   SplitViewHarness,
   TitleBarHarness,
@@ -47,6 +48,16 @@ class Shell extends WindowFrameHarness {
     return this.bar.findAll(ButtonHarness).find(button => button.label === label)!
   }
 
+  /** The names of the links, in order. */
+  get linkNames(): string[] {
+    return this.links.map(text)
+  }
+
+  /** The height of the Back button of the split view. */
+  get backButtonHeight(): number {
+    return this.view.backButton!.getBoundingClientRect().height
+  }
+
   /** The number of `main` landmarks in the window. */
   get mainLandmarks(): number {
     return this.element.querySelectorAll('main').length
@@ -57,9 +68,28 @@ class Shell extends WindowFrameHarness {
     return this.element.querySelectorAll('h1').length
   }
 
+  /** Whether the sidebar toggle is in the title bar. */
+  get toggleIsInBar(): boolean {
+    return this.bar.leading!.contains(this.view.sidebarToggle)
+  }
+
   /** The titles of the notes that the content area shows. */
   get notes(): string[] {
     return [...this.view.detail.querySelectorAll('article h2')].map(text)
+  }
+}
+
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
   }
 }
 
@@ -70,16 +100,13 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[data-jn-split-view]')
 }
 
 module('Example | macos-sidebar', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a full-height source list, a title bar and the notes of a folder', async function (assert) {
+  test('the desktop layout: a full-height source list, a title bar and the notes of a folder', async function () {
     await render(
       <template>
         <div style="width: 1100px"><MacosSidebar /></div>
@@ -89,31 +116,33 @@ module('Example | macos-sidebar', function (hooks) {
     // the window is the viewport
     await app.read('isFill').should.be.true()
     await app.view.read('columnNames').should.eql(['sidebar', 'detail'])
-    await the(app.view.sidebar.tagName).should.equal('NAV')
+    await app.view.tagNameOf('sidebar').should.equal('nav')
     await app.read('mainLandmarks').should.equal(1)
     await app.read('topHeadings').should.equal(1)
     await app.bar.read('controls').should.equal('none')
 
     await app.read('groupLabels').should.eql(['Library', 'Folders'])
-    await the(app.links.map(text)).should.eql([
-      'All notes',
-      'Favourites',
-      'Recently deleted',
-      'Work',
-      'Meetings',
-      'Projects',
-      'Personal',
-      'Recipes',
-      'Travel',
-    ])
-    assert.dom(app.link('All notes')).hasAttribute('aria-current', 'page')
+    await app
+      .read('linkNames')
+      .should.eql([
+        'All notes',
+        'Favourites',
+        'Recently deleted',
+        'Work',
+        'Meetings',
+        'Projects',
+        'Personal',
+        'Recipes',
+        'Travel',
+      ])
+    await app.attributeOf(app.link('All notes'), 'aria-current').should.equal('page')
     await app.bar.read('title').should.equal('All notes')
     await app.read('notes').should.have.length(14)
 
     await app.openFolder('Meetings')
     await app.bar.read('title').should.equal('Meetings')
-    assert.dom(app.link('Meetings')).hasAttribute('aria-current', 'page')
-    assert.dom(app.link('All notes')).doesNotHaveAttribute('aria-current')
+    await app.attributeOf(app.link('Meetings'), 'aria-current').should.equal('page')
+    await app.attributeOf(app.link('All notes'), 'aria-current').should.be.null()
     await app.read('notes').should.eql(['Weekly planning', 'Design review', 'Budget call'])
 
     await app.action('New note').click()
@@ -122,11 +151,11 @@ module('Example | macos-sidebar', function (hooks) {
 
     await app.filter.fillIn('tra')
     // the field filters the list
-    await the(app.links.map(text)).should.eql(['Personal', 'Travel'])
+    await app.read('linkNames').should.eql(['Personal', 'Travel'])
     await app.filter.fillIn('')
 
     // the toggle is in the title bar
-    await the(app.bar.leading!.contains(app.view.sidebarToggle)).should.be.true()
+    await app.read('toggleIsInBar').should.be.true()
     await app.view.toggleSidebar()
     await app.view.read('columnNames').should.eql(['detail'])
     await app.view.toggleSidebar()
@@ -148,7 +177,7 @@ module('Example | macos-sidebar', function (hooks) {
     await app.view.read('columnNames').should.eql(['detail'])
     await app.bar.read('title').should.equal('Meetings')
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.view.backButton!.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.backButtonHeight >= 44)
     // a touch target of 44px
     await the((await app.view.boxOf('backButton')).height >= 44).should.be.true()
 
@@ -180,9 +209,8 @@ module('Example | macos-sidebar', function (hooks) {
         <div data-jn-material="glass" style="width: 1100px"><MacosSidebar /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
     // the title bar blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.match(/blur/)
     // the sidebar is a material
     await new Shell().view.classesOf('sidebar').should.include('jn-material')
     // for native vibrancy
@@ -197,7 +225,7 @@ module('Example | macos-sidebar', function (hooks) {
       </template>,
     )
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

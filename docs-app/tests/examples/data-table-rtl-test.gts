@@ -27,9 +27,9 @@ module('Example | data-table-rtl', function (hooks) {
     await the(payments.column('amount')[0]).should.equal(amount.format(316).replace(/\s+/g, ' '))
     const [first, , , , last] = payments.columnHeads
     // select all is at the right, the actions at the left
-    await the(
-      first!.getBoundingClientRect().left > last!.getBoundingClientRect().left,
-    ).should.be.true()
+    const firstBox = await payments.boxOf(first!)
+    const lastBox = await payments.boxOf(last!)
+    await the(firstBox.left > lastBox.left).should.be.true()
     await payments.selectAll!.read('label').should.equal('تحديد الكل')
     await payments.rowCheckbox(0)!.read('label').should.equal('تحديد الصف')
     await payments.textOf().should.include('0 من 5 صف(وف) محدد.')

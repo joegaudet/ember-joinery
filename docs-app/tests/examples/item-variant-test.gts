@@ -18,13 +18,13 @@ module('Example | item-variant', function (hooks) {
       'Muted Variant',
     ])
     for (const item of items) await item.read('mediaVariant').should.equal('icon')
-    const [plain, outline, muted] = items.map(item => getComputedStyle(item.element))
+    const [plain, outline, muted] = items
     // no border to see
-    await the(plain!.borderTopColor).should.equal('rgba(0, 0, 0, 0)')
+    await plain!.styleOf('element', 'border-top-color').should.equal('rgba(0, 0, 0, 0)')
     // a visible border
-    await the(outline!.borderTopColor).should.not.equal('rgba(0, 0, 0, 0)')
+    await outline!.styleOf('element', 'border-top-color').should.not.equal('rgba(0, 0, 0, 0)')
     // a muted background
-    await the(muted!.backgroundColor).should.not.equal('rgba(0, 0, 0, 0)')
+    await muted!.styleOf('element', 'background-color').should.not.equal('rgba(0, 0, 0, 0)')
     await a11yAudit()
   })
 })

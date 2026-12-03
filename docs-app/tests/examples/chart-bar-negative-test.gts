@@ -16,7 +16,8 @@ module('Example | chart-bar-negative', function (hooks) {
     await card.read('description').should.equal('January - June 2024')
     const chart = card.find(ChartHarness)
     const bars = chart.bars('visitors')
-    await the(bars.map(bar => bar.getAttribute('fill'))).should.eql([
+    const fills = await Promise.all(bars.map(bar => chart.attributeOf(bar, 'fill')))
+    await the(fills).should.eql([
       'var(--chart-1)',
       'var(--chart-1)',
       'var(--chart-2)',
@@ -27,8 +28,8 @@ module('Example | chart-bar-negative', function (hooks) {
     await chart
       .read('labels', 'visitors')
       .should.eql(['January', 'February', 'March', 'April', 'May', 'June'])
-    const march = bars[2]!.getBoundingClientRect()
-    const april = bars[3]!.getBoundingClientRect()
+    const march = await chart.boxOf(bars[2]!)
+    const april = await chart.boxOf(bars[3]!)
     // March's bar hangs below the zero line
     await the(march.top >= april.bottom - 1).should.be.true()
 

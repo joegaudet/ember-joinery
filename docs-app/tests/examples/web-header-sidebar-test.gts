@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   EmptyHarness,
   InputHarness,
@@ -18,6 +19,24 @@ import {
 import WebHeaderSidebar from 'docs-app/examples/web-header-sidebar'
 import { Example } from 'docs-app/components/example'
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -25,11 +44,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-jn-page-title]'))
-  return body()!
+  return new ExampleFrame().phoneBody('[data-jn-page-title]')
 }
 
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
@@ -47,6 +62,11 @@ class Shell extends SidebarHarness {
   /** The number of `<h1>` headings in the shell. */
   get h1Count(): number {
     return this.element.querySelectorAll('h1').length
+  }
+
+  /** The height of the sidebar's trigger, which grows in a transition. */
+  get triggerHeight(): number {
+    return this.trigger.getBoundingClientRect().height
   }
 
   /** The button of an invoice in the table, by its id. */
@@ -127,7 +147,7 @@ module('Example | web-header-sidebar', function (hooks) {
     // a sheet, closed
     await app.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.trigger.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.triggerHeight >= 44)
     // a touch target of 44px
     await the((await app.boxOf('trigger')).height >= 44).should.be.true()
 
@@ -141,14 +161,13 @@ module('Example | web-header-sidebar', function (hooks) {
     await app.sheet.close()
     await app.read('isOpen').should.be.false()
 
-    const view = page.ownerDocument.defaultView!
-    await the(view.getComputedStyle(app.search.element).display).should.equal('none')
+    await app.search.styleOf('element', 'display').should.equal('none')
     const button = app.searchToggle
     // the button is in the header
     await the(app.frame.header.contains(button.element)).should.be.true()
     await button.attributeOf('element', 'aria-expanded').should.equal('false')
     await button.click()
-    await the(view.getComputedStyle(app.search.element).display).should.not.equal('none')
+    await app.search.styleOf('element', 'display').should.not.equal('none')
     await button.attributeOf('element', 'aria-expanded').should.equal('true')
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
@@ -175,9 +194,8 @@ module('Example | web-header-sidebar', function (hooks) {
         <div data-jn-material="glass"><WebHeaderSidebar /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().frame.header, '::before')
     // the header blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().frame.styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     // the sidebar is a material
     await new Shell().frame.classesOf('sidebar').should.include('jn-material')
     // the aside is a material
@@ -186,7 +204,7 @@ module('Example | web-header-sidebar', function (hooks) {
 
     await render(<template><WebHeaderSidebar /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().frame.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

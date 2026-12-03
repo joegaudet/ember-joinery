@@ -9,7 +9,7 @@ import ChartPieSeparatorNone from 'docs-app/examples/chart-pie-separator-none'
 module('Example | chart-pie-separator-none', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the sectors with no line between them', async function (assert) {
+  test('the sectors with no line between them', async function () {
     await render(<template><ChartPieSeparatorNone /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Pie Chart - Separator None')
@@ -17,7 +17,7 @@ module('Example | chart-pie-separator-none', function (hooks) {
     const chart = card.find(ChartHarness)
     const sectors = chart.sectors('visitors')
     await the(sectors).should.have.length(5)
-    for (const sector of sectors) assert.dom(sector).hasAttribute('stroke', '0')
+    for (const sector of sectors) await chart.attributeOf(sector, 'stroke').should.equal('0')
 
     await chart.hover(1)
     await chart.tooltip!.read('names').should.eql(['Safari'])

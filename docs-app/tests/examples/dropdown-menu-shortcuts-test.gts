@@ -5,21 +5,26 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DropdownMenuHarness, the } from '@ember-joinery/test-support'
 import DropdownMenuShortcuts from 'docs-app/examples/dropdown-menu-shortcuts'
 
+/** The menu, with the shortcut element of each item. */
+class ShortcutMenu extends DropdownMenuHarness {
+  shortcutOf(label: string): HTMLElement {
+    return this.item(label).querySelector<HTMLElement>('[data-slot$="shortcut"]')!
+  }
+}
+
 module('Example | dropdown-menu-shortcuts', function (hooks) {
   setupRenderingTest(hooks)
 
   test('each item shows its shortcut at its end', async function () {
     await render(<template><DropdownMenuShortcuts /></template>)
-    const menu = new DropdownMenuHarness()
+    const menu = new ShortcutMenu()
     await menu.open()
     await menu.read('items').should.eql(['Profile', 'Billing', 'Settings', 'Log out'])
     await the(menu.items.map(item => menu.shortcut(item))).should.eql(['⇧⌘P', '⌘B', '⌘S', '⇧⌘Q'])
-    const item = menu.item('Billing').getBoundingClientRect()
-    const shortcut = menu.item('Billing').querySelector('[data-slot$="shortcut"]')!
+    const item = await menu.boxOf(menu.item('Billing'))
+    const shortcut = await menu.boxOf(menu.shortcutOf('Billing'))
     // at the end of its item
-    await the(
-      Math.abs(shortcut.getBoundingClientRect().right - (item.right - 6)) <= 1,
-    ).should.be.true()
+    await the(Math.abs(shortcut.right - (item.right - 6)) <= 1).should.be.true()
     await a11yAudit()
   })
 })

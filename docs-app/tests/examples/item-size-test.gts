@@ -17,15 +17,10 @@ module('Example | item-size', function (hooks) {
       'Small Size',
       'Extra Small Size',
     ])
-    await the(items.map(item => getComputedStyle(item.element).paddingTop)).should.eql([
-      '10px',
-      '10px',
-      '8px',
-    ])
+    const paddings = await Promise.all(items.map(item => item.styleOf('element', 'padding-top')))
+    await the(paddings).should.eql(['10px', '10px', '8px'])
     // an extra small description is text-xs
-    await the(await items[2]!.styleOf(items[2]!.part('description'), 'font-size')).should.equal(
-      '12px',
-    )
+    await items[2]!.styleOf(items[2]!.part('description'), 'font-size').should.equal('12px')
     await a11yAudit()
   })
 })

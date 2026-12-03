@@ -5,12 +5,31 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ButtonHarness, DrawerHarness, tab, the } from '@ember-joinery/test-support'
 import DrawerScrollableContent from 'docs-app/examples/drawer-scrollable-content'
 
+/** The drawer, with the text that scrolls and the footer below it. */
+class ScrollableDrawer extends DrawerHarness {
+  get scroller(): HTMLElement {
+    return this.content!.querySelector<HTMLElement>('.overflow-y-auto')!
+  }
+
+  get paragraphs(): HTMLElement[] {
+    return Array.from(this.scroller.querySelectorAll('p'))
+  }
+
+  get scrolls(): boolean {
+    return this.scroller.scrollHeight > this.scroller.clientHeight
+  }
+
+  get footerElement(): HTMLElement {
+    return this.content!.querySelector<HTMLElement>('[data-slot="drawer-footer"]')!
+  }
+}
+
 module('Example | drawer-scrollable-content', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a drawer from the right whose text scrolls between its header and footer', async function (assert) {
+  test('a drawer from the right whose text scrolls between its header and footer', async function () {
     await render(<template><DrawerScrollableContent /></template>)
-    const drawer = new DrawerHarness()
+    const drawer = new ScrollableDrawer()
     await drawer.textOf('trigger').should.equal('Scrollable Content')
     await drawer.open()
     await drawer.read('direction').should.equal('right')
@@ -18,19 +37,18 @@ module('Example | drawer-scrollable-content', function (hooks) {
     await drawer.read('descriptionText').should.equal('Set your daily activity goal.')
     drawer.finishAnimations()
 
-    const content = drawer.content!
-    const scroller = content.querySelector<HTMLElement>('.overflow-y-auto')!
-    await the(scroller.querySelectorAll('p')).should.have.length(10)
+    await drawer.read('paragraphs').should.have.length(10)
     // the text scrolls
-    await the(scroller.scrollHeight > scroller.clientHeight).should.be.true()
-    const footer = content.querySelector('[data-slot="drawer-footer"]')!
+    await drawer.read('scrolls').should.be.true()
+    const footer = await drawer.boxOf('footerElement')
+    const content = await drawer.boxOf('content')
     // the footer stays at the bottom
-    await the(Math.round(footer.getBoundingClientRect().bottom)).should.equal(
-      Math.round(content.getBoundingClientRect().bottom),
-    )
-    assert.dom(content).isFocused('focus is on the drawer')
+    await the(Math.round(footer.bottom)).should.equal(Math.round(content.bottom))
+    // focus is on the drawer
+    await drawer.isFocusedAt('content').should.be.true()
     await tab()
-    assert.dom(scroller).isFocused('then the text, which a keyboard can scroll')
+    // then the text, which a keyboard can scroll
+    await drawer.isFocusedAt('scroller').should.be.true()
     await a11yAudit()
 
     await drawer

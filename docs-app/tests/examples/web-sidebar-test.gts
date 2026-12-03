@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -11,6 +11,7 @@ import {
   CommandDialogHarness,
   DropdownMenuHarness,
   EmptyHarness,
+  Harness,
   PageHarness,
   SidebarHarness,
   TableHarness,
@@ -20,6 +21,27 @@ import {
 import WebSidebar from 'docs-app/examples/web-sidebar'
 import { Example } from 'docs-app/components/example'
 
+/** The guide's example block: its width switcher, and the frame that it renders in. */
+class ExampleBlock extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The body of the frame at `width` once it shows `ready`, or `null` until then. */
+  frameBody(width: number, ready: string): HTMLElement | null {
+    const frame = this.element.querySelector<HTMLIFrameElement>(`iframe[width="${width}"]`)
+    const body = frame?.contentDocument?.body
+    return body?.querySelector(ready) ? body : null
+  }
+
+  /** Shows the example at `width`, and gives the body of its frame once it shows `ready`. */
+  async showAt(width: number, ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector(`[data-test-example-width="${width}"]`)!)
+    await waitUntil(() => this.frameBody(width, ready))
+    return this.frameBody(width, ready)!
+  }
+}
+
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -27,10 +49,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-page-title]'))
-  return frame()!.contentDocument!.body
+  return new ExampleBlock().showAt(375, '[data-jn-page-title]')
 }
 
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
@@ -67,6 +86,21 @@ class Shell extends SidebarHarness {
   get user(): DropdownMenuHarness {
     return this.findAll(DropdownMenuHarness)[1]!
   }
+
+  /** Whether the Sidebar is inside the frame's sidebar region. */
+  get sidebarInRegion(): boolean {
+    return this.frame.sidebar.contains(this.container)
+  }
+
+  /** Whether the trigger is inside the frame's header. */
+  get triggerInHeader(): boolean {
+    return this.frame.header.contains(this.trigger)
+  }
+
+  /** Whether the trigger is 44px high or more. */
+  get isTriggerTall(): boolean {
+    return this.trigger.getBoundingClientRect().height >= 44
+  }
 }
 
 module('Example | web-sidebar', function (hooks) {
@@ -78,9 +112,9 @@ module('Example | web-sidebar', function (hooks) {
     await app.frame.read('layout').should.equal('alt')
     await app.frame.read('isFullscreen').should.be.true()
     // the Sidebar is in the sidebar region
-    await the(app.frame.sidebar.contains(app.container)).should.be.true()
+    await app.read('sidebarInRegion').should.be.true()
     // the trigger is in the header
-    await the(app.frame.header.contains(app.trigger)).should.be.true()
+    await app.read('triggerInHeader').should.be.true()
     await app.read('count', 'main').should.equal(1)
     await app.read('count', 'h1').should.equal(1)
 
@@ -167,7 +201,7 @@ module('Example | web-sidebar', function (hooks) {
     // a sheet, closed
     await app.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.trigger.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.isTriggerTall)
     // a touch target of 44px
     await the((await app.boxOf('trigger')).height >= 44).should.be.true()
 
@@ -207,16 +241,15 @@ module('Example | web-sidebar', function (hooks) {
         <div data-jn-material="glass"><WebSidebar /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().frame.header, '::before')
     // the header blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().frame.styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     // the sidebar is a material
     await new Shell().frame.classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebSidebar /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().frame.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

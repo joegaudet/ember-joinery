@@ -5,12 +5,20 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DropdownMenuHarness, pressKey, the } from '@ember-joinery/test-support'
 import DropdownMenuCheckboxesIcons from 'docs-app/examples/dropdown-menu-checkboxes-icons'
 
+/** The menu, with the icons in each item. */
+class PreferencesMenu extends DropdownMenuHarness {
+  /** The `<svg>` icons in the item with this label: its own icon, and a check while on. */
+  icons(label: string): SVGSVGElement[] {
+    return [...this.item(label).querySelectorAll('svg')]
+  }
+}
+
 module('Example | dropdown-menu-checkboxes-icons', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('notification preferences, each with an icon and a check while on', async function (assert) {
+  test('notification preferences, each with an icon and a check while on', async function () {
     await render(<template><DropdownMenuCheckboxesIcons /></template>)
-    const menu = new DropdownMenuHarness()
+    const menu = new PreferencesMenu()
     await menu.openWithKeyboard()
     await menu.read('label').should.equal('Notifications')
     await menu.read('labels').should.eql(['Notification Preferences'])
@@ -18,8 +26,10 @@ module('Example | dropdown-menu-checkboxes-icons', function (hooks) {
       .read('items')
       .should.eql(['Email notifications', 'SMS notifications', 'Push notifications'])
     await the(menu.items.map(item => menu.isChecked(item))).should.eql([true, false, true])
-    assert.dom('svg', menu.item('SMS notifications')).exists({ count: 1 }, 'its icon, no check')
-    assert.dom('svg', menu.item('Email notifications')).exists({ count: 2 }, 'its icon and a check')
+    // its icon, no check
+    await menu.read('icons', 'SMS notifications').should.have.length(1)
+    // its icon and a check
+    await menu.read('icons', 'Email notifications').should.have.length(2)
     await a11yAudit()
 
     await pressKey('ArrowDown')

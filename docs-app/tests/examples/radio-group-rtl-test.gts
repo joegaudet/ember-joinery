@@ -23,10 +23,8 @@ module('Example | radio-group-rtl', function (hooks) {
     await spacing.read('labelOf', 'default').should.equal('افتراضي')
     await first!.read('description').should.equal('تباعد قياسي لمعظم حالات الاستخدام.')
     // the radio comes first, on the right
-    await the(
-      spacing.item('default').getBoundingClientRect().left >
-        (await first!.boxOf('labelElement')).right,
-    ).should.be.true()
+    const radio = await spacing.boxOf(spacing.item('default'))
+    await the(radio.left > (await first!.boxOf('labelElement')).right).should.be.true()
     await tab()
     await spacing.press('ArrowLeft')
     // ArrowLeft moves on, right to left

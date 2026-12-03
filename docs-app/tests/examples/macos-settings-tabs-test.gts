@@ -1,9 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
+  DocumentHarness,
   SwitchHarness,
   TabsHarness,
   TitleBarHarness,
@@ -32,8 +33,25 @@ class Shell extends TabsHarness {
   }
 
   /** The text of a tab, below its icon. */
-  textOf(value: string): HTMLElement {
+  labelOf(value: string): HTMLElement {
     return this.trigger(value).querySelector('span')!
+  }
+
+  /** The text of each tab, in order. */
+  get triggerTexts(): string[] {
+    return this.triggers.map(text)
+  }
+
+  /** Whether the window is as wide as the page it is in. */
+  get fillsWidth(): boolean {
+    const frame = this.frame.element
+    return frame.getBoundingClientRect().width === frame.ownerDocument.body.clientWidth
+  }
+
+  /** Whether the window is as tall as the page it is in, or taller. */
+  get fillsHeight(): boolean {
+    const frame = this.frame.element
+    return frame.getBoundingClientRect().height >= frame.ownerDocument.documentElement.clientHeight
   }
 
   /** The number of `main` landmarks in the window. */
@@ -47,6 +65,24 @@ class Shell extends TabsHarness {
   }
 }
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -54,10 +90,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-window-frame]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-window-frame]')
 }
 
 module('Example | macos-settings-tabs', function (hooks) {
@@ -74,7 +107,7 @@ module('Example | macos-settings-tabs', function (hooks) {
     // the tabs are in the toolbar row
     await the(app.bar.toolbar!.contains(app.list)).should.be.true()
     await app.read('tabValues').should.eql(['general', 'appearance', 'accounts', 'advanced'])
-    await the(app.triggers.map(text)).should.eql(['General', 'Appearance', 'Accounts', 'Advanced'])
+    await app.read('triggerTexts').should.eql(['General', 'Appearance', 'Accounts', 'Advanced'])
     await app.read('selected').should.equal('general')
     // the pane is in the body
     await the(app.frame.body.contains(app.panel)).should.be.true()
@@ -91,7 +124,7 @@ module('Example | macos-settings-tabs', function (hooks) {
     // centred tabs
     await the(Math.abs(list.left + list.right - frame.left - frame.right) < 4).should.be.true()
     const icon = await app.boxOf(app.iconOf('general'))
-    const label = await app.boxOf(app.textOf('general'))
+    const label = await app.boxOf(app.labelOf('general'))
     // the icon is over the label
     await the(icon.bottom <= label.top + 1).should.be.true()
 
@@ -115,12 +148,11 @@ module('Example | macos-settings-tabs', function (hooks) {
   test('on a phone: the window fills the screen', async function () {
     const body = await phoneFrame('macos-settings-tabs')
     const app = new Shell({ within: body })
-    const rect = () => app.frame.element.getBoundingClientRect()
-    await waitUntil(() => rect().width === body.clientWidth)
+    await waitUntil(() => app.fillsWidth)
     // as wide as the screen
-    await the(rect().width).should.equal(body.clientWidth)
+    await app.read('fillsWidth').should.be.true()
     // and as tall
-    await the(rect().height >= body.ownerDocument.documentElement.clientHeight).should.be.true()
+    await app.read('fillsHeight').should.be.true()
     // a touch target of 44px
     await the((await app.boxOf(app.trigger('advanced'))).height >= 44).should.be.true()
 
@@ -151,14 +183,13 @@ module('Example | macos-settings-tabs', function (hooks) {
         <div data-jn-material="glass"><MacosSettingsTabs /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
     // the title bar is glass
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     await a11yAudit()
 
     await render(<template><MacosSettingsTabs /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

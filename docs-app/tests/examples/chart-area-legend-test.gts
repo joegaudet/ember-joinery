@@ -6,6 +6,18 @@ import { CardHarness, the } from '@ember-joinery/test-support'
 import { ChartHarness } from '@ember-joinery/chart/test-support'
 import ChartAreaLegend from 'docs-app/examples/chart-area-legend'
 
+/** The chart, with the box that recharts puts its legend in. */
+class LegendChart extends ChartHarness {
+  /** The inline colour of the first legend item's swatch. */
+  get desktopSwatchColor(): string {
+    return this.legend!.items[0]!.swatch!.style.backgroundColor
+  }
+
+  get legendWrapper(): HTMLElement {
+    return this.wrapper.querySelector<HTMLElement>('.recharts-legend-wrapper')!
+  }
+}
+
 module('Example | chart-area-legend', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -14,15 +26,13 @@ module('Example | chart-area-legend', function (hooks) {
     const card = new CardHarness()
     await card.read('title').should.equal('Area Chart - Legend')
     await card.read('description').should.equal('Showing total visitors for the last 6 months')
-    const chart = card.find(ChartHarness)
+    const chart = card.find(LegendChart)
     await chart.legend!.read('labels').should.eql(['Desktop', 'Mobile'])
-    await the(chart.legend!.items[0]!.swatch!.style.backgroundColor).should.equal(
-      'var(--color-desktop)',
-    )
-    const legend = chart.wrapper.querySelector<HTMLElement>('.recharts-legend-wrapper')!
+    await chart.read('desktopSwatchColor').should.equal('var(--color-desktop)')
+    const legend = await chart.boxOf('legendWrapper')
     // the legend takes room below the plot
     await the(
-      chart.plot.y + chart.plot.height <= chart.height - legend.offsetHeight,
+      chart.plot.y + chart.plot.height <= chart.height - Math.round(legend.height),
     ).should.be.true()
     await a11yAudit()
   })

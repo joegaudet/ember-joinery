@@ -21,16 +21,14 @@ module('Example | button-group-input', function (hooks) {
     await search!.read('variant').should.equal('outline')
     await search!.find(IconHarness).read('isDecorative').should.be.true()
 
-    const field = getComputedStyle(input.element)
-    const button = getComputedStyle(search!.element)
     // the input takes the room: [&>input]:flex-1
-    await the(field.flexGrow).should.equal('1')
+    await input.styleOf('element', 'flex-grow').should.equal('1')
     // joined: the input’s end is square
-    await the(field.borderTopRightRadius).should.equal('0px')
+    await input.styleOf('element', 'border-top-right-radius').should.equal('0px')
     // and the button’s start
-    await the(button.borderTopLeftRadius).should.equal('0px')
+    await search!.styleOf('element', 'border-top-left-radius').should.equal('0px')
     // one border between them
-    await the(button.borderLeftWidth).should.equal('0px')
+    await search!.styleOf('element', 'border-left-width').should.equal('0px')
     // side by side
     await the(Math.round((await input.boxOf()).right)).should.equal(
       Math.round((await search!.boxOf()).left),

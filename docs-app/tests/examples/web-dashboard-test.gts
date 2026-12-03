@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   CardHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   EmptyHarness,
   PageHarness,
@@ -19,6 +20,24 @@ import {
 import WebDashboard from 'docs-app/examples/web-dashboard'
 import { Example } from 'docs-app/components/example'
 
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -26,11 +45,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-jn-page-title]'))
-  return body()!
+  return new ExampleFrame().phoneBody('[data-jn-page-title]')
 }
 
 /** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
@@ -65,6 +80,16 @@ class Shell extends SidebarHarness {
   /** The region the table scrolls sideways in. */
   get activityRegion(): HTMLElement {
     return this.activity.element.closest<HTMLElement>('[role="region"]')!
+  }
+
+  /** Whether the table is wider than its region, so that the region scrolls. */
+  get activityScrolls(): boolean {
+    return this.activityRegion.scrollWidth > this.activityRegion.clientWidth
+  }
+
+  /** The height of the sidebar's trigger now. */
+  get triggerHeight(): number {
+    return this.trigger.getBoundingClientRect().height
   }
 
   /** The element that names the region, by its `aria-labelledby`. */
@@ -116,7 +141,7 @@ module('Example | web-dashboard', function (hooks) {
       ['Conversion', '3.05%'],
     ])
     // the chart has a text alternative
-    await the(app.chart.getAttribute('aria-label')?.includes('Visitors by week')).should.be.true()
+    await app.attributeOf('chart', 'aria-label').should.include('Visitors by week')
     await app.activity.read('columns').should.eql(['Event', 'Account', 'Plan', 'Date', 'Amount'])
     await app.activity.read('rowCount').should.equal(12)
     await app
@@ -151,7 +176,7 @@ module('Example | web-dashboard', function (hooks) {
     // a sheet, closed
     await app.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.trigger.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.triggerHeight >= 44)
     // a touch target of 44px
     await the((await app.boxOf('trigger')).height >= 44).should.be.true()
     await app.toggle()
@@ -161,14 +186,14 @@ module('Example | web-dashboard', function (hooks) {
     await app.sheet.close()
     await app.read('isOpen').should.be.false()
 
-    const [first, second] = app.metrics.map(card => card.element.getBoundingClientRect())
+    const first = await app.metrics[0]!.boxOf()
+    const second = await app.metrics[1]!.boxOf()
     // one column
-    await the(first!.left).should.equal(second!.left)
+    await the(first.left).should.equal(second.left)
     // the cards stack
-    await the(second!.top >= first!.bottom).should.be.true()
-    const region = app.activityRegion
+    await the(second.top >= first.bottom).should.be.true()
     // the table is wider than its region
-    await the(region.scrollWidth > region.clientWidth).should.be.true()
+    await app.read('activityScrolls').should.be.true()
     // axe doesn't enter the frame; the frame around it is audited here, the shell above.
     await a11yAudit()
   })
@@ -194,16 +219,15 @@ module('Example | web-dashboard', function (hooks) {
         <div data-jn-material="glass"><WebDashboard /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().frame.header, '::before')
     // the header blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().frame.styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     // the sidebar is a material
     await new Shell().frame.classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebDashboard /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().frame.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

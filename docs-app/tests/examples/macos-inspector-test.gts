@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   ButtonHarness,
+  Harness,
   InspectorHarness,
   StatusBarHarness,
   TabsHarness,
@@ -43,6 +44,47 @@ class Shell extends InspectorHarness {
   get topHeadings(): number {
     return this.element.querySelectorAll('h1').length
   }
+
+  /** Whether the window is inside the inspector's content. */
+  get windowInContent(): boolean {
+    return this.content.contains(this.frame.element)
+  }
+
+  /** Whether the toggle is at the end of the title bar. */
+  get toggleInBar(): boolean {
+    return Boolean(this.bar.trailing?.contains(this.trigger))
+  }
+
+  /** Whether the toolbar is in the title bar's toolbar row. */
+  get toolbarInBar(): boolean {
+    return Boolean(this.bar.toolbar?.contains(this.toolbar.element))
+  }
+
+  /** Whether the toggle is 44px high or more. */
+  get isTriggerTall(): boolean {
+    return this.trigger!.getBoundingClientRect().height >= 44
+  }
+}
+
+/** The guide's example block: its width switcher, and the frame that it renders in. */
+class ExampleBlock extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The body of the frame at `width` once it shows `ready`, or `null` until then. */
+  frameBody(width: number, ready: string): HTMLElement | null {
+    const frame = this.element.querySelector<HTMLIFrameElement>(`iframe[width="${width}"]`)
+    const body = frame?.contentDocument?.body
+    return body?.querySelector(ready) ? body : null
+  }
+
+  /** Shows the example at `width`, and gives the body of its frame once it shows `ready`. */
+  async showAt(width: number, ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector(`[data-test-example-width="${width}"]`)!)
+    await waitUntil(() => this.frameBody(width, ready))
+    return this.frameBody(width, ready)!
+  }
 }
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
@@ -52,10 +94,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-inspector]'))
-  return frame()!.contentDocument!.body
+  return new ExampleBlock().showAt(375, '[data-jn-inspector]')
 }
 
 module('Example | macos-inspector', function (hooks) {
@@ -70,15 +109,15 @@ module('Example | macos-inspector', function (hooks) {
     const app = new Shell()
     await app.frame.read('isFill').should.be.true()
     // the window is what it inspects
-    await the(app.content.contains(app.frame.element)).should.be.true()
+    await app.read('windowInContent').should.be.true()
     // the title row is over a toolbar row
     await app.bar.read('variant').should.equal('expanded')
     await app.bar.read('controls').should.equal('none')
     await app.bar.read('title').should.equal('Harbour guide')
     // the toggle is at the end of the bar
-    await the(app.bar.trailing!.contains(app.trigger)).should.be.true()
+    await app.read('toggleInBar').should.be.true()
     // the toolbar has its own row
-    await the(app.bar.toolbar!.contains(app.toolbar.element)).should.be.true()
+    await app.read('toolbarInBar').should.be.true()
     await app.toolbar
       .read('labels')
       .should.eql([
@@ -127,7 +166,7 @@ module('Example | macos-inspector', function (hooks) {
     // a sheet, closed
     await app.read('isOpen').should.be.false()
     // The button's size has a transition, so the frame's new width takes a moment to show.
-    await waitUntil(() => app.trigger!.getBoundingClientRect().height >= 44)
+    await waitUntil(() => app.isTriggerTall)
     // a touch target of 44px
     await the((await app.boxOf('trigger')).height >= 44).should.be.true()
 
@@ -168,9 +207,8 @@ module('Example | macos-inspector', function (hooks) {
         <div data-jn-material="glass" style="width: 1100px"><MacosInspector /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().bar.element, '::before')
     // the title bar is glass
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     // the inspector is a material
     await new Shell().classesOf('pane').should.include('jn-material')
     await new Shell().attributeOf('pane', 'data-material').should.equal('sidebar')
@@ -182,7 +220,7 @@ module('Example | macos-inspector', function (hooks) {
       </template>,
     )
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

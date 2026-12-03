@@ -49,7 +49,7 @@ module('Example | formwright-array', function (hooks) {
     )
     const card = new ContactEmails()
     const { emails } = card
-    await emails.email(0).attributeOf('control', 'aria-label').should.equal('Email address 1')
+    await card.attributeOf(emails.email(0).control, 'aria-label').should.equal('Email address 1')
 
     await emails.email(0).fillIn('ada@example.com')
     await emails.email(1).fillIn('not an email')

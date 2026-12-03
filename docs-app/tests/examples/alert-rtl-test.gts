@@ -6,6 +6,13 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { AlertHarness, the } from '@ember-joinery/test-support'
 import AlertRtl from 'docs-app/examples/alert-rtl'
 
+/** An alert, with its leading icon. */
+class IconAlert extends AlertHarness {
+  get icon(): SVGElement {
+    return this.element.querySelector(':scope > svg')!
+  }
+}
+
 module('Example | alert-rtl', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -16,11 +23,11 @@ module('Example | alert-rtl', function (hooks) {
         <DirectionProvider @dir="rtl"><AlertRtl /></DirectionProvider>
       </template>,
     )
-    const [payment, feature] = AlertHarness.findAll()
+    const [payment, feature] = IconAlert.findAll()
     await payment!.read('title').should.equal('تم الدفع بنجاح')
     await feature!.read('title').should.equal('ميزة جديدة متاحة')
     for (const alert of [payment!, feature!]) {
-      const icon = alert.element.querySelector('svg')!.getBoundingClientRect()
+      const icon = await alert.boxOf('icon')
       const title = await alert.boxOf(alert.part('title'))
       // the icon is right of the title
       await the(icon.left > title.left).should.be.true()

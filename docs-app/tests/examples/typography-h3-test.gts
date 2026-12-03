@@ -1,23 +1,30 @@
 import { module, test } from 'qunit'
-import { the } from '@ember-joinery/test-support'
+import { DocumentHarness } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { find, render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import TypographyH3 from 'docs-app/examples/typography-h3'
+
+/** The test's page, with its sub-heading. */
+class ExamplePage extends DocumentHarness {
+  get heading(): HTMLHeadingElement | null {
+    return getRootElement().querySelector('h3')
+  }
+}
 
 // Typography is upstream's own markup, styled with utility classes; there is no component, so
 // the test reads the elements and the styles the classes give them.
 module('Example | typography-h3', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a sub-heading', async function (assert) {
+  test('a sub-heading', async function () {
     await render(<template><TypographyH3 /></template>)
-    assert.dom('h3').hasText('The Joke Tax')
-    const style = getComputedStyle(find('h3')!)
+    const page = new ExamplePage()
+    await page.textOf('heading').should.equal('The Joke Tax')
     // text-2xl
-    await the(style.fontSize).should.equal('24px')
+    await page.styleOf('heading', 'font-size').should.equal('24px')
     // font-semibold
-    await the(style.fontWeight).should.equal('600')
+    await page.styleOf('heading', 'font-weight').should.equal('600')
     await a11yAudit()
   })
 })

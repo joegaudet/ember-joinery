@@ -5,16 +5,23 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { MarkerHarness, the } from '@ember-joinery/test-support'
 import MarkerIcon from 'docs-app/examples/marker-icon'
 
+/** A marker, with the svg in its icon. */
+class IconMarker extends MarkerHarness {
+  get svg(): SVGElement {
+    return this.icon.querySelector('svg')!
+  }
+}
+
 module('Example | marker-icon', function (hooks) {
   setupRenderingTest(hooks)
 
   test('an icon beside the text, in a separator, and stacked above it with flex-col', async function () {
     await render(<template><MarkerIcon /></template>)
-    const [inline, separator, stacked] = MarkerHarness.findAll()
+    const [inline, separator, stacked] = IconMarker.findAll()
     for (const marker of [inline!, separator!, stacked!]) {
       await marker.read('hasIcon').should.be.true()
       await marker.attributeOf('icon', 'aria-hidden').should.equal('true')
-      await the(getComputedStyle(marker.icon.querySelector('svg')!).width).should.equal('16px')
+      await marker.styleOf('svg', 'width').should.equal('16px')
     }
     await separator!.read('variant').should.equal('separator')
 

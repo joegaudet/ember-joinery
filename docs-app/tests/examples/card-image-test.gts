@@ -14,12 +14,38 @@ class EventCard extends CardHarness {
   get cover(): HTMLImageElement {
     return this.element.querySelector('img')!
   }
+
+  /** The cover's layout box, as `offsetTop`, `offsetWidth` and `offsetHeight` give it. */
+  get coverLayout(): { top: number; width: number; height: number } {
+    const { offsetTop: top, offsetWidth: width, offsetHeight: height } = this.cover
+    return { top, width, height }
+  }
+
+  /** The header's distance from the top of the card, as `offsetTop` gives it. */
+  get headerTop(): number {
+    return this.header.offsetTop
+  }
+
+  /** The inner width of the card, as `clientWidth` gives it. */
+  get innerWidth(): number {
+    return this.element.clientWidth
+  }
+
+  /** The inner width of the footer, as `clientWidth` gives it. */
+  get footerWidth(): number {
+    return this.footer.clientWidth
+  }
+
+  /** The width of the View Event button, as `offsetWidth` gives it. */
+  get viewWidth(): number {
+    return this.view.element.offsetWidth
+  }
 }
 
 module('Example | card-image', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a cover image above the header, with a badge in its action', async function (assert) {
+  test('a cover image above the header, with a badge in its action', async function () {
     await render(<template><CardImage /></template>)
     const card = new EventCard()
     await card.read('title').should.equal('Design systems meetup')
@@ -27,18 +53,18 @@ module('Example | card-image', function (hooks) {
       .read('description')
       .should.equal('A practical talk on component APIs, accessibility, and shipping faster.')
 
-    const cover = card.cover
-    assert.dom(cover).hasAttribute('alt', 'Event cover')
+    await card.attributeOf('cover', 'alt').should.equal('Event cover')
     // pt-0
     await card.styleOf('element', 'padding-top').should.equal('0px')
+    const cover = await card.read('coverLayout')
     // at the top of the card
-    await the(cover.offsetTop).should.equal(0)
+    await the(cover.top).should.equal(0)
     // as wide as the card
-    await the(cover.offsetWidth).should.equal(card.element.clientWidth)
+    await card.read('innerWidth').should.equal(cover.width)
     // 16:9
-    await the(cover.offsetHeight).should.equal(Math.round((cover.offsetWidth * 9) / 16))
+    await the(cover.height).should.equal(Math.round((cover.width * 9) / 16))
     // before the header
-    await the(cover.offsetTop < card.header.offsetTop).should.be.true()
+    await the(cover.top < (await card.read('headerTop'))).should.be.true()
 
     // the badge is the header's action
     await the(card.action.contains(card.badge.element)).should.be.true()
@@ -47,7 +73,7 @@ module('Example | card-image', function (hooks) {
 
     await card.view.read('label').should.equal('View Event')
     // w-full
-    await the(card.view.element.offsetWidth).should.equal(card.footer.clientWidth - 32)
+    await card.read('viewWidth').should.equal((await card.read('footerWidth')) - 32)
     await a11yAudit()
   })
 })

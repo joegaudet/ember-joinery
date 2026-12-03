@@ -1,9 +1,15 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { NavigationBarHarness, SplitViewHarness, child, the } from '@ember-joinery/test-support'
+import {
+  DocumentHarness,
+  NavigationBarHarness,
+  SplitViewHarness,
+  child,
+  the,
+} from '@ember-joinery/test-support'
 import IpadosSplitTwo from 'docs-app/examples/ipados-split-two'
 import { Example } from 'docs-app/components/example'
 
@@ -44,9 +50,38 @@ class Greenhouse extends SplitViewHarness {
     )
   }
 
+  /** Whether the plants are taller than the box that scrolls them. */
+  get detailScrolls(): boolean {
+    const scroller = this.detail.firstElementChild!
+    return scroller.scrollHeight > scroller.clientHeight
+  }
+
+  /** The height of the back button, which grows in a transition. */
+  get backHeight(): number {
+    return this.backButton?.getBoundingClientRect().height ?? 0
+  }
+
   /** Takes away the request for glass of the element around the example. */
   dropGlass(): void {
     this.element.parentElement!.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
+  }
+}
+
+/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
+class ExampleFrame extends DocumentHarness {
+  get phoneWidth(): HTMLElement | null {
+    return getRootElement().querySelector('[data-test-example-width="375"]')
+  }
+
+  get phone(): HTMLIFrameElement | null {
+    return getRootElement().querySelector('iframe[width="375"]')
+  }
+
+  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
+  async phoneBody(selector: string): Promise<HTMLElement> {
+    await click(this.phoneWidth!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
+    return this.phone!.contentDocument!.body
   }
 }
 
@@ -57,21 +92,19 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-jn-split-view]'))
-  return frame()!.contentDocument!.body
+  return new ExampleFrame().phoneBody('[data-jn-split-view]')
 }
 
 module('Example | ipados-split-two', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the tablet layout: a sidebar of collections beside the plants', async function (assert) {
+  test('the tablet layout: a sidebar of collections beside the plants', async function () {
     await render(<template><IpadosSplitTwo /></template>)
     const view = new Greenhouse()
     await view.read('mode').should.equal('tile')
     await view.read('columnNames').should.eql(['sidebar', 'detail'])
-    assert.dom(view.sidebar).hasTagName('nav').hasAttribute('aria-label', 'Collections')
+    await view.tagNameOf('sidebar').should.equal('nav')
+    await view.attributeOf('sidebar', 'aria-label').should.equal('Collections')
     await view.tagNameOf('detail').should.equal('main')
     await view.read('groups').should.eql(['Library', 'Rooms', 'Kinds'])
     await view.read('collections').should.have.length(16)
@@ -87,9 +120,8 @@ module('Example | ipados-split-two', function (hooks) {
     await view.detailBar.tagNameOf('titleElement').should.equal('h1')
     await view.detailBar.read('isSticky').should.be.true()
     await view.read('plants').should.have.length(18)
-    const scroller = view.detail.firstElementChild!
     // the plants scroll below the bar
-    await the(scroller.scrollHeight > scroller.clientHeight).should.be.true()
+    await view.read('detailScrolls').should.be.true()
 
     await view.pick('Herbs')
     await view.read('current').should.equal('Herbs')
@@ -100,7 +132,7 @@ module('Example | ipados-split-two', function (hooks) {
     await view.pick('Archive')
     await view.read('plants').should.eql([])
     // an empty state
-    await the(text(view.detail).includes('No plants')).should.be.true()
+    await view.textOf('detail').should.include('No plants')
     await a11yAudit()
   })
 
@@ -126,18 +158,19 @@ module('Example | ipados-split-two', function (hooks) {
     await view.read('compactColumn').should.equal('sidebar')
     await view.read('backButton').should.be.null()
     // a touch target
-    await the(view.links[0]!.getBoundingClientRect().height >= 44).should.be.true()
+    const link = await view.boxOf(view.links[0]!)
+    await the(link.height >= 44).should.be.true()
 
     await view.pick('Herbs')
     await view.read('compactColumn').should.equal('detail')
     await view.detailBar.read('title').should.equal('Herbs')
     // a compact view has no sidebar toggle
     await view.read('sidebarToggle').should.be.null()
-    const back = view.backButton!
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    await waitUntil(() => back.getBoundingClientRect().height >= 44)
+    await waitUntil(() => view.backHeight >= 44)
+    const back = await view.boxOf('backButton')
     // a touch target
-    await the(back.getBoundingClientRect().width >= 44).should.be.true()
+    await the(back.width >= 44).should.be.true()
 
     await view.back()
     await view.read('compactColumn').should.equal('sidebar')
@@ -167,8 +200,8 @@ module('Example | ipados-split-two', function (hooks) {
       </template>,
     )
     const view = new Greenhouse()
-    for (const bar of [view.sidebarBar.element, view.detailBar.element]) {
-      await the(getComputedStyle(bar, '::before').backdropFilter.includes('blur')).should.be.true()
+    for (const bar of [view.sidebarBar, view.detailBar]) {
+      await bar.styleOf('element', 'backdrop-filter', '::before').should.include('blur')
     }
     view.dropGlass()
     await view.detailBar.styleOf('element', 'content', '::before').should.equal('none')

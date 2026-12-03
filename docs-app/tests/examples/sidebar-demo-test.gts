@@ -7,7 +7,6 @@ import {
   SidebarHarness,
   child,
   type SidebarMenuButtonHarness,
-  the,
 } from '@ember-joinery/test-support'
 import SidebarDemo from 'docs-app/examples/sidebar-demo'
 
@@ -31,6 +30,21 @@ class AppSidebar extends SidebarHarness {
 
   get playground(): SidebarMenuButtonHarness {
     return this.menuButton('Playground')
+  }
+
+  /** The second group: Projects. */
+  get projects(): HTMLElement {
+    return this.element.querySelectorAll<HTMLElement>('[data-slot="sidebar-group"]')[1]!
+  }
+
+  /** The page header in the inset. */
+  get pageHeader(): HTMLElement {
+    return this.inset!.querySelector('header')!
+  }
+
+  /** Ends the animations on the page, so that the sizes are the last ones. */
+  finishAnimations(): void {
+    for (const animation of document.getAnimations()) animation.finish()
   }
 }
 
@@ -75,15 +89,13 @@ module('Example | sidebar-demo', function (hooks) {
     const sidebar = new AppSidebar()
     await sidebar.toggle()
     // The sidebar and the page header ease to their new sizes: end that, to measure them.
-    for (const animation of document.getAnimations()) animation.finish()
+    sidebar.finishAnimations()
     await sidebar.read('state').should.equal('collapsed')
     await sidebar.read('collapsible').should.equal('icon')
-    const projects = sidebar.element.querySelectorAll('[data-slot="sidebar-group"]')[1]!
     // the projects hide
-    await the(getComputedStyle(projects).display).should.equal('none')
-    const header = sidebar.inset!.querySelector('header')!
+    await sidebar.styleOf('projects', 'display').should.equal('none')
     // the page header shrinks to h-12
-    await the(getComputedStyle(header).height).should.equal('48px')
+    await sidebar.styleOf('pageHeader', 'height').should.equal('48px')
 
     await sidebar.playground.hover()
     await sidebar.playground.read('isTooltipShown').should.be.true()

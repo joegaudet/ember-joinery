@@ -6,12 +6,19 @@ import { TraceCollapsibleHarness, TraceHarness, the } from '@ember-joinery/test-
 import { CodeBlockHarness } from '@ember-joinery/code-block/test-support'
 import TraceTurn from 'docs-app/examples/trace-turn'
 
+/** A trace collapsible, with the first paragraph of its content. */
+class TurnHarness extends TraceCollapsibleHarness {
+  get paragraph(): HTMLParagraphElement | null {
+    return this.content.querySelector('p')
+  }
+}
+
 module('Example | trace-turn', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a whole turn: a summary, its rows, and text between two traces', async function (assert) {
+  test('a whole turn: a summary, its rows, and text between two traces', async function () {
     await render(<template><TraceTurn /></template>)
-    const [turn, thought, commands, failed] = TraceCollapsibleHarness.findAll()
+    const [turn, thought, commands, failed] = TurnHarness.findAll()
     await turn!.read('isOpen').should.be.true()
     await turn!.line.read('isError').should.be.true()
     await turn!.line.read('title').should.equal('Worked for 2m 4s, 1 command failed')
@@ -26,9 +33,9 @@ module('Example | trace-turn', function (hooks) {
     const traces = turn!.findAll(TraceHarness)
     // two at the top level of the turn, one nested
     await the(traces).should.have.length(3)
-    assert
-      .dom(turn!.content.querySelector('p'))
-      .hasText('Node is installed and pnpm is not. Reading the docs config.')
+    await turn!
+      .textOf('paragraph')
+      .should.equal('Node is installed and pnpm is not. Reading the docs config.')
     await a11yAudit()
   })
 })

@@ -14,6 +14,19 @@ function firstPath(icon: unknown): string {
   return elements.find(([tag]) => tag === 'path')![1]['d']!
 }
 
+/** A button with an icon: the icon, and the first path that it draws. */
+class IconButton extends ButtonHarness {
+  /** The button's icon. */
+  get icon(): SVGSVGElement {
+    return this.element.querySelector('svg')!
+  }
+
+  /** The `d` of the icon's first path. */
+  get iconPath(): string | null {
+    return this.element.querySelector('path')!.getAttribute('d')
+  }
+}
+
 module('Example | input-group-button', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -37,16 +50,15 @@ module('Example | input-group-button', function (hooks) {
 
     // Copy: an icon button that shows a check once it has copied the link.
     await link!.read('placeholder').should.equal('https://x.com/shadcn')
-    await the((link!.control as HTMLInputElement).readOnly).should.be.true()
-    const copy = link!.find(ButtonHarness)
+    await link!.attributeOf('control', 'readonly').should.not.be.null()
+    const copy = link!.find(IconButton)
     await copy.read('label').should.equal('Copy')
     await copy.read('size').should.equal('icon-xs')
-    const icon = () => copy.element.querySelector('path')!.getAttribute('d')
-    await the(icon()).should.equal(firstPath(Copy))
+    await copy.read('iconPath').should.equal(firstPath(Copy))
     await copy.click()
     await the(copied).should.eql(['https://x.com/shadcn'])
     // the check shows once it has copied
-    await the(icon()).should.equal(firstPath(Check))
+    await copy.read('iconPath').should.equal(firstPath(Check))
 
     // The secure group: rounded all the way, an info button that opens a popover, the scheme.
     await secure!.styleOf('element', 'border-top-left-radius').should.equal('9999px')
@@ -57,8 +69,8 @@ module('Example | input-group-button', function (hooks) {
 
     const popover = secure!.find(PopoverHarness)
     // the addon is the trigger
-    await the(popover.trigger.getAttribute('data-slot')).should.equal('input-group-addon')
-    await the(popover.trigger.getAttribute('data-align')).should.equal('inline-start')
+    await popover.attributeOf('trigger', 'data-slot').should.equal('input-group-addon')
+    await popover.attributeOf('trigger', 'data-align').should.equal('inline-start')
     const info = popover.find(ButtonHarness)
     await info.read('label').should.equal('Info')
     await info.read('variant').should.equal('secondary')
@@ -76,16 +88,15 @@ module('Example | input-group-button', function (hooks) {
     await popover.pressEscape()
     await popover.read('isOpen').should.be.false()
 
-    const favorite = secure!.findAll(ButtonHarness).find(button => button.label === 'Favorite')!
-    const star = () => favorite.element.querySelector('svg')!
-    await the(star().getAttribute('data-favorite')).should.equal('false')
+    const favorite = secure!.findAll(IconButton).find(button => button.label === 'Favorite')!
+    await favorite.attributeOf('icon', 'data-favorite').should.equal('false')
     await favorite.click()
-    await the(star().getAttribute('data-favorite')).should.equal('true')
+    await favorite.attributeOf('icon', 'data-favorite').should.equal('true')
     // a favourite star is filled
-    await the(getComputedStyle(star()).fill).should.not.equal('none')
+    await favorite.styleOf('icon', 'fill').should.not.equal('none')
     await favorite.click()
-    await the(star().getAttribute('data-favorite')).should.equal('false')
-    await the(getComputedStyle(star()).fill).should.equal('none')
+    await favorite.attributeOf('icon', 'data-favorite').should.equal('false')
+    await favorite.styleOf('icon', 'fill').should.equal('none')
 
     // Search: a text button at the end.
     await search!.read('placeholder').should.equal('Type to search...')

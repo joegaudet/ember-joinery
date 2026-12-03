@@ -33,7 +33,7 @@ module('Example | formwright-demo', function (hooks) {
     const { report } = card
     await the(report.title.label).should.equal('Bug Title')
     await the(report.title.placeholder).should.equal('Login button not working on mobile')
-    await report.description.attributeOf('control', 'rows').should.equal('6')
+    await card.attributeOf(report.description.control, 'rows').should.equal('6')
     await card.textOf().should.include('0/100 characters')
 
     await report.submit()

@@ -3,8 +3,23 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { SeparatorHarness, the } from '@ember-joinery/test-support'
+import { Harness, SeparatorHarness } from '@ember-joinery/test-support'
 import SeparatorRtl from 'docs-app/examples/separator-rtl'
+
+/** The separator, with the column that it is in. */
+class ColumnSeparator extends SeparatorHarness {
+  /** The column around the separator. */
+  get column(): HTMLElement {
+    return this.element.parentElement!
+  }
+}
+
+/** The test's root element. */
+class Page extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+}
 
 module('Example | separator-rtl', function (hooks) {
   setupRenderingTest(hooks)
@@ -16,13 +31,12 @@ module('Example | separator-rtl', function (hooks) {
         <DirectionProvider @dir="rtl"><SeparatorRtl /></DirectionProvider>
       </template>,
     )
-    const separator = new SeparatorHarness()
-    const column = separator.element.parentElement!
-    await separator.styleOf('element', 'width').should.equal(getComputedStyle(column).width)
-    await the(getComputedStyle(column).direction).should.equal('rtl')
-    await the(
-      getRootElement().textContent!.includes('الأساس لنظام التصميم الخاص بك'),
-    ).should.be.true()
+    const separator = new ColumnSeparator()
+    await separator
+      .styleOf('element', 'width')
+      .should.equal(await separator.styleOf('column', 'width'))
+    await separator.styleOf('column', 'direction').should.equal('rtl')
+    await new Page().textOf().should.include('الأساس لنظام التصميم الخاص بك')
     await a11yAudit()
   })
 })

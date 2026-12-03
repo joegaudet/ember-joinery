@@ -8,10 +8,11 @@ import HoverCardHeadless from 'docs-app/examples/hover-card-headless'
 module('Example | hover-card-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a card of your own on a link in a sentence, opened by focus too', async function (assert) {
+  test('a card of your own on a link in a sentence, opened by focus too', async function () {
     await render(<template><HoverCardHeadless /></template>)
     const card = new HoverCardHarness()
-    assert.dom(card.trigger).hasTagName('a').hasAttribute('href', 'https://ui.shadcn.com/')
+    await card.tagNameOf('trigger').should.equal('a')
+    await card.attributeOf('trigger', 'href').should.equal('https://ui.shadcn.com/')
 
     await card.focus()
     await card.read('isOpen').should.be.true()

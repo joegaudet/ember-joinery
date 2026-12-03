@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { NativeSelect } from '@ember-joinery/ember'
-import { NativeSelectHarness, the } from '@ember-joinery/test-support'
+import { NativeSelectHarness } from '@ember-joinery/test-support'
 import NativeSelectInvalid from 'docs-app/examples/native-select-invalid'
 
 module('Example | native-select-invalid', function (hooks) {
@@ -23,12 +23,12 @@ module('Example | native-select-invalid', function (hooks) {
     // aria-invalid="true"
     await fruit!.read('isInvalid').should.be.true()
     await valid.read('isInvalid').should.be.false()
-    const invalidStyle = getComputedStyle(fruit!.control)
-    const validStyle = getComputedStyle(valid.control)
+    const validBorder = await valid.styleOf('control', 'border-top-color')
+    const validRing = await valid.styleOf('control', 'box-shadow')
     // its border
-    await the(invalidStyle.borderTopColor).should.not.equal(validStyle.borderTopColor)
+    await fruit!.styleOf('control', 'border-top-color').should.not.equal(validBorder)
     // and its ring
-    await the(invalidStyle.boxShadow).should.not.equal(validStyle.boxShadow)
+    await fruit!.styleOf('control', 'box-shadow').should.not.equal(validRing)
 
     await fruit!.select('banana')
     // it still works

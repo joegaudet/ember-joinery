@@ -5,21 +5,29 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { AlertHarness } from '@ember-joinery/test-support'
 import AlertDestructive from 'docs-app/examples/alert-destructive'
 
+/** The alert, and the colour that `--destructive` gives inside it. */
+class DestructiveAlert extends AlertHarness {
+  get destructiveColor(): string {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--destructive)'
+    this.element.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  }
+}
+
 module('Example | alert-destructive', function (hooks) {
   setupRenderingTest(hooks)
 
   test('a destructive alert, in the destructive colour', async function () {
     await render(<template><AlertDestructive /></template>)
-    const alert = new AlertHarness()
+    const alert = new DestructiveAlert()
     await alert.read('variant').should.equal('destructive')
     await alert.read('title').should.equal('Payment failed')
     await alert.read('hasIcon').should.be.true()
-    const probe = document.createElement('span')
-    probe.style.color = 'var(--destructive)'
-    alert.element.append(probe)
     // its text is --destructive
-    await alert.styleOf('element', 'color').should.equal(getComputedStyle(probe).color)
-    probe.remove()
+    await alert.styleOf('element', 'color').should.equal(await alert.read('destructiveColor'))
 
     // Upstream's description is 90% of --destructive on --card: 4.49:1 by axe, a hair under
     // AA's 4.5:1 for small text. The guide's Accessibility section says how to give it the full

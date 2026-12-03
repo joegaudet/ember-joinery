@@ -20,7 +20,8 @@ module('Example | questionnaire-animated', function (hooks) {
     const q = new QuestionnaireHarness()
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // data-active:animate-in, unless motion is reduced
-    await the(getComputedStyle(q.item()).animationName === 'enter').should.equal(!reduce)
+    const animation = await q.styleOf(q.item(), 'animation-name')
+    await the(animation === 'enter').should.equal(!reduce)
     await q.choose('debug')
     await q.next()
     await q.read('activeItem').should.equal('review')

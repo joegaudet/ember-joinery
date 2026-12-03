@@ -1,12 +1,13 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
   CardHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   ToolbarHarness,
   child,
@@ -16,7 +17,20 @@ import WebCanvas from 'docs-app/examples/web-canvas'
 import { Example } from 'docs-app/components/example'
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-const style = (element: Element) => element.ownerDocument.defaultView!.getComputedStyle(element)
+
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -25,11 +39,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-canvas-column]'))
-  return body()!
+  return new GuideFrame().phoneBody('[data-canvas-column]')
 }
 
 /** The workspace, as a page object: the board, its columns and the floating controls. */
@@ -69,6 +79,21 @@ class Canvas extends AppShellHarness {
       .find(DropdownMenuHarness)
   }
 
+  /** Whether the cards overflow the board, down. */
+  get boardScrollsDown(): boolean {
+    return this.board.scrollHeight > this.board.clientHeight
+  }
+
+  /** Whether the columns overflow the board, sideways. */
+  get boardScrollsSideways(): boolean {
+    return this.board.scrollWidth > this.board.clientWidth
+  }
+
+  /** The height of the first tool. */
+  get firstToolHeight(): number {
+    return this.tools.controls[0]!.getBoundingClientRect().height
+  }
+
   get zoom(): HTMLElement {
     return this.main.querySelector<HTMLElement>('[data-canvas-zoom]')!
   }
@@ -86,26 +111,28 @@ class Canvas extends AppShellHarness {
 module('Example | web-canvas', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: a board under a compact header, with floating controls', async function (assert) {
+  test('the desktop layout: a board under a compact header, with floating controls', async function () {
     await render(<template><WebCanvas /></template>)
     const shell = new Canvas()
     await shell.read('isFullscreen').should.be.true()
     await shell.textOf('heading').should.equal('Q3 launch board')
     // a compact header
-    await the(style(shell.header).height).should.equal('48px')
+    await shell.styleOf('header', 'height').should.equal('48px')
     // it has no navigation
     await the(shell.has('sidebar')).should.be.false()
 
-    assert.dom(shell.board).hasAttribute('aria-label', 'Board').hasAttribute('tabindex', '0')
-    await the(style(shell.board).overflowX).should.equal('auto')
+    await shell.attributeOf('board', 'aria-label').should.equal('Board')
+    await shell.attributeOf('board', 'tabindex').should.equal('0')
+    await shell.styleOf('board', 'overflow-x').should.equal('auto')
     await shell.read('columnNames').should.eql(['Backlog', 'In progress', 'In review', 'Done'])
     // the cards overflow the board
-    await the(shell.board.scrollHeight > shell.board.clientHeight).should.be.true()
+    await shell.read('boardScrollsDown').should.be.true()
 
     await shell.tools.read('orientation').should.equal('vertical')
     await shell.tools.read('label').should.equal('Tools')
     await shell.tools.read('labels').should.eql(['Select', 'Pan', 'Add card', 'Comment', 'Filter'])
-    assert.dom(shell.tools.element).hasClass('jn-material').hasAttribute('data-material', 'popover')
+    await shell.tools.classesOf().should.include('jn-material')
+    await shell.tools.attributeOf('element', 'data-material').should.equal('popover')
     await shell.tools.focus()
     await shell.tools.press('ArrowDown')
     await shell.tools.read('focusedLabel').should.equal('Pan')
@@ -113,9 +140,9 @@ module('Example | web-canvas', function (hooks) {
     // the tool is picked
     await shell.tools.attributeOf('focused', 'aria-pressed').should.equal('true')
 
-    await the(text(shell.zoom).includes('100%')).should.be.true()
+    await shell.textOf('zoom').should.include('100%')
     await shell.button('zoom-in').click()
-    await the(text(shell.zoom).includes('110%')).should.be.true()
+    await shell.textOf('zoom').should.include('110%')
 
     await shell.button('share').click()
     await shell.button('share').read('text').should.equal('Link copied')
@@ -148,14 +175,13 @@ module('Example | web-canvas', function (hooks) {
     // above the bottom of the screen
     await the(bar.bottom > 700 && bar.bottom <= 800).should.be.true()
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    const tool = shell.tools.controls[0]!
-    await waitUntil(() => tool.getBoundingClientRect().height >= 44)
+    await waitUntil(() => shell.firstToolHeight >= 44)
     // a touch target
-    await the(tool.getBoundingClientRect().height >= 44).should.be.true()
-    await the(style(shell.board).scrollSnapType.startsWith('x')).should.be.true()
-    await the(style(shell.columns[0]!).scrollSnapAlign).should.equal('start')
+    await the((await shell.tools.boxOf(shell.tools.controls[0]!)).height >= 44).should.be.true()
+    await shell.styleOf('board', 'scroll-snap-type').should.match(/^x/)
+    await shell.styleOf(shell.columns[0]!, 'scroll-snap-align').should.equal('start')
     // the columns scroll sideways
-    await the(shell.board.scrollWidth > shell.board.clientWidth).should.be.true()
+    await shell.read('boardScrollsSideways').should.be.true()
     // The arrow keys are not tested here. In a frame, the roving focus of the primitives reads
     // the focus of the page's document, not of the frame's, so the keys do not move focus.
     // The desktop test covers the keys.
@@ -185,7 +211,7 @@ module('Example | web-canvas', function (hooks) {
     )
     const shell = new Canvas()
     for (const bar of [shell.header, shell.tools.element, shell.zoom]) {
-      await the(getComputedStyle(bar, '::before').backdropFilter.includes('blur')).should.be.true()
+      await shell.styleOf(bar, 'backdrop-filter', '::before').should.match(/blur/)
     }
     shell.removeGlass()
     // opaque

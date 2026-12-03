@@ -24,7 +24,7 @@ module('Example | page-demo', function (hooks) {
     const page = new ContactsPage()
     await page.read('title').should.equal('Contacts')
     // Under the guide page's own h1, and the theme builder's h3 cards, the title is an h2.
-    await the(page.titleElement.tagName).should.equal('H2')
+    await page.tagNameOf('titleElement').should.equal('h2')
     await page.read('description').should.equal('Everyone you have talked to.')
     await page.back.read('label').should.equal('Back')
     // the back button is the nav

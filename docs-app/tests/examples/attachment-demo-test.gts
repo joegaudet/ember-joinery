@@ -5,10 +5,17 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { AttachmentGroupHarness, AttachmentHarness, the } from '@ember-joinery/test-support'
 import AttachmentDemo from 'docs-app/examples/attachment-demo'
 
+/** An attachment, with the spinner in its media. */
+class Attachment extends AttachmentHarness {
+  get spinner(): HTMLElement | null {
+    return this.media.querySelector('[role="status"]')
+  }
+}
+
 module('Example | attachment-demo', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a row of images, an upload in progress and a finished file', async function (assert) {
+  test('a row of images, an upload in progress and a finished file', async function () {
     await render(<template><AttachmentDemo /></template>)
     const group = new AttachmentGroupHarness()
     await group
@@ -21,12 +28,13 @@ module('Example | attachment-demo', function (hooks) {
       ['vertical', 'image', 'Desk'],
       ['vertical', 'image', 'Office'],
     ])
-    const [, , , upload, file] = AttachmentHarness.findAll()
+    const [, , , upload, file] = Attachment.findAll()
     await upload!.read('state').should.equal('uploading')
     // its title shimmers
     await upload!.read('isBusy').should.be.true()
     await upload!.read('description').should.equal('Uploading · 64%')
-    assert.dom('[role="status"]', upload!.media).exists('a spinner, announced')
+    // a spinner, announced
+    await upload!.locate('spinner').should.not.be.absent()
     await upload!.read('actionLabels').should.eql(['Cancel upload'])
     await file!.read('state').should.equal('done')
     await file!.read('title').should.equal('message-renderer.tsx')

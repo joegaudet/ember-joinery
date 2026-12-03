@@ -17,12 +17,19 @@ const near = (actual: number, expected: number) => Math.abs(actual - expected) <
 /** The button with this accessible name. */
 const button = (label: string) => ButtonHarness.findAll().find(button => button.label === label)!
 
+/** The chat, with the height of its viewport as the layout gives it. */
+class Chat extends MessageScrollerHarness {
+  get viewportHeight(): number {
+    return this.viewport.offsetHeight
+  }
+}
+
 module('Example | message-scroller-group-chat', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a join marker anchors the next turn, then the reply comes in below it', async function (assert) {
+  test('a join marker anchors the next turn, then the reply comes in below it', async function () {
     await render(<template><MessageScrollerGroupChat /></template>)
-    const chat = new MessageScrollerHarness()
+    const chat = new Chat()
     await chat.settle()
     await chat.read('messageIds').should.eql(['group-1', 'group-2', 'group-3'])
     const messages = MessageHarness.findAll()
@@ -43,14 +50,12 @@ module('Example | message-scroller-group-chat', function (hooks) {
     const marker = new MarkerHarness()
     await marker.read('text').should.equal('Rocky has joined the chat')
     const row = chat.items.at(-1)!
-    assert
-      .dom(row)
-      .hasAttribute('data-scroll-anchor', 'true')
-      .doesNotHaveAttribute('data-message-id')
+    await chat.attributeOf(row, 'data-scroll-anchor').should.equal('true')
+    await chat.attributeOf(row, 'data-message-id').should.be.null()
     const padding = parseFloat(await chat.styleOf('content', 'padding-top'))
+    const viewport = await chat.boxOf('viewport')
     const top =
-      (row.getBoundingClientRect().top - (await chat.boxOf('viewport')).top) /
-      ((await chat.boxOf('viewport')).height / chat.viewport.offsetHeight)
+      ((await chat.boxOf(row)).top - viewport.top) / (viewport.height / chat.viewportHeight)
     // the marker settles near the top
     await the(near(top, padding + 64)).should.be.true()
 

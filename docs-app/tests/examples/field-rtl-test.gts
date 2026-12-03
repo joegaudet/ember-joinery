@@ -18,9 +18,10 @@ module('Example | field-rtl', function (hooks) {
     await month.read('valueText').should.equal('')
 
     const name = new InputHarness({ index: 0 })
-    const right = (element: Element) => element.getBoundingClientRect().right
+    const monthBox = await month.boxOf('trigger')
+    const nameBox = await name.boxOf()
     // the month comes first, at the right
-    await the(Math.abs(right(month.trigger) - right(name.element)) <= 1).should.be.true()
+    await the(Math.abs(monthBox.right - nameBox.right) <= 1).should.be.true()
 
     await month.open()
     await month.attributeOf('content', 'dir').should.equal('rtl')

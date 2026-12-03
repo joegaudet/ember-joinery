@@ -8,9 +8,16 @@ import { ToasterHarness, setupToaster, the } from '@ember-joinery/test-support'
 import { InputFieldHarness } from '@ember-joinery/formwright/test-support'
 import FormwrightInput from 'docs-app/examples/formwright-input'
 
+/** The username field, with the `autocomplete` of its control. */
+class UsernameField extends InputFieldHarness {
+  get autocomplete(): string | null {
+    return this.control.getAttribute('autocomplete')
+  }
+}
+
 class ProfileForm extends FormHarness {
   static override formName = 'profile'
-  @field(InputFieldHarness) declare username: InputFieldHarness
+  @field(UsernameField) declare username: UsernameField
 }
 
 module('Example | formwright-input', function (hooks) {
@@ -26,7 +33,7 @@ module('Example | formwright-input', function (hooks) {
     )
     const profile = new ProfileForm()
     await the(profile.username.label).should.equal('Username')
-    await profile.username.attributeOf('control', 'autocomplete').should.equal('username')
+    await the(profile.username.autocomplete).should.equal('username')
 
     await profile.username.fillIn('a b')
     await profile.submit()

@@ -1,11 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
   ButtonHarness,
+  Harness,
   InputHarness,
   ProgressHarness,
   RadioGroupHarness,
@@ -15,8 +16,26 @@ import {
 import WebOnboarding from 'docs-app/examples/web-onboarding'
 import { Example } from 'docs-app/components/example'
 
-const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-const style = (element: Element) => element.ownerDocument.defaultView!.getComputedStyle(element)
+/** The guide's example block: its width switcher, and the frame that it renders in. */
+class ExampleBlock extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The body of the frame at `width` once it shows `ready`, or `null` until then. */
+  frameBody(width: number, ready: string): HTMLElement | null {
+    const frame = this.element.querySelector<HTMLIFrameElement>(`iframe[width="${width}"]`)
+    const body = frame?.contentDocument?.body
+    return body?.querySelector(ready) ? body : null
+  }
+
+  /** Shows the example at `width`, and gives the body of its frame once it shows `ready`. */
+  async showAt(width: number, ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector(`[data-test-example-width="${width}"]`)!)
+    await waitUntil(() => this.frameBody(width, ready))
+    return this.frameBody(width, ready)!
+  }
+}
 
 /** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
@@ -25,11 +44,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const body = () =>
-    (find('iframe[width="375"]') as HTMLIFrameElement | null)?.contentDocument?.body
-  await waitUntil(() => body()?.querySelector('[data-onboarding-actions]'))
-  return body()!
+  return new ExampleBlock().showAt(375, '[data-onboarding-actions]')
 }
 
 /** The flow, as a page object: the step indicator, the step and the buttons. */
@@ -57,7 +72,12 @@ class Onboarding extends AppShellHarness {
 
   /** The summary of the answers on the last step. */
   get summary(): string {
-    return text(this.main.querySelector('dl'))
+    return (this.main.querySelector('dl')?.textContent ?? '').replace(/\s+/g, ' ').trim()
+  }
+
+  /** Whether Continue is 44px high or more. */
+  get isContinueTall(): boolean {
+    return this.button('continue').element.getBoundingClientRect().height >= 44
   }
 
   /** Takes away the glass that the test's wrapper asks for. */
@@ -73,25 +93,27 @@ class Onboarding extends AppShellHarness {
 module('Example | web-onboarding', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: four steps, one at a time, with a step indicator', async function (assert) {
+  test('the desktop layout: four steps, one at a time, with a step indicator', async function () {
     await render(<template><WebOnboarding /></template>)
     const flow = new Onboarding()
     await flow.progress.read('value').should.equal(25)
-    await the(text(flow.status)).should.equal('Step 1 of 4')
+    await flow.textOf('status').should.equal('Step 1 of 4')
     // the live region shows
-    await the(style(flow.status).position).should.equal('static')
+    await flow.styleOf('status', 'position').should.equal('static')
     await flow.textOf('heading').should.equal('Name your workspace')
     // the first step has no Back
     await flow.button('back').read('exists').should.be.false()
     // the buttons are in the column
-    await the(style(flow.actions).position).should.equal('static')
+    await flow.styleOf('actions', 'position').should.equal('static')
     await flow.inputs[0]!.read('label').should.equal('Workspace name')
     await flow.inputs[0]!.fillIn('Fernbank Labs')
 
     await flow.button('continue').click()
-    await the(text(flow.status)).should.equal('Step 2 of 4')
+    await flow.textOf('status').should.equal('Step 2 of 4')
     await flow.progress.read('value').should.equal(50)
-    assert.dom(flow.heading).hasText('Invite your team').isFocused('focus goes to the heading')
+    await flow.textOf('heading').should.equal('Invite your team')
+    // focus goes to the heading
+    await flow.isFocusedAt('heading').should.be.true()
     await flow.read('inputs').should.have.length(1)
     await flow.inputs[0]!.fillIn('grace@fernbank.test')
     await flow.button('add-invite').click()
@@ -107,36 +129,36 @@ module('Example | web-onboarding', function (hooks) {
     await a11yAudit()
 
     await flow.button('continue').click()
-    await the(text(flow.status)).should.equal('Step 4 of 4')
+    await flow.textOf('status').should.equal('Step 4 of 4')
     await flow.progress.read('value').should.equal(100)
     await flow.textOf('heading').should.equal('You are all set')
-    const summary = flow.summary
-    await the(summary.includes('Fernbank Labs')).should.be.true()
-    await the(summary.includes('1 invitation')).should.be.true()
-    await the(summary.includes('Business')).should.be.true()
+    await flow.read('summary').should.include('Fernbank Labs')
+    await flow.read('summary').should.include('1 invitation')
+    await flow.read('summary').should.include('Business')
 
     await flow.button('back').click()
-    await the(text(flow.status)).should.equal('Step 3 of 4')
+    await flow.textOf('status').should.equal('Step 3 of 4')
     // the step keeps its answer
     await flow.plan.read('value').should.equal('business')
     await a11yAudit()
   })
 
-  test('Skip goes to the next step without an answer', async function (assert) {
+  test('Skip goes to the next step without an answer', async function () {
     await render(<template><WebOnboarding /></template>)
     const flow = new Onboarding()
     // the workspace needs a name
     await flow.button('skip').read('exists').should.be.false()
     await flow.button('continue').click()
     await flow.button('skip').click()
-    assert.dom(flow.heading).hasText('Pick a plan').isFocused()
+    await flow.textOf('heading').should.equal('Pick a plan')
+    await flow.isFocusedAt('heading').should.be.true()
     await a11yAudit()
   })
 
   test('on a phone: the buttons are in a sticky bar at the bottom', async function () {
     const page = await phoneFrame('web-onboarding')
     const flow = new Onboarding({ within: page })
-    await the(style(flow.actions).position).should.equal('sticky')
+    await flow.styleOf('actions', 'position').should.equal('sticky')
     await flow.classesOf('actions').should.include('jn-material')
     const bar = await flow.boxOf('actions')
     // the full width
@@ -144,14 +166,13 @@ module('Example | web-onboarding', function (hooks) {
     // at the bottom of the screen
     await the(Math.round(bar.bottom)).should.equal(800)
     // A button's size is a transition (`transition-all`), so this waits for its end.
-    const next = flow.button('continue').element
-    await waitUntil(() => next.getBoundingClientRect().height >= 44)
+    await waitUntil(() => flow.isContinueTall)
     // a touch target
-    await the(next.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await flow.button('continue').boxOf()).height >= 44).should.be.true()
     await flow.button('continue').click()
-    await the(text(flow.status)).should.equal('Step 2 of 4')
+    await flow.textOf('status').should.equal('Step 2 of 4')
     await flow.button('back').click()
-    await the(text(flow.status)).should.equal('Step 1 of 4')
+    await flow.textOf('status').should.equal('Step 1 of 4')
     // axe does not go into the frame. This audit is for the frame's surround.
     await a11yAudit()
   })
@@ -177,9 +198,7 @@ module('Example | web-onboarding', function (hooks) {
       </template>,
     )
     const flow = new Onboarding()
-    await the(
-      (await flow.styleOf('header', 'backdrop-filter', '::before')).includes('blur'),
-    ).should.be.true()
+    await flow.styleOf('header', 'backdrop-filter', '::before').should.include('blur')
     await flow.classesOf('actions').should.include('jn-material')
     // in a wide window the buttons are a plain row, which draws no glass
     await flow.styleOf('actions', 'display', '::before').should.equal('none')

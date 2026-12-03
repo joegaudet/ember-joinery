@@ -31,11 +31,13 @@ module('Example | field-input', function (hooks) {
   test('the description sits under its input in the first field, above it in the second', async function () {
     await render(<template><FieldInput /></template>)
     const [username, password] = FieldHarness.findAll()
-    const below = (field: FieldHarness) =>
-      field.part('description').getBoundingClientRect().top >
-      field.find(InputHarness).element.getBoundingClientRect().top
-    await the(below(username!)).should.be.true()
-    await the(below(password!)).should.be.false()
+    const below = async (field: FieldHarness) => {
+      const description = await field.boxOf(field.part('description'))
+      const input = await field.find(InputHarness).boxOf()
+      return description.top > input.top
+    }
+    await the(await below(username!)).should.be.true()
+    await the(await below(password!)).should.be.false()
     await a11yAudit()
   })
 })

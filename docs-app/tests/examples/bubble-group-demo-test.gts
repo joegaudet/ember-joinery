@@ -23,7 +23,7 @@ module('Example | bubble-group-demo', function (hooks) {
     await last.read('reactionsLabel').should.equal('Reactions: eyes')
     await last.read('reactionsAlign').should.equal('start')
     // and two of theirs around it
-    await the(BubbleHarness.findAll).should.have.length(5)
+    await the(BubbleHarness.findAll()).should.have.length(5)
     await a11yAudit()
   })
 })

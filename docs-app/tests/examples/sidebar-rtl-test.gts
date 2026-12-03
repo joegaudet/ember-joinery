@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { DropdownMenuHarness, SidebarHarness, the } from '@ember-joinery/test-support'
+import { DropdownMenuHarness, SidebarHarness } from '@ember-joinery/test-support'
 import SidebarRtl from 'docs-app/examples/sidebar-rtl'
 
 /** The avatar's initials, upstream's 4.34:1 (see the Avatar page's Accessibility notes). */
@@ -11,6 +11,13 @@ const BUT_THE_INITIALS = {
   include: [['#ember-testing-container']],
   exclude: [['[data-slot="avatar-fallback"]']],
   runOnly: ['color-contrast'],
+}
+
+/** The sidebar, with the chevron of each menu button. */
+class RtlSidebar extends SidebarHarness {
+  chevronOf(label: string): SVGElement {
+    return this.menuButton(label).element.querySelectorAll('svg')[1]!
+  }
 }
 
 module('Example | sidebar-rtl', function (hooks) {
@@ -22,7 +29,7 @@ module('Example | sidebar-rtl', function (hooks) {
         <div dir="rtl"><SidebarRtl /></div>
       </template>,
     )
-    const sidebar = new SidebarHarness()
+    const sidebar = new RtlSidebar()
     await sidebar.read('side').should.equal('right')
     await sidebar.attributeOf('container', 'dir').should.equal('rtl')
     await sidebar.styleOf('container', 'right').should.equal('0px')
@@ -30,9 +37,8 @@ module('Example | sidebar-rtl', function (hooks) {
     await sidebar.read('menuSubButtonLabels').should.eql(['السجل', 'المميز', 'الإعدادات'])
     const playground = sidebar.menuButton('ملعب')
     await playground.read('isExpanded').should.be.true()
-    const chevron = playground.element.querySelectorAll('svg')[1]!
     // open, the chevron points down, whichever way the text runs
-    await the(getComputedStyle(chevron).rotate).should.equal('90deg')
+    await sidebar.styleOf(sidebar.chevronOf('ملعب'), 'rotate').should.equal('90deg')
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_INITIALS)
 

@@ -8,7 +8,7 @@ import ButtonGroupSeparator from 'docs-app/examples/button-group-separator'
 module('Example | button-group-separator', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('copy and paste, divided by a line', async function (assert) {
+  test('copy and paste, divided by a line', async function () {
     await render(<template><ButtonGroupSeparator /></template>)
     const group = new ButtonGroupHarness()
     await the(group.buttons.map(button => [button.label, button.variant, button.size])).should.eql([
@@ -16,8 +16,9 @@ module('Example | button-group-separator', function (hooks) {
       ['Paste', 'secondary', 'sm'],
     ])
     const [line] = group.separators
-    assert.dom(line).hasAttribute('data-orientation', 'vertical').hasAttribute('role', 'none')
-    await the(getComputedStyle(line!).width).should.equal('1px')
+    await group.attributeOf(line!, 'data-orientation').should.equal('vertical')
+    await group.attributeOf(line!, 'role').should.equal('none')
+    await group.styleOf(line!, 'width').should.equal('1px')
     await a11yAudit()
   })
 })

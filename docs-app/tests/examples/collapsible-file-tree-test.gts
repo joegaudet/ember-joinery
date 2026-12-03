@@ -30,6 +30,27 @@ class FileTree extends CardHarness {
       .map(button => button.label)
   }
 
+  /** The width of the tab list. */
+  get tabListWidth(): number {
+    return this.tabs.list.offsetWidth
+  }
+
+  /** The width inside the header's padding. */
+  get headerInnerWidth(): number {
+    const style = getComputedStyle(this.header)
+    return this.header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+  }
+
+  /** The chevron in the trigger of the folder with this name. */
+  chevronOf(name: string): SVGElement {
+    return this.folder(name).trigger.querySelector('svg')!
+  }
+
+  /** Ends the turn of a folder's chevron, so a test reads where it stops. */
+  finishTurn(name: string): void {
+    for (const animation of this.chevronOf(name).getAnimations()) animation.finish()
+  }
+
   /** The folder with this name. */
   folder(name: string): CollapsibleHarness {
     const folder = this.findAll(CollapsibleHarness).find(each => each.label === name)
@@ -60,26 +81,22 @@ module('Example | collapsible-file-tree', function (hooks) {
       'Outline',
     ])
     await tree.tabs.read('selected').should.equal('explorer')
-    const header = getComputedStyle(tree.header)
     // the list is w-full, across the header
-    await the(tree.tabs.list.offsetWidth).should.equal(
-      tree.header.clientWidth - parseFloat(header.paddingLeft) - parseFloat(header.paddingRight),
-    )
+    await tree.read('tabListWidth').should.equal(tree.headerInnerWidth)
 
     await tree.read('folders').should.eql(['components', 'lib', 'hooks', 'types', 'public'])
     await tree.read('files').should.eql(TOP_FILES)
 
     const components = tree.folder('components')
     await components.read('isOpen').should.be.false()
-    const chevron = components.trigger.querySelector('svg')!
     // the chevron points right
-    await the(getComputedStyle(chevron).rotate).should.equal('none')
+    await tree.styleOf(tree.chevronOf('components'), 'rotate').should.equal('none')
     await components.open()
     await components.read('isOpen').should.be.true()
     // It turns with transition-transform; read where the turn ends.
-    for (const animation of chevron.getAnimations()) animation.finish()
+    tree.finishTurn('components')
     // and down once it is open
-    await the(getComputedStyle(chevron).rotate).should.equal('90deg')
+    await tree.styleOf(tree.chevronOf('components'), 'rotate').should.equal('90deg')
     await tree.read('folders').should.eql(['components', 'ui', 'lib', 'hooks', 'types', 'public'])
     await tree.read('files').should.eql(['login-form.tsx', 'register-form.tsx', ...TOP_FILES])
     // ml-5

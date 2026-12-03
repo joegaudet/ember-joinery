@@ -9,7 +9,7 @@ import ChartBarActive from 'docs-app/examples/chart-bar-active'
 module('Example | chart-bar-active', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the third bar drawn dashed by the shape', async function (assert) {
+  test('the third bar drawn dashed by the shape', async function () {
     await render(<template><ChartBarActive /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Bar Chart - Active')
@@ -17,14 +17,12 @@ module('Example | chart-bar-active', function (hooks) {
     const chart = card.find(ChartHarness)
     const bars = chart.bars('visitors')
     await chart.read('xTicks').should.eql(['Chrome', 'Safari', 'Firefox', 'Edge', 'Other'])
-    assert
-      .dom(bars[2])
-      .hasAttribute('fill', 'var(--color-firefox)')
-      .hasAttribute('stroke', 'var(--color-firefox)')
-      .hasAttribute('stroke-dasharray', '4')
-      .hasAttribute('fill-opacity', '0.8')
-    assert.dom(bars[0]).doesNotHaveAttribute('stroke-dasharray')
-    assert.dom(bars[0]).hasAttribute('stroke-width', '2')
+    await chart.attributeOf(bars[2]!, 'fill').should.equal('var(--color-firefox)')
+    await chart.attributeOf(bars[2]!, 'stroke').should.equal('var(--color-firefox)')
+    await chart.attributeOf(bars[2]!, 'stroke-dasharray').should.equal('4')
+    await chart.attributeOf(bars[2]!, 'fill-opacity').should.equal('0.8')
+    await chart.attributeOf(bars[0]!, 'stroke-dasharray').should.be.null()
+    await chart.attributeOf(bars[0]!, 'stroke-width').should.equal('2')
 
     await chart.hover(2)
     await chart.tooltip!.read('entryValues').should.eql(['275'])

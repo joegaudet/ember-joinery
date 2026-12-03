@@ -8,7 +8,7 @@ import DrawerHeadless from 'docs-app/examples/drawer-headless'
 module('Example | drawer-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the behaviour, with your own look', async function (assert) {
+  test('the behaviour, with your own look', async function () {
     await render(<template><DrawerHeadless /></template>)
     const drawer = new DrawerHarness()
     await drawer.open()
@@ -18,7 +18,8 @@ module('Example | drawer-headless', function (hooks) {
     await drawer.attributeOf('handle', 'data-vaul-handle').should.equal('')
     await drawer.isFocusedAt('content').should.be.true()
     await tab()
-    assert.dom(drawer.part('close')).isFocused('Tab goes to Done')
+    // Tab goes to Done
+    await drawer.isFocusedAt(drawer.part('close')).should.be.true()
     await a11yAudit()
 
     await drawer.afterOpening()

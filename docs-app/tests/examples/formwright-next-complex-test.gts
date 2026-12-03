@@ -35,6 +35,26 @@ class SubscriptionCard extends CardHarness {
   get saveButton(): ButtonHarness {
     return this.find(ButtonHarness)
   }
+
+  /** The card's header, or `null`: the example has none. */
+  get cardHeader(): HTMLElement | null {
+    return this.element.querySelector('[data-slot="card-header"]')
+  }
+
+  /** The legend of the plan field. */
+  get planLegend(): HTMLElement | null {
+    return this.subscription.plan.element.querySelector('[data-slot="field-legend"]')
+  }
+
+  /** The element that holds the button. */
+  get buttonRow(): HTMLElement | null {
+    return this.saveButton.element.parentElement
+  }
+
+  /** The form's Reset button, or `null`: the example has none. */
+  get resetButton(): HTMLElement | null {
+    return this.element.querySelector('[data-test-fw-reset]')
+  }
 }
 
 /**
@@ -63,24 +83,25 @@ module('Example | formwright-next-complex', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('it starts Basic and monthly, under a plain legend, with one button at the end', async function (assert) {
+  test('it starts Basic and monthly, under a plain legend, with one button at the end', async function () {
     await render(<template><FormwrightNextComplex /></template>)
     const card = new SubscriptionCard()
     const { subscription, saveButton } = card
 
-    assert.dom('[data-slot="card-header"]', card.element).doesNotExist('no header, as upstream')
+    // no header, as upstream
+    await card.locate('cardHeader').should.be.absent()
     await the(subscription.plan.value).should.equal('basic')
     // billed monthly to start
     await the(subscription.billingPeriod.value).should.equal('monthly')
     await the(subscription.billingPeriod.text).should.equal('Monthly')
     await the(subscription.addons.value).should.eql([])
     await the(subscription.emailNotifications.value).should.be.false()
-    assert
-      .dom('[data-slot="field-legend"]', subscription.plan.element)
-      .hasAttribute('data-variant', 'legend', "the plan's legend is a section's, not a label's")
+    // the plan's legend is a section's, not a label's
+    await card.attributeOf('planLegend', 'data-variant').should.equal('legend')
     await saveButton.read('text').should.equal('Save Preferences')
-    await saveButton.element.classesOf('parentElement').should.include('justify-end')
-    assert.dom('[data-test-fw-reset]', card.element).doesNotExist('no Reset, as upstream has none')
+    await card.classesOf('buttonRow').should.include('justify-end')
+    // no Reset, as upstream has none
+    await card.locate('resetButton').should.be.absent()
 
     await a11yAudit(ALL_BUT_CONTRAST)
     await a11yAudit(BUT_THE_CHOSEN_CARD, { runOnly: ['color-contrast'] })

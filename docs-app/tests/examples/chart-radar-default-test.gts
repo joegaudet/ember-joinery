@@ -9,7 +9,7 @@ import ChartRadarDefault from 'docs-app/examples/chart-radar-default'
 module('Example | chart-radar-default', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a radar of desktop visitors, round the months', async function (assert) {
+  test('a radar of desktop visitors, round the months', async function () {
     await render(<template><ChartRadarDefault /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Radar Chart')
@@ -22,10 +22,9 @@ module('Example | chart-radar-default', function (hooks) {
     await the(chart.polarGrid?.type).should.equal('polygon')
     // a ring at each of the radius axis ticks
     await the(chart.polarGrid?.radii).should.have.length(5)
-    assert
-      .dom(chart.polygon('desktop'))
-      .hasAttribute('fill', 'var(--color-desktop)')
-      .hasAttribute('fill-opacity', '0.6')
+    const polygon = chart.polygon('desktop')
+    await chart.attributeOf(polygon, 'fill').should.equal('var(--color-desktop)')
+    await chart.attributeOf(polygon, 'fill-opacity').should.equal('0.6')
     // no dots
     await chart.read('dots', 'desktop').should.eql([])
     await chart.hover(1)

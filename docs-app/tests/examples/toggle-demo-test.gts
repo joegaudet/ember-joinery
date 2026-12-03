@@ -2,7 +2,7 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { ToggleHarness, IconHarness, the } from '@ember-joinery/test-support'
+import { ToggleHarness, IconHarness } from '@ember-joinery/test-support'
 import ToggleDemo from 'docs-app/examples/toggle-demo'
 
 module('Example | toggle-demo', function (hooks) {
@@ -14,12 +14,12 @@ module('Example | toggle-demo', function (hooks) {
     await toggle.read('label').should.equal('Toggle bookmark')
     await toggle.read('variant').should.equal('outline')
     await toggle.read('size').should.equal('sm')
-    const icon = toggle.find(IconHarness).element
-    const empty = getComputedStyle(icon).fill
+    const icon = toggle.find(IconHarness)
+    const empty = await icon.styleOf('element', 'fill')
     await toggle.toggle()
     await toggle.read('isPressed').should.be.true()
     // group-data-[state=on]/toggle:fill-foreground
-    await the(getComputedStyle(icon).fill).should.not.equal(empty)
+    await icon.styleOf('element', 'fill').should.not.equal(empty)
     await a11yAudit()
   })
 })

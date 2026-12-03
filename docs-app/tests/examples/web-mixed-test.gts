@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, find, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
   AppShellHarness,
+  DocumentHarness,
   DropdownMenuHarness,
   EmptyHarness,
   NavigationBarHarness,
@@ -20,6 +21,20 @@ import { Example } from 'docs-app/components/example'
 
 const text = (element: Element) => element.textContent!.trim()
 
+/** The guide's example frame: its width switcher, and the page in its 375px frame. */
+class GuideFrame extends DocumentHarness {
+  get phone(): HTMLIFrameElement | null {
+    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
+  }
+
+  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
+  async phoneBody(ready: string): Promise<HTMLElement> {
+    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
+    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
+    return this.phone!.contentDocument!.body
+  }
+}
+
 /** Renders the example in its 375px frame, and gives the body of the frame's document. */
 async function phoneFrame(name: string): Promise<HTMLElement> {
   await render(
@@ -27,10 +42,7 @@ async function phoneFrame(name: string): Promise<HTMLElement> {
       <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
     </template>,
   )
-  await click('[data-test-example-width="375"]')
-  const frame = () => find('iframe[width="375"]') as HTMLIFrameElement | null
-  await waitUntil(() => frame()?.contentDocument?.querySelector('[data-test-jn="tab-bar"]'))
-  return frame()!.contentDocument!.body
+  return new GuideFrame().phoneBody('[data-test-jn="tab-bar"]')
 }
 
 /** The shell, as a page object: the frame is its root. */
@@ -57,6 +69,24 @@ class Shell extends AppShellHarness {
     return [...region.querySelectorAll<HTMLElement>('ul a')]
   }
 
+  get sectionNames(): string[] {
+    return this.sections.map(text)
+  }
+
+  get pageNames(): string[] {
+    return this.pages.map(text)
+  }
+
+  /** Whether the user menu is in the header. */
+  get userMenuInHeader(): boolean {
+    return this.header.contains(this.user.trigger)
+  }
+
+  /** Whether the tab bar is in the footer. */
+  get tabsInFooter(): boolean {
+    return this.footer.contains(this.tabs.element)
+  }
+
   link(links: HTMLElement[], label: string): HTMLElement {
     return links.find(link => text(link) === label)!
   }
@@ -65,36 +95,36 @@ class Shell extends AppShellHarness {
 module('Example | web-mixed', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the desktop layout: the sections in the header, and the pages of a section in the sidebar', async function (assert) {
+  test('the desktop layout: the sections in the header, and the pages of a section in the sidebar', async function () {
     await render(<template><WebMixed /></template>)
     const app = new Shell()
     await app.read('layout').should.equal('default')
     await app.read('isFullscreen').should.be.true()
     await app.textOf('header').should.include('Tallybook')
     // the user menu is in the header
-    await the(app.header.contains(app.user.trigger)).should.be.true()
+    await app.read('userMenuInHeader').should.be.true()
     await app.read('count', 'main').should.equal(1)
     await app.read('count', 'h1').should.equal(1)
 
-    await the(app.sections.map(text)).should.eql(['Projects', 'Billing', 'Team', 'Settings'])
-    assert.dom(app.link(app.sections, 'Projects')).hasAttribute('aria-current', 'page')
+    await app.read('sectionNames').should.eql(['Projects', 'Billing', 'Team', 'Settings'])
+    await app.attributeOf(app.link(app.sections, 'Projects'), 'aria-current').should.equal('page')
     await app.attributeOf('sidebar', 'aria-label').should.equal('Projects')
-    await the(app.pages.map(text)).should.eql(['All projects', 'Archived', 'Templates'])
-    assert.dom(app.link(app.pages, 'All projects')).hasAttribute('aria-current', 'page')
+    await app.read('pageNames').should.eql(['All projects', 'Archived', 'Templates'])
+    await app.attributeOf(app.link(app.pages, 'All projects'), 'aria-current').should.equal('page')
     await app.page.read('title').should.equal('All projects')
     await app.page.find(TableHarness).read('rowCount').should.equal(14)
 
     await click(app.link(app.sections, 'Billing'))
-    assert.dom(app.link(app.sections, 'Billing')).hasAttribute('aria-current', 'page')
-    assert.dom(app.link(app.sections, 'Projects')).doesNotHaveAttribute('aria-current')
+    await app.attributeOf(app.link(app.sections, 'Billing'), 'aria-current').should.equal('page')
+    await app.attributeOf(app.link(app.sections, 'Projects'), 'aria-current').should.be.null()
     // the sidebar changes with the section
-    await the(app.pages.map(text)).should.eql(['Invoices', 'Payment methods', 'Plans'])
+    await app.read('pageNames').should.eql(['Invoices', 'Payment methods', 'Plans'])
     // a section opens on its first page
     await app.page.read('title').should.equal('Invoices')
 
     await click(app.link(app.pages, 'Plans'))
     await app.page.read('title').should.equal('Plans')
-    assert.dom(app.link(app.pages, 'Plans')).hasAttribute('aria-current', 'page')
+    await app.attributeOf(app.link(app.pages, 'Plans'), 'aria-current').should.equal('page')
     await app.page.find(EmptyHarness).read('title').should.equal('Nothing in Plans yet')
 
     await app.user.open()
@@ -110,7 +140,7 @@ module('Example | web-mixed', function (hooks) {
     // no sidebar
     await the(app.has('sidebar')).should.be.false()
     // the tab bar is in the footer
-    await the(app.footer.contains(app.tabs.element)).should.be.true()
+    await app.read('tabsInFooter').should.be.true()
     await app.tabs.read('labels').should.eql(['Projects', 'Billing', 'Team', 'Settings'])
     await app.tabs.read('current').should.equal('Projects')
     await app.bar.read('title').should.equal('Projects')
@@ -121,10 +151,10 @@ module('Example | web-mixed', function (hooks) {
     await app.tabs.select('Billing')
     await app.tabs.read('current').should.equal('Billing')
     await app.bar.read('title').should.equal('Billing')
-    await the(app.pages.map(text)).should.eql(['Invoices', 'Payment methods', 'Plans'])
+    await app.read('pageNames').should.eql(['Invoices', 'Payment methods', 'Plans'])
     const row = app.link(app.pages, 'Invoices')
     // a touch target of 44px
-    await the(row.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(row)).height >= 44).should.be.true()
 
     await click(row)
     // a page is on the stack
@@ -162,16 +192,15 @@ module('Example | web-mixed', function (hooks) {
         <div data-jn-material="glass"><WebMixed /></div>
       </template>,
     )
-    const bar = () => getComputedStyle(new Shell().header, '::before')
     // the header blurs what scrolls under it
-    await the(bar().backdropFilter.includes('blur')).should.be.true()
+    await new Shell().styleOf('header', 'backdrop-filter', '::before').should.match(/blur/)
     // the sidebar is a material
     await new Shell().classesOf('sidebar').should.include('jn-material')
     await a11yAudit()
 
     await render(<template><WebMixed /></template>)
     // no glass without the attribute
-    await the(bar().content).should.equal('none')
+    await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
   })
 })

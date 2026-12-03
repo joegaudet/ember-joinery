@@ -8,11 +8,12 @@ import SeparatorHeadless from 'docs-app/examples/separator-headless'
 module('Example | separator-headless', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('decorative slashes in a breadcrumb, and a semantic <hr>', async function (assert) {
+  test('decorative slashes in a breadcrumb, and a semantic <hr>', async function () {
     await render(<template><SeparatorHeadless /></template>)
     const [first, second, rule] = SeparatorHarness.findAll()
     for (const slash of [first!, second!]) {
-      assert.dom(slash.element).hasTagName('li').hasText('/')
+      await slash.tagNameOf().should.equal('li')
+      await slash.textOf().should.equal('/')
       // skipped by assistive technology
       await slash.read('isDecorative').should.be.true()
     }

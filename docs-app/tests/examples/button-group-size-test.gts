@@ -17,11 +17,9 @@ module('Example | button-group-size', function (hooks) {
       ['default', 'default', 'default', 'icon'],
       ['lg', 'lg', 'lg', 'icon-lg'],
     ])
-    await the(groups.map(group => getComputedStyle(group.element).height)).should.eql([
-      '28px',
-      '32px',
-      '36px',
-    ])
+    await groups[0]!.styleOf('element', 'height').should.equal('28px')
+    await groups[1]!.styleOf('element', 'height').should.equal('32px')
+    await groups[2]!.styleOf('element', 'height').should.equal('36px')
     await the(groups.map(group => group.buttons.at(-1)!.label)).should.eql(['Add', 'Add', 'Add'])
     await a11yAudit()
   })

@@ -8,7 +8,7 @@ import SelectAlignItem from 'docs-app/examples/select-align-item'
 module('Example | select-align-item', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the switch moves the list between over the trigger and below it', async function (assert) {
+  test('the switch moves the list between over the trigger and below it', async function () {
     await render(<template><SelectAlignItem /></template>)
     const field = new FieldHarness()
     await field.read('label').should.equal('Align Item')
@@ -23,7 +23,7 @@ module('Example | select-align-item', function (hooks) {
     await select.open()
     // the chosen item over the trigger
     await select.read('position').should.equal('item-aligned')
-    assert.dom(select.option('banana')).isFocused()
+    await select.isFocusedAt(select.option('banana')).should.be.true()
     await a11yAudit()
     await select.pressEscape()
 

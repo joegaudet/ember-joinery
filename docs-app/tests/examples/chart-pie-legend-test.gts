@@ -9,18 +9,17 @@ import ChartPieLegend from 'docs-app/examples/chart-pie-legend'
 module('Example | chart-pie-legend', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a legend names each browser, under the pie', async function (assert) {
+  test('a legend names each browser, under the pie', async function () {
     await render(<template><ChartPieLegend /></template>)
     const card = new CardHarness()
     await card.read('title').should.equal('Pie Chart - Legend')
     const chart = card.find(ChartHarness)
     const legend = chart.legend!
     await legend.read('labels').should.eql(['Chrome', 'Safari', 'Firefox', 'Edge', 'Other'])
-    assert.dom(legend.element).hasClass('flex-wrap').hasClass('-translate-y-2')
+    await legend.classesOf().should.include('flex-wrap')
+    await legend.classesOf().should.include('-translate-y-2')
     // each swatch in its row's fill
-    await the(
-      legend.items[0]!.swatch!.getAttribute('style')!.includes('var(--color-chrome)'),
-    ).should.be.true()
+    await legend.attributeOf(legend.items[0]!.swatch, 'style').should.include('var(--color-chrome)')
     // no tooltip
     await chart.read('isTooltipVisible').should.be.false()
     // the legend takes room from the pie

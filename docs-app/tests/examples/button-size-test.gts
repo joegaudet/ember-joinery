@@ -24,10 +24,12 @@ module('Example | button-size', function (hooks) {
     await the(buttons.filter((_, index) => index % 2 === 0).map(button => button.label)).should.eql(
       ['Extra Small', 'Small', 'Default', 'Large'],
     )
-    const heights = buttons.map(button => getComputedStyle(button.element).height)
+    const heights = await Promise.all(buttons.map(button => button.styleOf('element', 'height')))
     await the(heights).should.eql(['24px', '24px', '28px', '28px', '32px', '32px', '36px', '36px'])
     // The small sizes round to min(var(--radius-md), …): 0.8 of the theme's 10px radius.
-    const radii = buttons.map(button => getComputedStyle(button.element).borderTopLeftRadius)
+    const radii = await Promise.all(
+      buttons.map(button => button.styleOf('element', 'border-top-left-radius')),
+    )
     await the(radii).should.eql(['8px', '8px', '8px', '8px', '10px', '10px', '10px', '10px'])
     for (const icon of buttons.filter((_, index) => index % 2 === 1)) {
       await icon.read('label').should.equal('Submit')

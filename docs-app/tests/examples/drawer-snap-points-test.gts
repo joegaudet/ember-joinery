@@ -5,12 +5,20 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ButtonHarness, DrawerHarness, the } from '@ember-joinery/test-support'
 import DrawerSnapPoints from 'docs-app/examples/drawer-snap-points'
 
+/** The drawer, with the live region that says where it rests. */
+class SnapDrawer extends DrawerHarness {
+  /** The live region in the content. */
+  get liveRegion(): HTMLElement {
+    return this.content!.querySelector<HTMLElement>('[aria-live]')!
+  }
+}
+
 module('Example | drawer-snap-points', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('it rests at 148px, 355px or all the way up, and its overlay comes in from the second', async function (assert) {
+  test('it rests at 148px, 355px or all the way up, and its overlay comes in from the second', async function () {
     await render(<template><DrawerSnapPoints /></template>)
-    const drawer = new DrawerHarness()
+    const drawer = new SnapDrawer()
     const height = window.innerHeight
     await drawer.open()
     await drawer.afterOpening()
@@ -18,7 +26,7 @@ module('Example | drawer-snap-points', function (hooks) {
     // 148px of it showing
     await the(Math.round(drawer.offset)).should.equal(height - 148)
     await drawer.attributeOf('overlay', 'data-vaul-snap-points-overlay').should.equal('false')
-    assert.dom('[aria-live]', drawer.content!).hasText('Resting at 148px')
+    await drawer.textOf('liveRegion').should.equal('Resting at 148px')
 
     await drawer
       .findAll(ButtonHarness)
@@ -34,7 +42,7 @@ module('Example | drawer-snap-points', function (hooks) {
     await drawer.read('activeSnapPoint').should.equal('1')
     drawer.finishAnimations()
     await drawer.read('offset').should.equal(0)
-    assert.dom('[aria-live]', drawer.content!).hasText('Resting at 1')
+    await drawer.textOf('liveRegion').should.equal('Resting at 1')
     await a11yAudit()
 
     await drawer.pressEscape()

@@ -5,6 +5,13 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { AlertDialogHarness, IconHarness } from '@ember-joinery/test-support'
 import AlertDialogMedia from 'docs-app/examples/alert-dialog-media'
 
+/** The dialog's icon, with the media element around it. */
+class MediaIcon extends IconHarness {
+  get container(): HTMLElement {
+    return this.element.parentElement!
+  }
+}
+
 module('Example | alert-dialog-media', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -15,9 +22,9 @@ module('Example | alert-dialog-media', function (hooks) {
     await alert.open()
 
     await alert.read('label').should.equal('Share this project?')
-    const icon = alert.find(IconHarness)
+    const icon = alert.find(MediaIcon)
     await icon.read('isDecorative').should.be.true()
-    await icon.element.attributeOf('parentElement', 'data-slot').should.equal('alert-dialog-media')
+    await icon.attributeOf('container', 'data-slot').should.equal('alert-dialog-media')
     // the media sizes it
     await icon.styleOf('element', 'width').should.equal('24px')
     await a11yAudit()

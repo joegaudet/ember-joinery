@@ -1,5 +1,29 @@
 # @ember-joinery/test-support
 
+## 1.1.0
+
+### Minor Changes
+
+- 9728270: `AppShell`: the frame of an app. It yields a header, a sidebar, the content, an aside and a
+  footer, each a landmark, and starts with a link that skips to the content. `@layout="alt"` runs
+  the sidebar the full height, and `@fullscreen` makes only the content scroll, below bars that
+  are materials. `AppShellHarness` drives it.
+- 9728270: Inspector is a new component: a pane after the content it inspects, as SwiftUI's `.inspector()`. A narrow inspector shows the pane in a sheet. `InspectorHarness` drives it.
+- 9728270: `NavigationBar` is new: the bar at the top of a screen on a phone, with `Leading`, `Title` and `Trailing` parts and a large title (`NavigationBarLargeTitle`) that scrolls under the bar. `NavigationBarHarness` drives it.
+- 9728270: `NavigationStack` is new: push and pop navigation where the nested routes are the stack, with a back button, a view transition for each change of depth, and an edge swipe that goes back in an installed app. `NavigationStackHarness` drives it.
+- 9728270: `Page`: one screen of an app. Its header has a nav, a title, a description, actions and a
+  footer row for tabs, over a body. `@variant="settings"` keeps the body in a readable column,
+  and a sticky header is a material. `PageHarness` drives it.
+- 9728270: A new component, `PullToRefresh`: it wraps scrolling content and calls `@onRefresh` when a touch or a pen pulls the content down from the top. It yields `refresh` and `isRefreshing` for a button, and a live region announces the refresh. `PullToRefreshHarness` drives it.
+- 9728270: SplitView is a new component: two or three resizable columns (a sidebar, an optional content list and a detail), as SwiftUI's `NavigationSplitView`. A narrow view shows one column at a time. `SplitViewHarness` drives it.
+- 9728270: A new component, `StatusBar`: the bar at the bottom of a window, with `Leading`, `Center`, `Trailing` and `Item` parts. `Item @live={{true}}` is a polite live region. `StatusBarHarness` reads it.
+- 9728270: A new component, `TabBar`: the tab bar of a phone or tablet app, a `<nav>` of links with `aria-current="page"` on the current one. It has a `bar` and a `floating` variant, a `top` placement, badges, a `Search` part, an `Accessory` part, and `@minimizeOnScroll`. `TabBarHarness` drives it.
+- 9728270: A new component, `TitleBar`: the bar at the top of a window, after the macOS window toolbar. It has `unified`, `unified-compact` and `expanded` variants, `Leading`, `Title`, `Center`, `Trailing`, `Toolbar` and `TrafficLights` parts, a drag region (`app-region`), room for the native window controls (`@controls="start"` or `"overlay"`), and an inactive look while the window has no focus. `TitleBarHarness` reads it.
+- 9728270: `Toolbar`: the WAI-ARIA toolbar. Its controls share one tab stop and the arrow keys move
+  between them. It has groups, a separator, a spacer, and `Leading`, `Center` and `Trailing`
+  thirds for a window's toolbar. `ToolbarHarness` drives it.
+- 9728270: A new component, `WindowFrame`: a frame that looks and behaves as a desktop window, with `TitleBar`, `Sidebar`, `Body` and `StatusBar` regions. It has `window`, `settings`, `panel` and `hud` variants, `@fill` for the root of an Electron, Tauri or installed PWA app, and `@fullHeightSidebar`. `WindowFrameHarness` reads it.
+
 ## 1.0.1
 
 No changes in this release.

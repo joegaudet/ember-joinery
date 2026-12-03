@@ -1,5 +1,4 @@
 import { module, test } from 'qunit'
-import { the } from '@ember-joinery/test-support'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -15,8 +14,7 @@ module('Example | carousel-size', function (hooks) {
 
     // The test runs in a 1440px window, so the lg: and md: classes apply.
     // md:max-w-sm
-    const box = await carousel.boxOf()
-    await the(box.width).should.equal(384)
+    await carousel.styleOf('element', 'width').should.equal('384px')
     const [first] = carousel.slides
     // lg:basis-1/3
     await carousel.styleOf(first!, 'flex-basis').should.equal('33.3333%')

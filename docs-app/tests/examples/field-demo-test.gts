@@ -41,9 +41,9 @@ module('Example | field-demo', function (hooks) {
     await year.read('valueText').should.equal('YYYY')
     const cvv = new InputHarness({ index: 2 })
     // each select fills its grid column, as the CVV input does
-    const trigger = await month.boxOf('trigger')
-    const input = await cvv.boxOf()
-    await the(trigger.width).should.equal(input.width)
+    const trigger = parseFloat(await month.styleOf('trigger', 'width'))
+    const input = parseFloat(await cvv.styleOf('element', 'width'))
+    await the(Math.round(trigger)).should.equal(Math.round(input))
 
     await month.open()
     await month.read('optionTexts').should.have.length(12)

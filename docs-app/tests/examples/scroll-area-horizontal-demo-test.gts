@@ -33,8 +33,7 @@ module('Example | scroll-area-horizontal-demo', function (hooks) {
     await works.attributeOf('image', 'alt').should.equal('Photo by Ornella Binni')
     await works.textOf('caption').should.equal('Photo by Ornella Binni')
     // w-96
-    const area = await works.boxOf()
-    await the(area.width).should.equal(384)
+    await works.styleOf('element', 'width').should.equal('384px')
     // the row is wider than the area
     await the(works.maxScrollLeft > 0).should.be.true()
 

@@ -19,11 +19,10 @@ module('Example | scroll-area-demo', function (hooks) {
   test('fifty tags, each over a separator, in a 288px area that scrolls', async function () {
     await render(<template><ScrollAreaDemo /></template>)
     const tags = new TagList()
-    const area = await tags.boxOf()
     // h-72
-    await the(area.height).should.equal(288)
+    await tags.styleOf('element', 'height').should.equal('288px')
     // w-48
-    await the(area.width).should.equal(192)
+    await tags.styleOf('element', 'width').should.equal('192px')
     await tags.textOf('heading').should.equal('Tags')
     await tags.textOf('viewport').should.include('v1.2.0-beta.50')
     await tags.textOf('viewport').should.include('v1.2.0-beta.1')

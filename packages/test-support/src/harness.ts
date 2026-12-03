@@ -172,14 +172,11 @@ export class Harness extends HarnessBase {
   constructor(options?: string | HarnessOptions) {
     // Harnessed queries (`elementBy`, `@ByRole`, child harnesses) start at this component's
     // root, read again for each query. When the component is not there, they find nothing.
-    let self: Harness | undefined
-    const env = ember()
-    Object.defineProperty(env, 'root', {
+    super(ember(), [])
+    Object.defineProperty(this._env, 'root', {
       enumerable: true,
-      get: () => (self?.exists ? self.element : document.createElement('div')),
+      get: () => (this.exists ? this.element : document.createElement('div')),
     })
-    super(env, [])
-    self = this
     const { name, index = 0, within } = normalize(options)
     this.#name = name ?? (this.constructor as typeof Harness).named
     this.#index = index

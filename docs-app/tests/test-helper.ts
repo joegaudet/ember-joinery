@@ -6,8 +6,7 @@ import { setApplication } from '@ember/test-helpers'
 import { setup } from 'qunit-dom'
 import { start as qunitStart, setupEmberOnerrorValidation } from 'ember-qunit'
 
-// QUnit fails a test that ran no QUnit assertion. A test that asserts only with `should` runs
-// none, so this counts one pass for it. A failed `should` throws, and so fails the test.
+// shortcut: @harnessed-ts/should does not report to QUnit yet; remove when harnessed ships the QUnit reporter
 QUnit.hooks.afterEach(function (assert) {
   if (QUnit.config.current.assertions.length === 0) assert.ok(true, 'its should assertions passed')
 })

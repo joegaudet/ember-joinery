@@ -25,12 +25,6 @@ Then import `@harnessed-ts/should/register` once, at the top of `tests/test-help
 
 ```ts
 import '@harnessed-ts/should/register'
-import * as QUnit from 'qunit'
-
-// QUnit fails a test that ran no QUnit assertion, and `should` does not count as one.
-QUnit.hooks.afterEach(function (assert) {
-  if (QUnit.config.current.assertions.length === 0) assert.ok(true, 'its should assertions passed')
-})
 ```
 
 It works with `@ember/test-helpers` 5 and later, under QUnit or Vitest. The guide's tests, and

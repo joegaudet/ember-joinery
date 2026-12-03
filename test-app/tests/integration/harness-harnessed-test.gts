@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { ComponentHarness, role, type Query } from '@harnessed-ts/core'
-import { Harness, the } from '@ember-joinery/test-support'
+import { DocumentHarness, Harness, the } from '@ember-joinery/test-support'
 import { FxDisclosure, FxToggle, FxToolbar } from 'test-app/tests/fixtures/harness/components'
 import {
   FxDisclosureHarness,
@@ -110,6 +110,9 @@ module('Integration | test-support | Harness on Harnessed', function (hooks) {
     await more.styleOf('trigger', 'display').should.not.equal('none')
     await more.styleOf('content', 'content', '::before').should.equal('none')
     await new FxToolbarHarness().textOf().should.equal('Bold Italic More')
+    await more.textOf(more.trigger).should.equal('More')
+    const box = await more.boxOf('trigger')
+    await the(box.width).should.be.above(0)
     assert.true(true)
   })
 
@@ -119,5 +122,18 @@ module('Integration | test-support | Harness on Harnessed', function (hooks) {
     let count = 0
     await the(() => ++count).should.equal(1)
     assert.strictEqual(count, 1)
+  })
+
+  test('DocumentHarness reads the html and body elements', async function (assert) {
+    const page = new DocumentHarness()
+    document.body.classList.add('fx-marked')
+    try {
+      await page.classesOf('body').should.include('fx-marked')
+      await page.tagNameOf().should.equal('html')
+      await page.attributeOf('body', 'data-fx').should.be.null()
+      assert.strictEqual(page.body, document.body)
+    } finally {
+      document.body.classList.remove('fx-marked')
+    }
   })
 })

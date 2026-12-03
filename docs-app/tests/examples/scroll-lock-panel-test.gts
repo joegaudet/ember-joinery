@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'docs-app/tests/helpers'
 import { click, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { isScrollLocked } from '@ember-joinery/primitives/scroll-lock'
-import { Harness, the } from '@ember-joinery/test-support'
+import { DocumentHarness, Harness, the } from '@ember-joinery/test-support'
 import ScrollLockPanel from 'docs-app/examples/scroll-lock-panel'
 
 class ScrollLockPanelHarness extends Harness {
@@ -34,7 +34,7 @@ module('Example | scroll-lock-panel', function (hooks) {
     await example.toggle()
 
     await the(isScrollLocked()).should.be.true()
-    await document.attributeOf('body', 'data-scroll-locked').should.not.be.null()
+    await new DocumentHarness().attributeOf('body', 'data-scroll-locked').should.not.be.null()
     // outside the panel, nothing scrolls
     await the(wheel(example.part('toggle'), 100)).should.be.true()
     // the panel scrolls

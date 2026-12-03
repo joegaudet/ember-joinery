@@ -53,6 +53,12 @@ export type ElementKey<T> = {
   [K in keyof T]: T[K] extends Element | null | undefined ? K : never
 }[keyof T]
 
+/**
+ * Which element a reader such as `textOf()` reads: the name of an element getter (`'trigger'`,
+ * `'element'` for the root), or an element that a harness method gave (`cell(0, 'Amount')`).
+ */
+export type ElementRef<T> = ElementKey<T> | Element | null
+
 /** What `read(key)` resolves to: a getter's value, or what a method returns. */
 export type ReadValue<T, K extends keyof T> = T[K] extends (...args: never[]) => infer R
   ? Awaited<R>
@@ -345,8 +351,9 @@ export class Harness extends HarnessBase {
   }
 
   /** The element at `key` (a getter such as `trigger`), or the root when there is no key. */
-  #elementAt(key?: ElementKey<this>): Element | null {
+  #elementAt(key?: ElementRef<this>): Element | null {
     if (key === undefined) return this.element
+    if (key === null || key instanceof Element) return key
     return (this[key] as Element | null | undefined) ?? null
   }
 
@@ -356,7 +363,7 @@ export class Harness extends HarnessBase {
    *
    *   await dialog.locate('content').should.be.absent()
    */
-  locate(key?: ElementKey<this>): Query {
+  locate(key?: ElementRef<this>): Query {
     return new ElementQuery(
       () => {
         try {
@@ -371,27 +378,27 @@ export class Harness extends HarnessBase {
   }
 
   /** The text of the element at `key` (or of the root), with its white space collapsed. */
-  async textOf(key?: ElementKey<this>): Promise<string> {
+  async textOf(key?: ElementRef<this>): Promise<string> {
     return textOf(this.#required(key))
   }
 
   /** An attribute of the element at `key` (`'element'` for the root), or `null` when it is not set. */
-  async attributeOf(key: ElementKey<this>, name: string): Promise<string | null> {
+  async attributeOf(key: ElementRef<this>, name: string): Promise<string | null> {
     return this.#required(key).getAttribute(name)
   }
 
   /** The classes of the element at `key` (or of the root), in order. */
-  async classesOf(key?: ElementKey<this>): Promise<string[]> {
+  async classesOf(key?: ElementRef<this>): Promise<string[]> {
     return [...this.#required(key).classList]
   }
 
   /** The tag name of the element at `key` (or of the root), in lower case. */
-  async tagNameOf(key?: ElementKey<this>): Promise<string> {
+  async tagNameOf(key?: ElementRef<this>): Promise<string> {
     return this.#required(key).localName
   }
 
   /** Whether the element at `key` (or the root) has focus. */
-  async isFocusedAt(key?: ElementKey<this>): Promise<boolean> {
+  async isFocusedAt(key?: ElementRef<this>): Promise<boolean> {
     const element = this.#elementAt(key)
     return Boolean(element && element === element.ownerDocument.activeElement)
   }
@@ -400,14 +407,19 @@ export class Harness extends HarnessBase {
    * A computed style of the element at `key` (`'element'` for the root), by its CSS name, as in
    * `styleOf('trigger', 'background-color')`. Give `pseudo` for `'::before'` or `'::after'`.
    */
-  async styleOf(key: ElementKey<this>, property: string, pseudo?: string): Promise<string> {
+  async styleOf(key: ElementRef<this>, property: string, pseudo?: string): Promise<string> {
     const element = this.#required(key)
     return element.ownerDocument
       .defaultView!.getComputedStyle(element, pseudo)
       .getPropertyValue(property)
   }
 
-  #required(key?: ElementKey<this>): Element {
+  /** Where the element at `key` (or the root) is on the page, as `getBoundingClientRect()` gives it. */
+  async boxOf(key?: ElementRef<this>): Promise<DOMRect> {
+    return this.#required(key).getBoundingClientRect()
+  }
+
+  #required(key?: ElementRef<this>): Element {
     const element = this.#elementAt(key)
     if (!element) throw new NotFoundError(`no ${String(key)} found in ${this}`)
     return element

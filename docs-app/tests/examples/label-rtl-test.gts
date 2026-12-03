@@ -23,9 +23,7 @@ module('Example | label-rtl', function (hooks) {
     // the label names the checkbox
     await terms.read('label').should.equal('قبول الشروط والأحكام')
     // the checkbox comes first, on the right
-    await the(
-      terms.element.getBoundingClientRect().left >= label.element.getBoundingClientRect().right,
-    ).should.be.true()
+    await the((await terms.boxOf()).left >= (await label.boxOf()).right).should.be.true()
 
     await label.click()
     // a click on the label checks it

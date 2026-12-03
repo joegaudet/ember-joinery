@@ -124,10 +124,10 @@ module('Example | ios-toolbar', function (hooks) {
     const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // the full width
-    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    await the((await app.boxOf()).width).should.equal(375)
     // no border
     await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
-    const bottom = app.footer.getBoundingClientRect().bottom
+    const bottom = (await app.boxOf('footer')).bottom
     // the toolbar is at the bottom of the screen
     await the(bottom).should.equal(view.innerHeight)
     // and the list scrolls under it
@@ -161,12 +161,12 @@ module('Example | ios-toolbar', function (hooks) {
     )
     const app = new Shell()
     await app.row('Ines Okafor').click()
-    const first = app.tool('Archive').element.getBoundingClientRect()
-    const last = app.tool('Forward').element.getBoundingClientRect()
+    const first = await app.tool('Archive').boxOf()
+    const last = await app.tool('Forward').boxOf()
     // the first action is on the right of the last
     await the(first.left >= last.right).should.be.true()
-    const back = app.stack.backButton!.getBoundingClientRect()
-    const title = app.bar.titleElement!.getBoundingClientRect()
+    const back = await app.stack.boxOf('backButton')
+    const title = await app.bar.boxOf('titleElement')
     // Back is on the right of the title
     await the(back.left >= title.right).should.be.true()
     await a11yAudit()

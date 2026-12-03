@@ -14,7 +14,7 @@ module('Example | separator-menu', function (hooks) {
     await first!.read('orientation').should.equal('vertical')
     await second!.read('orientation').should.equal('vertical')
     // as tall as the items
-    await the(Number.parseFloat(getComputedStyle(first!.element).height) > 20).should.be.true()
+    await the(Number.parseFloat(await first!.styleOf('element', 'height')) > 20).should.be.true()
     // `hidden md:block`: the test page is wider than md (768px), so it shows.
     const wide = window.matchMedia('(min-width: 48rem)').matches
     await second!.styleOf('element', 'display').should.equal(wide ? 'block' : 'none')

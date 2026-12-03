@@ -218,8 +218,8 @@ import { SelectHarness } from '@ember-joinery/test-support'
 
 const fruit = new SelectHarness('fruit') // <Select @name="fruit">
 await fruit.select('banana')
-assert.strictEqual(fruit.value, 'banana')
-assert.strictEqual(fruit.valueText, 'Banana')
+await fruit.read('value').should.equal('banana')
+await fruit.read('valueText').should.equal('Banana')
 ```
 
 | Member                                         | What it is                                                         |

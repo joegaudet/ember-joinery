@@ -182,8 +182,8 @@ through the controls that you put in it.
 import { TitleBarHarness, WindowFrameHarness } from '@ember-joinery/test-support'
 
 const frame = new WindowFrameHarness('mail') // <WindowFrame @name="mail">
-assert.strictEqual(frame.label, 'Mail')
-assert.strictEqual(frame.find(TitleBarHarness).title, 'Mail')
+await frame.read('label').should.equal('Mail')
+await frame.find(TitleBarHarness).read('title').should.equal('Mail')
 ```
 
 | Member                 | What it is                                                    |

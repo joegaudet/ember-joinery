@@ -299,7 +299,7 @@ module('Example | dashboard-01', function (hooks) {
     await render(<template><Dashboard01 /></template>)
     const table = new Sections()
     const handle = table.handle(0)
-    const row = table.row(0).getBoundingClientRect()
+    const row = await table.boxOf(table.row(0))
     const x = handle.getBoundingClientRect().left + 2
     const y = row.top + row.height / 2
 
@@ -325,7 +325,7 @@ module('Example | dashboard-01', function (hooks) {
     const handle = table.handle(1)
     // a touch on the handle drags the row; it doesn’t scroll the page, which would cancel it
     await the(getComputedStyle(handle).touchAction).should.equal('none')
-    const row = table.row(1).getBoundingClientRect()
+    const row = await table.boxOf(table.row(1))
     const x = handle.getBoundingClientRect().left + 2
     const y = row.top + row.height / 2
     const touch = { pointerType: 'touch', pointerId: 7 }

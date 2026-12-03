@@ -28,8 +28,8 @@ module('Example | message-group', function (hooks) {
     await first!.find(AvatarHarness).read('exists').should.be.false()
     await last!.find(AvatarHarness).read('exists').should.be.true()
     // both bubbles start in line
-    await the(Math.round(first!.content.getBoundingClientRect().left)).should.equal(
-      Math.round(last!.content.getBoundingClientRect().left),
+    await the(Math.round((await first!.boxOf('content')).left)).should.equal(
+      Math.round((await last!.boxOf('content')).left),
     )
     // closer than the rows
     await group.styleOf('element', 'row-gap').should.equal('8px')

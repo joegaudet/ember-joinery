@@ -15,7 +15,7 @@ module('Example | combobox-invalid', function (hooks) {
     const group = combobox.part('input-group')
     const destructive = getComputedStyle(group).borderTopColor
     // a border colour of its own
-    await the(destructive).should.not.equal(getComputedStyle(combobox.input!).color)
+    await the(destructive).should.not.equal(await combobox.styleOf('input', 'color'))
     await combobox.select('Remix')
     // it still works
     await combobox.read('inputValue').should.equal('Remix')

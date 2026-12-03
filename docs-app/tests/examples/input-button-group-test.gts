@@ -27,8 +27,8 @@ module('Example | input-button-group', function (hooks) {
     // and the button’s start
     await the(buttonStyle.borderTopLeftRadius).should.equal('0px')
     // side by side
-    await the(Math.round(input.element.getBoundingClientRect().right)).should.equal(
-      Math.round(search!.element.getBoundingClientRect().left),
+    await the(Math.round((await input.boxOf()).right)).should.equal(
+      Math.round((await search!.boxOf()).left),
     )
 
     await input.fillIn('avatars')

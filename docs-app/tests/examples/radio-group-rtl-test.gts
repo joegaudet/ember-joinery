@@ -25,7 +25,7 @@ module('Example | radio-group-rtl', function (hooks) {
     // the radio comes first, on the right
     await the(
       spacing.item('default').getBoundingClientRect().left >
-        first!.labelElement!.getBoundingClientRect().right,
+        (await first!.boxOf('labelElement')).right,
     ).should.be.true()
     await tab()
     await spacing.press('ArrowLeft')

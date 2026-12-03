@@ -23,8 +23,8 @@ module('Example | dialog-rtl', function (hooks) {
     const [name, username] = dialog.findAll(InputHarness)
     await name!.read('label').should.equal('الاسم')
     await username!.read('label').should.equal('اسم المستخدم')
-    const content = dialog.content!.getBoundingClientRect()
-    const close = dialog.closeButton!.getBoundingClientRect()
+    const content = await dialog.boxOf('content')
+    const close = await dialog.boxOf('closeButton')
     // the close button at the left
     await the(close.left - content.left < content.right - close.right).should.be.true()
     await a11yAudit()

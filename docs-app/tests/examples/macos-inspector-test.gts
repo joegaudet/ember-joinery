@@ -129,7 +129,7 @@ module('Example | macos-inspector', function (hooks) {
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.trigger!.getBoundingClientRect().height >= 44)
     // a touch target of 44px
-    await the(app.trigger!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf('trigger')).height >= 44).should.be.true()
 
     await app.open()
     await app.sheet.read('isOpen').should.be.true()
@@ -151,12 +151,12 @@ module('Example | macos-inspector', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const pane = app.pane!.getBoundingClientRect()
-    const content = app.content.getBoundingClientRect()
+    const pane = await app.boxOf('pane')
+    const content = await app.boxOf('content')
     // the inspector ends where the document starts
     await the(pane.right <= content.left + 1).should.be.true()
-    const title = app.bar.titleElement.getBoundingClientRect()
-    const toggle = app.trigger!.getBoundingClientRect()
+    const title = await app.bar.boxOf('titleElement')
+    const toggle = await app.boxOf('trigger')
     // the title is on the right of the toggle
     await the(title.left >= toggle.right - 1).should.be.true()
     await a11yAudit()

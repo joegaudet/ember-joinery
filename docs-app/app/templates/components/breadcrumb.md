@@ -191,8 +191,8 @@ does, through its list's items and `aria-current`:
 import { BreadcrumbHarness } from '@ember-joinery/test-support'
 
 const path = new BreadcrumbHarness()
-assert.deepEqual(path.items, ['Home', 'Components', 'Breadcrumb'])
-assert.strictEqual(path.current, 'Breadcrumb')
+await path.read('items').should.eql(['Home', 'Components', 'Breadcrumb'])
+await path.read('current').should.equal('Breadcrumb')
 await path.clickLink('Components')
 ```
 

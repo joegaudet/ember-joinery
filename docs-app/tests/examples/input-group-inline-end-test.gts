@@ -19,7 +19,7 @@ module('Example | input-group-inline-end', function (hooks) {
     await group.read('placeholder').should.equal('Enter password')
     await group.read('aligns').should.eql(['inline-end'])
     const icon = group.icons[0]!.getBoundingClientRect()
-    const input = group.control.getBoundingClientRect()
+    const input = await group.boxOf('control')
     // the icon comes after the input
     await the(input.right <= icon.left).should.be.true()
 

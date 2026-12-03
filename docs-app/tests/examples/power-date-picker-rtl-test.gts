@@ -22,7 +22,7 @@ module('Example | power-date-picker-rtl', function (hooks) {
     // its placeholder names it
     await picker.read('label').should.equal('اختر تاريخًا')
 
-    const button = picker.trigger.getBoundingClientRect()
+    const button = await picker.boxOf('trigger')
     const chevron = picker.trigger.querySelector('svg')!.getBoundingClientRect()
     // the chevron is on the left
     await the(chevron.left < button.left + button.width / 2).should.be.true()

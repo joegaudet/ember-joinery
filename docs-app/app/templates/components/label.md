@@ -110,7 +110,7 @@ label is clicked.
 import { LabelHarness } from '@ember-joinery/test-support'
 
 const email = new LabelHarness('email') // <Label @name="email">
-assert.strictEqual(email.text, 'Your email address')
+await email.read('text').should.equal('Your email address')
 await email.click() // focuses the input it names
 ```
 

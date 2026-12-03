@@ -33,11 +33,11 @@ module('Example | carousel-rtl', function (hooks) {
     const [previous, next] = carousel.findAll(ButtonHarness)
     await previous!.read('label').should.equal('الشريحة السابقة')
     await next!.read('label').should.equal('الشريحة التالية')
-    const content = carousel.content.getBoundingClientRect()
+    const content = await carousel.boxOf('content')
     // previous on the right
-    await the(previous!.element.getBoundingClientRect().left >= content.right).should.be.true()
+    await the((await previous!.boxOf()).left >= content.right).should.be.true()
     // next on the left
-    await the(next!.element.getBoundingClientRect().right <= content.left).should.be.true()
+    await the((await next!.boxOf()).right <= content.left).should.be.true()
 
     await carousel.scrollNext()
     await carousel.read('slidesInView').should.eql([1])

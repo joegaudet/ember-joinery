@@ -22,8 +22,8 @@ module('Example | input-rtl', function (hooks) {
     await key.read('label').should.equal('مفتاح API')
     await field.read('description').should.equal('مفتاح API الخاص بك مشفر ومخزن بأمان.')
     // the label starts at the right
-    await the(Math.round(field.labelElement!.getBoundingClientRect().right)).should.equal(
-      Math.round(field.element.getBoundingClientRect().right),
+    await the(Math.round((await field.boxOf('labelElement')).right)).should.equal(
+      Math.round((await field.boxOf()).right),
     )
     await a11yAudit()
   })

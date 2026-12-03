@@ -110,7 +110,7 @@ own name, as you would without it.
 import { AspectRatioHarness } from '@ember-joinery/test-support'
 
 const photo = new AspectRatioHarness()
-assert.strictEqual(photo.height, (photo.width * 9) / 16)
+await photo.read('height').should.equal((photo.width * 9) / 16)
 ```
 
 | Member    | What it is                             |

@@ -18,7 +18,7 @@ module('Example | combobox-input-group', function (hooks) {
       .hasClass('jn-input-group-addon-align-inline-start')
       .hasAttribute('data-align', 'inline-start')
     assert.dom('svg', addon).exists('the globe')
-    const input = combobox.input!.getBoundingClientRect()
+    const input = await combobox.boxOf('input')
     // the addon comes first
     await the(addon.getBoundingClientRect().right <= input.left + 1).should.be.true()
 

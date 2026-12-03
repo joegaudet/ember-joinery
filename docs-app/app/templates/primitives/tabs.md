@@ -133,7 +133,7 @@ const install = new TabsHarness()
 await install.focus('npm')
 await install.press('ArrowRight')
 await install.press('Enter')
-assert.strictEqual(install.selected, 'pnpm')
+await install.read('selected').should.equal('pnpm')
 ```
 
 See the styled [Tabs](/components/tabs.md#testing) for every member.

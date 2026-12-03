@@ -16,9 +16,9 @@ module('Example | input-group-demo', function (hooks) {
     await search.read('icons').should.have.length(1)
     await search.read('addonText', 'inline-end').should.equal('12 results')
 
-    const icon = search.addon('inline-start').getBoundingClientRect()
-    const input = search.control.getBoundingClientRect()
-    const count = search.addon('inline-end').getBoundingClientRect()
+    const icon = await search.boxOf(search.addon('inline-start'))
+    const input = await search.boxOf('control')
+    const count = await search.boxOf(search.addon('inline-end'))
     // icon, input, count
     await the(icon.right <= input.left && input.right <= count.left).should.be.true()
     // max-w-xs

@@ -24,7 +24,7 @@ module('Example | separator-list', function (hooks) {
       // Each line sits between two items, with the column's gap-2 on either side.
       const above = lists[index]!.getBoundingClientRect()
       const below = lists[index + 1]!.getBoundingClientRect()
-      const line = separator.element.getBoundingClientRect()
+      const line = await separator.boxOf()
       // `line ${index + 1} is between`
       await the(above.bottom <= line.top && line.bottom <= below.top).should.be.true()
     }

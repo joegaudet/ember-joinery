@@ -18,7 +18,7 @@ module('Example | empty-background', function (hooks) {
     // bg-muted/30
     await empty.styleOf('element', 'background-color').should.not.equal('rgba(0, 0, 0, 0)')
     // max-w-xs on the description
-    await the(getComputedStyle(empty.part('description')).maxWidth).should.equal('320px')
+    await the(await empty.styleOf(empty.part('description'), 'max-width')).should.equal('320px')
     const refresh = empty.find(ButtonHarness)
     await refresh.read('label').should.equal('Refresh')
     await refresh.read('variant').should.equal('outline')

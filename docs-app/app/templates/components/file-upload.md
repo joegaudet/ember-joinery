@@ -275,10 +275,10 @@ import { FileUploadHarness } from '@ember-joinery/file-upload/test-support'
 const attachments = new FileUploadHarness('attachments')
 await attachments.select(new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' }))
 await attachments.drop(photo)
-assert.deepEqual(attachments.uploading, ['cv.pdf', 'photo.png'])
+await attachments.read('uploading').should.eql(['cv.pdf', 'photo.png'])
 await attachments.waitForUploads()
-assert.deepEqual(attachments.files, ['cv.pdf', 'photo.png'])
-assert.strictEqual(attachments.file('cv.pdf').details, 'PDF · 184.3 kB')
+await attachments.read('files').should.eql(['cv.pdf', 'photo.png'])
+await attachments.file('cv.pdf').read('details').should.equal('PDF · 184.3 kB')
 await attachments.remove('cv.pdf')
 ```
 

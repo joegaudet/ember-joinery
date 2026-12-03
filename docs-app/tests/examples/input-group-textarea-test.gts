@@ -13,9 +13,9 @@ module('Example | input-group-textarea', function (hooks) {
     const editor = new InputGroupHarness()
     assert.dom(editor.control).hasTagName('textarea').hasAttribute('id', 'textarea-code-32')
     await editor.read('aligns').should.eql(['block-end', 'block-start'])
-    const header = editor.addon('block-start').getBoundingClientRect()
-    const footer = editor.addon('block-end').getBoundingClientRect()
-    const box = editor.control.getBoundingClientRect()
+    const header = await editor.boxOf(editor.addon('block-start'))
+    const footer = await editor.boxOf(editor.addon('block-end'))
+    const box = await editor.boxOf('control')
     // header, textarea, footer
     await the(header.bottom <= box.top && box.bottom <= footer.top).should.be.true()
     // min-h-[200px]

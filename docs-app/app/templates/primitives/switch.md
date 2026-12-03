@@ -74,7 +74,7 @@ import { SwitchHarness } from '@ember-joinery/test-support'
 
 const wifi = new SwitchHarness()
 await wifi.toggle()
-assert.true(wifi.isChecked)
+await wifi.read('isChecked').should.be.true()
 ```
 
 The [Switch](/components/switch.md#testing) page lists its members.

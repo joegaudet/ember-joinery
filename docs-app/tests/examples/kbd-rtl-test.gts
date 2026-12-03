@@ -30,14 +30,10 @@ module('Example | kbd-rtl', function (hooks) {
     await modifiers!.read('keys').should.eql(['⌘', '⇧', '⌥', '⌃'])
     const [command, shift] = modifiers!.kbds
     // ⌘, the first, is on the right
-    await the(
-      command!.element.getBoundingClientRect().left > shift!.element.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await command!.boxOf()).left > (await shift!.boxOf()).left).should.be.true()
     const [ctrl, b] = shortcut!.kbds
     // Ctrl is on the right, B on the left
-    await the(
-      ctrl!.element.getBoundingClientRect().left > b!.element.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await ctrl!.boxOf()).left > (await b!.boxOf()).left).should.be.true()
     await a11yAudit(BUT_THE_KEYS)
   })
 })

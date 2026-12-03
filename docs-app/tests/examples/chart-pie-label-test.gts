@@ -21,7 +21,7 @@ module('Example | chart-pie-label', function (hooks) {
     assert.dom(lines[0]).hasAttribute('stroke', 'var(--color-chrome)')
     const [label] = chart.surface.querySelectorAll('.recharts-pie-label-text')
     // the container's class turns the labels the foreground colour
-    await the(getComputedStyle(label!).fill).should.equal(getComputedStyle(card.element).color)
+    await the(getComputedStyle(label!).fill).should.equal(await card.styleOf('element', 'color'))
 
     await chart.hover(2)
     await chart.tooltip!.read('names').should.eql(['Firefox'])

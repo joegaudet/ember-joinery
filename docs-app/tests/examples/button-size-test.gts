@@ -32,7 +32,7 @@ module('Example | button-size', function (hooks) {
     for (const icon of buttons.filter((_, index) => index % 2 === 1)) {
       await icon.read('label').should.equal('Submit')
       // `${icon.size} is square`
-      await icon.styleOf('element', 'width').should.equal(getComputedStyle(icon.element).height)
+      await icon.styleOf('element', 'width').should.equal(await icon.styleOf('element', 'height'))
     }
     await a11yAudit()
   })

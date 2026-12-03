@@ -193,7 +193,7 @@ module('Example | web-mail', function (hooks) {
     await app.split.read('compactColumn').should.equal('sidebar')
     await app.split.read('backButton').should.be.null()
     // a 44px target
-    await the(app.mailbox('Sent').getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(app.mailbox('Sent'))).height >= 44).should.be.true()
 
     await click(app.mailbox('Sent'))
     // a mailbox shows its messages
@@ -212,7 +212,7 @@ module('Example | web-mail', function (hooks) {
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.split.backButton!.getBoundingClientRect().height >= 44)
     // a 44px target
-    await the(app.split.backButton!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.split.boxOf('backButton')).height >= 44).should.be.true()
     await app.split.back()
     // and then to the mailboxes
     await app.split.read('compactColumn').should.equal('sidebar')
@@ -227,9 +227,9 @@ module('Example | web-mail', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const mailboxes = app.split.sidebar.getBoundingClientRect()
-    const messages = app.split.content.getBoundingClientRect()
-    const message = app.split.detail.getBoundingClientRect()
+    const mailboxes = await app.split.boxOf('sidebar')
+    const messages = await app.split.boxOf('content')
+    const message = await app.split.boxOf('detail')
     // the mailboxes start where the messages end
     await the(mailboxes.left >= messages.right - 1).should.be.true()
     // the messages start where the message ends

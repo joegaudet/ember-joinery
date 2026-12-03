@@ -96,11 +96,22 @@ change:
 
 ```ts
 import { scrollIntoView } from '@ember-joinery/test-support'
+import { ComponentHarness, Harness, role, testId } from '@harnessed-ts/core'
+import { ember } from '@harnessed-ts/ember'
+
+// The comments load when <InViewport data-test-comments> scrolls into view.
+@Harness({ host: role('article') })
+class ArticleHarness extends ComponentHarness {
+  async commentCount(): Promise<number> {
+    return this.elementBy(testId('comment')).count()
+  }
+}
 
 await render(<template><Article /></template>)
-assert.dom('[data-test-comment]').doesNotExist()
+const article = new ArticleHarness(ember())
+await article.commentCount.should.equal(0)
 await scrollIntoView('[data-test-comments]')
-assert.dom('[data-test-comment]').exists({ count: 3 })
+await article.commentCount.should.equal(3)
 ```
 
 `InViewport` has no harness of its own: it is a transparent wrapper, and marking it as a

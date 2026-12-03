@@ -22,7 +22,7 @@ module('Example | checkbox-rtl', function (hooks) {
     await box.read('label').should.equal('قبول الشروط والأحكام')
     // the checkbox comes first, on the right
     await the(
-      box.element.getBoundingClientRect().left >
+      (await box.boxOf()).left >
         terms!.element.querySelector('label')!.getBoundingClientRect().right,
     ).should.be.true()
     await described!.find(CheckboxHarness).read('isChecked').should.be.true()

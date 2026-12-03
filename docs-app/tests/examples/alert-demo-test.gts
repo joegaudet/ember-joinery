@@ -23,7 +23,7 @@ module('Example | alert-demo', function (hooks) {
       await alert.read('role').should.equal('alert')
       await alert.read('hasIcon').should.be.true()
       // the title sits beside the icon
-      await the(getComputedStyle(alert.part('title')).gridColumnStart).should.equal('2')
+      await the(await alert.styleOf(alert.part('title'), 'grid-column-start')).should.equal('2')
     }
     await a11yAudit()
   })

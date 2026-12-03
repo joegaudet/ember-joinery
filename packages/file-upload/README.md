@@ -54,7 +54,7 @@ const attachments = new FileUploadHarness('attachments')
 await attachments.select(new File(['%PDF'], 'cv.pdf', { type: 'application/pdf' }))
 await attachments.drop(photo)
 await attachments.waitForUploads() // select and drop don't wait for @upload
-assert.deepEqual(attachments.files, ['cv.pdf', 'photo.png'])
+await attachments.read('files').should.eql(['cv.pdf', 'photo.png'])
 await attachments.remove('cv.pdf')
 ```
 

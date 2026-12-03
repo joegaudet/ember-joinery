@@ -16,8 +16,8 @@ module('Example | code-block-rtl', function (hooks) {
     await block.styleOf('element', 'direction').should.equal('rtl')
     await block.styleOf('content', 'direction').should.equal('ltr')
 
-    const title = block.part('title').getBoundingClientRect()
-    const copy = block.copyButton!.getBoundingClientRect()
+    const title = await block.boxOf(block.part('title'))
+    const copy = await block.boxOf('copyButton')
     // the copy button is at the inline end, on the left
     await the(copy.right < title.left).should.be.true()
     await block.read('copyLabel').should.equal('Copy')

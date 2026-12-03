@@ -48,7 +48,9 @@ module('Example | field-checkbox', function (hooks) {
       )
     await sync.find(CheckboxHarness).read('isChecked').should.be.true()
     // beside a description, the checkbox sits at the top
-    await the(flexAlignment(getComputedStyle(sync.element).alignItems)).should.equal('flex-start')
+    await the(flexAlignment(await sync.styleOf('element', 'align-items'))).should.equal(
+      'flex-start',
+    )
     await a11yAudit()
   })
 

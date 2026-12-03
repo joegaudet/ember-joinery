@@ -16,11 +16,11 @@ module('Example | tab-bar-floating', function (hooks) {
     await bar.read('current').should.equal('Home')
     assert.dom(bar.search).hasAttribute('aria-label', 'Search').hasAttribute('href', '#search')
     await bar.textOf('accessory').should.include('Now playing')
-    const surface = bar.part('surface').getBoundingClientRect()
+    const surface = await bar.boxOf(bar.part('surface'))
     // the search is beside
-    await the(bar.search!.getBoundingClientRect().left >= surface.right).should.be.true()
+    await the((await bar.boxOf('search')).left >= surface.right).should.be.true()
     // the accessory above
-    await the(bar.accessory!.getBoundingClientRect().bottom <= surface.top).should.be.true()
+    await the((await bar.boxOf('accessory')).bottom <= surface.top).should.be.true()
     await a11yAudit()
   })
 })

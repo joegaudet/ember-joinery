@@ -149,8 +149,8 @@ module('Example | web-mixed', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const nav = app.sidebar.getBoundingClientRect()
-    const content = app.page.element.getBoundingClientRect()
+    const nav = await app.boxOf('sidebar')
+    const content = await app.page.boxOf()
     // the sidebar starts where the content ends
     await the(nav.left >= content.right - 1).should.be.true()
     await a11yAudit()

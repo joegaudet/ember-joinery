@@ -119,8 +119,8 @@ is the splitter in Resizable.)
 import { SeparatorHarness } from '@ember-joinery/test-support'
 
 const [first] = SeparatorHarness.findAll()
-assert.strictEqual(first.orientation, 'vertical')
-assert.true(first.isDecorative)
+await first.read('orientation').should.equal('vertical')
+await first.read('isDecorative').should.be.true()
 ```
 
 | Member         | What it is                                                                    |

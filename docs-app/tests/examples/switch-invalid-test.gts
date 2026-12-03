@@ -19,7 +19,9 @@ module('Example | switch-invalid', function (hooks) {
     await field
       .read('description')
       .should.equal('You must accept the terms and conditions to continue.')
-    await field.styleOf('labelElement', 'color').should.equal(getComputedStyle(field.element).color)
+    await field
+      .styleOf('labelElement', 'color')
+      .should.equal(await field.styleOf('element', 'color'))
     await terms.check()
     await terms.read('isChecked').should.be.true()
     await a11yAudit()

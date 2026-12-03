@@ -129,7 +129,7 @@ attributes.
 import { PageHarness } from '@ember-joinery/test-support'
 
 const page = new PageHarness('contacts') // <Page @name="contacts">
-assert.strictEqual(page.title, 'Contacts')
+await page.read('title').should.equal('Contacts')
 ```
 
 | Member           | What it is                      |

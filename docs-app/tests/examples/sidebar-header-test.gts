@@ -25,9 +25,7 @@ module('Example | sidebar-header', function (hooks) {
     const content = getComputedStyle(workspace.content!)
     const anchorWidth = Number.parseFloat(content.getPropertyValue('--jn-anchor-width'))
     // anchoring measures the button's box
-    await the(
-      Math.abs(anchorWidth - button.element.getBoundingClientRect().width) < 1,
-    ).should.be.true()
+    await the(Math.abs(anchorWidth - (await button.boxOf()).width) < 1).should.be.true()
     // w-(--radix-popper-anchor-width): as wide as the button, and min-w-32
     await the(Number.parseFloat(content.width)).should.equal(Math.max(anchorWidth, 128))
     await a11yAudit()

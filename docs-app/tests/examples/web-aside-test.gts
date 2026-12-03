@@ -126,9 +126,9 @@ module('Example | web-aside', function (hooks) {
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.inspector.trigger!.getBoundingClientRect().height >= 44)
     // a 44px target
-    await the(app.inspector.trigger!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.inspector.boxOf('trigger')).height >= 44).should.be.true()
     // a 44px target
-    await the(app.order('PO-3182').element.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.order('PO-3182').boxOf()).height >= 44).should.be.true()
 
     await app.order('PO-3182').click()
     await waitUntil(() => app.inspector.isOpen)
@@ -163,9 +163,9 @@ module('Example | web-aside', function (hooks) {
     )
     const app = new Shell()
     await waitUntil(() => app.side === 'right')
-    const nav = app.container!.getBoundingClientRect()
-    const content = app.inspector.content.getBoundingClientRect()
-    const pane = app.inspector.pane!.getBoundingClientRect()
+    const nav = await app.boxOf('container')
+    const content = await app.inspector.boxOf('content')
+    const pane = await app.inspector.boxOf('pane')
     // the sidebar starts where the content ends
     await the(nav.left >= content.right - 1).should.be.true()
     // the inspector ends where the content starts

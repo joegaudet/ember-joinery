@@ -29,9 +29,9 @@ module('Example | input-group-rtl', function (hooks) {
     // an addon at each side
     await search!.read('aligns').should.eql(['inline-start', 'inline-end'])
     await search!.read('addonText', 'inline-end').should.equal('١٢ نتيجة')
-    const start = search!.addon('inline-start').getBoundingClientRect()
-    const end = search!.addon('inline-end').getBoundingClientRect()
-    const input = search!.control.getBoundingClientRect()
+    const start = await search!.boxOf(search!.addon('inline-start'))
+    const end = await search!.boxOf(search!.addon('inline-end'))
+    const input = await search!.boxOf('control')
     // the search icon is on the right
     await the(start.left >= input.right).should.be.true()
     // the results are on the left
@@ -55,9 +55,7 @@ module('Example | input-group-rtl', function (hooks) {
     await post.read('label').should.equal('نشر')
     const count = comment!.addon('block-end').querySelector('[data-test-jn-part="text"]')!
     // the counter at the right, Post at the left
-    await the(
-      post.element.getBoundingClientRect().right < count.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await post.boxOf()).right < count.getBoundingClientRect().left).should.be.true()
     // Upstream's ml-auto is a physical margin, so right to left it takes the room on Post's
     // left, and Post stays beside the counter, as on ui.shadcn.com.
     await a11yAudit()

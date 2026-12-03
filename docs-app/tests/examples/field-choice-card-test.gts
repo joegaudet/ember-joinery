@@ -31,8 +31,8 @@ module('Example | field-choice-card', function (hooks) {
     await vm!.read('title').should.equal('Virtual Machine')
     await environment.read('labelOf', 'vm').should.equal('Virtual Machine')
 
-    const chosen = getComputedStyle(kubernetesCard!.element).backgroundColor
-    const other = getComputedStyle(vmCard!.element).backgroundColor
+    const chosen = await kubernetesCard!.styleOf('element', 'background-color')
+    const other = await vmCard!.styleOf('element', 'background-color')
     // the chosen card is tinted
     await the(chosen).should.not.equal(other)
 

@@ -159,7 +159,7 @@ module('Example | macos-settings-sidebar', function (hooks) {
     // a stack: the list first
     await app.view.read('columnNames').should.eql(['sidebar'])
     // a touch target of 44px
-    await the(app.link('Sound').getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(app.link('Sound'))).height >= 44).should.be.true()
 
     await app.openPane('Sound')
     // then the pane
@@ -170,7 +170,7 @@ module('Example | macos-settings-sidebar', function (hooks) {
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.view.backButton!.getBoundingClientRect().height >= 44)
     // a touch target of 44px
-    await the(app.view.backButton!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.view.boxOf('backButton')).height >= 44).should.be.true()
 
     await app.view.back()
     await app.view.read('columnNames').should.eql(['sidebar'])
@@ -187,12 +187,12 @@ module('Example | macos-settings-sidebar', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const nav = app.view.sidebar.getBoundingClientRect()
-    const content = app.view.detail.getBoundingClientRect()
+    const nav = await app.view.boxOf('sidebar')
+    const content = await app.view.boxOf('detail')
     // the sidebar starts where the pane ends
     await the(nav.left >= content.right - 1).should.be.true()
-    const label = app.rowLabels[0]!.element.getBoundingClientRect()
-    const control = new SwitchHarness({ within: app.view.detail }).element.getBoundingClientRect()
+    const label = await app.rowLabels[0]!.boxOf()
+    const control = await new SwitchHarness({ within: app.view.detail }).boxOf()
     // the label of a row is on the right of its control
     await the(label.left >= control.right - 1).should.be.true()
     await a11yAudit()

@@ -15,13 +15,9 @@ module('Example | bubble-alignment', function (hooks) {
 
     await start!.read('align').should.equal('start')
     await start!.read('variant').should.equal('muted')
-    await the(Math.round(start!.element.getBoundingClientRect().left)).should.equal(
-      Math.round(thread.left),
-    )
+    await the(Math.round((await start!.boxOf()).left)).should.equal(Math.round(thread.left))
     await end!.read('align').should.equal('end')
-    await the(Math.round(end!.element.getBoundingClientRect().right)).should.equal(
-      Math.round(thread.right),
-    )
+    await the(Math.round((await end!.boxOf()).right)).should.equal(Math.round(thread.right))
     await end!
       .read('text')
       .should.equal('This bubble is aligned to the end. Use this for user messages.')

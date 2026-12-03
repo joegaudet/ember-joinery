@@ -16,7 +16,7 @@ module('Example | card-small', function (hooks) {
     await card.read('description').should.equal('This card uses the small size variant.')
     // the sm spacing
     await card.styleOf('element', 'padding-top').should.equal('12px')
-    await the(getComputedStyle(card.part('title')).fontSize).should.equal('14px')
+    await the(await card.styleOf(card.part('title'), 'font-size')).should.equal('14px')
 
     const action = card.find(ButtonHarness)
     await action.read('label').should.equal('Action')

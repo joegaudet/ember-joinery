@@ -24,8 +24,8 @@ module('Example | textarea-rtl', function (hooks) {
     await the(feedback.control.rows).should.equal(4)
     await field.styleOf('labelElement', 'direction').should.equal('rtl')
     // the label starts at the right
-    await the(Math.round(field.labelElement!.getBoundingClientRect().right)).should.equal(
-      Math.round(field.element.getBoundingClientRect().right),
+    await the(Math.round((await field.boxOf('labelElement')).right)).should.equal(
+      Math.round((await field.boxOf()).right),
     )
     await a11yAudit()
   })

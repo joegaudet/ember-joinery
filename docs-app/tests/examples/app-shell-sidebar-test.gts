@@ -16,7 +16,7 @@ module('Example | app-shell-sidebar', function (hooks) {
     // the trigger is in the header
     await the(shell.header.contains(sidebar.trigger)).should.be.true()
     // the sidebar starts below the header
-    await sidebar.styleOf('container', 'top').should.equal(getComputedStyle(shell.header).height)
+    await sidebar.styleOf('container', 'top').should.equal(await shell.styleOf('header', 'height'))
     await sidebar.read('state').should.equal('expanded')
     await sidebar.toggle()
     await sidebar.read('state').should.equal('collapsed')

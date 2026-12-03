@@ -91,8 +91,8 @@ module('Example | web-auth-split', function (hooks) {
     // it has no navigation
     await shell.read('hasNavigation').should.be.false()
     await shell.textOf('heading').should.equal('Sign in to Fernbank')
-    const brand = shell.brand.getBoundingClientRect()
-    const form = shell.main.getBoundingClientRect()
+    const brand = await shell.boxOf('brand')
+    const form = await shell.boxOf('main')
     // two halves
     await the(Math.round(brand.width)).should.equal(Math.round(form.width))
     await shell.email.read('label').should.equal('Email')
@@ -112,7 +112,7 @@ module('Example | web-auth-split', function (hooks) {
     const page = await phoneFrame('web-auth-split')
     const shell = new AuthSplit({ within: page })
     await the(shown(shell.brand)).should.be.false()
-    await the(shell.main.getBoundingClientRect().width).should.equal(375)
+    await the((await shell.boxOf('main')).width).should.equal(375)
     await shell.email.fillIn('ada@fernbank.test')
     await shell.password.fillIn('correct horse')
     await shell.submit.click()
@@ -129,7 +129,7 @@ module('Example | web-auth-split', function (hooks) {
     )
     const shell = new AuthSplit()
     await the(
-      shell.brand.getBoundingClientRect().left >= shell.main.getBoundingClientRect().right - 1,
+      (await shell.boxOf('brand')).left >= (await shell.boxOf('main')).right - 1,
     ).should.be.true()
     await a11yAudit()
   })

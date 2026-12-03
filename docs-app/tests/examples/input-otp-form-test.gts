@@ -48,8 +48,8 @@ module('Example | input-otp-form', function (hooks) {
     await resend!.read('variant').should.equal('outline')
     await resend!.read('size').should.equal('xs')
     const centre = (rect: DOMRect) => rect.top + rect.height / 2
-    const button = resend!.element.getBoundingClientRect()
-    const label = code!.labelElement!.getBoundingClientRect()
+    const button = await resend!.boxOf()
+    const label = await code!.boxOf('labelElement')
     // beside the label, centred on it
     await the(Math.abs(centre(button) - centre(label)) <= 1).should.be.true()
     // justify-between: at the far end

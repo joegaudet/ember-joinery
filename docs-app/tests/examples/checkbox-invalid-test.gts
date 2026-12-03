@@ -16,7 +16,7 @@ module('Example | checkbox-invalid', function (hooks) {
     await field.read('isInvalid').should.be.true()
     await terms.read('isInvalid').should.be.true()
     await terms.read('label').should.equal('Accept terms and conditions')
-    const red = getComputedStyle(field.element).color
+    const red = await field.styleOf('element', 'color')
     // its label
     await field.styleOf('labelElement', 'color').should.equal(red)
     // its border

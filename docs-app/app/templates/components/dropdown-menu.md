@@ -301,11 +301,11 @@ import { DropdownMenuHarness } from '@ember-joinery/test-support'
 
 const menu = new DropdownMenuHarness()
 await menu.open()
-assert.deepEqual(menu.items, ['Profile', 'Billing', 'Log out'])
+await menu.read('items').should.eql(['Profile', 'Billing', 'Log out'])
 const invite = menu.sub('Invite users')
 await invite.open()
 await invite.select('Email')
-assert.false(menu.isOpen)
+await menu.read('isOpen').should.be.false()
 ```
 
 | Member                                                                          | What it is                                                                                       |

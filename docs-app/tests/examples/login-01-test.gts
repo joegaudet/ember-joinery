@@ -65,10 +65,7 @@ module('Example | login-01', function (hooks) {
     await card.google.read('variant').should.equal('outline')
     await the(card.google.element.getAttribute('type')).should.equal('button')
     // the field stacks its buttons
-    await the(
-      card.google.element.getBoundingClientRect().top >=
-        card.login.element.getBoundingClientRect().bottom,
-    ).should.be.true()
+    await the((await card.google.boxOf()).top >= (await card.login.boxOf()).bottom).should.be.true()
     await card.actions.read('description').should.equal("Don't have an account? Sign up")
     await the(card.link('Sign up').getAttribute('href')).should.equal('#')
     await a11yAudit()
@@ -95,7 +92,7 @@ module('Example | login-01', function (hooks) {
     await render(<template><Login01 /></template>)
     const card = new LoginCard()
     const page = card.element.closest('.min-h-svh')!.getBoundingClientRect()
-    const box = card.element.getBoundingClientRect()
+    const box = await card.boxOf()
     // max-w-sm
     await the(card.element.offsetWidth <= 384).should.be.true()
     // centred across the page

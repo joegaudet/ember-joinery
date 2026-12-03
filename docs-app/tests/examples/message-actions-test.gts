@@ -30,7 +30,9 @@ module('Example | message-actions', function (hooks) {
     await mine!.textOf('footer').should.include('Failed to send')
     // gap-2
     await mine!.styleOf('footer', 'column-gap').should.equal('8px')
-    await the(flexAlignment(getComputedStyle(mine!.footer).justifyContent)).should.equal('flex-end')
+    await the(flexAlignment(await mine!.styleOf('footer', 'justify-content'))).should.equal(
+      'flex-end',
+    )
     await a11yAudit()
   })
 })

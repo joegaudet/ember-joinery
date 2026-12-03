@@ -32,7 +32,7 @@ module('Example | scroll-area-rtl', function (hooks) {
     await tags.hover()
     await tags.read('isScrollbarVisible').should.be.true()
     const bar = tags.scrollbar()!
-    const area = tags.element.getBoundingClientRect()
+    const area = await tags.boxOf()
     // the scrollbar is on the left
     await the(
       bar.getBoundingClientRect().left - area.left < area.right - bar.getBoundingClientRect().right,

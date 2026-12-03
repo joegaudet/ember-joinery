@@ -26,8 +26,8 @@ module('Example | badge-spinner', function (hooks) {
       await spinner.read('role').should.equal('status')
       // the badge's size-3
       await spinner.styleOf('element', 'width').should.equal('12px')
-      const box = badge.element.getBoundingClientRect()
-      const left = spinner.element.getBoundingClientRect().left < box.left + box.width / 2
+      const box = await badge.boxOf()
+      const left = (await spinner.boxOf()).left < box.left + box.width / 2
       // `${badge.text}: the spinner's side`
       await the(left).should.equal(atTheStart)
     }

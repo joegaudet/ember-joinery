@@ -13,7 +13,7 @@ module('Example | button-rounded', function (hooks) {
     const button = new ButtonHarness()
     await button.classesOf().should.include('rounded-full')
     await button.read('label').should.equal('Submit')
-    const radius = Number.parseFloat(getComputedStyle(button.element).borderTopLeftRadius)
+    const radius = Number.parseFloat(await button.styleOf('element', 'border-top-left-radius'))
     // `rounded-full wins over the style's radius (${radius}px)`
     await the(radius > 1000).should.be.true()
     await a11yAudit()

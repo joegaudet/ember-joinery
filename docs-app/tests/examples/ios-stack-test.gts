@@ -122,21 +122,21 @@ module('Example | ios-stack', function (hooks) {
     const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // the full width
-    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    await the((await app.boxOf()).width).should.equal(375)
     // no border
     await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
     const row = app.row('Cedar Hollow Loop')
     // a row is a 44px target
-    await the(row.element.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await row.boxOf()).height >= 44).should.be.true()
 
     await row.click()
     await app.stack.read('depth').should.equal(1)
     await app.bar.read('title').should.equal('Cedar Hollow Loop')
     // and so is Back
-    await the(app.stack.backButton!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.stack.boxOf('backButton')).height >= 44).should.be.true()
     for (const button of app.barButtons) {
       // `${button.label} is 44px`
-      await the(button.element.getBoundingClientRect().width >= 44).should.be.true()
+      await the((await button.boxOf()).width >= 44).should.be.true()
     }
 
     await app.stack.back()
@@ -154,15 +154,15 @@ module('Example | ios-stack', function (hooks) {
     )
     const app = new Shell()
     const row = app.row('Cedar Hollow Loop')
-    const text = row.content.getBoundingClientRect()
-    const chevron = row.actions.getBoundingClientRect()
+    const text = await row.boxOf('content')
+    const chevron = await row.boxOf('actions')
     // the text of a row is on the right of its chevron
     await the(text.left >= chevron.right).should.be.true()
 
     await row.click()
-    const back = app.stack.backButton!.getBoundingClientRect()
-    const title = app.bar.titleElement!.getBoundingClientRect()
-    const actions = app.bar.trailing!.getBoundingClientRect()
+    const back = await app.stack.boxOf('backButton')
+    const title = await app.bar.boxOf('titleElement')
+    const actions = await app.bar.boxOf('trailing')
     // Back is on the right of the title
     await the(back.left >= title.right).should.be.true()
     // and the actions are on its left

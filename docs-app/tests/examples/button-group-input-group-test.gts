@@ -18,7 +18,7 @@ module('Example | button-group-input-group', function (hooks) {
     await voice.read('isPressed').should.be.false()
     // the group's --radius makes it a pill
     await the(
-      parseFloat(getComputedStyle(message.element).borderTopLeftRadius) > 100,
+      parseFloat(await message.styleOf('element', 'border-top-left-radius')) > 100,
     ).should.be.true()
 
     await tooltip.hover()

@@ -18,8 +18,8 @@ module('Example | alert-action', function (hooks) {
     await enable.read('size').should.equal('xs')
     await enable.read('variant').should.equal('default')
 
-    const box = alert.element.getBoundingClientRect()
-    const button = enable.element.getBoundingClientRect()
+    const box = await alert.boxOf()
+    const button = await enable.boxOf()
     // on the inline end
     await the(button.left > box.left + box.width / 2).should.be.true()
     // at the top

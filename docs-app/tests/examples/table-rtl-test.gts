@@ -22,12 +22,12 @@ module('Example | table-rtl', function (hooks) {
     await the(invoices.rows[2]).should.eql(['INV003', 'غير مدفوع', 'تحويل بنكي', '$350.00'])
     await invoices.read('footer').should.eql([['المجموع', '$2,500.00']])
 
-    const table = invoices.element.getBoundingClientRect()
-    const first = invoices.cell(0, 0).getBoundingClientRect()
+    const table = await invoices.boxOf()
+    const first = await invoices.boxOf(invoices.cell(0, 0))
     // the invoice column is on the right
     await the(Math.abs(first.right - table.right) < 1).should.be.true()
     // a header cell starts on the right
-    await the(getComputedStyle(invoices.part('head')).textAlign).should.equal('start')
+    await the(await invoices.styleOf(invoices.part('head'), 'text-align')).should.equal('start')
     await a11yAudit()
   })
 })

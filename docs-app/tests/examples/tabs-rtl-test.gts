@@ -28,14 +28,14 @@ module('Example | tabs-rtl', function (hooks) {
     await card.read('title').should.equal('نظرة عامة')
     await the(card.content.textContent!.trim()).should.equal('لديك ١٢ مشروعًا نشطًا و٣ مهام معلقة.')
 
-    const first = tabs.trigger('overview').getBoundingClientRect()
-    const second = tabs.trigger('analytics').getBoundingClientRect()
+    const first = await tabs.boxOf(tabs.trigger('overview'))
+    const second = await tabs.boxOf(tabs.trigger('analytics'))
     // the first tab is on the right
     await the(first.left > second.left).should.be.true()
     const words = document.createRange()
     words.selectNodeContents(card.part('title'))
     const title = words.getBoundingClientRect()
-    const box = card.element.getBoundingClientRect()
+    const box = await card.boxOf()
     // its title starts at the right
     await the(box.right - title.right < title.left - box.left).should.be.true()
 

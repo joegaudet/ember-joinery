@@ -517,12 +517,12 @@ module('copying', function (hooks) {
   setupRenderingTest(hooks)
   const clipboard = setupClipboard(hooks)
 
-  test('it copies the route', async function (assert) {
+  test('it copies the route', async function () {
     await render(<template><Route /></template>)
     const block = new CodeBlockHarness()
     await block.copy()
-    assert.strictEqual(clipboard.text, block.code)
-    assert.strictEqual(block.copyLabel, 'Copied')
+    await clipboard.read('text').should.equal(block.code)
+    await block.read('copyLabel').should.equal('Copied')
   })
 })
 ```

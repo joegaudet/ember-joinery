@@ -23,7 +23,7 @@ module('Example | select-invalid', function (hooks) {
     // the trigger’s border takes the field’s destructive colour
     await select
       .styleOf('trigger', 'border-top-color')
-      .should.equal(getComputedStyle(field.element).color)
+      .should.equal(await field.styleOf('element', 'color'))
     await a11yAudit()
 
     await select.open()

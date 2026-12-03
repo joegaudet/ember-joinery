@@ -19,7 +19,7 @@ module('Example | code-block-destructive', function (hooks) {
     // the title and the code share the destructive colour
     await block
       .styleOf('content', 'color')
-      .should.equal(getComputedStyle(block.part('title')).color)
+      .should.equal(await block.styleOf(block.part('title'), 'color'))
     await a11yAudit()
   })
 })

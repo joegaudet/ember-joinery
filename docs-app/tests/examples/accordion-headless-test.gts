@@ -21,7 +21,9 @@ module('Example | accordion-headless', function (hooks) {
     await the(faq.content('styled').getAttribute('aria-labelledby')).should.equal(
       faq.trigger('styled').id,
     )
-    await the(getComputedStyle(faq.trigger('styled')).textDecorationLine).should.equal('underline')
+    await the(await faq.styleOf(faq.trigger('styled'), 'text-decoration-line')).should.equal(
+      'underline',
+    )
 
     await faq.focus('accessible')
     await faq.press('End')

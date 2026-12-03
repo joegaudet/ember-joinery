@@ -17,8 +17,8 @@ module('Example | slider-rtl', function (hooks) {
       </template>,
     )
     const slider = new SliderHarness()
-    const root = slider.element.getBoundingClientRect()
-    const range = slider.part('range').getBoundingClientRect()
+    const root = await slider.boxOf()
+    const range = await slider.boxOf(slider.part('range'))
     // the range starts on the right
     await the(Math.abs(root.right - range.right) < 1).should.be.true()
     // and stops short of the left

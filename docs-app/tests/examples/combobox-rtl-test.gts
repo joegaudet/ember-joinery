@@ -24,8 +24,8 @@ module('Example | combobox-rtl', function (hooks) {
     assert.dom(combobox.chip('technology')).hasText('التكنولوجيا')
     await combobox.read('placeholder').should.equal('أضف فئات')
 
-    const chips = combobox.part('chips').getBoundingClientRect()
-    const chip = combobox.chip('technology').getBoundingClientRect()
+    const chips = await combobox.boxOf(combobox.part('chips'))
+    const chip = await combobox.boxOf(combobox.chip('technology'))
     // the first chip is at the right, the start
     await the(chip.right > chips.right - 20).should.be.true()
 

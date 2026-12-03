@@ -37,7 +37,10 @@ module('Example | message-scroller-visibility', function (hooks) {
     await chat.settle()
     // scrollMargin 12
     await the(
-      near(chat.itemTop('vis-impact'), parseFloat(getComputedStyle(chat.content).paddingTop) + 12),
+      near(
+        chat.itemTop('vis-impact'),
+        parseFloat(await chat.styleOf('content', 'padding-top')) + 12,
+      ),
     ).should.be.true()
     await the(bars()).should.eql(['false', 'true', 'false', 'false'])
     assert.dom(entries()[1]).hasAttribute('aria-current', 'location')

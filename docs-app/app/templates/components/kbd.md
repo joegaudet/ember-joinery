@@ -156,9 +156,9 @@ Keys are shown, not used: a `Kbd` takes no focus and lets presses through
 ```ts
 import { ButtonHarness, KbdGroupHarness, KbdHarness } from '@ember-joinery/test-support'
 
-assert.strictEqual(new ButtonHarness().find(KbdHarness).label, '⏎')
+await new ButtonHarness().find(KbdHarness).read('label').should.equal('⏎')
 const bold = new KbdGroupHarness('bold')
-assert.deepEqual(bold.keys, ['Ctrl', 'B'])
+await bold.read('keys').should.eql(['Ctrl', 'B'])
 ```
 
 | Harness           | Member  | What it is                                        |

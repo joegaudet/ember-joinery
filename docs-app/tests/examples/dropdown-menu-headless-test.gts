@@ -17,8 +17,8 @@ module('Example | dropdown-menu-headless', function (hooks) {
     await menu.read('separators').should.equal(1)
     await menu.read('highlighted').should.equal('Item 1')
     assert.dom(menu.item('Item 3')).hasTagName('a').hasAttribute('href', '/')
-    const trigger = menu.trigger.getBoundingClientRect()
-    const content = menu.content!.getBoundingClientRect()
+    const trigger = await menu.boxOf('trigger')
+    const content = await menu.boxOf('content')
     // @offsetOptions={{8}}
     await the(Math.abs(content.top - trigger.bottom - 8) <= 1).should.be.true()
     await a11yAudit()

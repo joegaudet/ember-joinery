@@ -17,9 +17,9 @@ module('Example | skeleton-rtl', function (hooks) {
       </template>,
     )
     const [avatar, first, second] = SkeletonHarness.findAll()
-    const avatarBox = avatar!.element.getBoundingClientRect()
-    const firstBox = first!.element.getBoundingClientRect()
-    const secondBox = second!.element.getBoundingClientRect()
+    const avatarBox = await avatar!.boxOf()
+    const firstBox = await first!.boxOf()
+    const secondBox = await second!.boxOf()
     // the avatar is on the right
     await the(avatarBox.left > firstBox.right).should.be.true()
     // both lines start at the right

@@ -23,8 +23,8 @@ module('Example | badge-icon', function (hooks) {
       await icon.read('isDecorative').should.be.true()
       // size-3
       await icon.styleOf('element', 'width').should.equal('12px')
-      const box = badge.element.getBoundingClientRect()
-      const left = icon.element.getBoundingClientRect().left < box.left + box.width / 2
+      const box = await badge.boxOf()
+      const left = (await icon.boxOf()).left < box.left + box.width / 2
       // `${badge.text}: the icon's side`
       await the(left).should.equal(atTheStart)
     }

@@ -159,7 +159,7 @@ module('Example | ios-list', function (hooks) {
     const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // the full width
-    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    await the((await app.boxOf()).width).should.equal(375)
     // no border
     await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
     // the list scrolls
@@ -186,12 +186,12 @@ module('Example | ios-list', function (hooks) {
     )
     const app = new Shell()
     const row = app.rows[0]!
-    const text = row.content.getBoundingClientRect()
-    const more = row.more.trigger.getBoundingClientRect()
+    const text = await row.boxOf('content')
+    const more = await row.more.boxOf('trigger')
     // More is on the left of the text of the row
     await the(more.right <= text.left).should.be.true()
-    const clear = app.action('Clear').element.getBoundingClientRect()
-    const refresh = app.action('Refresh').element.getBoundingClientRect()
+    const clear = await app.action('Clear').boxOf()
+    const refresh = await app.action('Refresh').boxOf()
     // and Clear is on the right of Refresh
     await the(clear.left >= refresh.right).should.be.true()
     await a11yAudit()

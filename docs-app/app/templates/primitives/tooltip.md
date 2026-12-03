@@ -60,7 +60,7 @@ import { TooltipHarness } from '@ember-joinery/test-support'
 
 const tooltip = new TooltipHarness()
 await tooltip.hover() // waits out the delay
-assert.strictEqual(tooltip.state, 'delayed-open')
+await tooltip.read('state').should.equal('delayed-open')
 ```
 
 The [Tooltip](/components/tooltip.md#testing) page lists its members.

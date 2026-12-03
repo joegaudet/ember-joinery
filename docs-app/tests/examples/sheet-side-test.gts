@@ -22,7 +22,7 @@ module('Example | sheet-side', function (hooks) {
       await sheet.open()
       const side = sheet.side!
       for (const animation of sheet.content!.getAnimations()) animation.finish()
-      const rect = sheet.content!.getBoundingClientRect()
+      const rect = await sheet.boxOf('content')
       if (side === 'top' || side === 'bottom') {
         // `${side}: at most half the screen`
         await the(rect.height <= window.innerHeight / 2 + 1).should.be.true()

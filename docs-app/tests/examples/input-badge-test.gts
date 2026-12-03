@@ -19,8 +19,8 @@ module('Example | input-badge', function (hooks) {
     await url.read('type').should.equal('url')
     await url.read('label').should.equal('Webhook URL Beta')
     // ml-auto pushes it to the end
-    await the(Math.round(badge.element.getBoundingClientRect().right)).should.equal(
-      Math.round(field.labelElement!.getBoundingClientRect().right),
+    await the(Math.round((await badge.boxOf()).right)).should.equal(
+      Math.round((await field.boxOf('labelElement')).right),
     )
     await a11yAudit()
   })

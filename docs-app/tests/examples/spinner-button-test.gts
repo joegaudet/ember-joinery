@@ -24,11 +24,9 @@ module('Example | spinner-button', function (hooks) {
       await spinner.read('label').should.equal('Loading')
       // Its own size-4, as upstream's: a small button's size-3.5 is for icons without one.
       await spinner.styleOf('element', 'width').should.equal('16px')
-      const box = button.element.getBoundingClientRect()
+      const box = await button.boxOf()
       // at the inline start
-      await the(
-        spinner.element.getBoundingClientRect().left < box.left + box.width / 2,
-      ).should.be.true()
+      await the((await spinner.boxOf()).left < box.left + box.width / 2).should.be.true()
     }
     await a11yAudit()
   })

@@ -21,8 +21,8 @@ module('Example | field-fieldset', function (hooks) {
       'Postal Code',
     ])
     const [, city, zip] = address.fields
-    const cityBox = city!.element.getBoundingClientRect()
-    const zipBox = zip!.element.getBoundingClientRect()
+    const cityBox = await city!.boxOf()
+    const zipBox = await zip!.boxOf()
     // on one row
     await the(Math.round(cityBox.top)).should.equal(Math.round(zipBox.top))
     // the postal code after the city

@@ -166,9 +166,9 @@ import { PopoverHarness } from '@ember-joinery/test-support'
 
 const popover = new PopoverHarness()
 await popover.open()
-assert.strictEqual(popover.label, 'Dimensions')
+await popover.read('label').should.equal('Dimensions')
 await popover.pressEscape()
-assert.false(popover.isOpen)
+await popover.read('isOpen').should.be.false()
 ```
 
 | Member                            | What it is                                            |

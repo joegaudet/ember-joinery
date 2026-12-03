@@ -183,9 +183,9 @@ module('Example | ipados-split-three', function (hooks) {
     await view.toggleSidebar()
     await view.read('sidebarLayout').should.equal('displaced')
     await view.read('columnNames').should.eql(['sidebar', 'content', 'detail'])
-    const detail = view.detail.getBoundingClientRect()
+    const detail = await view.boxOf('detail')
     // it goes off the edge
-    await the(detail.right > view.element.getBoundingClientRect().right).should.be.true()
+    await the(detail.right > (await view.boxOf()).right).should.be.true()
     await a11yAudit()
 
     await view.modes.toggle('tile')
@@ -206,7 +206,7 @@ module('Example | ipados-split-three', function (hooks) {
     await view.read('compactColumn').should.equal('content')
     await view.listBar.read('title').should.equal('Assigned to me')
     await the(
-      view.ticketLink('Add a second workspace').getBoundingClientRect().height >= 44,
+      (await view.boxOf(view.ticketLink('Add a second workspace'))).height >= 44,
     ).should.be.true()
 
     await view.openTicket('Add a second workspace')
@@ -216,7 +216,7 @@ module('Example | ipados-split-three', function (hooks) {
     // A button's size is a transition (`transition-all`), so this waits for its end.
     await waitUntil(() => back.element.getBoundingClientRect().height >= 44)
     // a touch target
-    await the(back.element.getBoundingClientRect().width >= 44).should.be.true()
+    await the((await back.boxOf()).width >= 44).should.be.true()
 
     await back.click()
     // back to the list
@@ -235,9 +235,9 @@ module('Example | ipados-split-three', function (hooks) {
       </template>,
     )
     const view = new Helpdesk()
-    const sidebar = view.sidebar.getBoundingClientRect()
-    const list = view.content.getBoundingClientRect()
-    const detail = view.detail.getBoundingClientRect()
+    const sidebar = await view.boxOf('sidebar')
+    const list = await view.boxOf('content')
+    const detail = await view.boxOf('detail')
     // the sidebar starts where the list ends
     await the(sidebar.left >= list.right - 2).should.be.true()
     // the list starts where the detail ends

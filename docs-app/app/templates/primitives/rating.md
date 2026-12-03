@@ -99,8 +99,8 @@ import { RatingHarness } from '@ember-joinery/test-support'
 
 const rating = new RatingHarness()
 await rating.select(3)
-assert.strictEqual(rating.stars, '★ ★ ★ ☆ ☆')
-assert.strictEqual(rating.starTexts, '★ ★ ★ ★ ★') // each item's icon, as it is drawn
+await rating.read('stars').should.equal('★ ★ ★ ☆ ☆')
+await rating.read('starTexts').should.equal('★ ★ ★ ★ ★') // each item's icon, as it is drawn
 ```
 
 The [Rating](/components/rating.md#testing) page lists its members.

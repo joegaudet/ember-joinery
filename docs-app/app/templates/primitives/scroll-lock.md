@@ -67,5 +67,5 @@ whether it scrolls:
 ```ts
 const wheel = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true })
 outside.dispatchEvent(wheel)
-assert.true(wheel.defaultPrevented)
+await wheel.read('defaultPrevented').should.be.true()
 ```

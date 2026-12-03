@@ -76,7 +76,7 @@ import { NavigationMenuHarness } from '@ember-joinery/test-support'
 
 const nav = new NavigationMenuHarness()
 await nav.item('Learn').open()
-assert.deepEqual(nav.item('Learn').links, ['Guides'])
+await nav.item('Learn').read('links').should.eql(['Guides'])
 ```
 
 The [Navigation Menu](/components/navigation-menu.md#testing) page lists its members.

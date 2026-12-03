@@ -31,8 +31,7 @@ module('Example | power-calendar-rtl', function (hooks) {
       )
     // the previous month is on the right
     await the(
-      calendar.previousButton.getBoundingClientRect().left >
-        calendar.nextButton.getBoundingClientRect().left,
+      (await calendar.boxOf('previousButton')).left > (await calendar.boxOf('nextButton')).left,
     ).should.be.true()
 
     await calendar.focusDay('2026-03-04')

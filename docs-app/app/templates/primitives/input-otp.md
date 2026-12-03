@@ -116,7 +116,7 @@ import { InputOTPHarness } from '@ember-joinery/test-support'
 const code = new InputOTPHarness()
 await code.typeIn('12')
 await code.paste('3456')
-assert.true(code.isComplete)
+await code.read('isComplete').should.be.true()
 ```
 
 The [Input OTP](/components/input-otp.md#testing) page lists its members.

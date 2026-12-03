@@ -215,7 +215,7 @@ module('Example | macos-three-pane', function (hooks) {
     await waitUntil(() => app.view.isCompact)
     await app.view.read('columnNames').should.eql(['sidebar'])
     // a touch target of 44px
-    await the(app.link('Sent').getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(app.link('Sent'))).height >= 44).should.be.true()
 
     await app.openMailbox('Sent')
     // a mailbox shows its messages
@@ -229,7 +229,7 @@ module('Example | macos-three-pane', function (hooks) {
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.back.element.getBoundingClientRect().height >= 44)
     // a touch target of 44px
-    await the(app.back.element.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.back.boxOf()).height >= 44).should.be.true()
 
     await app.back.click()
     await app.view.read('compactColumn').should.equal('content')
@@ -248,9 +248,9 @@ module('Example | macos-three-pane', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const nav = app.view.sidebar.getBoundingClientRect()
-    const list = app.view.content.getBoundingClientRect()
-    const content = app.view.detail.getBoundingClientRect()
+    const nav = await app.view.boxOf('sidebar')
+    const list = await app.view.boxOf('content')
+    const content = await app.view.boxOf('detail')
     // the mailboxes start where the messages end
     await the(nav.left >= list.right - 1).should.be.true()
     // the messages start where the message ends

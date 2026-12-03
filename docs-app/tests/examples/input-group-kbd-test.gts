@@ -21,7 +21,9 @@ module('Example | input-group-kbd', function (hooks) {
     await shortcut.read('label').should.equal('⌘K')
     await search.read('addon', 'inline-end').should.equal(shortcut.element.parentElement)
     // has-[>kbd]:me-[-0.15rem]: the key sits closer to the edge
-    await the(getComputedStyle(search.addon('inline-end')).marginRight).should.equal('-2.4px')
+    await the(await search.styleOf(search.addon('inline-end'), 'margin-right')).should.equal(
+      '-2.4px',
+    )
     await a11yAudit(BUT_THE_KEYS)
   })
 })

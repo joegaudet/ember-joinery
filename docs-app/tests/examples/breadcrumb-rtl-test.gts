@@ -22,8 +22,8 @@ module('Example | breadcrumb-rtl', function (hooks) {
     await breadcrumb.components.read('items').should.eql(['التوثيق', 'السمات', 'جيت هاب'])
     // Measured at rest, once its zoom-in has run.
     for (const animation of breadcrumb.components.content!.getAnimations()) animation.finish()
-    const trigger = breadcrumb.components.trigger.getBoundingClientRect()
-    const content = breadcrumb.components.content!.getBoundingClientRect()
+    const trigger = await breadcrumb.components.boxOf('trigger')
+    const content = await breadcrumb.components.boxOf('content')
     // start is the right edge
     await the(Math.abs(content.right - trigger.right) <= 1).should.be.true()
     await a11yAudit()

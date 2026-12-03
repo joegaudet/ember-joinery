@@ -191,10 +191,10 @@ The items are links, so each one is a tab stop, as in any navigation.
 import { TabBarHarness } from '@ember-joinery/test-support'
 
 const tabs = new TabBarHarness('main') // <TabBar @name="main">
-assert.deepEqual(tabs.labels, ['Home', 'Inbox', 'Settings'])
+await tabs.read('labels').should.eql(['Home', 'Inbox', 'Settings'])
 await tabs.select('Inbox')
-assert.strictEqual(tabs.current, 'Inbox')
-assert.strictEqual(tabs.badgeOf('Inbox'), '3')
+await tabs.read('current').should.equal('Inbox')
+await tabs.read('badgeOf', 'Inbox').should.equal('3')
 ```
 
 | Member           | What it is                                                     |

@@ -46,7 +46,7 @@ import { HoverCardHarness } from '@ember-joinery/test-support'
 
 const card = new HoverCardHarness()
 await card.focus()
-assert.true(card.isOpen)
+await card.read('isOpen').should.be.true()
 ```
 
 The [Hover Card](/components/hover-card.md#testing) page lists its members.

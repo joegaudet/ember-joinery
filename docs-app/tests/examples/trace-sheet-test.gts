@@ -19,9 +19,7 @@ module('Example | trace-sheet', function (hooks) {
     // through the sheet's root
     await the(getComputedStyle(trigger).display).should.equal('flex')
     // as wide as its line
-    await the(trigger.getBoundingClientRect().width).should.equal(
-      line.element.getBoundingClientRect().width,
-    )
+    await the(trigger.getBoundingClientRect().width).should.equal((await line.boxOf()).width)
     // rounded, for the focus ring
     await the(getComputedStyle(trigger).borderRadius).should.equal('8px')
     await line.click()

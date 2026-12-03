@@ -142,7 +142,7 @@ module('Example | web-canvas', function (hooks) {
     const page = await phoneFrame('web-canvas')
     const shell = new Canvas({ within: page })
     await waitUntil(() => shell.tools.orientation === 'horizontal')
-    const bar = shell.tools.element.getBoundingClientRect()
+    const bar = await shell.tools.boxOf()
     // a horizontal bar
     await the(bar.width > bar.height).should.be.true()
     // above the bottom of the screen
@@ -170,12 +170,10 @@ module('Example | web-canvas', function (hooks) {
       </template>,
     )
     const shell = new Canvas()
-    const board = shell.board.getBoundingClientRect()
-    const tools = shell.tools.element.getBoundingClientRect()
+    const board = await shell.boxOf('board')
+    const tools = await shell.tools.boxOf()
     await the(tools.left > board.left + board.width / 2).should.be.true()
-    await the(
-      shell.zoom.getBoundingClientRect().right < board.left + board.width / 2,
-    ).should.be.true()
+    await the((await shell.boxOf('zoom')).right < board.left + board.width / 2).should.be.true()
     await a11yAudit()
   })
 

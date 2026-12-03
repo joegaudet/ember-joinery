@@ -102,7 +102,7 @@ module('Example | web-rail', function (hooks) {
     await app.read('appLabels').should.eql(['Mail', 'Calendar', 'Files', 'Settings'])
     assert.dom(app.link(app.apps, 'Mail')).hasAttribute('aria-current', 'page')
     // the rail is narrow
-    await the(app.rail.getBoundingClientRect().width <= 64).should.be.true()
+    await the((await app.boxOf('rail')).width <= 64).should.be.true()
     await app.attributeOf('viewList', 'aria-label').should.equal('Mail')
     await app.read('viewLabels').should.eql(['Inbox', 'Drafts', 'Sent', 'Archive'])
     assert.dom(app.link(app.views, 'Inbox')).hasAttribute('aria-current', 'page')
@@ -175,9 +175,9 @@ module('Example | web-rail', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const rail = app.rail.getBoundingClientRect()
-    const views = app.viewList.getBoundingClientRect()
-    const content = app.page.element.getBoundingClientRect()
+    const rail = await app.boxOf('rail')
+    const views = await app.boxOf('viewList')
+    const content = await app.page.boxOf()
     // the rail starts where the views end
     await the(rail.left >= views.right - 1).should.be.true()
     // the views start where the content ends

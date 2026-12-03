@@ -34,13 +34,13 @@ function placementTests() {
     const demo = new AnchorDemoHarness()
     await demo.read('placement').should.eql({ side: 'top', align: 'center' })
     await the(
-      demo.label.getBoundingClientRect().bottom <= demo.anchor.getBoundingClientRect().top,
+      (await demo.boxOf('label')).bottom <= (await demo.boxOf('anchor')).top,
     ).should.be.true()
 
     await demo.place('bottom', 'start')
     await demo.read('placement').should.eql({ side: 'bottom', align: 'start' })
-    const label = demo.label.getBoundingClientRect()
-    const anchor = demo.anchor.getBoundingClientRect()
+    const label = await demo.boxOf('label')
+    const anchor = await demo.boxOf('anchor')
     // below the anchor
     await the(label.top >= anchor.bottom).should.be.true()
     // lined up with its left edge

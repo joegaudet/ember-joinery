@@ -104,8 +104,8 @@ A skeleton takes no focus and has no keys.
 ```ts
 import { SkeletonHarness } from '@ember-joinery/test-support'
 
-assert.strictEqual(SkeletonHarness.findAll().length, 3)
-assert.strictEqual(new SkeletonHarness('avatar').width, 48)
+await SkeletonHarness.read('findAll').should.have.length(3)
+await new SkeletonHarness('avatar').read('width').should.equal(48)
 ```
 
 | Member      | What it is                         |

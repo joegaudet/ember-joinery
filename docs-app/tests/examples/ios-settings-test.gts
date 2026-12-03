@@ -154,23 +154,23 @@ module('Example | ios-settings', function (hooks) {
     const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // the full width
-    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    await the((await app.boxOf()).width).should.equal(375)
     // no border
     await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
     // the groups scroll
     await the(app.main.scrollHeight > app.main.clientHeight).should.be.true()
     for (const row of app.rows) {
       // `${row.title} is a 44px target`
-      await the(row.element.getBoundingClientRect().height >= 44).should.be.true()
+      await the((await row.boxOf()).height >= 44).should.be.true()
     }
     // and so is the last action
-    await the(app.alert.trigger.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.alert.boxOf('trigger')).height >= 44).should.be.true()
 
     await app.row('Appearance').click()
     await app.stack.read('depth').should.equal(1)
     await app.bar.read('title').should.equal('Appearance')
     // Back is 44px
-    await the(app.stack.backButton!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.stack.boxOf('backButton')).height >= 44).should.be.true()
     const appearance = app.find(RadioGroupHarness)
     await appearance.choose(appearance.options[2]!)
 
@@ -189,14 +189,14 @@ module('Example | ios-settings', function (hooks) {
     )
     const app = new Shell()
     const row = app.row('Language')
-    const text = row.content.getBoundingClientRect()
-    const value = row.actions.getBoundingClientRect()
+    const text = await row.boxOf('content')
+    const value = await row.boxOf('actions')
     // the title is on the right of the value and the chevron
     await the(text.left >= value.right).should.be.true()
 
     await row.click()
-    const back = app.stack.backButton!.getBoundingClientRect()
-    const title = app.bar.titleElement!.getBoundingClientRect()
+    const back = await app.stack.boxOf('backButton')
+    const title = await app.bar.boxOf('titleElement')
     // Back is on the right of the title
     await the(back.left >= title.right).should.be.true()
     await a11yAudit()

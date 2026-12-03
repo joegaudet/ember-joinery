@@ -230,8 +230,8 @@ import { InputHarness } from '@ember-joinery/test-support'
 
 const email = new InputHarness('email') // <Input @name="email">
 await email.fillIn('ada@example.com')
-assert.strictEqual(email.value, 'ada@example.com')
-assert.strictEqual(email.label, 'Email')
+await email.read('value').should.equal('ada@example.com')
+await email.read('label').should.equal('Email')
 ```
 
 | Member               | What it is                                                                                     |

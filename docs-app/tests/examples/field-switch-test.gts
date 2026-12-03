@@ -16,9 +16,7 @@ module('Example | field-switch', function (hooks) {
     await field.read('orientation').should.equal('horizontal')
     await mfa.read('label').should.equal('Multi-factor authentication')
     // the switch after its label
-    await the(
-      mfa.element.getBoundingClientRect().left > field.labelElement!.getBoundingClientRect().right,
-    ).should.be.true()
+    await the((await mfa.boxOf()).left > (await field.boxOf('labelElement')).right).should.be.true()
     await mfa.read('isChecked').should.be.false()
     await field.find(LabelHarness).click()
     // a press on the label turns it on

@@ -31,8 +31,8 @@ module('Example | checkbox-table', function (hooks) {
     await the(selected()).should.eql([true, false, false, false])
     await all.read('isChecked').should.be.false()
     // a selected row is shaded (data-[state=selected]:bg-muted)
-    await the(getComputedStyle(people.row(0)).backgroundColor).should.not.equal(
-      getComputedStyle(people.row(1)).backgroundColor,
+    await the(await people.styleOf(people.row(0), 'background-color')).should.not.equal(
+      await people.styleOf(people.row(1), 'background-color'),
     )
 
     await all.check()

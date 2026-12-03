@@ -22,7 +22,7 @@ module('Example | badge-variants', function (hooks) {
     // the default is filled, the ghost is not
     await first!
       .styleOf('element', 'background-color')
-      .should.not.equal(getComputedStyle(ghost!.element).backgroundColor)
+      .should.not.equal(await ghost!.styleOf('element', 'background-color'))
     await a11yAudit()
   })
 })

@@ -17,7 +17,7 @@ module('Example | app-shell-alt', function (hooks) {
     await the(Math.abs(top(shell.sidebar) - top(shell.header)) <= 1).should.be.true()
     // the header is beside the sidebar
     await the(
-      shell.sidebar.getBoundingClientRect().right <= shell.header.getBoundingClientRect().left + 1,
+      (await shell.boxOf('sidebar')).right <= (await shell.boxOf('header')).left + 1,
     ).should.be.true()
     await a11yAudit()
   })

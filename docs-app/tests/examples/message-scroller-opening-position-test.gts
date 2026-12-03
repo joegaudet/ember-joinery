@@ -34,7 +34,7 @@ module('Example | message-scroller-opening-position', function (hooks) {
     // (content-visibility: auto), so the first jump can land a few pixels out.
     await tabs.select('last-anchor')
     await chat.settle()
-    const padding = parseFloat(getComputedStyle(chat.content).paddingTop)
+    const padding = parseFloat(await chat.styleOf('content', 'padding-top'))
     // the user's last message, 64px down
     await the(near(chat.itemTop('open-3'), padding + 64)).should.be.true()
     await a11yAudit()

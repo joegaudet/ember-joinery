@@ -29,17 +29,15 @@ module('Example | avatar-rtl', function (hooks) {
       </template>,
     )
     const [, evilrabbit] = AvatarHarness.findAll()
-    const box = evilrabbit!.element.getBoundingClientRect()
+    const box = await evilrabbit!.boxOf()
     // end-0: the left
-    await the(evilrabbit!.badge!.getBoundingClientRect().left).should.equal(box.left)
+    await the((await evilrabbit!.boxOf('badge')).left).should.equal(box.left)
 
     const group = new AvatarGroupHarness()
     await group.read('count').should.equal('+٣')
     const [first, second] = group.avatars
     // the first avatar is on the right
-    await the(
-      first!.element.getBoundingClientRect().left > second!.element.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await first!.boxOf()).left > (await second!.boxOf()).left).should.be.true()
     // and overlaps leftward
     await first!.styleOf('element', 'margin-left').should.equal('-8px')
     await a11yAudit(ALL_BUT_CONTRAST)

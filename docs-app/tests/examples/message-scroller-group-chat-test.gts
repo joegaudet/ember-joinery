@@ -47,10 +47,10 @@ module('Example | message-scroller-group-chat', function (hooks) {
       .dom(row)
       .hasAttribute('data-scroll-anchor', 'true')
       .doesNotHaveAttribute('data-message-id')
-    const padding = parseFloat(getComputedStyle(chat.content).paddingTop)
+    const padding = parseFloat(await chat.styleOf('content', 'padding-top'))
     const top =
-      (row.getBoundingClientRect().top - chat.viewport.getBoundingClientRect().top) /
-      (chat.viewport.getBoundingClientRect().height / chat.viewport.offsetHeight)
+      (row.getBoundingClientRect().top - (await chat.boxOf('viewport')).top) /
+      ((await chat.boxOf('viewport')).height / chat.viewport.offsetHeight)
     // the marker settles near the top
     await the(near(top, padding + 64)).should.be.true()
 

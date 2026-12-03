@@ -19,15 +19,15 @@ module('Example | item-rtl', function (hooks) {
     const [basic, verified] = ItemHarness.findAll()
     await basic!.read('title').should.equal('عنصر أساسي')
     await basic!.find(ButtonHarness).read('label').should.equal('إجراء')
-    const content = basic!.content.getBoundingClientRect()
-    const actions = basic!.actions.getBoundingClientRect()
+    const content = await basic!.boxOf('content')
+    const actions = await basic!.boxOf('actions')
     // the action is on the left
     await the(actions.left < content.left).should.be.true()
 
     await verified!.read('isLink').should.be.true()
-    const media = verified!.media.getBoundingClientRect()
+    const media = await verified!.boxOf('media')
     // the badge on the right
-    await the(media.left > verified!.actions.getBoundingClientRect().left).should.be.true()
+    await the(media.left > (await verified!.boxOf('actions')).left).should.be.true()
     await a11yAudit()
   })
 })

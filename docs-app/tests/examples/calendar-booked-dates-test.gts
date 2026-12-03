@@ -20,7 +20,7 @@ module('Example | calendar-booked-dates', function (hooks) {
     const button = getComputedStyle(calendar.button(booked))
     await the(button.textDecorationLine).should.equal('line-through')
     // opacity-100
-    await the(getComputedStyle(calendar.cell(booked)).opacity).should.equal('1')
+    await the(await calendar.styleOf(calendar.cell(booked), 'opacity')).should.equal('1')
     await calendar.read('isDisabled', new Date(year, 1, 11)).should.be.false()
     await calendar.select(new Date(year, 1, 9))
     await calendar.read('isSelected', new Date(year, 1, 9)).should.be.true()

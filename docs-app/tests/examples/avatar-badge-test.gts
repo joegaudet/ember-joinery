@@ -26,7 +26,7 @@ module('Example | avatar-badge', function (hooks) {
     await avatar.read('label').should.equal(avatar.isLoaded ? '@shadcn' : 'CN')
     const badge = avatar.badge!
     assert.dom(badge).hasClass('bg-green-600', 'its colour is a class of your own')
-    const box = avatar.element.getBoundingClientRect()
+    const box = await avatar.boxOf()
     const dot = badge.getBoundingClientRect()
     await the(dot.right).should.equal(box.right)
     await the(dot.bottom).should.equal(box.bottom)

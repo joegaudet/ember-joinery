@@ -13,7 +13,7 @@ module('Example | tabs-disabled', function (hooks) {
     const tabs = new TabsHarness()
     await tabs.read('isDisabled', 'settings').should.be.true()
     await tabs.read('label', 'settings').should.equal('Disabled')
-    await the(getComputedStyle(tabs.trigger('settings')).opacity).should.equal('0.5')
+    await the(await tabs.styleOf(tabs.trigger('settings'), 'opacity')).should.equal('0.5')
 
     await tabs.select('settings')
     await tabs.read('selected').should.equal('home')

@@ -108,7 +108,7 @@ module('Example | web-settings', function (hooks) {
     await the(shown(shell.sidebar)).should.be.true()
     await the(shown(shell.main)).should.be.false()
     // at the full width
-    await the(shell.sidebar.getBoundingClientRect().width).should.equal(375)
+    await the((await shell.boxOf('sidebar')).width).should.equal(375)
     // a touch target
     await the(shell.links[0]!.getBoundingClientRect().height >= 44).should.be.true()
 
@@ -135,7 +135,7 @@ module('Example | web-settings', function (hooks) {
     )
     const shell = new Settings()
     await the(
-      shell.sidebar.getBoundingClientRect().left >= shell.main.getBoundingClientRect().right - 1,
+      (await shell.boxOf('sidebar')).left >= (await shell.boxOf('main')).right - 1,
     ).should.be.true()
     await a11yAudit()
   })

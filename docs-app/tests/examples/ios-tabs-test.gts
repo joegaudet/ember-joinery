@@ -141,7 +141,7 @@ module('Example | ios-tabs', function (hooks) {
     const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // the full width
-    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    await the((await app.boxOf()).width).should.equal(375)
     // no border
     await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
     for (const item of [...app.tabs.items, app.tabs.search!]) {
@@ -149,8 +149,8 @@ module('Example | ios-tabs', function (hooks) {
       // a tab is a 44px target
       await the(width >= 44 && height >= 44).should.be.true()
     }
-    const bar = app.tabs.part('surface').getBoundingClientRect()
-    const content = app.main.getBoundingClientRect()
+    const bar = await app.tabs.boxOf(app.tabs.part('surface'))
+    const content = await app.boxOf('main')
     // the content scrolls under the tab bar
     await the(bar.top < content.bottom).should.be.true()
 
@@ -162,7 +162,7 @@ module('Example | ios-tabs', function (hooks) {
     await app.stack.read('depth').should.equal(1)
     await app.bar.read('title').should.equal('Tidewater FM')
     // Back is 44px
-    await the(app.stack.backButton!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.stack.boxOf('backButton')).height >= 44).should.be.true()
 
     await app.stack.back()
     await app.stack.read('depth').should.equal(0)
@@ -180,15 +180,15 @@ module('Example | ios-tabs', function (hooks) {
     const app = new Shell()
     const first = app.tabs.item('Listen').getBoundingClientRect()
     const last = app.tabs.item('Library').getBoundingClientRect()
-    const search = app.tabs.search!.getBoundingClientRect()
+    const search = await app.tabs.boxOf('search')
     // the first tab is on the right of the last
     await the(first.left >= last.right).should.be.true()
     // and the search is on the left of the tabs
     await the(search.right <= last.left).should.be.true()
 
     await app.row('Morning Mix').click()
-    const back = app.stack.backButton!.getBoundingClientRect()
-    const title = app.bar.titleElement!.getBoundingClientRect()
+    const back = await app.stack.boxOf('backButton')
+    const title = await app.bar.boxOf('titleElement')
     // Back is on the right of the title
     await the(back.left >= title.right).should.be.true()
     await a11yAudit()

@@ -11,12 +11,10 @@ module('Example | context-menu-headless', function (hooks) {
   test('a right click opens the menu at the pointer, with a submenu', async function () {
     await render(<template><ContextMenuHeadless /></template>)
     const menu = new ContextMenuHarness()
-    const area = menu.trigger.getBoundingClientRect()
+    const area = await menu.boxOf('trigger')
     await menu.open({ x: area.left + 30, y: area.top + 30 })
     await menu.read('items').should.eql(['Back', 'Reload', 'More Tools ›'])
-    await the(
-      Math.abs(menu.content!.getBoundingClientRect().top - (area.top + 30)) <= 1,
-    ).should.be.true()
+    await the(Math.abs((await menu.boxOf('content')).top - (area.top + 30)) <= 1).should.be.true()
     const more = menu.sub('More Tools ›')
     await more.open()
     await the(more.items).should.eql(['Save Page...'])

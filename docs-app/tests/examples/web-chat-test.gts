@@ -163,7 +163,7 @@ module('Example | web-chat', function (hooks) {
     // the Chats tab is the list of conversations
     await app.read('channels').should.have.length(7)
     // a 44px target
-    await the(app.channel('support').getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(app.channel('support'))).height >= 44).should.be.true()
 
     await click(app.channel('support'))
     // a conversation is on the stack
@@ -200,9 +200,9 @@ module('Example | web-chat', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const nav = app.sidebar.getBoundingClientRect()
-    const content = app.inspector.content.getBoundingClientRect()
-    const pane = app.inspector.pane!.getBoundingClientRect()
+    const nav = await app.boxOf('sidebar')
+    const content = await app.inspector.boxOf('content')
+    const pane = await app.inspector.boxOf('pane')
     // the sidebar starts where the conversation ends
     await the(nav.left >= content.right - 1).should.be.true()
     // the details end where the conversation starts

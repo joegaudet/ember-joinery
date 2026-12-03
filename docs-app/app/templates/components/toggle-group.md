@@ -186,7 +186,7 @@ import { ToggleGroupHarness } from '@ember-joinery/test-support'
 
 const format = new ToggleGroupHarness('format') // <ToggleGroup @name="format">
 await format.toggle('bold')
-assert.deepEqual(format.value, ['bold'])
+await format.read('value').should.eql(['bold'])
 ```
 
 | Member                       | What it is                                     |

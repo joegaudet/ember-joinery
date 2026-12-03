@@ -311,7 +311,7 @@ import { ButtonHarness, InputGroupHarness } from '@ember-joinery/test-support'
 
 const search = new InputGroupHarness('search') // <InputGroup @name="search">
 await search.fillIn('shadcn')
-assert.strictEqual(search.addonText('inline-end'), '12 results')
+await search.read('addonText', 'inline-end').should.equal('12 results')
 await search.find(ButtonHarness, 'copy').click()
 ```
 

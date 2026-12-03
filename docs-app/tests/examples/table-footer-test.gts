@@ -18,7 +18,7 @@ module('Example | table-footer', function (hooks) {
     // Total spans three columns
     await the(total.colSpan).should.equal(3)
     // the footer is medium weight
-    await the(getComputedStyle(invoices.part('footer')).fontWeight).should.equal('500')
+    await the(await invoices.styleOf(invoices.part('footer'), 'font-weight')).should.equal('500')
     await a11yAudit()
   })
 })

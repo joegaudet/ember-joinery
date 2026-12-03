@@ -19,11 +19,9 @@ module('Example | spinner-badge', function (hooks) {
     for (const badge of badges) {
       const spinner = badge.find(SpinnerHarness)
       await spinner.read('label').should.equal('Loading')
-      const box = badge.element.getBoundingClientRect()
+      const box = await badge.boxOf()
       // `${badge.text}: at the inline start`
-      await the(
-        spinner.element.getBoundingClientRect().left < box.left + box.width / 2,
-      ).should.be.true()
+      await the((await spinner.boxOf()).left < box.left + box.width / 2).should.be.true()
       // The example's [--radius:1.2rem]: rounded-4xl is --radius × 2.6, more than half the
       // badge's 20px, so it stays a pill.
       await badge.styleOf('element', 'border-top-left-radius').should.equal('49.92px')

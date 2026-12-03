@@ -22,7 +22,7 @@ module('Example | drawer-sides', function (hooks) {
       await drawer.open()
       const direction = drawer.direction!
       drawer.finishAnimations()
-      const rect = drawer.content!.getBoundingClientRect()
+      const rect = await drawer.boxOf('content')
       if (direction === 'top' || direction === 'bottom') {
         // `${direction}: at most half the screen`
         await the(rect.height <= window.innerHeight / 2 + 1).should.be.true()

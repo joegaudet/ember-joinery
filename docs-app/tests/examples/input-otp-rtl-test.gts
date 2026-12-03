@@ -26,8 +26,8 @@ module('Example | input-otp-rtl', function (hooks) {
     // the first slot is on the right
     await the(first!.left > last!.left).should.be.true()
     // the label starts at the right
-    await the(Math.round(field.labelElement!.getBoundingClientRect().right)).should.equal(
-      Math.round(field.element.getBoundingClientRect().right),
+    await the(Math.round((await field.boxOf('labelElement')).right)).should.equal(
+      Math.round((await field.boxOf()).right),
     )
     // max-w-xs
     await field.styleOf('element', 'max-width').should.equal('320px')

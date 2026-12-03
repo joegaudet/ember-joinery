@@ -165,7 +165,7 @@ import { TooltipHarness } from '@ember-joinery/test-support'
 
 const tooltip = new TooltipHarness()
 await tooltip.hover()
-assert.strictEqual(tooltip.description, 'Add to library')
+await tooltip.read('description').should.equal('Add to library')
 await tooltip.unhover()
 ```
 

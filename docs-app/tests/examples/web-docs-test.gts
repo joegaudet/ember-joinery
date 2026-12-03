@@ -177,7 +177,7 @@ module('Example | web-docs', function (hooks) {
     await the(shown(shell.aside)).should.be.false()
     await shell.drawer.read('isOpen').should.be.false()
     // a touch target
-    await the(shell.drawer.trigger.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await shell.drawer.boxOf('trigger')).height >= 44).should.be.true()
 
     await shell.drawer.open()
     await shell.drawer.read('isOpen').should.be.true()
@@ -203,9 +203,9 @@ module('Example | web-docs', function (hooks) {
       </template>,
     )
     const shell = new Docs()
-    const main = shell.main.getBoundingClientRect()
-    await the(shell.sidebar.getBoundingClientRect().left >= main.right - 1).should.be.true()
-    await the(shell.aside.getBoundingClientRect().right <= main.left + 1).should.be.true()
+    const main = await shell.boxOf('main')
+    await the((await shell.boxOf('sidebar')).left >= main.right - 1).should.be.true()
+    await the((await shell.boxOf('aside')).right <= main.left + 1).should.be.true()
     await a11yAudit()
   })
 

@@ -180,8 +180,8 @@ import { CollapsibleHarness } from '@ember-joinery/test-support'
 
 const order = new CollapsibleHarness('order') // <Collapsible @name="order">
 await order.open()
-assert.true(order.isOpen)
-assert.strictEqual(order.text, '100 Market St, San Francisco')
+await order.read('isOpen').should.be.true()
+await order.read('text').should.equal('100 Market St, San Francisco')
 ```
 
 | Member            | What it is                                                                                                                                    |

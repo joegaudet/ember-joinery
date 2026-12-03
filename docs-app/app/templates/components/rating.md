@@ -144,8 +144,8 @@ import { RatingHarness } from '@ember-joinery/test-support'
 
 const recipe = new RatingHarness('recipe') // <Rating @name="recipe">
 await recipe.select(4)
-assert.strictEqual(recipe.value, 4)
-assert.strictEqual(recipe.stars, '★ ★ ★ ★ ☆')
+await recipe.read('value').should.equal(4)
+await recipe.read('stars').should.equal('★ ★ ★ ★ ☆')
 ```
 
 | Member             | What it is                                                             |

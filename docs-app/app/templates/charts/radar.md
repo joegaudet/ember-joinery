@@ -158,10 +158,10 @@ It is a `ChartHarness`, so it also reads the tooltip, legend, dots and labels, a
 import { PolarChartHarness } from '@ember-joinery/chart/test-support'
 
 const chart = new PolarChartHarness('visitors') // <ChartContainer @name="visitors">
-assert.deepEqual(chart.angleTicks, ['January', 'February', 'March', 'April', 'May', 'June'])
-assert.dom(chart.polygon('desktop')).hasAttribute('fill', 'var(--color-desktop)')
+await chart.read('angleTicks').should.eql(['January', 'February', 'March', 'April', 'May', 'June'])
+await chart.attributeOf(chart.polygon('desktop'), 'fill').should.equal('var(--color-desktop)')
 await chart.hover(1)
-assert.strictEqual(chart.tooltip?.label, 'February')
+await chart.tooltip!.read('label').should.equal('February')
 ```
 
 | Member                      | What it is                                                                    |

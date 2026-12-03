@@ -14,8 +14,8 @@ module('Example | input-grid', function (hooks) {
 
     await first!.read('label').should.equal('First Name')
     await last!.read('label').should.equal('Last Name')
-    const firstBox = first!.element.getBoundingClientRect()
-    const lastBox = last!.element.getBoundingClientRect()
+    const firstBox = await first!.boxOf()
+    const lastBox = await last!.boxOf()
     // on one row
     await the(Math.round(firstBox.top)).should.equal(Math.round(lastBox.top))
     await the(lastBox.left > firstBox.right).should.be.true()

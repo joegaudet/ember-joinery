@@ -711,11 +711,11 @@ it reads its series, axes, grid, labels and legend, and moves the tooltip as a u
 import { ChartHarness } from '@ember-joinery/chart/test-support'
 
 const chart = new ChartHarness('visitors') // <ChartContainer @name="visitors">
-assert.deepEqual(chart.xTicks, ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'])
+await chart.read('xTicks').should.eql(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'])
 await chart.hover(1)
-assert.strictEqual(chart.tooltip?.label, 'February')
-assert.deepEqual(chart.tooltip?.names, ['Desktop', 'Mobile'])
-assert.deepEqual(chart.legend?.labels, ['Desktop', 'Mobile'])
+await chart.tooltip!.read('label').should.equal('February')
+await chart.tooltip!.read('names').should.eql(['Desktop', 'Mobile'])
+await chart.legend!.read('labels').should.eql(['Desktop', 'Mobile'])
 ```
 
 | Member                 | What it is                                                                 |

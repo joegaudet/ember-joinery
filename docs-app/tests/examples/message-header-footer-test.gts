@@ -20,7 +20,9 @@ module('Example | message-header-footer', function (hooks) {
     await mine!.read('headerText').should.equal('')
     await mine!.read('footerText').should.equal('Read Yesterday')
     // the footer follows the message to the end
-    await the(flexAlignment(getComputedStyle(mine!.footer).justifyContent)).should.equal('flex-end')
+    await the(flexAlignment(await mine!.styleOf('footer', 'justify-content'))).should.equal(
+      'flex-end',
+    )
     await mine!.styleOf('footer', 'font-weight').should.equal('500')
     // font-normal on the time
     await the(getComputedStyle(mine!.footer.querySelector('span')!).fontWeight).should.equal('400')

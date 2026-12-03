@@ -169,7 +169,7 @@ module('Example | web-sidebar', function (hooks) {
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.trigger.getBoundingClientRect().height >= 44)
     // a touch target of 44px
-    await the(app.trigger.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf('trigger')).height >= 44).should.be.true()
 
     await app.toggle()
     await app.sheet.read('isOpen').should.be.true()
@@ -194,8 +194,8 @@ module('Example | web-sidebar', function (hooks) {
     )
     const app = new Shell()
     await waitUntil(() => app.side === 'right')
-    const nav = app.container!.getBoundingClientRect()
-    const content = app.page.element.getBoundingClientRect()
+    const nav = await app.boxOf('container')
+    const content = await app.page.boxOf()
     // the sidebar starts where the content ends
     await the(nav.left >= content.right - 1).should.be.true()
     await a11yAudit()

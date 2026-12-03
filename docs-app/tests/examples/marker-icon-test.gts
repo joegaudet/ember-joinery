@@ -21,7 +21,7 @@ module('Example | marker-icon', function (hooks) {
     await stacked!.styleOf('element', 'flex-direction').should.equal('column')
     // the icon above the text
     await the(
-      stacked!.icon.getBoundingClientRect().bottom <= stacked!.content.getBoundingClientRect().top,
+      (await stacked!.boxOf('icon')).bottom <= (await stacked!.boxOf('content')).top,
     ).should.be.true()
     await stacked!.read('text').should.equal('Syncing completed')
     await a11yAudit()

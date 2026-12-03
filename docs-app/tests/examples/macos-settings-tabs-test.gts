@@ -81,17 +81,17 @@ module('Example | macos-settings-tabs', function (hooks) {
     await app.read('mainLandmarks').should.equal(1)
     await app.read('topHeadings').should.equal(1)
 
-    const backdrop = app.backdrop.getBoundingClientRect()
-    const frame = app.frame.element.getBoundingClientRect()
+    const backdrop = await app.boxOf('backdrop')
+    const frame = await app.frame.boxOf()
     // the window is in the centre of its backdrop
     await the(
       Math.abs(frame.left + frame.right - backdrop.left - backdrop.right) < 4,
     ).should.be.true()
-    const list = app.list.getBoundingClientRect()
+    const list = await app.boxOf('list')
     // centred tabs
     await the(Math.abs(list.left + list.right - frame.left - frame.right) < 4).should.be.true()
-    const icon = app.iconOf('general').getBoundingClientRect()
-    const label = app.textOf('general').getBoundingClientRect()
+    const icon = await app.boxOf(app.iconOf('general'))
+    const label = await app.boxOf(app.textOf('general'))
     // the icon is over the label
     await the(icon.bottom <= label.top + 1).should.be.true()
 
@@ -122,7 +122,7 @@ module('Example | macos-settings-tabs', function (hooks) {
     // and as tall
     await the(rect().height >= body.ownerDocument.documentElement.clientHeight).should.be.true()
     // a touch target of 44px
-    await the(app.trigger('advanced').getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(app.trigger('advanced'))).height >= 44).should.be.true()
 
     await app.select('advanced')
     await app.bar.read('title').should.equal('Advanced')
@@ -138,8 +138,8 @@ module('Example | macos-settings-tabs', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const first = app.trigger('general').getBoundingClientRect()
-    const last = app.trigger('advanced').getBoundingClientRect()
+    const first = await app.boxOf(app.trigger('general'))
+    const last = await app.boxOf(app.trigger('advanced'))
     // the tabs run from the right
     await the(first.left >= last.right - 1).should.be.true()
     await a11yAudit()

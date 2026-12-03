@@ -15,8 +15,8 @@ module('Example | alert-dialog-small', function (hooks) {
     await alert.attributeOf('content', 'data-size').should.equal('sm')
     await alert.read('label').should.equal('Allow accessory to connect?')
 
-    const cancel = alert.cancelButton.getBoundingClientRect()
-    const allow = alert.actionButton.getBoundingClientRect()
+    const cancel = await alert.boxOf('cancelButton')
+    const allow = await alert.boxOf('actionButton')
     // on one row
     await the(Math.round(cancel.top)).should.equal(Math.round(allow.top))
     // in equal columns

@@ -18,7 +18,9 @@ module('Example | checkbox-description', function (hooks) {
     await field
       .read('description')
       .should.equal('By clicking this checkbox, you agree to the terms and conditions.')
-    await the(flexAlignment(getComputedStyle(field.element).alignItems)).should.equal('flex-start')
+    await the(flexAlignment(await field.styleOf('element', 'align-items'))).should.equal(
+      'flex-start',
+    )
     await terms.toggle()
     await terms.read('isChecked').should.be.false()
     await a11yAudit()

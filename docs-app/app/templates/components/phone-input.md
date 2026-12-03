@@ -220,9 +220,9 @@ import { PhoneInputHarness } from '@ember-joinery/maskito/test-support'
 const phone = new PhoneInputHarness('phone')
 await phone.selectCountry('GB')
 await phone.typeText('7400123456')
-assert.strictEqual(phone.value, '+44 7400 123456')
+await phone.read('value').should.equal('+44 7400 123456')
 await phone.paste('+33 6 12 34 56 78')
-assert.strictEqual(phone.country, 'FR')
+await phone.read('country').should.equal('FR')
 ```
 
 | Member                                 | What it is                                                |

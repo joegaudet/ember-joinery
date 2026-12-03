@@ -193,9 +193,9 @@ import { AlertDialogHarness } from '@ember-joinery/test-support'
 
 const alert = new AlertDialogHarness('delete-account')
 await alert.open()
-assert.dom(alert.cancelButton).isFocused()
+await alert.isFocusedAt('cancelButton').should.be.true()
 await alert.confirm()
-assert.false(alert.isOpen)
+await alert.read('isOpen').should.be.false()
 ```
 
 | Member         | What it is                                   |

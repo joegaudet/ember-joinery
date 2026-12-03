@@ -88,7 +88,7 @@ import { RadioGroupHarness } from '@ember-joinery/test-support'
 const drink = new RadioGroupHarness()
 await drink.focus('tea')
 await drink.press('ArrowDown')
-assert.strictEqual(drink.value, 'water')
+await drink.read('value').should.equal('water')
 ```
 
 The [Radio Group](/components/radio-group.md#testing) page lists its members.

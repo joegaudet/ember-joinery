@@ -17,8 +17,8 @@ module('Example | toggle-rtl', function (hooks) {
     )
     const toggle = new ToggleHarness()
     await toggle.read('text').should.equal('إشارة مرجعية')
-    const icon = toggle.find(IconHarness).element.getBoundingClientRect()
-    const box = toggle.element.getBoundingClientRect()
+    const icon = await toggle.find(IconHarness).boxOf()
+    const box = await toggle.boxOf()
     // the icon is on the right
     await the(icon.left > box.left + box.width / 2).should.be.true()
     await toggle.toggle()

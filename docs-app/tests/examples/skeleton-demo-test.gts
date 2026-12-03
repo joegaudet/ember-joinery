@@ -15,7 +15,7 @@ module('Example | skeleton-demo', function (hooks) {
     await the([avatar!.width, avatar!.height]).should.eql([48, 48])
     // rounded-full
     await the(
-      Number.parseFloat(getComputedStyle(avatar!.element).borderTopLeftRadius) >= 24,
+      Number.parseFloat(await avatar!.styleOf('element', 'border-top-left-radius')) >= 24,
     ).should.be.true()
     await the([first!.width, first!.height]).should.eql([250, 16])
     await the([second!.width, second!.height]).should.eql([200, 16])

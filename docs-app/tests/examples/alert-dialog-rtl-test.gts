@@ -21,8 +21,8 @@ module('Example | alert-dialog-rtl', function (hooks) {
     await normal!.open()
     await normal!.read('label').should.equal('هل أنت متأكد تمامًا؟')
     await normal!.styleOf('content', 'direction').should.equal('rtl')
-    const cancel = normal!.cancelButton.getBoundingClientRect()
-    const action = normal!.actionButton.getBoundingClientRect()
+    const cancel = await normal!.boxOf('cancelButton')
+    const action = await normal!.boxOf('actionButton')
     // the buttons run right to left
     await the(cancel.left > action.left).should.be.true()
     await a11yAudit()

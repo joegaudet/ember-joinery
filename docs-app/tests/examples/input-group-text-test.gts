@@ -19,7 +19,7 @@ module('Example | input-group-text', function (hooks) {
     await the(message!.control.tagName).should.equal('TEXTAREA')
     await message!.read('texts').should.eql(['120 characters left'])
     // text-xs
-    await the(getComputedStyle(message!.part('text')).fontSize).should.equal('12px')
+    await the(await message!.styleOf(message!.part('text'), 'font-size')).should.equal('12px')
     await url!.fillIn('shadcn')
     await url!.read('value').should.equal('shadcn')
     await a11yAudit()

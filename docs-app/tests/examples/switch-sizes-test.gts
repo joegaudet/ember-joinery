@@ -15,9 +15,7 @@ module('Example | switch-sizes', function (hooks) {
     await small!.read('size').should.equal('sm')
     await normal!.read('size').should.equal('default')
     await small!.read('label').should.equal('Small')
-    await the(
-      small!.element.getBoundingClientRect().width < normal!.element.getBoundingClientRect().width,
-    ).should.be.true()
+    await the((await small!.boxOf()).width < (await normal!.boxOf()).width).should.be.true()
     await small!.toggle()
     await small!.read('isChecked').should.be.true()
     await a11yAudit()

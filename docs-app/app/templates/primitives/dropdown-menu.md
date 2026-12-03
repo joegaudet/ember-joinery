@@ -110,7 +110,7 @@ import { DropdownMenuHarness } from '@ember-joinery/test-support'
 
 const menu = new DropdownMenuHarness()
 await menu.openWithKeyboard()
-assert.strictEqual(menu.highlighted, 'Item 1')
+await menu.read('highlighted').should.equal('Item 1')
 ```
 
 The [Dropdown Menu](/components/dropdown-menu.md#testing) page lists its members.

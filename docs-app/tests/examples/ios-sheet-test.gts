@@ -186,17 +186,15 @@ module('Example | ios-sheet', function (hooks) {
     const view = page.ownerDocument.defaultView!
     const app = new Shell({ within: page })
     // the full width
-    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    await the((await app.boxOf()).width).should.equal(375)
     // no border
     await the(view.getComputedStyle(app.element).borderLeftWidth).should.equal('0px')
     // a 44px target
-    await the(app.sheet.trigger.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.sheet.boxOf('trigger')).height >= 44).should.be.true()
     // a 44px target
-    await the(app.cover.trigger.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.cover.boxOf('trigger')).height >= 44).should.be.true()
     // a pin too
-    await the(
-      app.pin('Cinder Coffee').element.getBoundingClientRect().height >= 44,
-    ).should.be.true()
+    await the((await app.pin('Cinder Coffee').boxOf()).height >= 44).should.be.true()
 
     await app.sheet.open()
     await app.sheet.afterOpening()
@@ -223,7 +221,7 @@ module('Example | ios-sheet', function (hooks) {
     await waitUntil(() => !app.sheet.isOpen)
 
     await app.cover.open()
-    const cover = app.cover.content!.getBoundingClientRect()
+    const cover = await app.cover.boxOf('content')
     await the(cover.width).should.equal(375)
     // the cover fills the screen
     await the(cover.height).should.equal(view.innerHeight)
@@ -241,19 +239,19 @@ module('Example | ios-sheet', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const title = app.bar.titleElement!.getBoundingClientRect()
-    const add = app.cover.trigger.getBoundingClientRect()
+    const title = await app.bar.boxOf('titleElement')
+    const add = await app.cover.boxOf('trigger')
     // the action of the bar is on the left of the title
     await the(add.right <= title.left).should.be.true()
-    const map = app.map.getBoundingClientRect()
-    const pin = app.pin('Cinder Coffee').element.getBoundingClientRect()
+    const map = await app.boxOf('map')
+    const pin = await app.pin('Cinder Coffee').boxOf()
     // a pin near the start is in the right half
     await the(pin.left > map.left + map.width / 2).should.be.true()
 
     await app.sheet.open()
     await app.sheet.afterOpening()
-    const heading = app.sheet.title!.getBoundingClientRect()
-    const close = app.inSheet('Close').element.getBoundingClientRect()
+    const heading = await app.sheet.boxOf('title')
+    const close = await app.inSheet('Close').boxOf()
     // the buttons of the sheet are on the left of its title
     await the(close.right <= heading.left).should.be.true()
     await a11yAudit()

@@ -19,7 +19,7 @@ module('Example | switch-choice-card', function (hooks) {
     // has-data-checked:bg-primary/5
     await shareCard!
       .styleOf('element', 'background-color')
-      .should.not.equal(getComputedStyle(notificationsCard!.element).backgroundColor)
+      .should.not.equal(await notificationsCard!.styleOf('element', 'background-color'))
     await click(share!.part('description'))
     // a press on the card turns it on
     await share!.find(SwitchHarness).read('isChecked').should.be.true()

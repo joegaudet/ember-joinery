@@ -19,8 +19,8 @@ module('Example | code-block-size', function (hooks) {
     await small!.styleOf('content', 'font-size').should.equal('12px')
     // tighter padding
     await the(
-      Number.parseFloat(getComputedStyle(small!.content).paddingLeft) <
-        Number.parseFloat(getComputedStyle(normal!.content).paddingLeft),
+      Number.parseFloat(await small!.styleOf('content', 'padding-left')) <
+        Number.parseFloat(await normal!.styleOf('content', 'padding-left')),
     ).should.be.true()
     await normal!.read('code').should.equal(small!.code)
     await a11yAudit()

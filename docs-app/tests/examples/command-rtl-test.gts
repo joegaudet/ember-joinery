@@ -20,7 +20,7 @@ module('Example | command-rtl', function (hooks) {
     await command.read('headings').should.eql(['اقتراحات', 'الإعدادات'])
     const icon = command.input.parentElement!.querySelector('svg')!.getBoundingClientRect()
     // the icon is on the right
-    await the(icon.left > command.input.getBoundingClientRect().left).should.be.true()
+    await the(icon.left > (await command.boxOf('input')).left).should.be.true()
     const profile = command.items[3]!
     const shortcut = profile.querySelector('[data-slot="command-shortcut"]')!
     // the shortcut ends the item, on the left

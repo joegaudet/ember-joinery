@@ -14,7 +14,7 @@ module('Example | accordion-disabled', function (hooks) {
     // nothing open to start
     await faq.read('openValues').should.eql([])
     await faq.read('isDisabled', 'item-2').should.be.true()
-    await the(getComputedStyle(faq.trigger('item-2')).opacity).should.equal('0.5')
+    await the(await faq.styleOf(faq.trigger('item-2'), 'opacity')).should.equal('0.5')
 
     await faq.toggle('item-2').catch(() => undefined)
     await faq.read('isOpen', 'item-2').should.be.false()

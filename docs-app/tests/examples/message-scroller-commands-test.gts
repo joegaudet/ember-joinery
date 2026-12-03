@@ -31,7 +31,7 @@ module('Example | message-scroller-commands', function (hooks) {
       ])
     await menu.select('What should I compare before we change ...')
     await chat.settle()
-    const padding = parseFloat(getComputedStyle(chat.content).paddingTop)
+    const padding = parseFloat(await chat.styleOf('content', 'padding-top'))
     await the(near(chat.itemTop('command-compare'), padding)).should.be.true()
     // more below
     await chat.read('isButtonActive').should.be.true()

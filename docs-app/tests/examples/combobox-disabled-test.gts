@@ -13,7 +13,7 @@ module('Example | combobox-disabled', function (hooks) {
     const combobox = new ComboboxHarness()
     await combobox.read('isDisabled').should.be.true()
     assert.dom(combobox.trigger).isDisabled()
-    await the(getComputedStyle(combobox.part('input-group')).opacity).should.equal('0.5')
+    await the(await combobox.styleOf(combobox.part('input-group'), 'opacity')).should.equal('0.5')
     await combobox.read('isOpen').should.be.false()
     await a11yAudit()
   })

@@ -18,8 +18,8 @@ module('Example | input-inline', function (hooks) {
     await search.read('label').should.equal('Search')
     await button.read('text').should.equal('Search')
     // side by side
-    await the(Math.round(search.element.getBoundingClientRect().top)).should.equal(
-      Math.round(button.element.getBoundingClientRect().top),
+    await the(Math.round((await search.boxOf()).top)).should.equal(
+      Math.round((await button.boxOf()).top),
     )
     await search.fillIn('shadcn')
     await search.read('value').should.equal('shadcn')

@@ -33,7 +33,7 @@ module('Example | message-scroller-anchoring', function (hooks) {
       .read('messageIds')
       .should.eql(['anchor-1-user', 'anchor-1-assistant', 'anchor-2-user', 'anchor-2-assistant'])
     await chat.read('anchorIds').should.eql(['anchor-1-user', 'anchor-2-user'])
-    const padding = parseFloat(getComputedStyle(chat.content).paddingTop)
+    const padding = parseFloat(await chat.styleOf('content', 'padding-top'))
     await the(near(chat.itemTop('anchor-2-user'), padding + 64)).should.be.true()
 
     await roles.toggle('assistant')

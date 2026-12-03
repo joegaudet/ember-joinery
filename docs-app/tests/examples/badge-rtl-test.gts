@@ -27,17 +27,15 @@ module('Example | badge-rtl', function (hooks) {
     ])
     const [first, second] = badges
     // the first badge is on the right
-    await the(
-      first!.element.getBoundingClientRect().left > second!.element.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await first!.boxOf()).left > (await second!.boxOf()).left).should.be.true()
     const verified = badges[4]!
     const bookmark = badges[5]!
     for (const [badge, onTheRight] of [
       [verified, true],
       [bookmark, false],
     ] as const) {
-      const box = badge.element.getBoundingClientRect()
-      const icon = badge.find(IconHarness).element.getBoundingClientRect()
+      const box = await badge.boxOf()
+      const icon = await badge.find(IconHarness).boxOf()
       // `${badge.text}: its icon`
       await the(icon.left > box.left + box.width / 2).should.equal(onTheRight)
     }

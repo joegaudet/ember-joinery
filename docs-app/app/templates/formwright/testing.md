@@ -19,7 +19,7 @@ class LanguageForm extends FormHarness {
 const form = new LanguageForm()
 await form.language.select('fr')
 await form.submit()
-assert.deepEqual(form.name.errors, ['Enter your name.'])
+await form.name.read('errors').should.eql(['Enter your name.'])
 ```
 
 ## In a Joinery component

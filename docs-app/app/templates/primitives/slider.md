@@ -99,7 +99,7 @@ import { SliderHarness } from '@ember-joinery/test-support'
 
 const price = new SliderHarness()
 await price.press('ArrowRight', { thumb: 0 })
-assert.deepEqual(price.value, [50, 100])
+await price.read('value').should.eql([50, 100])
 ```
 
 See the styled [Slider](/components/slider.md#testing) for every member.

@@ -23,7 +23,7 @@ module('Example | button-rtl', function (hooks) {
 
     // The icon at the inline end is on the left, mirrored, with the narrower padding beside it.
     const arrow = submit!.find(IconHarness).element
-    const box = submit!.element.getBoundingClientRect()
+    const box = await submit!.boxOf()
     // the icon is on the left
     await the(arrow.getBoundingClientRect().left < box.left + box.width / 2).should.be.true()
     // rtl:rotate-180

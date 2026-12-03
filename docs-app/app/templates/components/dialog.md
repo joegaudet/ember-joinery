@@ -250,10 +250,10 @@ class EditProfile extends DialogHarness {
 
 const dialog = new EditProfile()
 await dialog.open()
-assert.strictEqual(dialog.label, 'Edit profile')
+await dialog.read('label').should.equal('Edit profile')
 await dialog.save.click()
 await dialog.close()
-assert.dom(dialog.trigger).isFocused()
+await dialog.isFocusedAt('trigger').should.be.true()
 ```
 
 | Member            | What it is                                                                  |

@@ -21,9 +21,7 @@ module('Example | switch-rtl', function (hooks) {
 
     await share.read('label').should.equal('المشاركة عبر الأجهزة')
     // the switch comes last, on the left
-    await the(
-      share.element.getBoundingClientRect().right < field.content!.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await share.boxOf()).right < (await field.boxOf('content')).left).should.be.true()
     await share.toggle()
     await share.read('isChecked').should.be.true()
     await a11yAudit()

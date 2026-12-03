@@ -269,9 +269,9 @@ import { CommandDialogHarness, CommandHarness } from '@ember-joinery/test-suppor
 
 const command = new CommandHarness()
 await command.search('cal')
-assert.deepEqual(command.itemValues, ['Calendar', 'Calculator'])
+await command.read('itemValues').should.eql(['Calendar', 'Calculator'])
 await command.press('ArrowDown')
-assert.strictEqual(command.selected, 'Calculator')
+await command.read('selected').should.equal('Calculator')
 await command.press('Enter')
 
 const palette = new CommandDialogHarness()

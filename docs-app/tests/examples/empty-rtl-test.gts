@@ -21,14 +21,12 @@ module('Example | empty-rtl', function (hooks) {
     const [create, imported, learn] = empty.findAll(ButtonHarness)
     await create!.read('label').should.equal('إنشاء مشروع')
     // the first action is on the right
-    await the(
-      create!.element.getBoundingClientRect().left > imported!.element.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await create!.boxOf()).left > (await imported!.boxOf()).left).should.be.true()
     await learn!.read('label').should.equal('تعرف على المزيد')
     const arrow = learn!.find(IconHarness).element
     // rtl:rotate-270
     await the(getComputedStyle(arrow).rotate).should.equal('270deg')
-    const box = learn!.element.getBoundingClientRect()
+    const box = await learn!.boxOf()
     // at the inline end
     await the(arrow.getBoundingClientRect().left < box.left + box.width / 2).should.be.true()
     await a11yAudit()

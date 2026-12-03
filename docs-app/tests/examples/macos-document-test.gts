@@ -103,9 +103,9 @@ module('Example | macos-document', function (hooks) {
     await the(save().height >= 44).should.be.true()
     await waitUntil(() => app.encoding.trigger.getBoundingClientRect().height >= 44)
     // a touch target of 44px
-    await the(app.encoding.trigger.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.encoding.boxOf('trigger')).height >= 44).should.be.true()
     // as wide as the screen
-    await the(app.element.getBoundingClientRect().width).should.equal(375)
+    await the((await app.boxOf()).width).should.equal(375)
 
     await app.save.click()
     await app.status.read('liveText').should.equal('Saved')
@@ -122,12 +122,12 @@ module('Example | macos-document', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const leading = app.status.leading!.getBoundingClientRect()
-    const trailing = app.status.trailing!.getBoundingClientRect()
+    const leading = await app.status.boxOf('leading')
+    const trailing = await app.status.boxOf('trailing')
     // the leading part starts where the trailing ends
     await the(leading.left >= trailing.right - 1).should.be.true()
-    const title = app.bar.titleElement.getBoundingClientRect()
-    const save = app.save.element.getBoundingClientRect()
+    const title = await app.bar.boxOf('titleElement')
+    const save = await app.save.boxOf()
     // the title is on the right of the action
     await the(title.left >= save.right - 1).should.be.true()
     await a11yAudit()

@@ -327,8 +327,8 @@ a `<BubbleGroup>`:
 import { BubbleHarness } from '@ember-joinery/test-support'
 
 const reply = new BubbleHarness('reply') // <Bubble @name="reply">
-assert.strictEqual(reply.text, 'I forgot my password')
-assert.true(reply.isInteractive)
+await reply.read('text').should.equal('I forgot my password')
+await reply.read('isInteractive').should.be.true()
 await reply.click()
 ```
 

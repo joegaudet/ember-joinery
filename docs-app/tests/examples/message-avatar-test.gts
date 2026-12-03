@@ -26,11 +26,13 @@ module('Example | message-avatar', function (hooks) {
       await message.read('hasAvatar').should.be.true()
       const avatar = message.find(AvatarHarness)
       await the(avatar.isLoaded || avatar.isError).should.be.true()
-      await the(flexAlignment(getComputedStyle(message.avatar).alignSelf)).should.equal('flex-end')
+      await the(flexAlignment(await message.styleOf('avatar', 'align-self'))).should.equal(
+        'flex-end',
+      )
     }
-    const row = question!.element.getBoundingClientRect()
+    const row = await question!.boxOf()
     // your question's avatar is at the end
-    await the(Math.round(question!.avatar.getBoundingClientRect().right)).should.equal(
+    await the(Math.round((await question!.boxOf('avatar')).right)).should.equal(
       Math.round(row.right),
     )
     await question!.bubbles[0]!.read('text').should.equal('Can you share the exact error?')

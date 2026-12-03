@@ -21,11 +21,11 @@ module('Example | carousel-orientation', function (hooks) {
     // basis-1/2
     await carousel.read('slidesInView').should.eql([0, 1])
 
-    const content = carousel.content.getBoundingClientRect()
+    const content = await carousel.boxOf('content')
     // previous above
-    await the(carousel.previous!.getBoundingClientRect().bottom <= content.top).should.be.true()
+    await the((await carousel.boxOf('previous')).bottom <= content.top).should.be.true()
     // next below
-    await the(carousel.next!.getBoundingClientRect().top >= content.bottom).should.be.true()
+    await the((await carousel.boxOf('next')).top >= content.bottom).should.be.true()
     // its arrow points up
     await carousel.styleOf('previous', 'rotate').should.equal('90deg')
 

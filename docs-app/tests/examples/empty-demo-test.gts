@@ -25,9 +25,7 @@ module('Example | empty-demo', function (hooks) {
     await imported!.read('label').should.equal('Import Project')
     await imported!.read('variant').should.equal('outline')
     // flex-row: the actions side by side
-    await the(
-      create!.element.getBoundingClientRect().left < imported!.element.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await create!.boxOf()).left < (await imported!.boxOf()).left).should.be.true()
     assert.dom(learn!.element).hasTagName('a').hasAttribute('href', '#')
     await learn!.read('label').should.equal('Learn More')
     await learn!.read('variant').should.equal('link')

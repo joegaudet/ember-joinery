@@ -75,8 +75,9 @@ Upstream's right-to-left example writes its sides with logical classes (`border-
 
 ## Testing
 
-There is no component, so there is no harness: test your own text with qunit-dom, as each
-example's Test tab does (`assert.dom('h1').hasText(…)`), and end with an axe audit.
+There is no component, so there is no Joinery harness: give your page a harness of its own, as
+each example's Test tab does (`await page.textOf('heading').should.equal(…)`), and end with an
+axe audit.
 
 ## Upstream
 

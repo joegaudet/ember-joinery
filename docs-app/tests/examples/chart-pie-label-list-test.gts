@@ -22,7 +22,7 @@ module('Example | chart-pie-label-list', function (hooks) {
     assert.dom(label).hasClass('fill-background').hasAttribute('font-size', '12')
     // in the background colour
     await the(getComputedStyle(label!).fill).should.equal(
-      getComputedStyle(card.element).backgroundColor,
+      await card.styleOf('element', 'background-color'),
     )
 
     await chart.hover(3)

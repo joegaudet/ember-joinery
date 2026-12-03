@@ -109,9 +109,9 @@ It renders a `div` with the `progressbar` role, on the headless
 import { ProgressHarness } from '@ember-joinery/test-support'
 
 const upload = new ProgressHarness('upload') // <Progress @name="upload">
-assert.strictEqual(upload.value, 66)
-assert.strictEqual(upload.valueText, '66%')
-assert.false(upload.isComplete)
+await upload.read('value').should.equal(66)
+await upload.read('valueText').should.equal('66%')
+await upload.read('isComplete').should.be.false()
 ```
 
 | Member            | What it is                                                       |

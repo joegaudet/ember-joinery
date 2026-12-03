@@ -180,9 +180,9 @@ import { MaskedInputHarness } from '@ember-joinery/maskito/test-support'
 
 const phone = new MaskedInputHarness('phone')
 await phone.typeText('5551234567')
-assert.strictEqual(phone.value, '(555) 123-4567')
+await phone.read('value').should.equal('(555) 123-4567')
 await phone.backspace(5)
-assert.strictEqual(phone.value, '(555) 12')
+await phone.read('value').should.equal('(555) 12')
 ```
 
 | Member                 | What it is                                                              |

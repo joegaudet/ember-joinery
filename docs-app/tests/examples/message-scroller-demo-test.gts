@@ -77,7 +77,7 @@ module('Example | message-scroller-demo', function (hooks) {
     await button('Send').click()
     await chat.settle()
     const turn = chat.anchorIds[1]!
-    const padding = parseFloat(getComputedStyle(chat.content).paddingTop)
+    const padding = parseFloat(await chat.styleOf('content', 'padding-top'))
     // the new turn, with the previous reply peeking above it
     await the(near(chat.itemTop(turn), padding + 64)).should.be.true()
 

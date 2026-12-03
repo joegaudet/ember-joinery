@@ -184,8 +184,8 @@ module('Example | web-help-center', function (hooks) {
       </template>,
     )
     const shell = new HelpCenter()
-    const name = shell.productName.getBoundingClientRect()
-    const contact = shell.contact.element.getBoundingClientRect()
+    const name = await shell.boxOf('productName')
+    const contact = await shell.contact.boxOf()
     await the(name.left >= contact.right).should.be.true()
     await a11yAudit()
   })
@@ -198,7 +198,7 @@ module('Example | web-help-center', function (hooks) {
     )
     const shell = new HelpCenter()
     await the(
-      getComputedStyle(shell.header, '::before').backdropFilter.includes('blur'),
+      (await shell.styleOf('header', 'backdrop-filter', '::before')).includes('blur'),
     ).should.be.true()
     // the footer is content
     await shell.classesOf('footer').should.not.include('jn-material')

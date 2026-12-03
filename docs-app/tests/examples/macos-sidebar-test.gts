@@ -141,7 +141,7 @@ module('Example | macos-sidebar', function (hooks) {
     // one column at a time
     await app.view.read('columnNames').should.eql(['sidebar'])
     // a touch target of 44px
-    await the(app.link('Meetings').getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(app.link('Meetings'))).height >= 44).should.be.true()
 
     await app.openFolder('Meetings')
     // a link shows its folder
@@ -150,7 +150,7 @@ module('Example | macos-sidebar', function (hooks) {
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.view.backButton!.getBoundingClientRect().height >= 44)
     // a touch target of 44px
-    await the(app.view.backButton!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.view.boxOf('backButton')).height >= 44).should.be.true()
 
     await app.view.back()
     await app.view.read('columnNames').should.eql(['sidebar'])
@@ -167,8 +167,8 @@ module('Example | macos-sidebar', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const nav = app.view.sidebar.getBoundingClientRect()
-    const content = app.view.detail.getBoundingClientRect()
+    const nav = await app.view.boxOf('sidebar')
+    const content = await app.view.boxOf('detail')
     // the sidebar starts where the content ends
     await the(nav.left >= content.right - 1).should.be.true()
     await a11yAudit()

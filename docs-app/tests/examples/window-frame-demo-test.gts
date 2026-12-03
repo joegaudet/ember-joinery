@@ -38,8 +38,8 @@ module('Example | window-frame-demo', function (hooks) {
     await frame.textOf('body').should.include('Welcome to Joinery')
     await frame.find(StatusBarHarness).read('items').should.eql(['3 messages', 'Updated now'])
     // the sidebar runs beside the title bar
-    await the(Math.round(frame.sidebar.getBoundingClientRect().top)).should.equal(
-      Math.round(frame.titleBar.getBoundingClientRect().top),
+    await the(Math.round((await frame.boxOf('sidebar')).top)).should.equal(
+      Math.round((await frame.boxOf('titleBar')).top),
     )
     await a11yAudit()
   })

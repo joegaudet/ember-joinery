@@ -21,9 +21,11 @@ module('Example | table-demo', function (hooks) {
       .should.eql(['Paid', 'Pending', 'Unpaid', 'Paid', 'Paid', 'Pending', 'Unpaid'])
     await invoices.read('footer').should.eql([['Total', '$2,500.00']])
     // text-right
-    await the(getComputedStyle(invoices.cell(0, 'Amount')).textAlign).should.equal('right')
+    await the(await invoices.styleOf(invoices.cell(0, 'Amount'), 'text-align')).should.equal(
+      'right',
+    )
     // font-medium
-    await the(getComputedStyle(invoices.cell(0, 0)).fontWeight).should.equal('500')
+    await the(await invoices.styleOf(invoices.cell(0, 0), 'font-weight')).should.equal('500')
     await a11yAudit()
   })
 })

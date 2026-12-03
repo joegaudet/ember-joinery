@@ -20,8 +20,8 @@ module('Example | marker-separator', function (hooks) {
       await marker.read('variant').should.equal('separator')
       // no separator role, so the label is announced
       await marker.read('role').should.be.null()
-      const box = marker.element.getBoundingClientRect()
-      const label = marker.content.getBoundingClientRect()
+      const box = await marker.boxOf()
+      const label = await marker.boxOf('content')
       // `${marker.text}: centred between its lines`
       await the(Math.abs(label.left - box.left - (box.right - label.right)) <= 1).should.be.true()
     }

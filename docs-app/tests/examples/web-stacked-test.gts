@@ -115,7 +115,7 @@ module('Example | web-stacked', function (hooks) {
     await the(view.getComputedStyle(app.nav).display).should.equal('none')
     await the(app.menu.trigger.getAttribute('aria-label')).should.equal('Open menu')
     // a touch target of 44px
-    await the(app.menu.trigger.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.menu.boxOf('trigger')).height >= 44).should.be.true()
     await app.menu.read('isOpen').should.be.false()
 
     await app.menu.open()
@@ -140,12 +140,12 @@ module('Example | web-stacked', function (hooks) {
       </template>,
     )
     const app = new Shell()
-    const nav = app.nav.getBoundingClientRect()
-    const user = app.user.trigger.getBoundingClientRect()
+    const nav = await app.boxOf('nav')
+    const user = await app.user.boxOf('trigger')
     // the navigation is on the right of the user menu
     await the(nav.left >= user.right).should.be.true()
-    const home = app.link('Home').getBoundingClientRect()
-    const billing = app.link('Billing').getBoundingClientRect()
+    const home = await app.boxOf(app.link('Home'))
+    const billing = await app.boxOf(app.link('Billing'))
     // and its first link is the rightmost
     await the(home.left >= billing.right).should.be.true()
     await a11yAudit()

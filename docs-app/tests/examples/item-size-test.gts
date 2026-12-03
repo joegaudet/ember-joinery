@@ -23,7 +23,9 @@ module('Example | item-size', function (hooks) {
       '8px',
     ])
     // an extra small description is text-xs
-    await the(getComputedStyle(items[2]!.part('description')).fontSize).should.equal('12px')
+    await the(await items[2]!.styleOf(items[2]!.part('description'), 'font-size')).should.equal(
+      '12px',
+    )
     await a11yAudit()
   })
 })

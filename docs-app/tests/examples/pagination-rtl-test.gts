@@ -24,8 +24,7 @@ module('Example | pagination-rtl', function (hooks) {
     assert.dom(pagination.next).hasText('التالي').hasAttribute('aria-label', 'انتقل إلى التالي')
     // previous is on the right
     await the(
-      pagination.previous.getBoundingClientRect().left >
-        pagination.next.getBoundingClientRect().left,
+      (await pagination.boxOf('previous')).left > (await pagination.boxOf('next')).left,
     ).should.be.true()
     const arrow = pagination.previous.querySelector('svg')!
     // its arrow points right

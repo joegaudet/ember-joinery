@@ -26,8 +26,7 @@ module('Example | input-group-block-end', function (hooks) {
     await amount.read('texts').should.eql(['USD'])
     // the footer is below the input
     await the(
-      amount.control.getBoundingClientRect().bottom <=
-        amount.addon('block-end').getBoundingClientRect().top,
+      (await amount.boxOf('control')).bottom <= (await amount.boxOf(amount.addon('block-end'))).top,
     ).should.be.true()
     // h-auto
     await the(amount.element.offsetHeight > amount.control.offsetHeight).should.be.true()
@@ -40,12 +39,12 @@ module('Example | input-group-block-end', function (hooks) {
     await post.read('label').should.equal('Post')
     await post.read('variant').should.equal('default')
     await post.read('size').should.equal('sm')
-    const footer = comment.addon('block-end').getBoundingClientRect()
-    const button = post.element.getBoundingClientRect()
+    const footer = await comment.boxOf(comment.addon('block-end'))
+    const button = await post.boxOf()
     // ml-auto: Post goes to the end
     await the(footer.right - button.right < 16).should.be.true()
     // below the textarea
-    await the(comment.control.getBoundingClientRect().bottom <= footer.top).should.be.true()
+    await the((await comment.boxOf('control')).bottom <= footer.top).should.be.true()
 
     await comment.fillIn('Looks good')
     await comment.read('value').should.equal('Looks good')

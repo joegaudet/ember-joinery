@@ -26,7 +26,7 @@ module('Example | chart-bar-label-custom', function (hooks) {
     assert.dom(texts[0]).hasClass('fill-(--color-label)').hasAttribute('text-anchor', 'start')
     // the month in the background colour (the config's --color-label)
     await the(getComputedStyle(texts[0]!).fill).should.equal(
-      getComputedStyle(card.element).backgroundColor,
+      await card.styleOf('element', 'background-color'),
     )
 
     await chart.hover(0)

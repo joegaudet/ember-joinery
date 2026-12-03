@@ -134,7 +134,7 @@ spinner at its own, as upstream's.
 import { ButtonHarness, SpinnerHarness } from '@ember-joinery/test-support'
 
 const save = new ButtonHarness('save')
-assert.strictEqual(save.find(SpinnerHarness).label, 'Loading')
+await save.find(SpinnerHarness).read('label').should.equal('Loading')
 ```
 
 | Member  | What it is                                    |

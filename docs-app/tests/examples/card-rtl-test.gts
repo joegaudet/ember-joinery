@@ -38,13 +38,13 @@ module('Example | card-rtl', function (hooks) {
     await card.password.read('label').should.equal('كلمة المرور')
     await card.login.read('label').should.equal('تسجيل الدخول')
 
-    const title = card.part('title').getBoundingClientRect()
-    const action = card.action.getBoundingClientRect()
+    const title = await card.boxOf(card.part('title'))
+    const action = await card.boxOf('action')
     // the header's action is on the left of the title
     await the(action.right <= title.left + 1).should.be.true()
 
-    const field = card.password.element.getBoundingClientRect()
-    const forgot = card.forgot.getBoundingClientRect()
+    const field = await card.password.boxOf()
+    const forgot = await card.boxOf('forgot')
     // ms-auto: the link sits at the end, on the left
     await the(Math.abs(forgot.left - field.left) < 1).should.be.true()
     await card.email.styleOf('control', 'direction').should.equal('rtl')

@@ -212,8 +212,8 @@ import { TabsHarness } from '@ember-joinery/test-support'
 
 const settings = new TabsHarness('settings') // <Tabs @name="settings">
 await settings.select('password')
-assert.strictEqual(settings.selected, 'password')
-assert.strictEqual(settings.panelText, 'Change your password here.')
+await settings.read('selected').should.equal('password')
+await settings.read('panelText').should.equal('Change your password here.')
 ```
 
 | Member                       | What it is                                                    |

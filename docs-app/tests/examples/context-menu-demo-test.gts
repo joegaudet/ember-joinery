@@ -16,7 +16,7 @@ module('Example | context-menu-demo', function (hooks) {
     )
     await menu.styleOf('trigger', 'border-style').should.equal('dashed')
 
-    const area = menu.trigger.getBoundingClientRect()
+    const area = await menu.boxOf('trigger')
     await menu.open({ x: area.left + 20, y: area.top + 20 })
     await menu.read('isShown').should.be.true()
     // w-48

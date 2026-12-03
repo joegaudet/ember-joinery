@@ -35,5 +35,5 @@ apply as the helper renders, rather than on the next animation frame.
 
 ## Testing
 
-The classes are on `document.body`: `assert.dom(document.body).hasClass('menu-open')`. They
+The classes are on `document.body`: `await new DocumentHarness().classesOf('body').should.include('menu-open')`. They
 come off when the test's render is torn down, so nothing bleeds into the next test.

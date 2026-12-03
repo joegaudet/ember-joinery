@@ -28,8 +28,8 @@ module('Example | popover-alignments', function (hooks) {
       for (const animation of popover.content!.getAnimations()) animation.finish()
       // w-40
       await popover.styleOf('content', 'width').should.equal('160px')
-      const t = popover.trigger.getBoundingClientRect()
-      const c = popover.content!.getBoundingClientRect()
+      const t = await popover.boxOf('trigger')
+      const c = await popover.boxOf('content')
       const edge =
         align === 'start'
           ? c.left - t.left

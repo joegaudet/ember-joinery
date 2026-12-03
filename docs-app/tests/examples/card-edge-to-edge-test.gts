@@ -41,7 +41,9 @@ module('Example | card-edge-to-edge', function (hooks) {
     await card.decline.read('variant').should.equal('outline')
     await card.accept.read('label').should.equal('Accept')
     await card.accept.read('variant').should.equal('default')
-    await the(flexAlignment(getComputedStyle(card.footer).justifyContent)).should.equal('flex-end')
+    await the(flexAlignment(await card.styleOf('footer', 'justify-content'))).should.equal(
+      'flex-end',
+    )
     await a11yAudit()
   })
 })

@@ -18,9 +18,7 @@ module('Example | switch-description', function (hooks) {
       .read('description')
       .should.equal('Focus is shared across devices, and turns off when you leave the app.')
     // the switch after its text
-    await the(
-      share.element.getBoundingClientRect().left > field.content!.getBoundingClientRect().right,
-    ).should.be.true()
+    await the((await share.boxOf()).left > (await field.boxOf('content')).right).should.be.true()
     await field.find(LabelHarness).click()
     await share.read('isChecked').should.be.true()
     await a11yAudit()

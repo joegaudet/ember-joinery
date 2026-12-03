@@ -22,8 +22,8 @@ module('Example | tab-bar-top', function (hooks) {
     await bar.read('placement').should.equal('top')
     await bar.read('variant').should.equal('floating')
     await bar.read('labels').should.eql(['Home', 'Inbox', 'Settings'])
-    const nav = bar.element.getBoundingClientRect()
-    const surface = bar.part('surface').getBoundingClientRect()
+    const nav = await bar.boxOf()
+    const surface = await bar.boxOf(bar.part('surface'))
     // centred
     await the(Math.abs(surface.left - nav.left - (nav.right - surface.right)) <= 1).should.be.true()
     // before the list

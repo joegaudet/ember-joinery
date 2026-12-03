@@ -24,8 +24,7 @@ module('Example | file-upload-rtl', function (hooks) {
     await report.removeButton.read('label').should.equal('إزالة التقرير-السنوي.pdf')
     // the media on the right, the remove button on the left
     await the(
-      report.media.getBoundingClientRect().left >
-        report.removeButton.element.getBoundingClientRect().left,
+      (await report.boxOf('media')).left > (await report.removeButton.boxOf()).left,
     ).should.be.true()
 
     await documents.drop(new File(['…'], 'ملاحظات.txt', { type: 'text/plain' }))

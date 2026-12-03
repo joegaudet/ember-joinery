@@ -214,7 +214,7 @@ import { ContextMenuHarness } from '@ember-joinery/test-support'
 
 const menu = new ContextMenuHarness()
 await menu.open({ x: 120, y: 80 }) // a right click there
-assert.deepEqual(menu.items, ['Back', 'Forward', 'Reload'])
+await menu.read('items').should.eql(['Back', 'Forward', 'Reload'])
 await menu.select('Reload')
 ```
 

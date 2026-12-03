@@ -138,7 +138,7 @@ module('Example | web-onboarding', function (hooks) {
     const flow = new Onboarding({ within: page })
     await the(style(flow.actions).position).should.equal('sticky')
     await flow.classesOf('actions').should.include('jn-material')
-    const bar = flow.actions.getBoundingClientRect()
+    const bar = await flow.boxOf('actions')
     // the full width
     await the(bar.width).should.equal(375)
     // at the bottom of the screen
@@ -165,8 +165,7 @@ module('Example | web-onboarding', function (hooks) {
     const flow = new Onboarding()
     await flow.button('continue').click()
     await the(
-      flow.button('back').element.getBoundingClientRect().left >=
-        flow.button('continue').element.getBoundingClientRect().right,
+      (await flow.button('back').boxOf()).left >= (await flow.button('continue').boxOf()).right,
     ).should.be.true()
     await a11yAudit()
   })
@@ -179,7 +178,7 @@ module('Example | web-onboarding', function (hooks) {
     )
     const flow = new Onboarding()
     await the(
-      getComputedStyle(flow.header, '::before').backdropFilter.includes('blur'),
+      (await flow.styleOf('header', 'backdrop-filter', '::before')).includes('blur'),
     ).should.be.true()
     await flow.classesOf('actions').should.include('jn-material')
     // in a wide window the buttons are a plain row, which draws no glass

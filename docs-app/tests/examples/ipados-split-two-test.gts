@@ -153,8 +153,8 @@ module('Example | ipados-split-two', function (hooks) {
       </template>,
     )
     const view = new Greenhouse()
-    const sidebar = view.sidebar.getBoundingClientRect()
-    const detail = view.detail.getBoundingClientRect()
+    const sidebar = await view.boxOf('sidebar')
+    const detail = await view.boxOf('detail')
     // the sidebar starts where the detail ends
     await the(sidebar.left >= detail.right - 2).should.be.true()
     await a11yAudit()

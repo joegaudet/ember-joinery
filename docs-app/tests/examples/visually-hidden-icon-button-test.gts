@@ -31,7 +31,7 @@ module('Example | visually-hidden-icon-button', function (hooks) {
     await close.read('name').should.equal('Close')
     await close.styleOf('label', 'position').should.equal('absolute')
     // it takes no room
-    await the(close.label.getBoundingClientRect().width <= 1).should.be.true()
+    await the((await close.boxOf('label')).width <= 1).should.be.true()
     // The accessible name comes from the hidden text, so the audit passes.
     await a11yAudit()
   })

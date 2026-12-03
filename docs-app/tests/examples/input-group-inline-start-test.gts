@@ -18,7 +18,7 @@ module('Example | input-group-inline-start', function (hooks) {
     await group.read('placeholder').should.equal('Search...')
     await group.read('aligns').should.eql(['inline-start'])
     const icon = group.icons[0]!.getBoundingClientRect()
-    const input = group.control.getBoundingClientRect()
+    const input = await group.boxOf('control')
     // the icon comes before the input
     await the(icon.right <= input.left).should.be.true()
     // max-w-sm

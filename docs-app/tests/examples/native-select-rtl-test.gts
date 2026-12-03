@@ -20,8 +20,8 @@ module('Example | native-select-rtl', function (hooks) {
     await status.read('label').should.equal('الحالة')
     await status.read('selectedText').should.equal('اختر الحالة')
 
-    const box = status.element.getBoundingClientRect()
-    const chevron = status.icon.getBoundingClientRect()
+    const box = await status.boxOf()
+    const chevron = await status.boxOf('icon')
     // the chevron is on the left
     await the(chevron.left < box.left + box.width / 2).should.be.true()
     // with its room

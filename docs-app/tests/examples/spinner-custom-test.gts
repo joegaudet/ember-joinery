@@ -15,7 +15,9 @@ module('Example | spinner-custom', function (hooks) {
     await spinner.read('label').should.equal('Loading')
     // lucide's loader is eight strokes; the default loader-circle is one arc.
     assert.dom('path', spinner.element).exists({ count: 8 })
-    await the(getComputedStyle(spinner.element).animationName.includes('spin')).should.be.true()
+    await the(
+      (await spinner.styleOf('element', 'animation-name')).includes('spin'),
+    ).should.be.true()
     await spinner.styleOf('element', 'width').should.equal('16px')
     await a11yAudit()
   })

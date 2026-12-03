@@ -19,7 +19,7 @@ module('Example | input-required', function (hooks) {
     const star = field.labelElement!.querySelector('span')!
     // the star stands out, text-destructive
     await the(getComputedStyle(star).color).should.not.equal(
-      getComputedStyle(field.labelElement!).color,
+      await field.styleOf('labelElement', 'color'),
     )
     // empty, it is invalid
     await the(input.control.checkValidity).should.be.false()

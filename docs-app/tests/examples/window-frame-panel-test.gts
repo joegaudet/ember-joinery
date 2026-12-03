@@ -23,7 +23,7 @@ module('Example | window-frame-panel', function (hooks) {
     // the HUD is dark
     await hud
       .styleOf('element', 'background-color')
-      .should.not.equal(getComputedStyle(panel.element).backgroundColor)
+      .should.not.equal(await panel.styleOf('element', 'background-color'))
     await a11yAudit()
   })
 })

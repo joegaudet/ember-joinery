@@ -21,7 +21,7 @@ module('Example | radio-group-choice-card', function (hooks) {
       'Enterprise',
     ])
     await plan.read('labelOf', 'pro').should.equal('Pro')
-    const chosen = getComputedStyle(cards[0]!.element).backgroundColor
+    const chosen = await cards[0]!.styleOf('element', 'background-color')
     await cards[1]!.styleOf('element', 'background-color').should.not.equal(chosen)
     await cards[2]!.click()
     await plan.read('value').should.equal('enterprise')

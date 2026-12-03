@@ -133,7 +133,7 @@ module('Example | web-list-detail', function (hooks) {
     await app.split.read('compactColumn').should.equal('sidebar')
     await app.split.read('backButton').should.be.null()
     // a 44px target
-    await the(app.row('Carmen Ortega').getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.boxOf(app.row('Carmen Ortega'))).height >= 44).should.be.true()
 
     await click(app.row('Carmen Ortega'))
     // a row shows the detail
@@ -142,7 +142,7 @@ module('Example | web-list-detail', function (hooks) {
     // The button's size has a transition, so the frame's new width takes a moment to show.
     await waitUntil(() => app.split.backButton!.getBoundingClientRect().height >= 44)
     // a 44px target
-    await the(app.split.backButton!.getBoundingClientRect().height >= 44).should.be.true()
+    await the((await app.split.boxOf('backButton')).height >= 44).should.be.true()
     await app.split.back()
     // back returns to the list
     await app.split.read('compactColumn').should.equal('sidebar')
@@ -167,9 +167,9 @@ module('Example | web-list-detail', function (hooks) {
     )
     const app = new Shell()
     await waitUntil(() => app.side === 'right')
-    const nav = app.container!.getBoundingClientRect()
-    const list = app.split.sidebar.getBoundingClientRect()
-    const detail = app.split.detail.getBoundingClientRect()
+    const nav = await app.boxOf('container')
+    const list = await app.split.boxOf('sidebar')
+    const detail = await app.split.boxOf('detail')
     // the sidebar starts where the list ends
     await the(nav.left >= list.right - 1).should.be.true()
     // the list starts where the detail ends

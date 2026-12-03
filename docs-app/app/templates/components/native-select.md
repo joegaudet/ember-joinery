@@ -224,8 +224,8 @@ import { NativeSelectHarness } from '@ember-joinery/test-support'
 
 const status = new NativeSelectHarness('status') // <NativeSelect @name="status">
 await status.select('done')
-assert.strictEqual(status.value, 'done')
-assert.strictEqual(status.selectedText, 'Done')
+await status.read('value').should.equal('done')
+await status.read('selectedText').should.equal('Done')
 ```
 
 | Member                    | What it is                                                                      |

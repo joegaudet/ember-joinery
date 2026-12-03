@@ -19,13 +19,11 @@ module('Example | input-input-group', function (hooks) {
     await url.read('aligns').should.eql(['inline-start', 'inline-end'])
     await url.read('texts').should.eql(['https://'])
     await url.read('icons').should.have.length(1)
-    const input = url.control.getBoundingClientRect()
+    const input = await url.boxOf('control')
     // https:// first
-    await the(
-      url.addon('inline-start').getBoundingClientRect().right <= input.left,
-    ).should.be.true()
+    await the((await url.boxOf(url.addon('inline-start'))).right <= input.left).should.be.true()
     // the icon last
-    await the(input.right <= url.addon('inline-end').getBoundingClientRect().left).should.be.true()
+    await the(input.right <= (await url.boxOf(url.addon('inline-end'))).left).should.be.true()
 
     await field.find(LabelHarness).click()
     await url.read('isFocused').should.be.true()

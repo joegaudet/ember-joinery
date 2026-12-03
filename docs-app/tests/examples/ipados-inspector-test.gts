@@ -156,11 +156,11 @@ module('Example | ipados-inspector', function (hooks) {
       </template>,
     )
     const inspector = new Storyboard()
-    const pane = inspector.pane!.getBoundingClientRect()
-    const content = inspector.content.getBoundingClientRect()
+    const pane = await inspector.boxOf('pane')
+    const content = await inspector.boxOf('content')
     // the document starts where the inspector ends
     await the(pane.right <= content.left + 1).should.be.true()
-    const trigger = inspector.trigger!.getBoundingClientRect()
+    const trigger = await inspector.boxOf('trigger')
     // the trigger is at the end
     await the(trigger.right < content.left + content.width / 2).should.be.true()
     await a11yAudit()

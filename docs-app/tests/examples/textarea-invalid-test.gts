@@ -17,7 +17,9 @@ module('Example | textarea-invalid', function (hooks) {
     await message.read('isInvalid').should.be.true()
     await field.read('description').should.equal('Please enter a valid message.')
     // its label in the field colour
-    await field.styleOf('labelElement', 'color').should.equal(getComputedStyle(field.element).color)
+    await field
+      .styleOf('labelElement', 'color')
+      .should.equal(await field.styleOf('element', 'color'))
     await a11yAudit()
   })
 })

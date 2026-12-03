@@ -16,14 +16,14 @@ module('Example | input-group-custom', function (hooks) {
       .hasTagName('textarea')
       .hasAttribute('data-slot', 'input-group-control')
     await group.read('placeholder').should.equal('Autoresize textarea...')
-    const empty = group.control.getBoundingClientRect().height
+    const empty = (await group.boxOf('control')).height
     await group.fillIn('One\nTwo\nThree\nFour\nFive')
     // field-sizing-content
-    await the(group.control.getBoundingClientRect().height > empty).should.be.true()
+    await the((await group.boxOf('control')).height > empty).should.be.true()
 
     await group.focus()
     // its focus rings the group
-    await the(getComputedStyle(group.element).boxShadow.includes(' 3px')).should.be.true()
+    await the((await group.styleOf('element', 'box-shadow')).includes(' 3px')).should.be.true()
     await new ButtonHarness().read('label').should.equal('Submit')
     await a11yAudit()
   })

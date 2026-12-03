@@ -25,8 +25,7 @@ module('Example | input-group-block-start', function (hooks) {
     await input.read('texts').should.eql(['Full Name'])
     // the header is above the input
     await the(
-      input.addon('block-start').getBoundingClientRect().bottom <=
-        input.control.getBoundingClientRect().top,
+      (await input.boxOf(input.addon('block-start'))).bottom <= (await input.boxOf('control')).top,
     ).should.be.true()
     // h-auto: it grows to hold both
     await the(input.element.offsetHeight > input.control.offsetHeight).should.be.true()
@@ -41,15 +40,15 @@ module('Example | input-group-block-start', function (hooks) {
     // named by its sr-only text
     await copy.read('label').should.equal('Copy')
     await copy.read('size').should.equal('icon-xs')
-    const header = textarea.addon('block-start').getBoundingClientRect()
-    const button = copy.element.getBoundingClientRect()
+    const header = await textarea.boxOf(textarea.addon('block-start'))
+    const button = await copy.boxOf()
     // ml-auto: the copy button goes to the end
     await the(header.right - button.right < 16).should.be.true()
     await the(button.left - header.left > header.width / 2).should.be.true()
     // the header is above the textarea
     await the(
-      textarea.addon('block-start').getBoundingClientRect().bottom <=
-        textarea.control.getBoundingClientRect().top,
+      (await textarea.boxOf(textarea.addon('block-start'))).bottom <=
+        (await textarea.boxOf('control')).top,
     ).should.be.true()
     await textarea.fillIn("console.log('hi')")
     await textarea.read('value').should.equal("console.log('hi')")

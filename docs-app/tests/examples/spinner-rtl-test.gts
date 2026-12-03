@@ -20,11 +20,9 @@ module('Example | spinner-rtl', function (hooks) {
     await item.read('title').should.equal('جاري معالجة الدفع...')
     const spinner = item.find(SpinnerHarness)
     await spinner.read('label').should.equal('جاري التحميل')
-    const box = item.element.getBoundingClientRect()
+    const box = await item.boxOf()
     // the spinner is on the right
-    await the(
-      spinner.element.getBoundingClientRect().left > box.left + box.width / 2,
-    ).should.be.true()
+    await the((await spinner.boxOf()).left > box.left + box.width / 2).should.be.true()
     await a11yAudit()
   })
 })

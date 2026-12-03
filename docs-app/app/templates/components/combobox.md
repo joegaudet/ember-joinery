@@ -341,10 +341,10 @@ import { ComboboxHarness } from '@ember-joinery/test-support'
 
 const framework = new ComboboxHarness('framework') // <Combobox @name="framework">
 await framework.type('sv')
-assert.deepEqual(framework.items, ['SvelteKit'])
+await framework.read('items').should.eql(['SvelteKit'])
 await framework.pressKey('ArrowDown')
 await framework.pressKey('Enter')
-assert.strictEqual(framework.inputValue, 'SvelteKit')
+await framework.read('inputValue').should.equal('SvelteKit')
 ```
 
 | Member                                                                  | What it is                                                     |

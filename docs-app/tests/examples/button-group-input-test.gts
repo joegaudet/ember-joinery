@@ -32,8 +32,8 @@ module('Example | button-group-input', function (hooks) {
     // one border between them
     await the(button.borderLeftWidth).should.equal('0px')
     // side by side
-    await the(Math.round(input.element.getBoundingClientRect().right)).should.equal(
-      Math.round(search!.element.getBoundingClientRect().left),
+    await the(Math.round((await input.boxOf()).right)).should.equal(
+      Math.round((await search!.boxOf()).left),
     )
 
     await input.fillIn('avatars')

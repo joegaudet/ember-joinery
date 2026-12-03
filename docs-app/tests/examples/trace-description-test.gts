@@ -16,9 +16,9 @@ module('Example | trace-description', function (hooks) {
     await search!.read('description').should.equal('8 results')
     // font-mono on the diff stat
     await the(
-      getComputedStyle(edit!.part('description')).fontFamily.includes('mono'),
+      (await edit!.styleOf(edit!.part('description'), 'font-family')).includes('mono'),
     ).should.be.true()
-    await the(getComputedStyle(edit!.part('description')).flexShrink).should.equal('0')
+    await the(await edit!.styleOf(edit!.part('description'), 'flex-shrink')).should.equal('0')
     await a11yAudit()
   })
 })

@@ -20,9 +20,8 @@ module('Example | carousel-spacing', function (hooks) {
     await the(getComputedStyle(first!).paddingLeft).should.equal('4px')
     await carousel.read('slidesInView').should.eql([0, 1, 2])
     const [one, two] = carousel.findAll(CardHarness)
-    const gap =
-      two!.element.getBoundingClientRect().left - one!.element.getBoundingClientRect().right
-    const scale = carousel.element.getBoundingClientRect().width / carousel.element.offsetWidth
+    const gap = (await two!.boxOf()).left - (await one!.boxOf()).right
+    const scale = (await carousel.boxOf()).width / carousel.element.offsetWidth
     // p-1 each side of a card, and pl-1 between
     await the(Math.round(gap / scale)).should.equal(12)
     await the(second!.offsetWidth).should.equal(first!.offsetWidth)

@@ -27,7 +27,7 @@ test('the dialog opens and closes', async function (assert) {
   await dialog.open()
   await a11yAudit()
   await dialog.close()
-  assert.dom(dialog.trigger).isFocused() // focus went back
+  await dialog.isFocusedAt('trigger').should.be.true() // focus went back
 })
 ```
 

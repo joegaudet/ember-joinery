@@ -248,12 +248,12 @@ None: an avatar shows a picture and takes no focus. To make one a control, put i
 import { AvatarGroupHarness, AvatarHarness } from '@ember-joinery/test-support'
 
 const avatar = new AvatarHarness('shadcn') // <Avatar @name="shadcn">
-assert.true(avatar.isLoaded)
-assert.strictEqual(avatar.label, '@shadcn')
+await avatar.read('isLoaded').should.be.true()
+await avatar.read('label').should.equal('@shadcn')
 
 const team = new AvatarGroupHarness()
-assert.strictEqual(team.avatars.length, 3)
-assert.strictEqual(team.count, '+3')
+await team.read('avatars').should.have.length(3)
+await team.read('count').should.equal('+3')
 ```
 
 | `AvatarHarness` | What it is                                                      |

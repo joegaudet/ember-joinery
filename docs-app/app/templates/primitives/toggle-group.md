@@ -81,7 +81,7 @@ import { ToggleGroupHarness } from '@ember-joinery/test-support'
 
 const align = new ToggleGroupHarness()
 await align.toggle('center')
-assert.deepEqual(align.value, ['center'])
+await align.read('value').should.eql(['center'])
 ```
 
 See the styled [Toggle Group](/components/toggle-group.md#testing) for every member.

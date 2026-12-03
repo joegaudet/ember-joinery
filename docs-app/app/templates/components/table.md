@@ -176,9 +176,9 @@ structure:
 import { TableHarness } from '@ember-joinery/test-support'
 
 const invoices = new TableHarness('invoices') // <Table @name="invoices">
-assert.deepEqual(invoices.columns, ['Invoice', 'Status', 'Method', 'Amount'])
-assert.deepEqual(invoices.column('Status'), ['Paid', 'Pending', 'Unpaid'])
-assert.dom(invoices.cell(0, 'Amount')).hasText('$250.00')
+await invoices.read('columns').should.eql(['Invoice', 'Status', 'Method', 'Amount'])
+await invoices.read('column', 'Status').should.eql(['Paid', 'Pending', 'Unpaid'])
+await invoices.textOf(invoices.cell(0, 'Amount')).should.equal('$250.00')
 ```
 
 | Member                | What it is                                                      |

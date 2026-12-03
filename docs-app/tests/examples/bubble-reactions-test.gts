@@ -39,8 +39,8 @@ module('Example | bubble-reactions', function (hooks) {
     await the([bold!.reactionsSide, bold!.reactionsAlign]).should.eql(['bottom', 'end'])
     await passed!.read('reactionsLabel').should.equal('Reactions: party popper, clapping hands')
     await the([passed!.reactionsSide, passed!.reactionsAlign]).should.eql(['top', 'start'])
-    const top = passed!.reactions.getBoundingClientRect()
-    const bubble = passed!.element.getBoundingClientRect()
+    const top = await passed!.boxOf('reactions')
+    const bubble = await passed!.boxOf()
     // side="top": above the top edge
     await the(top.top < bubble.top).should.be.true()
 

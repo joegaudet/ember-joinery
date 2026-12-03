@@ -224,9 +224,9 @@ const nav = new NavigationMenuHarness()
 const start = nav.item('Getting started')
 await start.openWithKeyboard()
 await tab()
-assert.strictEqual(nav.focused, 'Introduction')
+await nav.read('focused').should.equal('Introduction')
 await start.select('Introduction')
-assert.false(start.isOpen)
+await start.read('isOpen').should.be.false()
 ```
 
 | Member                                  | What it is                                                |

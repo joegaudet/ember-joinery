@@ -21,7 +21,7 @@ module('Example | alert-rtl', function (hooks) {
     await feature!.read('title').should.equal('ميزة جديدة متاحة')
     for (const alert of [payment!, feature!]) {
       const icon = alert.element.querySelector('svg')!.getBoundingClientRect()
-      const title = alert.part('title').getBoundingClientRect()
+      const title = await alert.boxOf(alert.part('title'))
       // the icon is right of the title
       await the(icon.left > title.left).should.be.true()
       await alert.styleOf('element', 'direction').should.equal('rtl')

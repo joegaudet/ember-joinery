@@ -25,13 +25,13 @@ module('Example | kbd-button', function (hooks) {
     await accept.read('variant').should.equal('outline')
     const key = accept.find(KbdHarness)
     await key.read('label').should.equal('⏎')
-    const box = accept.element.getBoundingClientRect()
+    const box = await accept.boxOf()
     // at the end
-    await the(key.element.getBoundingClientRect().left > box.left + box.width / 2).should.be.true()
+    await the((await key.boxOf()).left > box.left + box.width / 2).should.be.true()
     // has-data-[icon=inline-end]:pe-2, and the key nudged along with translate-x-0.5.
     await accept.styleOf('element', 'padding-right').should.equal('8px')
     // translate-x-0.5
-    await the(getComputedStyle(key.element).translate.startsWith('2px')).should.be.true()
+    await the((await key.styleOf('element', 'translate')).startsWith('2px')).should.be.true()
     // a press on the key is a press on the button
     await key.styleOf('element', 'pointer-events').should.equal('none')
     await a11yAudit(BUT_THE_KEYS)

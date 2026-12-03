@@ -197,17 +197,17 @@ each test it clears the saved choice and makes `matchMedia('(prefers-color-schem
 answer from an emulated system preference; after each, it puts both back.
 
 ```ts
-import { setupColorScheme } from '@ember-joinery/test-support'
+import { DocumentHarness, setupColorScheme } from '@ember-joinery/test-support'
 
 module('dark mode', function (hooks) {
   setupRenderingTest(hooks)
   const system = setupColorScheme(hooks, { system: 'light' })
 
-  test('it follows the system', async function (assert) {
+  test('it follows the system', async function () {
     await render(<template><ModeToggle /></template>)
     system.setSystem('dark') // as switching the OS to dark mode would
     await settled()
-    assert.dom(document.documentElement).hasClass('dark')
+    await new DocumentHarness().classesOf('html').should.include('dark')
   })
 })
 ```
@@ -231,11 +231,11 @@ module('saving', function (hooks) {
   setupRenderingTest(hooks)
   setupToaster(hooks)
 
-  test('it says so', async function (assert) {
+  test('it says so', async function () {
     await render(<template><SaveButton /><Toaster /></template>)
     await click('[data-test-save]')
     const toast = new ToasterHarness().toast() // the newest
-    assert.strictEqual(toast.title, 'Saved')
+    await toast.read('title').should.equal('Saved')
     await toast.clickAction()
   })
 })
@@ -284,9 +284,9 @@ Unlike ember-primitives' `setupRouting`, it doesn't decorate the test's router w
 ```ts
 import { click, currentURL, visit } from '@ember/test-helpers'
 import { setupProperLinks } from '@ember-joinery/primitives/proper-links'
-import { setupRouting } from '@ember-joinery/test-support'
+import { setupRouting, the } from '@ember-joinery/test-support'
 
-test('the nav routes', async function (assert) {
+test('the nav routes', async function () {
   setupRouting(this.owner, function () {
     this.route('settings', function () {
       this.route('profile')
@@ -297,7 +297,7 @@ test('the nav routes', async function (assert) {
 
   await visit('/')
   await click('a')
-  assert.strictEqual(currentURL(), '/settings/profile')
+  await the(currentURL()).should.equal('/settings/profile')
 })
 ```
 

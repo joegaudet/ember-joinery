@@ -49,7 +49,7 @@ module('Example | message-scroller-previous-context', function (hooks) {
     await peek.read('value').should.eql([64])
     await the([peek.min, peek.max]).should.eql([64, 128])
 
-    const padding = parseFloat(getComputedStyle(chat.content).paddingTop)
+    const padding = parseFloat(await chat.styleOf('content', 'padding-top'))
     await button('Send').click()
     await chat.settle()
     const [, second] = chat.anchorIds

@@ -20,7 +20,7 @@ module('Example | input-invalid', function (hooks) {
     // aria-invalid:border-destructive, as the field
     await input
       .styleOf('element', 'border-top-color')
-      .should.equal(getComputedStyle(field.element).color)
+      .should.equal(await field.styleOf('element', 'color'))
     await a11yAudit()
   })
 })

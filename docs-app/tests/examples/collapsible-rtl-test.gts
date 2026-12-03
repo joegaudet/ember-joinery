@@ -22,9 +22,7 @@ module('Example | collapsible-rtl', function (hooks) {
 
     const title = order.element.querySelector('h4')!
     // the title starts on the right, the toggle ends the row on the left
-    await the(
-      toggle.element.getBoundingClientRect().right <= title.getBoundingClientRect().left,
-    ).should.be.true()
+    await the((await toggle.boxOf()).right <= title.getBoundingClientRect().left).should.be.true()
 
     await order.open()
     await order

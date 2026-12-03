@@ -16,7 +16,7 @@ module('Example | alert-dialog-small-media', function (hooks) {
     await alert.read('label').should.equal('Allow accessory to connect?')
 
     const media = alert.find(IconHarness).element.parentElement!.getBoundingClientRect()
-    const content = alert.content!.getBoundingClientRect()
+    const content = await alert.boxOf('content')
     // the icon is centred
     await the(
       Math.abs(media.left + media.width / 2 - (content.left + content.width / 2)) <= 1,

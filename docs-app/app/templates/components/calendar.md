@@ -326,9 +326,9 @@ import { CalendarHarness } from '@ember-joinery/test-support'
 
 const calendar = new CalendarHarness('booking') // <Calendar @name="booking">
 await calendar.select('2026-01-12')
-assert.deepEqual(calendar.selectedDays, ['2026-01-12'])
+await calendar.read('selectedDays').should.eql(['2026-01-12'])
 await calendar.press('ArrowRight')
-assert.strictEqual(calendar.focusedDay, '2026-01-13')
+await calendar.read('focusedDay').should.equal('2026-01-13')
 await calendar.chooseYear(1990)
 ```
 

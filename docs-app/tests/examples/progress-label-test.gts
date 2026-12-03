@@ -19,7 +19,7 @@ module('Example | progress-label', function (hooks) {
     const [title, percent] = field.labelElement!.querySelectorAll('span')
     // the percentage at the far end
     await the(Math.round(percent!.getBoundingClientRect().right)).should.equal(
-      Math.round(field.labelElement!.getBoundingClientRect().right),
+      Math.round((await field.boxOf('labelElement')).right),
     )
     await the(
       title!.getBoundingClientRect().right < percent!.getBoundingClientRect().left,

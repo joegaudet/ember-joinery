@@ -23,8 +23,8 @@ module('Example | rich-text-editor-rtl', function (hooks) {
     await notes.read('label').should.equal('الملاحظات')
     await notes.styleOf('content', 'direction').should.equal('rtl')
 
-    const bold = notes.tool('bold').getBoundingClientRect()
-    const italic = notes.tool('italic').getBoundingClientRect()
+    const bold = await notes.boxOf(notes.tool('bold'))
+    const italic = await notes.boxOf(notes.tool('italic'))
     // italic comes after bold, to its left
     await the(italic.right <= bold.left).should.be.true()
 

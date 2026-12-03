@@ -18,9 +18,7 @@ module('Example | button-group-orientation', function (hooks) {
     await plus!.read('label').should.equal('Increase')
     await minus!.read('label').should.equal('Decrease')
     // one above the other
-    await the(
-      minus!.element.getBoundingClientRect().top > plus!.element.getBoundingClientRect().top,
-    ).should.be.true()
+    await the((await minus!.boxOf()).top > (await plus!.boxOf()).top).should.be.true()
     await plus!.styleOf('element', 'border-bottom-left-radius').should.equal('0px')
     await a11yAudit()
   })

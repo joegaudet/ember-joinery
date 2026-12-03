@@ -184,9 +184,9 @@ import { RadioGroupHarness } from '@ember-joinery/test-support'
 
 const spacing = new RadioGroupHarness('spacing') // <RadioGroup @name="spacing">
 await spacing.choose('compact')
-assert.strictEqual(spacing.value, 'compact')
+await spacing.read('value').should.equal('compact')
 await spacing.press('ArrowUp')
-assert.strictEqual(spacing.value, 'comfortable')
+await spacing.read('value').should.equal('comfortable')
 ```
 
 | Member                  | What it is                                           |

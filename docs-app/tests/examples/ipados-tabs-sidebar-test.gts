@@ -74,7 +74,7 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     await shell.tabs.read('current').should.equal('Today')
     await shell.showSidebar.read('label').should.equal('Show sidebar')
     const capsule = shell.tabs.part('surface')
-    const button = shell.showSidebar.element.getBoundingClientRect()
+    const button = await shell.showSidebar.boxOf()
     // the button is beside it
     await the(button.right <= capsule.getBoundingClientRect().left).should.be.true()
     await shell.page.read('title').should.equal('Today')
@@ -171,7 +171,7 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     await shell.tabs.read('placement').should.equal('bottom')
     await shell.tabs.read('variant').should.equal('bar')
     await shell.tabs.read('labels').should.eql(['Today', 'Recipes', 'Plans', 'Shopping'])
-    const bar = shell.tabs.element.getBoundingClientRect()
+    const bar = await shell.tabs.boxOf()
     // at the bottom of the screen
     await the(bar.bottom > 750 && bar.bottom <= 800).should.be.true()
     // a touch target
@@ -208,11 +208,11 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
       const main = shell.main.getBoundingClientRect()
       return main.left + main.width / 2
     }
-    await the(shell.showSidebar.element.getBoundingClientRect().left > middle()).should.be.true()
+    await the((await shell.showSidebar.boxOf()).left > middle()).should.be.true()
     await shell.showSidebar.click()
     // the sidebar starts where the content ends
     await the(
-      shell.sidebar.getBoundingClientRect().left >= shell.main.getBoundingClientRect().right - 1,
+      (await shell.boxOf('sidebar')).left >= (await shell.boxOf('main')).right - 1,
     ).should.be.true()
     await a11yAudit()
   })

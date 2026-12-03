@@ -46,8 +46,8 @@ module('Example | card-demo', function (hooks) {
     await card.email.read('value').should.equal('ada@example.com')
     await card.password.read('value').should.equal('secret')
 
-    const field = card.password.element.getBoundingClientRect()
-    const forgot = card.forgot.getBoundingClientRect()
+    const field = await card.password.boxOf()
+    const forgot = await card.boxOf('forgot')
     await the(card.forgot.textContent?.trim()).should.equal('Forgot your password?')
     // ml-auto: the link sits at the end
     await the(Math.abs(forgot.right - field.right) < 1).should.be.true()

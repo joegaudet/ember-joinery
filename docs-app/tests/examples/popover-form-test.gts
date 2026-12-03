@@ -50,8 +50,8 @@ module('Example | popover-form', function (hooks) {
     await popover.width.read('value').should.equal('100%')
     await popover.height.read('label').should.equal('Height')
     await popover.height.read('value').should.equal('25px')
-    const label = popover.widthField.labelElement!.getBoundingClientRect()
-    const input = popover.width.element.getBoundingClientRect()
+    const label = await popover.widthField.boxOf('labelElement')
+    const input = await popover.width.boxOf()
     // side by side
     await the(Math.round(label.top + label.height / 2)).should.equal(
       Math.round(input.top + input.height / 2),

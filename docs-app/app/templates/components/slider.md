@@ -158,7 +158,7 @@ import { SliderHarness } from '@ember-joinery/test-support'
 
 const volume = new SliderHarness('volume') // <Slider @name="volume">
 await volume.press('ArrowRight')
-assert.deepEqual(volume.value, [76])
+await volume.read('value').should.eql([76])
 await volume.slideTo(25) // a press a quarter of the way along
 ```
 

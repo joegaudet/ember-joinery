@@ -272,8 +272,8 @@ marker text.
 import { MarkerHarness } from '@ember-joinery/test-support'
 
 const thinking = new MarkerHarness('thinking') // <Marker @name="thinking" role="status">
-assert.true(thinking.isStatus)
-assert.strictEqual(thinking.text, 'Thinking...')
+await thinking.read('isStatus').should.be.true()
+await thinking.read('text').should.equal('Thinking...')
 ```
 
 | `MarkerHarness`      | What it is                                     |

@@ -17,8 +17,8 @@ module('Example | textarea-button', function (hooks) {
     await textarea.read('value').should.equal('Hi there')
     await send.read('label').should.equal('Send message')
     await send.read('variant').should.equal('default')
-    const box = textarea.element.getBoundingClientRect()
-    const button = send.element.getBoundingClientRect()
+    const box = await textarea.boxOf()
+    const button = await send.boxOf()
     // the button is below
     await the(button.top >= box.bottom).should.be.true()
     // grid: the same width

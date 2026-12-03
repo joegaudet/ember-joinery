@@ -35,7 +35,9 @@ const SettingsForm: TOC<SettingsFormSignature> = <template>
     {{#each @pane.groups as |group|}}
       <fieldset class="m-0 min-w-0 border-0 p-0">
         <legend class="px-1 pb-2 text-sm font-medium">{{group.label}}</legend>
-        <div class="divide-y rounded-lg border bg-card text-card-foreground">
+        <div
+          class="divide-y rounded-lg border bg-card text-card-foreground border-border divide-border"
+        >
           {{#each group.rows key="id" as |row|}}
             <div class="flex min-h-12 items-center justify-between gap-4 px-4 py-2">
               {{#if (is row.kind "switch")}}

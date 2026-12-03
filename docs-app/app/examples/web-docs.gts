@@ -179,7 +179,7 @@ export default class WebDocs extends Component {
       <shell.Sidebar
         @label="Documentation"
         @material={{true}}
-        class="hidden h-full w-64 border-e p-3 lg:block"
+        class="hidden h-full w-64 border-e border-border p-3 lg:block"
       >
         <DocsTree @current={{this.current}} @onPick={{this.pick}} />
       </shell.Sidebar>

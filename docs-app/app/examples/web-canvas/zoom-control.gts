@@ -17,7 +17,7 @@ const ZoomControl: TOC<{
   <div
     role="group"
     aria-label="Zoom"
-    class="jn-material flex items-center gap-1 rounded-xl border p-1 shadow-md"
+    class="jn-material flex items-center gap-1 rounded-xl border p-1 shadow-md border-border"
     data-material="popover"
     data-canvas-zoom
     ...attributes

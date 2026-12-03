@@ -70,7 +70,7 @@ export default class MessageList extends Component<MessageListSignature> {
             role="option"
             id="macos-three-pane-message-{{message.id}}"
             aria-selected={{if (is message.id @selected) "true" "false"}}
-            class="group flex cursor-default flex-col gap-0.5 border-b px-3 py-2.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
+            class="group flex cursor-default flex-col gap-0.5 border-b px-3 py-2.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground border-border"
             {{on "click" (fn this.pick message.id)}}
           >
             <span class="flex items-baseline justify-between gap-2">

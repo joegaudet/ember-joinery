@@ -185,7 +185,7 @@ export default class MacosThreePane extends Component {
           </view.Sidebar>
           <view.Content @label="Messages">
             {{! On a phone the search field is here, with the way back to the mailboxes. }}
-            <div class="flex items-center gap-2 border-b p-2 md:hidden">
+            <div class="flex items-center gap-2 border-b p-2 md:hidden border-border">
               <view.BackButton class="size-11" />
               <Input
                 type="search"
@@ -205,7 +205,7 @@ export default class MacosThreePane extends Component {
           </view.Content>
           <view.Detail @as="main" @label="Message">
             <div class="flex h-full flex-col">
-              <div class="flex flex-none items-center border-b p-2 md:hidden">
+              <div class="flex flex-none items-center border-b p-2 md:hidden border-border">
                 <view.BackButton class="size-11" />
               </div>
               <MessageView @message={{this.message}} class="min-h-0 flex-1" />

@@ -31,7 +31,7 @@ const HelpHome: TOC<{
     />
   </section>
 
-  <div class="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-10">
+  <div class="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 py-10 box-border">
     {{#if @query}}
       <section aria-labelledby="help-results-title">
         <h2 id="help-results-title" class="m-0 mb-4 text-xl font-semibold">Results</h2>

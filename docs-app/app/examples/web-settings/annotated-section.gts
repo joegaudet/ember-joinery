@@ -18,7 +18,7 @@ interface AnnotatedSectionSignature {
  */
 const AnnotatedSection: TOC<AnnotatedSectionSignature> = <template>
   <section
-    class="grid gap-4 border-b py-6 first:pt-0 last:border-b-0 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8"
+    class="grid gap-4 border-b py-6 first:pt-0 last:border-b-0 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-8 border-border"
     ...attributes
   >
     <div>

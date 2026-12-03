@@ -16,7 +16,7 @@ const NoteList: TOC<NoteListSignature> = <template>
       {{#each @notes key="id" as |note|}}
         <li>
           <article
-            class="flex h-full flex-col gap-1 rounded-lg border bg-card p-4 text-card-foreground"
+            class="flex h-full flex-col gap-1 rounded-lg border bg-card p-4 text-card-foreground border-border box-border"
           >
             <h2 class="m-0 text-sm font-medium">{{note.title}}</h2>
             <p class="m-0 text-sm text-muted-foreground">{{note.excerpt}}</p>

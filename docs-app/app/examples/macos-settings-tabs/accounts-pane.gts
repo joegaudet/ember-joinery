@@ -6,7 +6,7 @@ import { ACCOUNTS } from './data.ts'
   <div class="flex flex-col gap-4">
     <ul
       aria-label="Accounts"
-      class="m-0 list-none divide-y rounded-lg border bg-card p-0 text-card-foreground"
+      class="m-0 list-none divide-y rounded-lg border bg-card p-0 text-card-foreground border-border divide-border"
     >
       {{#each ACCOUNTS key="id" as |account|}}
         <li class="flex min-h-14 items-center justify-between gap-4 px-4 py-2">

@@ -26,7 +26,7 @@ const TicketList: TOC<TicketListSignature> = <template>
   {{#if @tickets.length}}
     <ul class="m-0 list-none p-0 pb-(--jn-safe-bottom)">
       {{#each @tickets as |ticket|}}
-        <li class="border-b">
+        <li class="border-b border-border">
           <a
             href="#"
             aria-current={{current ticket @current}}

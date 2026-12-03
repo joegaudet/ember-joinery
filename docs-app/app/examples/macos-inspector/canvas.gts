@@ -16,7 +16,7 @@ interface CanvasSignature {
 const Canvas: TOC<CanvasSignature> = <template>
   <main class="p-4 md:p-8">
     <div
-      class="mx-auto max-w-2xl rounded-sm border bg-card px-6 py-8 text-card-foreground shadow-sm md:px-12 md:py-10"
+      class="mx-auto max-w-2xl rounded-sm border bg-card px-6 py-8 text-card-foreground shadow-sm md:px-12 md:py-10 border-border"
       style={{scale @zoom}}
     >
       {{#each SECTIONS as |section|}}

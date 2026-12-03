@@ -25,7 +25,7 @@ const FrameGrid: TOC<FrameGridSignature> = <template>
           type="button"
           aria-pressed={{pressed item @selected}}
           data-frame={{item.number}}
-          class="flex w-full cursor-pointer flex-col gap-1.5 rounded-xl border bg-card p-2 text-start text-card-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary"
+          class="flex w-full cursor-pointer flex-col gap-1.5 rounded-xl border bg-card p-2 text-start text-card-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:border-primary aria-pressed:ring-2 aria-pressed:ring-primary box-border"
           {{on "click" (fn @onSelect item)}}
         >
           <span

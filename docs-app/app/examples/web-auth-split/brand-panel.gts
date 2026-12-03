@@ -4,7 +4,7 @@ import { PRODUCT, QUOTE } from './data.ts'
 
 // The brand half: the product's name at the top, and a quote at the bottom.
 <template>
-  <div class="flex h-full flex-col justify-between p-10">
+  <div class="flex h-full flex-col justify-between p-10 box-border">
     <p class="m-0 flex items-center gap-2 text-lg font-semibold">
       <Icon @icon={{Leaf}} class="size-5" />
       {{PRODUCT}}

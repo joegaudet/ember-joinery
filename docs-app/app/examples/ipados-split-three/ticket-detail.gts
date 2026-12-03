@@ -24,7 +24,8 @@ const TicketDetail: TOC<{ Args: { ticket: Ticket | undefined } }> = <template>
         {{#each @ticket.messages as |message|}}
           <li
             class="max-w-[85%] rounded-2xl border px-4 py-3 text-sm
-              {{if (isAgent message.from) 'self-end bg-muted' 'self-start'}}"
+              {{if (isAgent message.from) 'self-end bg-muted' 'self-start'}}
+              border-border"
             data-message
           >
             <p class="m-0 text-xs font-medium">{{message.from}} · {{message.time}}</p>

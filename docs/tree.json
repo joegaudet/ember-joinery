@@ -5,7 +5,7 @@
     {
       "id": "plan",
       "title": "Plans",
-      "summary": "The plan of Joinery, and the plan of the copy CLI (npx ember-joinery add)."
+      "summary": "The plan of Joinery, the plan of the copy CLI (npx ember-joinery add), and the plan to copy from any Workbench library (npx ember-workbench add)."
     }
   ],
   "place": {
@@ -16,6 +16,10 @@
     "prd/2026-11-20-copy-components-cli": {
       "group": "plan",
       "order": 2
+    },
+    "prd/2026-12-04-workbench-copy-cli": {
+      "group": "plan",
+      "order": 3
     }
   },
   "published": {},

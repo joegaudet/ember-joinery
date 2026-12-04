@@ -4,7 +4,13 @@ import { mkdtempSync, readFileSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildRegistry, imports } from '../packages/cli/lib/build-registry.mjs'
+import {
+  buildRegistry,
+  checkRegistry,
+  imports,
+  sources,
+} from '../packages/cli/lib/build-registry.mjs'
+import { writeBarrels } from './gen-barrels.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const src = join(root, 'packages/ember/src')
@@ -94,4 +100,13 @@ test('the import scanner reads single and double quotes, and multi-line imports'
     ),
     ['./a.gts', '@x/y/z', './c.ts', './d.css'],
   )
+})
+
+test('the registry passes the conformance suite of @ember-workbench/copy', () => {
+  // The suite reads the public exports of @ember-joinery/ember from its barrel.
+  writeBarrels(join(root, 'packages/ember'))
+  const { out, manifest } = build('1.2.0')
+  assert.equal(manifest.schema, 2)
+  assert.equal(manifest.tool, 'joinery')
+  assert.deepEqual(checkRegistry(out, { sources, root: join(root, 'packages/cli') }), [])
 })

@@ -33,9 +33,14 @@ ember-joinery list
 | `--dry-run`     |       | Show what would change, and write nothing                                   |
 | `--diff [path]` |       | Show diffs: the first five changed files, or the one named. Writes nothing  |
 | `--view [path]` |       | Show this version's files: the first five, or the one named. Writes nothing |
+| `--json`        |       | With `--dry-run`: print the result as one JSON object, for a script         |
 
-The first `add` writes `joinery.json`: the copies' path, and a hash of each file it wrote.
-Later runs read it. Commit it with the copies.
+The first `add` writes `joinery.json`: the copies' path, the version that wrote them, the
+components you asked for, and a hash of each file it wrote. Later runs read it. Commit it with
+the copies.
+
+The commands come from [`@ember-workbench/copy`](https://github.com/joegaudet/ember-workbench-cli/tree/main/packages/copy),
+the copy engine of the Ember Workbench libraries.
 
 `ember-joinery --version` prints the version; `--help` prints the usage.
 

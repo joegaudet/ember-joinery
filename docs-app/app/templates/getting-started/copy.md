@@ -91,12 +91,15 @@ test('it opens', async function (assert) {
 ## joinery.json
 
 The first `add` writes `joinery.json` at your app's root. The file records where the copies go,
-and a hash of each file that the command wrote. With the hashes, a later `add` can tell an
-edited copy from an unchanged copy:
+the version of Joinery that wrote them, the components that you asked for, and a hash of each
+file that the command wrote. With the hashes, a later `add` can tell an edited copy from an
+unchanged copy:
 
 ```json
 {
   "path": "app/joinery",
+  "version": "1.1.1",
+  "items": ["dialog"],
   "files": {
     "components/button.gts": "3f1c…",
     "components/dialog.gts": "9a0e…"
@@ -163,8 +166,10 @@ npx ember-joinery add [components...] [options]
 | `--dry-run`     |       | Show what would change, and write nothing                                   |
 | `--diff [path]` |       | Show diffs: the first five changed files, or the one named. Writes nothing  |
 | `--view [path]` |       | Show this version's files: the first five, or the one named. Writes nothing |
+| `--json`        |       | With `--dry-run`: print the result as one JSON object, for a script         |
 
-They are shadcn's `add` options, with the same names and short forms.
+They are shadcn's `add` options, with the same names and short forms. `--json` is not a shadcn
+option. `npx ember-joinery list --json` prints the components as JSON.
 
 ## What you cannot copy yet
 

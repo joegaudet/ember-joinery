@@ -346,18 +346,18 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <h1>Copy from any Workbench library (npx ember-workbench add)</h1>
   <p class="lead">Joinery and Marquetry each ship a copy CLI, and the two are copies of one 402-line file. This plan moves that code into one engine, and gives each Workbench library with Ember components a registry. One CLI, <code>npx ember-workbench add</code>, then copies from any of them.</p>
   <dl class="meta">
-    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Status</dt><dd data-meta="status" data-status="building"><span class="tag">Building</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-04</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-04</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related"><a href="../2026-11-20-copy-components-cli/index.html">Plan: copy components into your app (npx ember-joinery add)</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../2026-11-20-copy-components-cli/index.html">Plan: copy components into your app (npx ember-joinery add)</a>, <a href="../../adr/0001-workbench-cli-runs-tool-clis/index.html">ADR-0001</a>, <a href="../../adr/0002-engine-in-own-repo/index.html">ADR-0002</a></dd></div>
   </dl>
 </header>
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>Today an app can copy source from two Workbench libraries: Joinery (76 items) and Marquetry (52 items). Their two CLIs are copies of one file, and a fix in one did not reach the other. Formwright, Meridian, Scribe, Lattice, Dovetail and the Joinery add-ons cannot be copied, so a change to one of their components needs a fork. This PRD extracts the shared engine into <code>@ember-workbench/copy</code>, defines registry format 2 and a conformance suite, and adds registries to seven libraries in three waves. It also adds <code>ember-workbench</code>, one CLI that runs the copy CLI of each library at the version that the app has. The PRD has 9 functional and 4 non-functional requirements and 13 work items. The part with the most risk is the width of the work: 9 repos, and each library ships whole (registry, harness test, guide, site). Nine decisions wait for Joe in <a href="#alternatives">Alternatives considered</a>.</p>
+  <p>Today an app can copy source from two Workbench libraries: Joinery (76 items) and Marquetry (52 items). Their two CLIs are copies of one file, and a fix in one did not reach the other. Formwright, Meridian, Scribe, Lattice, Dovetail and the Joinery add-ons cannot be copied, so a change to one of their components needs a fork. This PRD extracts the shared engine into <code>@ember-workbench/copy</code>, defines registry format 2 and a conformance suite, and adds registries to seven libraries in three waves. It also adds <code>ember-workbench</code>, one CLI that runs the copy CLI of each library at the version that the app has. The PRD has 9 functional and 4 non-functional requirements and 13 work items. The part with the most risk is the width of the work: 9 repos, and each library ships whole (registry, harness test, guide, site). On 2026-12-04 Joe asked to build the plan. The build reads that as approval of the nine decisions in <a href="#alternatives">Alternatives considered</a>. WI-1 to WI-5 are built. "Changes during the build" in Alternatives considered lists what changed and what blocks the release.</p>
 </section>
 
 <section id="glossary">
@@ -376,7 +376,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="problem">
   <h2>Problem and context</h2>
-  <p>The copy path of Joinery shipped in <code>ember-joinery</code> 1.1.0. Marquetry then copied the CLI file into <code>ember-marquetry</code> 1.0.0. The two files have 402 lines each, and 17 lines differ. Twelve hold the name of the tool, two hold the CSS note, and three use <code>Object.hasOwn</code> in Marquetry only. Joinery does not (<code class="path">packages/cli/lib/cli.mjs:55</code>). So <code>npx ember-joinery add toString</code> reads the name as a flag and says "Name a component to add". <code>npx ember-marquetry add toString</code> says "Unknown component". The next library that copies the file gets a third version.</p>
+  <p>The copy path of Joinery shipped in <code>ember-joinery</code> 1.1.0. Marquetry then copied the CLI file into <code>ember-marquetry</code> 1.0.0. The two files have 402 lines each, and 17 lines differ. Twelve hold the name of the tool, two hold the CSS note, and three use <code>Object.hasOwn</code> in Marquetry only. Joinery does not (<a href="https://github.com/joegaudet/ember-joinery/blob/1130982/packages/cli/lib/cli.mjs#L55"><code>cli.mjs:55</code> at 1130982</a>). So <code>npx ember-joinery add toString</code> reads the name as a flag and says "Name a component to add". <code>npx ember-marquetry add toString</code> says "Unknown component". The next library that copies the file gets a third version.</p>
   <p>Seven libraries have Ember components that an app can want to change. Only two can copy them. A developer who wants a different Formwright currency control or a Meridian layer must fork the package today. The Joinery copy plan lists the Joinery add-ons as later work. <code>ember-lattice</code> 1.0.0 is on npm with an empty list of presets (<code>ember-lattice/packages/cli/bin/ember-lattice.mjs:7</code>). Its usage text says that the presets come with Lattice 0.2.</p>
   <p>Each library also has its own CLI name and its own copy record. An app that uses four libraries learns four commands. It has no one place to see which copies are behind the installed packages.</p>
   <div class="table-wrap"><table>
@@ -446,9 +446,10 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="current-state">
   <h2 data-state="current">Current state</h2>
-  <p>The Joinery copy CLI is plain Node ESM with no dependencies. <code>run</code> takes an <code>io</code> object for the registry folder, the terminal, the prompt and the installer, so the tests can drive it (<code class="path">packages/cli/lib/cli.mjs:189</code>). The bin calls <code>run</code> (<code class="path">packages/cli/bin/ember-joinery.mjs:1</code>). The names of the tool are constants: the copy record <code>joinery.json</code> and the default path <code>app/joinery</code> (<code class="path">packages/cli/lib/cli.mjs:12</code>). The CSS note names <code>@ember-joinery/ember</code> (<code class="path">packages/cli/lib/cli.mjs:389</code>).</p>
+  <p>This section tells the code before WI-3. The links of <code>cli.mjs</code> open it at commit 1130982. WI-3 moved that code into <code>@ember-workbench/copy</code>.</p>
+  <p>The Joinery copy CLI is plain Node ESM with no dependencies. <code>run</code> takes an <code>io</code> object for the registry folder, the terminal, the prompt and the installer, so the tests can drive it (<a href="https://github.com/joegaudet/ember-joinery/blob/1130982/packages/cli/lib/cli.mjs#L189"><code>cli.mjs:189</code> at 1130982</a>). The bin calls <code>run</code> (<code class="path">packages/cli/bin/ember-joinery.mjs:1</code>). The names of the tool are constants: the copy record <code>joinery.json</code> and the default path <code>app/joinery</code> (<a href="https://github.com/joegaudet/ember-joinery/blob/1130982/packages/cli/lib/cli.mjs#L12"><code>cli.mjs:12</code> at 1130982</a>). The CSS note names <code>@ember-joinery/ember</code> (<a href="https://github.com/joegaudet/ember-joinery/blob/1130982/packages/cli/lib/cli.mjs#L389"><code>cli.mjs:389</code> at 1130982</a>).</p>
   <p>The registry builder walks <code>packages/ember/src/components/*.gts</code>, follows each relative import, and writes <code>manifest.json</code> (<code class="path">packages/cli/lib/build-registry.mjs:47</code>). The manifest has a version, the npm ranges, and for each item its files, the items that it needs and its npm packages (<code class="path">packages/cli/lib/build-registry.mjs:9</code>). <code>build</code> and <code>prepack</code> of the package run the builder (<code class="path">packages/cli/package.json:38</code>).</p>
-  <p>The copy record has the path and a SHA-256 hash of each file that the CLI wrote (<code class="path">packages/cli/lib/cli.mjs:372</code>). With the hash, an untouched old copy updates with no prompt. A copy must stay inside the app folder (<code class="path">packages/cli/lib/cli.mjs:270</code>). The package manager comes from the lockfile (<code class="path">packages/cli/lib/cli.mjs:97</code>).</p>
+  <p>The copy record has the path and a SHA-256 hash of each file that the CLI wrote (<a href="https://github.com/joegaudet/ember-joinery/blob/1130982/packages/cli/lib/cli.mjs#L372"><code>cli.mjs:372</code> at 1130982</a>). With the hash, an untouched old copy updates with no prompt. A copy must stay inside the app folder (<a href="https://github.com/joegaudet/ember-joinery/blob/1130982/packages/cli/lib/cli.mjs#L270"><code>cli.mjs:270</code> at 1130982</a>). The package manager comes from the lockfile (<a href="https://github.com/joegaudet/ember-joinery/blob/1130982/packages/cli/lib/cli.mjs#L97"><code>cli.mjs:97</code> at 1130982</a>).</p>
   <p>The tests are <code class="path">scripts/cli.test.mjs</code> and <code class="path">scripts/cli-registry.test.mjs</code>. The test app copies every component before its tests (<code class="path">test-app/package.json:17</code>), and <code class="path">test-app/tests/integration/copied-components-test.gts</code> drives a copied Dialog with <code>DialogHarness</code>. <code class="path">docs-app/tests/unit/copy-commands-test.ts</code> holds each guide page to the manifest.</p>
   <p>Marquetry has the same two files in <code>ember-marquetry/packages/cli/lib/</code>. Its builder adds a list of packages that the app provides. Its copy record is <code>marquetry.json</code>. Lattice has a stub bin with no registry. The maintainer command has <code>status</code>, <code>notes</code> and <code>release</code>, and no copy command.</p>
   <figure class="uml" id="fig-current-flow" data-title="Copy paths today">
@@ -463,7 +464,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     </script>
     <script type="application/json" class="uml-details">
       {"D": {"title": "App developer", "summary": "Copies a component into an Ember app.", "body": "Runs one CLI for each library, and learns its name and its copy record."},
-       "J": {"title": "ember-joinery", "summary": "The first copy CLI.", "body": "Copies the 76 core components. Plain Node ESM, no dependencies. shadcn's add, flag for flag.", "paths": ["packages/cli/lib/cli.mjs:189"]},
+       "J": {"title": "ember-joinery", "summary": "The first copy CLI.", "body": "Copies the 76 core components. Plain Node ESM, no dependencies. shadcn's add, flag for flag.", "paths": ["packages/cli/lib/build-registry.mjs"]},
        "M": {"title": "ember-marquetry", "summary": "A copy of the Joinery CLI.", "body": "A copy of the 402 lines: 12 lines hold its name, and 5 lines differ. Copies the 52 registry components of @ember-marquetry/joinery."},
        "L": {"title": "ember-lattice", "summary": "A stub.", "body": "On npm at 1.0.0 with an empty list of presets. add exits with code 2."},
        "RJ": {"title": "Joinery registry", "summary": "Built at prepack.", "body": "manifest.json and the source files of @ember-joinery/ember, at the version of the CLI.", "paths": ["packages/cli/lib/build-registry.mjs:47"]},
@@ -499,7 +500,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <script type="application/json" class="uml-details">
       {"D": {"title": "App developer", "summary": "One command for each library.", "body": "Runs ember-workbench, or a tool CLI directly as today."},
        "W": {"title": "ember-workbench (new)", "summary": "One entry point.", "body": "Holds the table of tools. Finds the version of each library in the app and runs its tool CLI with npx. Adds list and outdated across tools.", "why": "An app that uses several libraries needs one name and one report.", "reqs": ["FR-4", "FR-5", "FR-6"]},
-       "J": {"title": "ember-joinery", "summary": "Runs on the engine.", "body": "The same commands and flags. Its registry gains the add-ons in WI-10.", "reqs": ["FR-1", "FR-7"], "paths": ["packages/cli/lib/cli.mjs:189"]},
+       "J": {"title": "ember-joinery", "summary": "Runs on the engine.", "body": "The same commands and flags. Its registry gains the add-ons in WI-10.", "reqs": ["FR-1", "FR-7"], "paths": ["packages/cli/lib/build-registry.mjs"]},
        "M": {"title": "ember-marquetry", "summary": "Runs on the engine.", "body": "The same commands and flags. Its registry gains chat and inspector in WI-13.", "reqs": ["FR-1", "FR-7"]},
        "L": {"title": "ember-lattice", "summary": "The stub gets a registry.", "body": "Copies the Lattice UI components and the preset style sheets.", "reqs": ["FR-7"]},
        "N": {"title": "New tool CLIs", "summary": "One for each library.", "body": "A bin, a descriptor and a registry, in the fixed version group of the library.", "reqs": ["FR-7"]},
@@ -751,7 +752,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
         {"MANIFEST": {"title": "manifest.json", "summary": "Gets schema, tool, provided and notCopyable.", "body": "schema is 2. tool is the name in the table of the Workbench CLI. provided lists the packages that the app has (ember-source and the others), so a copy does not install them. notCopyable lists the public exports that have no item, with a reason.", "why": "Marquetry already needs the provided list. The conformance suite needs notCopyable to tell a forgotten export from an export that stays in the package.", "reqs": ["FR-2", "FR-3"], "paths": ["packages/cli/lib/build-registry.mjs:9"]},
          "ITEM": {"title": "Item", "summary": "Gets kind, source and note.", "body": "kind is component, control, module or style. source is the folder name of the package in the library. note is one line that the CLI prints after the copy.", "why": "A registry of format 2 takes items from several packages, and a Formwright control needs a note about registerControl.", "reqs": ["FR-2", "FR-7"]},
          "FILE": {"title": "File", "summary": "A path in the registry.", "body": "Relative to the src folder of its package. The files of the first source are at the root, so the Joinery core files keep the 1.1.0 paths. The files of each other source are under a folder with its name."},
-         "COPY_RECORD": {"title": "Copy record", "summary": "Gets version and items.", "body": "One file for each tool at the app root, as today: joinery.json, marquetry.json, formwright.json. A record with no items gets them from its files on the next add.", "why": "outdated must know which items to check, and from which version the copies came.", "reqs": ["FR-6"], "paths": ["packages/cli/lib/cli.mjs:372"]},
+         "COPY_RECORD": {"title": "Copy record", "summary": "Gets version and items.", "body": "One file for each tool at the app root, as today: joinery.json, marquetry.json, formwright.json. A record with no items gets them from its files on the next add.", "why": "outdated must know which items to check, and from which version the copies came.", "reqs": ["FR-6"], "paths": ["packages/cli/lib/build-registry.mjs"]},
          "RECORDED_FILE": {"title": "Recorded file", "summary": "No change.", "body": "The SHA-256 hash of the text that add wrote, with LF line ends."}}
       </script>
     </figure>
@@ -819,7 +820,7 @@ formwright 4.0.0: current</code></pre></div>
     </details>
     <details class="endpoint" id="api-5" data-kind="function" data-change="added" data-reqs="FR-1 NFR-1 NFR-4">
       <summary><code class="signature">run(argv, io, tool): Promise&lt;number&gt;</code><span class="purpose">The add and list logic, for any tool</span></summary>
-      <div class="semantics"><p>The logic of <code>run</code> in <code class="path">packages/cli/lib/cli.mjs:189</code>, with the names of the tool from <code>tool</code>. They are the name, the tool CLI, the copy record, the default path, the registry folder and the notes. <code>io</code> is the seam of today: <code>cwd</code>, <code>isTTY</code>, <code>stdout</code>, <code>stderr</code>, <code>confirm</code> and <code>install</code>. Resolves to the exit code.</p></div>
+      <div class="semantics"><p>The logic of <code>run</code> in <a href="https://github.com/joegaudet/ember-joinery/blob/1130982/packages/cli/lib/cli.mjs#L189"><code>cli.mjs:189</code> at 1130982</a>, with the names of the tool from <code>tool</code>. They are the name, the tool CLI, the copy record, the default path, the registry folder and the notes. <code>io</code> is the seam of today: <code>cwd</code>, <code>isTTY</code>, <code>stdout</code>, <code>stderr</code>, <code>confirm</code> and <code>install</code>. Resolves to the exit code.</p></div>
       <div class="exchange">
         <div><div class="overline">Call</div><pre class="request"><code>import { run } from '@ember-workbench/copy'
 
@@ -922,7 +923,7 @@ process.exitCode = await run(process.argv.slice(2), {}, {
           WorkbenchCli ..> ToolCli : runs with npx
       </script>
       <script type="application/json" class="uml-details">
-        {"JoineryCli": {"title": "Joinery CLI", "summary": "Becomes a ToolCli.", "body": "Its run moves into CopyEngine. Its bin and descriptor stay in Joinery.", "paths": ["packages/cli/lib/cli.mjs:189"]},
+        {"JoineryCli": {"title": "Joinery CLI", "summary": "Becomes a ToolCli.", "body": "Its run moves into CopyEngine. Its bin and descriptor stay in Joinery.", "paths": ["packages/cli/lib/build-registry.mjs"]},
          "JoineryRegistryBuilder": {"title": "Joinery registry builder", "summary": "Becomes a call of RegistryBuilder.", "body": "Its import walk moves into the engine.", "paths": ["packages/cli/lib/build-registry.mjs:47"]},
          "MarquetryCli": {"title": "Marquetry CLI", "summary": "Becomes a ToolCli.", "body": "Its 402 lines are a copy of the Joinery CLI with 17 lines changed. They go away."},
          "MarquetryRegistryBuilder": {"title": "Marquetry registry builder", "summary": "Becomes a call of RegistryBuilder.", "body": "Its provided list moves into the manifest."},
@@ -1065,7 +1066,7 @@ process.exitCode = await run(process.argv.slice(2), {}, {
 
 <section id="alternatives">
   <h2>Alternatives considered</h2>
-  <p>Nine decisions had real alternatives. Each chosen row is a recommendation for Joe to confirm. Two product decisions come first, then seven technical decisions.</p>
+  <p>Nine decisions had real alternatives. Joe asked to build the plan on 2026-12-04, so each chosen row is the decision (an assumption in the <a href="#interview">Interview record</a>). Two product decisions come first, then seven technical decisions. "Changes during the build" comes last.</p>
   <h3>Product decisions</h3>
   <article class="decision" id="DEC-1" data-kind="product" data-reqs="FR-4 FR-5 FR-6">
     <h3><span class="decision-id">DEC-1</span>Does the Workbench get one CLI for all libraries?</h3>
@@ -1119,6 +1120,7 @@ process.exitCode = await run(process.argv.slice(2), {}, {
       </tbody>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> FW-1 shows a delay of more than 3 seconds for each tool, or users ask for offline copies.</p>
+    <p class="adr">Recorded in <a href="../../adr/0001-workbench-cli-runs-tool-clis/index.html">ADR-0001</a>.</p>
   </article>
   <article class="decision" id="DEC-5" data-kind="technical" data-reqs="FR-1 FR-2 FR-3">
     <h3><span class="decision-id">DEC-5</span>Where do the engine and the Workbench CLI live?</h3>
@@ -1132,6 +1134,7 @@ process.exitCode = await run(process.argv.slice(2), {}, {
       </tbody>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> The engine changes only in Joinery releases for 3 months.</p>
+    <p class="adr">Recorded in <a href="../../adr/0002-engine-in-own-repo/index.html">ADR-0002</a>.</p>
   </article>
   <article class="decision" id="DEC-6" data-kind="technical" data-reqs="FR-6">
     <h3><span class="decision-id">DEC-6</span>One copy record, or one for each tool?</h3>
@@ -1182,6 +1185,21 @@ process.exitCode = await run(process.argv.slice(2), {}, {
     </table></div>
     <p class="revisit"><b>Revisit if:</b> npx installs of a tool CLI fail because of the engine dependency.</p>
   </article>
+  <h3 id="changes-during-the-build">Changes during the build</h3>
+  <p>What the build of WI-1 to WI-5 changed, with the reason. Each change keeps the decisions above.</p>
+  <ul>
+    <li><b>The repo of DEC-5 is not on GitHub yet.</b> The agent could not make <code>joegaudet/ember-workbench-cli</code>: the GitHub App of the session got 403. The two packages are in a local git repo, on the branch <code>claude/kind-lovelace-0axmfk</code>. Joe makes the repo, then the agent pushes.</li>
+    <li><b>The library pull requests wait for the engine on npm.</b> WI-3 and WI-4 depend on <code>@ember-workbench/copy</code> 0.1.0. Their lockfiles do not have it until it is on npm, so their CI fails until then. After the first release, run <code>pnpm install</code> in each repo and commit the lockfile.</li>
+    <li><b>Name clashes use <code>rename</code> (WI-10).</b> A source of <code>buildRegistry</code> gives a new name to an item with an explicit <code>rename</code> map, for example <code>{ input: 'formwright-input' }</code>. The engine adds no prefix itself. A clash with no rename stops the build and names the two files.</li>
+    <li><b><code>--json</code> goes only with <code>--dry-run</code> or <code>list</code>.</b> With <code>--diff</code> or <code>--view</code> it is an error, because those print text.</li>
+    <li><b>More fields in the JSON of a dry run.</b> Each file has <code>file</code> (the registry path), <code>item</code>, <code>recorded</code> and <code>fromThisVersion</code>. The object has <code>record</code>: the path, version and items of the copy record. <code>outdated</code> needs them.</li>
+    <li><b><code>outdated</code> has a fourth status, <code>new</code>.</b> It is a file of the installed version that the copies do not have. An edited file that this version wrote is current: it has nothing to merge. The compare line names the registry path: <code>--diff components/dialog.gts</code>. <code>outdated</code> exits with code 1 when a copy is behind, as the draft said.</li>
+    <li><b><code>add</code> prints one line for each tool, and no summary.</b> The line is the npx command, for example <code>→ npx ember-joinery@1.1.0 add dialog</code>. The tool CLI keeps the terminal for its prompts, so the Workbench CLI does not read its output and cannot count the files.</li>
+    <li><b>Tools with no copy CLI on npm yet.</b> The table has <code>since: null</code> for Formwright, Meridian, Scribe, Lattice and Dovetail. When their run fails, the CLI says that the version may have no copy CLI. Set <code>since</code> when each library releases its copy CLI.</li>
+    <li><b>One expected message changed in WI-4.</b> A name clash in Marquetry now says "Two items have the name". The engine names all kinds of item, so the word "components" changed to "items". The other expected output of WI-3 and WI-4 did not change. The two registries have the same items, files and dependencies as before.</li>
+    <li><b>The end-to-end job uses <code>ember-joinery</code> 1.1.0 from npm.</b> The tool CLIs on the engine are not on npm, so <code>pnpm e2e</code> packs the two packages and runs <code>ember-workbench</code> against the npm release. NFR-2 on the build machine: the Workbench CLI added 99 ms to a median of 612 ms. A manual check ran <code>add</code> and <code>outdated</code> against the local tool CLIs of WI-3 and WI-4.</li>
+    <li><b>CI runs on macOS too, with Node 22 and Node 24.</b> NFR-3 asks for Ubuntu and Windows.</li>
+  </ul>
 </section>
 
 <section id="risks">
@@ -1202,12 +1220,9 @@ process.exitCode = await run(process.argv.slice(2), {}, {
 <section id="open-questions">
   <h2>Open questions</h2>
   <ul>
-    <li>Do you confirm DEC-1 to DEC-9? Joe answers before the status goes to In review.</li>
-    <li>What is the name of the new repo of DEC-5? Joe answers before WI-1.</li>
-    <li>After Joe confirms DEC-4 and DEC-5, write their ADRs with <code>adr new --prd docs/prd/2026-12-04-workbench-copy-cli --decision DEC-n</code>. The agent of WI-1 does it.</li>
+    <li>Does "build it" confirm DEC-1 to DEC-9, and the repo name <code>joegaudet/ember-workbench-cli</code>? The build assumes yes. Joe answers before the first release.</li>
     <li>Does this page move to the new repo when it exists, or stay in the Joinery knowledge base? Joe answers before WI-1 merges.</li>
     <li>What is a Lattice preset as a copy item: the style sheets only, or a Grid, List, Board or Sheet setup with its component? Joe answers before WI-11.</li>
-    <li>Does <code>outdated</code> exit with code 1 when a copy is behind? The draft says yes, for CI. Joe answers before WI-5.</li>
     <li>What is the target for the weekly downloads of <code>ember-workbench</code>? Joe answers 4 weeks after the first release.</li>
   </ul>
 </section>
@@ -1232,6 +1247,11 @@ process.exitCode = await run(process.argv.slice(2), {}, {
       <tr><td>Are the npm names free?</td><td><code>ember-workbench</code>, <code>@ember-workbench/copy</code>, <code>ember-formwright</code>, <code>ember-meridian</code>, <code>ember-scribe</code> and <code>ember-dovetail</code> were free. <code>workbench</code> was taken.</td><td>Document: the npm registry, 2026-12-04</td></tr>
       <tr><td>Where does this page live?</td><td>In the Joinery knowledge base, next to the copy CLI plan, until the repo of DEC-5 exists.</td><td>Assumption</td></tr>
       <tr><td>Which teams, and which unit for the estimates?</td><td>One team for each repo. Points, as in the other plans.</td><td>Assumption</td></tr>
+      <tr><td>What is the reply to the plan?</td><td>"build it."</td><td>User</td></tr>
+      <tr><td>Does "build it" approve DEC-1 to DEC-9 and the repo name of DEC-5?</td><td>Yes, as the recommended options.</td><td>Assumption</td></tr>
+      <tr><td>Can the session make the repo of DEC-5?</td><td>No. GitHub answered 403 "Resource not accessible by integration".</td><td>Document: the GitHub API, 2026-12-04</td></tr>
+      <tr><td>Are the engine and the Workbench CLI on npm?</td><td>No. The session has no npm login, so Joe publishes 0.1.0 with <code>bootstrap-publish.yml</code>.</td><td>Document: the npm registry, 2026-12-04</td></tr>
+      <tr><td>Does <code>outdated</code> exit with code 1 when a copy is behind?</td><td>Yes, as the draft said, for CI.</td><td>Assumption</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1240,7 +1260,8 @@ process.exitCode = await run(process.argv.slice(2), {}, {
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the request and a survey of the 14 Workbench repos.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the request and a survey of the 14 Workbench repos.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Building, after "build it". WI-1, WI-2 and WI-5 built in a local repo, WI-3 in Joinery and WI-4 in Marquetry. Added "Changes during the build", the ADRs of DEC-4 and DEC-5, and the answers in the Interview record.</td></tr></tbody>
   </table></div>
 </section>
 

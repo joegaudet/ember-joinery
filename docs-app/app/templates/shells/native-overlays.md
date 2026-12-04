@@ -3,10 +3,10 @@
 How the overlays of a desktop or phone app map to Joinery's components, and which material
 each one uses.
 
-A native app has more overlays than a web page: panels that float, sheets on a window, menus
-that show the content behind them. Joinery has a component for each one. No overlay is glass by
-default. Add the `jn-material` class and a `data-material` surface to the overlay's content,
-and the overlay becomes glass where the app asks for it (see
+A native app has more overlays than a web page. It has panels that float, sheets on a window, and
+menus that show the content behind them. Joinery has a component for each one. No overlay is glass
+by default. Add the `jn-material` class and a `data-material` surface to the overlay's content. The
+overlay then becomes glass where the app asks for glass (see
 [Materials](/getting-started/materials.md)).
 
 | Overlay               | Component                                                        | Surface                |
@@ -22,8 +22,8 @@ and the overlay becomes glass where the app asks for it (see
 | Full-screen cover     | [Sheet](/components/sheet.md) or [Dialog](/components/dialog.md) | none: it is content    |
 | Translucent menu      | `jn-menu-translucent` on the Content of a menu                   | its own blur           |
 
-An overlay's content is in the DOM where you put it, and the browser shows it in the top layer.
-It is thus below the root of the app in the DOM, and it follows the `data-jn-material` attribute
+An overlay's content is in the DOM where you put it. The browser shows it in the top layer. Thus, in
+the DOM, the content is below the root of the app. It follows the `data-jn-material` attribute
 of that root. Set the colour of a material with `--jn-material-color`, not with a background
 class.
 
@@ -32,7 +32,7 @@ class.
 A utility panel is a small window that stays over the document: a colour picker, a find panel.
 A HUD is the same panel, dark in both colour schemes. Use a
 [Window Frame](/components/window-frame.md) with `@variant="panel"` or `@variant="hud"`. The
-frame is not modal and does not place itself: put it in a fixed element.
+frame is not modal, and it does not place itself. Put it in a fixed element.
 
 ```gts
 import { Button, TitleBar, WindowFrame } from '@ember-joinery/ember'
@@ -53,14 +53,14 @@ import { Button, TitleBar, WindowFrame } from '@ember-joinery/ember'
 </template>
 ```
 
-The HUD is a material by itself (the `hud` surface), and it has the `dark` class. A panel is
-opaque, and its [Title Bar](/components/title-bar.md) is a `bar` material. The frame has a name
-here (`@titleId`), because a panel is a region of the page and holds no `<main>`.
+The HUD is a material by itself (the `hud` surface). It has the `dark` class. A panel is
+opaque, and its [Title Bar](/components/title-bar.md) is a `bar` material. A panel is a region of
+the page and holds no `<main>`. Thus the frame has a name here (`@titleId`).
 
 ## Window sheet
 
-A window sheet is a dialog that belongs to one window, for a task that the user must finish or
-cancel: Save, Export, Rename. Use a [Dialog](/components/dialog.md), and make its content the
+A window sheet is a dialog that belongs to one window. It is for a task that the user must finish or
+cancel: Save, Export, Rename. Use a [Dialog](/components/dialog.md). Make its content the
 `sheet` material.
 
 ```gts
@@ -114,7 +114,7 @@ The arrow is an SVG, so it has no blur. Give it the colour of the popover
 ## Menu bar
 
 A desktop app in a browser window has no native menu bar. Use a
-[Menubar](/components/menubar.md) in the bar at the top of the window: a part of a
+[Menubar](/components/menubar.md) in the bar at the top of the window. That bar is a part of a
 [Title Bar](/components/title-bar.md), or the header of an
 [App Shell](/components/app-shell.md). The bar is the material (`bar`), so the Menubar draws no
 box of its own.
@@ -143,8 +143,8 @@ import { Menubar, TitleBar } from '@ember-joinery/ember'
 </template>
 ```
 
-In an Electron or Tauri app on macOS, use the native menu bar of the system for the app's
-commands, and keep this one for Windows and Linux.
+In an Electron or Tauri app on macOS, use the system's native menu bar for the app's
+commands. Keep this Menubar for Windows and Linux.
 
 ## Action sheet
 
@@ -178,8 +178,8 @@ On a desktop, use a [Dropdown Menu](/components/dropdown-menu.md) for the same a
 ## Confirmation and alert
 
 A confirmation asks before an action that the user cannot undo. An alert tells the user about a
-problem. The two are an [Alert Dialog](/components/alert-dialog.md): it is modal, a click
-outside does not close it, and focus starts on Cancel. Use `@size="sm"` for the narrow form
+problem. The two are an [Alert Dialog](/components/alert-dialog.md). It is modal, and a click
+outside does not close it. Focus starts on Cancel. Use `@size="sm"` for the narrow form
 with centred text.
 
 ```gts
@@ -204,8 +204,8 @@ import { AlertDialog, Button } from '@ember-joinery/ember'
 
 ## Context menu
 
-A context menu opens where the user clicks with the secondary button, or after a long press on
-a phone. Use a [Context Menu](/components/context-menu.md).
+A context menu opens where the user clicks with the secondary button. On a phone, it opens after a
+long press. Use a [Context Menu](/components/context-menu.md).
 
 ```gts
 import { ContextMenu } from '@ember-joinery/ember'
@@ -225,7 +225,7 @@ import { ContextMenu } from '@ember-joinery/ember'
 
 ## Full-screen cover
 
-A full-screen cover takes the place of the whole screen for one task, such as a new message on
+A full-screen cover takes the place of the whole screen for one task. An example is a new message on
 a phone. Use a [Sheet](/components/sheet.md) from the bottom with the full height.
 
 ```gts
@@ -252,8 +252,8 @@ from the bottom.
 
 The Content of a [Dropdown Menu](/components/dropdown-menu.md), a
 [Context Menu](/components/context-menu.md) and a [Menubar](/components/menubar.md) menu takes
-the `jn-menu-translucent` class. The menu then has a fill of 70% and blurs what is behind it,
-and the highlight of an item is a tint of the text colour.
+the `jn-menu-translucent` class. The menu then has a fill of 70%, and it blurs what is behind it.
+The highlight of an item is a tint of the text colour.
 
 ```gts
 import { Button, DropdownMenu } from '@ember-joinery/ember'

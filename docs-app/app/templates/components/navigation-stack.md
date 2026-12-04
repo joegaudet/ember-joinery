@@ -3,7 +3,7 @@
 Push and pop navigation for a phone: a link pushes a screen, and the back button pops it.
 
 shadcn/ui has no navigation stack: this is Joinery's own, with SwiftUI's `NavigationStack` as
-its model. The Ember router drives it: the nested routes are the stack, so a deep link and the
+its model. The Ember router drives it. The nested routes are the stack, so a deep link and the
 browser's back button work. It is a part for application shells, together with
 [Navigation Bar](/components/navigation-bar.md).
 
@@ -15,17 +15,17 @@ browser's back button work. It is a part for application shells, together with
 pnpm add @ember-joinery/ember lucide
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add navigation-stack
 ```
 
-It copies the components it uses too: Button and Icon.
+It also copies the components that it uses: Button and Icon.
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { NavigationStack } from '@ember-joinery/ember'
@@ -40,10 +40,10 @@ import { NavigationStack } from '@ember-joinery/ember'
 </NavigationStack>
 ```
 
-`@root` names the route that is the first screen. The depth is the number of route segments
-that the current route is below it; a last `index` does not count. `stack.back` goes to the
-parent route of the current route. It does not use the browser's history, so a screen that the
-user opened from a link still has a back.
+`@root` names the route that is the first screen. The depth is the number of route segments that the
+current route is below it. A last `index` does not count. `stack.back` goes to the parent route of
+the current route. It does not use the browser's history. So a screen that the user opened from a
+link still has a back.
 
 ## Routes
 
@@ -97,10 +97,10 @@ no routes, such as a stack in a sheet. The example at the top of the page is one
 
 ## View transitions
 
-Where the browser has View Transitions and the user did not ask for reduced motion, a change
-of depth between two routes slides the screens: a push brings the new screen from the inline
-end, and a pop sends the old screen back there. Right to left, the directions mirror. In a
-browser without View Transitions the screens change with no animation.
+Where the browser has View Transitions, a change of depth between two routes slides the screens.
+This does not happen for a user who asked for reduced motion. A push brings the new screen from the
+inline end. A pop sends the old screen back there. Right to left, the directions mirror. In a
+browser without View Transitions, the screens change with no animation.
 
 The browser must draw the old screen before the router changes it. Thus the stack aborts the
 transition and tries it again inside the view transition. These limits follow:
@@ -118,15 +118,15 @@ In a test the stack starts no view transition, because `settled()` cannot wait f
 to start it. The screens change as in a browser without View Transitions.
 
 The root has `data-transitioning` only while the stack's own view transition runs. The view
-transition name and the slide need that attribute. Thus, on a page with more than one stack,
-only the stack whose route changes animates, and a view transition that the app starts (for a
-theme change, for example) does not slide a stack. A stack with `@depth` does not start a view
-transition and never has the attribute.
+transition name and the slide need that attribute. Thus, on a page with more than one stack, only
+the stack whose route changes animates. A view transition that the app starts (for a theme change,
+for example) does not slide a stack. A stack with `@depth` does not start a view transition and
+never has the attribute.
 
 ## Edge swipe
 
-A touch or a pen that starts within 20px of the inline-start edge of the stack and moves more
-than 80px toward the inline end goes back. `@edgeSwipe` sets when:
+A swipe with a touch or a pen makes the stack go back. It must start within 20px of the stack's
+inline-start edge, and move more than 80px toward the inline end. `@edgeSwipe` sets when:
 
 - `auto` (the default): only in an installed app, that is a standalone PWA, or an Electron or
   Tauri window. In a browser tab the browser's own back gesture stays in control.
@@ -138,8 +138,8 @@ it the horizontal moves.
 
 ## RTL
 
-Right to left (see [Direction](/primitives/direction.md)), the back button's chevron points
-right, the edge for the swipe is the right edge, and the screens slide the other way.
+Right to left (see [Direction](/primitives/direction.md)), the back button's chevron points right.
+The edge for the swipe is the right edge. The screens slide the other way.
 
 ## API Reference
 
@@ -182,9 +182,9 @@ when `canGoBack`), and attributes on its `<button>`.
 
 ### CSS variables
 
-The stack has none. During its view transition its name is `jn-navigation-stack`: style
-`::view-transition-old(jn-navigation-stack)` and `::view-transition-new(jn-navigation-stack)`
-to change the animation.
+The stack has none. During its view transition, its name is `jn-navigation-stack`. To change the
+animation, style `::view-transition-old(jn-navigation-stack)` and
+`::view-transition-new(jn-navigation-stack)`.
 
 ## Keyboard interactions
 
@@ -199,8 +199,8 @@ The browser's own back key or gesture works too, because the router owns the sta
 
 - The back button is a native `<button>` with its label as text. Its chevron is hidden from
   assistive technology.
-- The edge swipe is a second way to go back. The back button is always the first way: render
-  it on each screen that has a back.
+- The edge swipe is a second way to go back. The back button is always the first way. Render it on
+  each screen that has a back.
 - The view transition does not run for a user who asked for reduced motion.
 - The stack does not move focus when the screen changes. Move focus in the app, as for any
   route change.

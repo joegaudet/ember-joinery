@@ -4,26 +4,27 @@ A desktop window with a source list that runs the full height of the window, and
 
 <Example @name="macos-sidebar" @title="macos-sidebar" @block={{true}} @blockHeight={{760}} />
 
-A [Window Frame](/components/window-frame.md) fills the viewport, as the window of an Electron
-or Tauri app does. Its body holds a [Split View](/components/split-view.md) with two columns.
-The sidebar column is a material. It has a small [Title Bar](/components/title-bar.md) with a
-filter [Input](/components/input.md), and a source list with two sections and two levels. The
-detail column has a unified Title Bar with the sidebar toggle, the title, and two
+A [Window Frame](/components/window-frame.md) fills the viewport, as the window of an Electron or
+Tauri app does. Its body holds a [Split View](/components/split-view.md) with two columns. The
+sidebar column is a material. It has a small [Title Bar](/components/title-bar.md) with a filter
+[Input](/components/input.md). It also has a source list with two sections and two levels.
+
+The detail column has a unified Title Bar with the sidebar toggle, the title, and two
 [Buttons](/components/button.md). Below the bar are the notes of the current folder, or an
-[Empty](/components/empty.md) state. Pick 375 to see it on a phone. Press Glass to see it as
-glass.
+[Empty](/components/empty.md) state. Pick 375 to see the shell on a phone. Press Glass to see the
+shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files of the shell into your app: the Template
-tab shows each file, and Copy takes them all. The shell uses `@ember-joinery/ember` and the
+No package exports the shells. Copy the files of the shell into your app. The Template tab shows
+each file. The Copy button copies all the files. The shell uses `@ember-joinery/ember` and the
 icons of lucide:
 
 ```bash
 pnpm add @ember-joinery/ember lucide
 ```
 
-It uses Tailwind utilities for its layout. See
+The shell uses Tailwind utilities for its layout. See
 [Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
@@ -40,7 +41,7 @@ with the id of its folder.
 
 The `controls` constant at the top of the page sets the `@controls` argument of the title
 bars. Keep `none` in a browser tab. Use `start` in a macOS Electron or Tauri window with a
-hidden title bar: the bar at the start of the window then keeps room for the window's own
+hidden title bar. The bar at the start of the window then keeps room for the window's own
 controls. Use `overlay` in an installed desktop PWA with the Window Controls Overlay. The
 detail's bar gets the room only when the sidebar does not show beside it.
 
@@ -57,18 +58,20 @@ and the buttons of the title bar are 44px high.
 
 ## Glass
 
-The shell does not set `data-jn-material`. Set `data-jn-material="glass"` on the root of your
-app (see [Materials](/getting-started/materials.md)). The detail's title bar is sticky, so the
-notes scroll below the glass bar. The sidebar column is a material with the `sidebar` surface.
-It has `data-material-blending="behind-window"`, so with `data-jn-material="native"` the
-vibrancy of the window shows through it. The small bar in the sidebar is not a material of its
-own (`data-jn-material="opaque"` and a transparent colour): a material must not be in a
-material. The scroll edge of the bars is `hard`, the desktop style.
+The shell does not set `data-jn-material`. Set `data-jn-material="glass"` on the root of your app
+(see [Materials](/getting-started/materials.md)). The detail's title bar is sticky, so the notes
+scroll below the glass bar.
+
+The sidebar column is a material with the `sidebar` surface. It has
+`data-material-blending="behind-window"`, so with `data-jn-material="native"` the vibrancy of the
+window shows through it. The small bar in the sidebar is not a material of its own
+(`data-jn-material="opaque"` and a transparent colour). A material must not be in a material. The
+scroll edge of the bars is `hard`, the desktop style.
 
 ## With the router
 
-In an app with a router, each folder is a route. Remove `folder` and `navigate`, put
-`{{outlet}}` in the place of `NoteList`, and make each link a `LinkTo`:
+In an app with a router, each folder is a route. Remove `folder` and `navigate`. Put `{{outlet}}` in
+the place of `NoteList`. Make each link a `LinkTo`:
 
 ```gts
 <LinkTo @route="folder" @model={{@folder.id}} class={{LINK}} {{on "click" (fn @show "detail")}}>
@@ -95,5 +98,5 @@ In an app with a router, each folder is a route. Remove `folder` and `navigate`,
 
 ## Testing
 
-The test of the shell uses `WindowFrameHarness` as a page object, with `SplitViewHarness`,
-`TitleBarHarness` and `InputHarness` as its children. See the Test tab.
+The test of the shell uses `WindowFrameHarness` as a page object. The children of the page object
+are `SplitViewHarness`, `TitleBarHarness` and `InputHarness`. See the Test tab.

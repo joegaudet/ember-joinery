@@ -4,28 +4,31 @@ A settings window with a list of panes in a sidebar, and a pane of grouped rows.
 
 <Example @name="macos-settings-sidebar" @title="macos-settings-sidebar" @block={{true}} @blockHeight={{760}} />
 
-A [Window Frame](/components/window-frame.md) fills the viewport, as the window of an Electron
-or Tauri app does. Its body holds a [Split View](/components/split-view.md) with two columns of
-fixed width. The sidebar column is a material. It has a small
-[Title Bar](/components/title-bar.md) with a search [Input](/components/input.md), and a link
-for each pane with its icon on a coloured tile. The detail column has a unified Title Bar with
-the Back and Forward [Buttons](/components/button.md) of a history, and the name of the pane.
-Below the bar is the form of the pane: groups of rows with a [Label](/components/label.md) at
-the start and a [Switch](/components/switch.md) or a [Select](/components/select.md) at the
-end, and a line between two rows. Pick 375 to see it on a phone. Press Glass to see it as
-glass.
+A [Window Frame](/components/window-frame.md) fills the viewport, as the window of an Electron or
+Tauri app does. Its body holds a [Split View](/components/split-view.md) with two columns of fixed
+width. The sidebar column is a material. It has a small [Title Bar](/components/title-bar.md) with a
+search [Input](/components/input.md). It also has a link for each pane, with its icon on a coloured
+tile.
+
+The detail column has a unified Title Bar. The bar holds the Back and Forward
+[Buttons](/components/button.md) of a history, and the name of the pane. Below the bar is the form
+of the pane, with groups of rows. A row has a [Label](/components/label.md) at the start and a
+[Switch](/components/switch.md) or a [Select](/components/select.md) at the end. A line is between
+two rows.
+
+Pick 375 to see the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files of the shell into your app: the Template
-tab shows each file, and Copy takes them all. The shell uses `@ember-joinery/ember` and the
+No package exports the shells. Copy the files of the shell into your app. The Template tab shows
+each file. The Copy button copies all the files. The shell uses `@ember-joinery/ember` and the
 icons of lucide:
 
 ```bash
 pnpm add @ember-joinery/ember lucide
 ```
 
-It uses Tailwind utilities for its layout. See
+The shell uses Tailwind utilities for its layout. See
 [Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
@@ -37,17 +40,18 @@ It uses Tailwind utilities for its layout. See
 | `macos-settings-sidebar/settings-form.gts` | `SettingsForm`: the groups and the rows of a pane            |
 | `macos-settings-sidebar/data.ts`           | The sample data: the panes, their groups and their rows      |
 
-The page keeps the panes that the user saw in `history`, and the place of the current pane in
-`index`. A link adds its pane after the current one. Back and Forward change `index`. The page
-keeps each value that the user changes in `values`, so a pane shows the same values when the
-user comes back to it. In your app, read and write your settings there.
+The page keeps the panes that the user saw in `history`. It keeps the place of the current pane in
+`index`. A link adds its pane after the current one. Back and Forward change `index`.
+
+The page keeps each value that the user changes in `values`. Thus a pane shows the same values when
+the user comes back to it. In your app, read and write your settings there.
 
 The colours of the icon tiles are decoration. They are the only colours in the shell that are
 not theme tokens.
 
 The `controls` constant at the top of the page sets the `@controls` argument of the title
 bars. Keep `none` in a browser tab. Use `start` in a macOS Electron or Tauri window with a
-hidden title bar: the bar at the start of the window then keeps room for the window's own
+hidden title bar. The bar at the start of the window then keeps room for the window's own
 controls. Use `overlay` in an installed desktop PWA with the Window Controls Overlay.
 
 The example gives the Split View `@cookieName={{false}}`, so that the previews of the guide do
@@ -63,18 +67,20 @@ and the back button are 44px high, and the rows are 48px high.
 
 ## Glass
 
-The shell does not set `data-jn-material`. Set `data-jn-material="glass"` on the root of your
-app (see [Materials](/getting-started/materials.md)). The detail's title bar is sticky, so the
-form scrolls below the glass bar. The sidebar column is a material with the `sidebar` surface.
-It has `data-material-blending="behind-window"`, so with `data-jn-material="native"` the
-vibrancy of the window shows through it. The small bar in the sidebar is not a material of its
-own (`data-jn-material="opaque"` and a transparent colour): a material must not be in a
-material. The scroll edge of the bars is `hard`, the desktop style.
+The shell does not set `data-jn-material`. Set `data-jn-material="glass"` on the root of your app
+(see [Materials](/getting-started/materials.md)). The detail's title bar is sticky, so the form
+scrolls below the glass bar.
+
+The sidebar column is a material with the `sidebar` surface. It has
+`data-material-blending="behind-window"`, so with `data-jn-material="native"` the vibrancy of the
+window shows through it. The small bar in the sidebar is not a material of its own
+(`data-jn-material="opaque"` and a transparent colour). A material must not be in a material. The
+scroll edge of the bars is `hard`, the desktop style.
 
 ## With the router
 
 In an app with a router, each pane is a route, and the router keeps the history. Remove
-`history`, `index` and `navigate`, put `{{outlet}}` in the place of `SettingsForm`, and make
+`history`, `index` and `navigate`. Put `{{outlet}}` in the place of `SettingsForm`. Make
 each link a `LinkTo`:
 
 ```gts
@@ -105,6 +111,6 @@ and Forward then call `history.back()` and `history.forward()`. `LinkTo` sets
 
 ## Testing
 
-The test of the shell uses `WindowFrameHarness` as a page object, with `SplitViewHarness`,
-`TitleBarHarness` and `InputHarness` as its children. It also uses `SwitchHarness`. See the
-Test tab.
+The test of the shell uses `WindowFrameHarness` as a page object. The children of the page object
+are `SplitViewHarness`, `TitleBarHarness` and `InputHarness`. The test also uses `SwitchHarness`.
+See the Test tab.

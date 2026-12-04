@@ -4,25 +4,27 @@ A tablet app frame for a document: a canvas, and an inspector for the selected i
 
 <Example @name="ipados-inspector" @title="ipados-inspector" @block={{true}} @blockHeight={{800}} />
 
-An [Inspector](/components/inspector.md) fills the window. Its content is the document: a grid
-of frames below a [Navigation Bar](/components/navigation-bar.md), which holds the trigger of
-the inspector. The pane at the end shows the fields of the selected frame: an
+An [Inspector](/components/inspector.md) fills the window. Its content is the document: a grid of
+frames below a [Navigation Bar](/components/navigation-bar.md). The bar holds the trigger of the
+inspector. The pane at the end shows the fields of the selected frame. It has an
 [Input](/components/input.md), a [Toggle Group](/components/toggle-group.md) and a
-[Textarea](/components/textarea.md) in [Fields](/components/field.md). A change in a field
-changes the document at once. The shell has the structure of a tablet app, with Joinery's
-theme and the icons of lucide. Pick 375 to see it on a phone. Press Glass to see it as glass.
+[Textarea](/components/textarea.md) in [Fields](/components/field.md). A change in a field changes
+the document at once.
+
+The shell has the structure of a tablet app, with Joinery's theme and the icons of lucide. Pick 375
+to see the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files of the shell into your app: the Template
-tab shows each file, and Copy takes them all. The shell uses `@ember-joinery/ember` and the
+No package exports the shells. Copy the files of the shell into your app. The Template tab shows
+each file. The Copy button copies all the files. The shell uses `@ember-joinery/ember` and the
 icons of lucide:
 
 ```bash
 pnpm add @ember-joinery/ember lucide
 ```
 
-It uses Tailwind utilities for its layout. See
+The shell uses Tailwind utilities for its layout. See
 [Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
@@ -38,15 +40,16 @@ The page keeps the frames and the number of the selected frame in tracked proper
 `change` puts a new value in the selected frame.
 
 The example sets `@cookieName={{false}}`, so the previews of this guide do not share their
-state. Remove it in your app: the inspector then keeps its open state in a cookie.
+state. Remove it in your app. The inspector then keeps its open state in a cookie.
 
 ## Phone mode
 
-This shell has no navigation, so it needs no drawer and no tab bar. Its phone mode is the
-**sheet** of the Inspector. An inspector narrower than 768px shows the pane in a sheet that
-comes from the bottom, closed at the start. The trigger in the bar opens it. The inspector
-measures its own width, not the width of the window. The grid has two columns. The trigger and
-the controls in the sheet are 44px high.
+This shell has no navigation, so it needs no drawer and no tab bar. Its phone mode is the **sheet**
+of the Inspector. An inspector narrower than 768px shows the pane in a sheet that comes from the
+bottom. The sheet is closed at the start. The trigger in the bar opens it. The inspector measures
+its own width, not the width of the window.
+
+The grid has two columns. The trigger and the controls in the sheet are 44px high.
 
 ## Glass
 
@@ -58,7 +61,7 @@ sheet. The frames stay opaque.
 
 ## With the router
 
-This shell has no navigation. Make the document a route, and keep the selected frame in a
+This shell has no navigation. Make the document a route. Keep the selected frame in a
 query parameter, so that a link can open a frame. A link back to the list of documents goes at
 the start of the bar:
 
@@ -75,7 +78,7 @@ the start of the bar:
 - The pane is an `<aside>` with the name `Frame`. On a phone it is a modal dialog with the
   same name. Its title is an `<h2>`.
 - Each frame is a button with `aria-pressed`. The large number in it is a decoration, with
-  `aria-hidden="true"`: the name of the button is the title of the frame and its shot.
+  `aria-hidden="true"`. The name of the button is the title of the frame and its shot.
 - The trigger has `aria-expanded`, and `aria-controls` or `aria-haspopup="dialog"`.
 - Each field has a label. The "Shot" control is a group of radio buttons with a name.
 - The text in the pane has the main colour, because muted text on glass can be too light.
@@ -83,7 +86,7 @@ the start of the bar:
 
 ## Testing
 
-The test of the shell uses `InspectorHarness` as a page object, with `NavigationBarHarness`
-as its child, and `InputHarness` and `ToggleGroupHarness` for the fields. See the Test tab. It
-covers the selection, a change in the fields, the sheet at 375px, the right-to-left layout and
-the materials.
+The test of the shell uses `InspectorHarness` as a page object. The child of the page object is
+`NavigationBarHarness`. The test also uses `InputHarness` and `ToggleGroupHarness` for the fields.
+See the Test tab. The test covers the selection, a change in the fields and the sheet at 375px. It
+also covers the right-to-left layout and the materials.

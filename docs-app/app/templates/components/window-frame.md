@@ -1,12 +1,12 @@
 # Window Frame
 
-A frame that looks and behaves as a desktop window: a title bar, a sidebar, a body and a status
-bar.
+A frame that looks and behaves as a desktop window. Its parts are a title bar, a sidebar, a body and
+a status bar.
 
-shadcn/ui has no Window Frame: this is Joinery's own. Use it for a mock window in a page, or
-as the root of an Electron or Tauri app or of an installed PWA. Its regions only place their
-content: you put a [Title Bar](/components/title-bar.md), a
-[Status Bar](/components/status-bar.md) and your own content in them.
+shadcn/ui has no Window Frame. This is Joinery's own. Use it for a mock window in a page. It can
+also be the root of an Electron app, a Tauri app or an installed PWA. Its regions only place their
+content. You put a [Title Bar](/components/title-bar.md), a [Status Bar](/components/status-bar.md)
+and your own content in them.
 
 <Example @name="window-frame-demo" @title="Window Frame" />
 
@@ -16,15 +16,15 @@ content: you put a [Title Bar](/components/title-bar.md), a
 pnpm add @ember-joinery/ember
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add window-frame
 ```
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { StatusBar, TitleBar, WindowFrame } from '@ember-joinery/ember'
@@ -47,21 +47,20 @@ import { StatusBar, TitleBar, WindowFrame } from '@ember-joinery/ember'
 </WindowFrame>
 ```
 
-Render only the regions that the window has. A window in the page takes the width and the
-height of its container, so give it or its container a height. The body scrolls, and the bars
-stay.
+Render only the regions that the window has. A window in the page takes the width and the height of
+its container. So give it or its container a height. The body scrolls, and the bars stay.
 
 ## Full-height sidebar
 
 `@fullHeightSidebar={{true}}` runs the sidebar beside the title bar and the status bar, as a
-macOS full-height sidebar does. The window's controls are then over the sidebar: put a small
-`<TitleBar>` at the top of the sidebar, with `@controls="start"` in a real app or with
-`TrafficLights` in a mock window. The first example above does this. The sidebar is a material
-(`sidebar`), and its content sets its width.
+macOS full-height sidebar does. The window's controls are then over the sidebar. In a real app, put
+a small `<TitleBar>` with `@controls="start"` at the top of the sidebar. In a mock window, use
+`TrafficLights` instead of the argument. The first example above does this. The sidebar is a
+material (`sidebar`), and its content sets its width.
 
 ## Fill the viewport
 
-`@fill={{true}}` makes the frame the root of an app: it fills the viewport (`100dvh`) and has
+`@fill={{true}}` makes the frame the root of an app. The frame fills the viewport (`100dvh`). It has
 no radius, no border and no shadow.
 
 ```gts
@@ -73,23 +72,23 @@ no radius, no border and no shadow.
 </WindowFrame>
 ```
 
-Do not name a frame that holds the page's `<main>`. A `<section>` with a name is a region
-landmark, and a `<main>` must not be inside another landmark. The app's root frame thus has no
-`@titleId` and no `aria-label`.
+Do not name a frame that holds the page's `<main>`. A `<section>` with a name is a region landmark.
+A `<main>` must not be inside another landmark. So the app's root frame has no `@titleId` and no
+`aria-label`.
 
 ## Settings window
 
 `@variant="settings"` has a fixed width (`--window-frame-width`, 40rem) and the height of its
-content. For toolbar tabs, put [Tabs](/components/tabs.md) around the frame. Its list then goes
-in the Title Bar's `Center` part, and its panels go in the body.
+content. For toolbar tabs, put [Tabs](/components/tabs.md) around the frame. The list of the tabs
+then goes in the Title Bar's `Center` part. The panels go in the body.
 
 <Example @name="window-frame-settings" @title="Settings window" />
 
 ## Panel and HUD
 
 `@variant="panel"` is a utility panel: a small title bar, a stronger shadow, and the height of
-its content. `@variant="hud"` is the same panel on the `hud` material: dark in both colour
-schemes, and translucent where the app asks for glass. The HUD has the `dark` class, so the
+its content. `@variant="hud"` is the same panel on the `hud` material. The HUD is dark in both
+colour schemes. It is translucent where the app asks for glass. The HUD has the `dark` class, so the
 components in it use the dark tokens.
 
 <Example @name="window-frame-panel" @title="Panel and HUD" />
@@ -102,13 +101,13 @@ frame gets the inactive look too.
 ## Concentric radius
 
 The frame clips its content to its radius. For content with its own corners inside the frame,
-use `--window-frame-inner-radius`: the frame's radius (`--window-frame-radius`) less its inset
-(`--window-frame-inset`, the frame's padding) and its border.
+use `--window-frame-inner-radius`. Its value is the frame's radius (`--window-frame-radius`) less
+its inset (`--window-frame-inset`, the frame's padding) and its border.
 
 ## RTL
 
-It lays itself out right to left inside any element with `dir="rtl"` (see
-[Direction](/primitives/direction.md)): the sidebar is on the right.
+Inside an element with `dir="rtl"`, the window frame lays out from right to left (see
+[Direction](/primitives/direction.md)). The sidebar is then on the right.
 
 ## API Reference
 
@@ -160,17 +159,17 @@ It takes attributes on its `<section>`, such as `aria-label`. It yields these re
 
 ## Keyboard interactions
 
-The frame itself takes no focus and has no keys, and it does not trap focus. `Tab` moves
-through the controls that you put in it.
+The frame itself takes no focus and has no keys. It does not trap focus. `Tab` moves through the
+controls that you put in it.
 
 ## Accessibility
 
-- The frame is a `<section>`. Name a window that is in the page (a mock window, a panel, a HUD)
-  by its title (`@titleId`) or by `aria-label`. Do not name the frame that is the root of the
-  app and holds its `<main>`: the name makes it a region landmark around the main one. It is
-  not a dialog: it is not modal.
-- A `<header>` and a `<footer>` in a `<section>` are not page landmarks, so two windows in one
-  page do not make two banners.
+- The frame is a `<section>`. A window that is in the page (a mock window, a panel, a HUD) needs a
+  name. Use its title (`@titleId`) or `aria-label`. Do not name the frame that is the root of the
+  app and holds its `<main>`. The name makes the frame a region landmark around the main landmark.
+  The frame is not a dialog, and it is not modal.
+- A `<header>` and a `<footer>` in a `<section>` are not page landmarks. So two windows in one page
+  do not make two banners.
 - A body that scrolls and has no control in it cannot get focus from the keyboard. Give such a
   body `tabindex="0"`.
 

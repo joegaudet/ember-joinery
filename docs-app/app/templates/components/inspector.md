@@ -3,8 +3,8 @@
 A pane after the content it inspects, for the details of what the user selected. A narrow
 inspector shows the pane in a sheet.
 
-shadcn/ui has no Inspector: this is Joinery's own, after SwiftUI's `.inspector(isPresented:)`.
-In a narrow layout the pane is Joinery's [Sheet](/components/sheet.md).
+shadcn/ui has no Inspector: this is Joinery's own, with SwiftUI's `.inspector(isPresented:)` as its
+model. In a narrow layout the pane is Joinery's [Sheet](/components/sheet.md).
 
 <Example @name="inspector-demo" @title="Inspector" />
 
@@ -14,17 +14,17 @@ In a narrow layout the pane is Joinery's [Sheet](/components/sheet.md).
 pnpm add @ember-joinery/ember lucide
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add inspector
 ```
 
-It copies the components it uses too: Button, Icon and Sheet.
+It also copies the components that it uses: Button, Icon and Sheet.
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { Inspector } from '@ember-joinery/ember'
@@ -45,9 +45,9 @@ import { Inspector } from '@ember-joinery/ember'
 </Inspector>
 ```
 
-The inspector fills its parent (`width: 100%`, `height: 100%`). `Content` holds what it inspects
-and `Pane` is an `<aside>` after it. The pane is open at the start: control it with `@open` and
-`@onOpenChange`, or give `@defaultOpen`. `Trigger` is a button that opens and closes it, and the
+The inspector fills its parent (`width: 100%`, `height: 100%`). `Content` holds what it inspects,
+and `Pane` is an `<aside>` after it. The pane is open at the start. Control it with `@open` and
+`@onOpenChange`, or give `@defaultOpen`. `Trigger` is a button that opens and closes the pane. The
 inspector also yields `open`, `setOpen`, `toggle` and `isCompact`.
 
 ## Width
@@ -61,10 +61,11 @@ move.
 
 ## Compact
 
-An inspector narrower than `@compactBreakpoint` (768 pixels, measured on the inspector, not the
-window) shows the pane in a sheet, closed at the start. The sheet comes from the bottom, or from
-the inline end with `@compactSide="right"`, and has the name of the pane (`@label`). The sheet
-keeps an open state of its own: `@open` and `@onOpenChange` are for the wide layout.
+An inspector narrower than `@compactBreakpoint` shows the pane in a sheet, closed at the start. The
+default breakpoint is 768 pixels. The inspector measures its own width, not the width of the window.
+The sheet comes from the bottom, or from the inline end with `@compactSide="right"`. It has the name
+of the pane (`@label`). The sheet keeps an open state of its own: `@open` and `@onOpenChange` are
+for the wide layout.
 
 <Example @name="inspector-compact" @title="Compact" />
 
@@ -75,9 +76,9 @@ default.
 
 ## Persistence
 
-The inspector keeps its open state and its width in a cookie each time the user changes one
-(`@cookieName`, default `inspector_state`; `false` for no cookie). Read the cookie with
-`inspectorStateFromCookie()` and give its values back:
+The inspector saves its open state and its width in a cookie each time the user changes one. Set the
+name of the cookie with `@cookieName` (default `inspector_state`), or give `false` for no cookie.
+Read the cookie with `inspectorStateFromCookie()`. Then give its values back:
 
 ```gts
 import { Inspector, inspectorStateFromCookie } from '@ember-joinery/ember'
@@ -93,8 +94,8 @@ const saved = inspectorStateFromCookie()
 
 ## RTL
 
-Inside an element with `dir="rtl"` (see [Direction](/primitives/direction.md)) the pane is on
-the left, and the arrow keys on the separator swap.
+Inside an element with `dir="rtl"` (see [Direction](/primitives/direction.md)), the pane is on the
+left. The arrow keys on the separator swap.
 
 ## API Reference
 

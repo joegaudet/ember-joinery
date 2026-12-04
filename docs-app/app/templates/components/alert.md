@@ -1,6 +1,6 @@
 # Alert
 
-Displays a callout for user attention.
+Shows a callout that gets the user's attention.
 
 <Example @name="alert-demo" @title="Alert" />
 
@@ -10,15 +10,15 @@ Displays a callout for user attention.
 pnpm add @ember-joinery/ember lucide
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add alert
 ```
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { Alert } from '@ember-joinery/ember'
@@ -46,8 +46,8 @@ import { Alert, Button, Icon } from '@ember-joinery/ember'
 
 ## Composition
 
-Use the following composition to build an `Alert`. Its parts are yielded (`a.Title`), so they
-need no import of their own:
+Use the following composition to build an `Alert`. The alert yields its parts (`a.Title`), so
+they need no import of their own:
 
 ```text
 Alert
@@ -77,18 +77,18 @@ Use `a.Action` to add a button or other action element to the alert.
 
 ## Custom Colors
 
-You can customize the alert colors by adding custom classes such as
-`bg-amber-50 dark:bg-amber-950` to the `Alert` component. In a Tailwind app, a utility class
-on the alert wins over its style, as here; without Tailwind, set the colours in your own CSS,
-which wins too (Joinery's rules are in the `joinery` layer, below your own).
+To customize the alert colors, add custom classes such as `bg-amber-50 dark:bg-amber-950` to
+the `Alert` component. In a Tailwind app, a utility class on the alert wins over its style, as
+here. Without Tailwind, set the colours in your own CSS, which also wins. Joinery's rules are in
+the `joinery` layer, below your own.
 
 <Example @name="alert-colors" @title="Custom Colors" />
 
 ## RTL
 
-Joinery's styles use logical properties, so an alert lays itself out right to left inside any
-element with `dir="rtl"` (see [Direction](/primitives/direction.md)): the icon moves to the
-right, and the action to the left.
+Joinery's styles use logical properties. Inside an element with `dir="rtl"`, the alert lays out
+from right to left (see [Direction](/primitives/direction.md)). The icon moves to the right, and
+the action moves to the left.
 
 <Example @name="alert-rtl" @title="RTL" @dir="rtl" />
 
@@ -96,7 +96,7 @@ right, and the action to the left.
 
 ### Alert
 
-The `Alert` component displays a callout for user attention.
+The `Alert` component shows a callout that gets the user's attention.
 
 | Argument   | Type                         | Default     | What it does                                       |
 | ---------- | ---------------------------- | ----------- | -------------------------------------------------- |
@@ -104,8 +104,8 @@ The `Alert` component displays a callout for user attention.
 | `@as`      | tag name                     | `div`       | The tag to render                                  |
 | `@name`    | `string`                     |             | Its name, for `AlertHarness` (`data-test-jn-name`) |
 
-It takes attributes on its element: give it `role="status"` in place of upstream's `alert` for
-news that can wait. Put an icon first, so it takes the first column beside the text.
+It takes attributes on its element. For news that can wait, give it `role="status"` in place of
+upstream's `alert`. Put an icon first, so it takes the first column beside the text.
 
 ### The parts
 
@@ -120,8 +120,9 @@ news that can wait. Put an icon first, so it takes the first column beside the t
 
 ### The part modifiers
 
-Each part is yielded as a modifier too, to make an element or component of your own that part,
-with the same classes and attributes: `{{a.title}}`, `{{a.description}}` and `{{a.action}}`.
+The alert also yields each part as a modifier: `{{a.title}}`, `{{a.description}}` and
+`{{a.action}}`. A modifier makes an element or component of your own that part, with the same
+classes and attributes.
 
 ```gts
 <Alert as |a|>
@@ -149,25 +150,27 @@ with the same classes and attributes: `{{a.title}}`, `{{a.description}}` and `{{
 |                 | `data-slot`         | `alert-action`                                       |
 |                 | `data-test-jn-part` | `action`                                             |
 
-Upstream's alert sets no `data-variant`; Joinery's does, as every component with a `@variant`.
+Upstream's alert sets no `data-variant`. Joinery's alert sets it, as every component with a
+`@variant` does.
 
 ## Keyboard interactions
 
-None of its own. An alert doesn't take focus, so it doesn't interrupt what the user is doing
+None of its own. An alert does not take focus, so it does not interrupt what the user is doing
 ([APG alert pattern](https://www.w3.org/WAI/ARIA/apg/patterns/alert/)). A button in its action
 is in the tab order as usual.
 
 ## Accessibility
 
 - The `alert` role makes a screen reader announce the alert when it appears. Use it for what is
-  urgent; for anything else, `role="status"` is announced politely, or `role` of your own.
-- An alert rendered with the page is read with the page; to announce one, render it when the
-  event happens.
+  urgent. For anything else, use `role="status"`, which a screen reader announces politely, or
+  a `role` of your own.
+- A screen reader reads an alert that renders with the page as part of the page. To announce an
+  alert, render it when the event happens.
 - The icon is decorative (an `<Icon>` without `@label`), since the title says what it means.
-- The destructive description is upstream's colour, 90% of `--destructive` on `--card`, which
-  measures 4.49:1 in the default theme, a hair under WCAG AA's 4.5:1 for small text. Joinery
-  keeps shadcn's style as it is; to pass, give the description the full colour, with
-  `class="text-destructive"` in a Tailwind app, or in your own CSS:
+- The destructive description has upstream's colour: 90% of `--destructive` on `--card`. Its
+  contrast is 4.49:1 in the default theme, which is less than WCAG AA's 4.5:1 for small text.
+  Joinery keeps shadcn's style as it is. To pass, give the description the full colour. In a
+  Tailwind app, use `class="text-destructive"`, or set the colour in your own CSS:
 
   ```css
   [data-slot='alert'][data-variant='destructive'] > [data-slot='alert-description'] {

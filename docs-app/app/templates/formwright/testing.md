@@ -1,10 +1,10 @@
 # Testing
 
-Describe each form once as a Formwright `FormHarness`, its fields with `@field` and the harness
-for each control, as Formwright's own guide does. `@ember-joinery/formwright/test-support` has
-a field harness for each Joinery control, built on Formwright's `FieldHarness` and driving the
-control through Joinery's own harness, and `@form`, which declares a form inside a Joinery
-harness, a dialog's or a card's.
+Describe each form once as a Formwright `FormHarness`, as Formwright's own guide does. Declare its
+fields with `@field` and the harness for each control. `@ember-joinery/formwright/test-support` has
+a field harness for each Joinery control. Each one uses Formwright's `FieldHarness` as its base, and
+drives the control through Joinery's own harness. The package also has `@form`. It declares a form
+inside a Joinery harness, such as a dialog's or a card's.
 
 ```ts
 import { FormHarness, field } from '@ember-formwright/test-support'
@@ -45,10 +45,10 @@ await dialog.profile.name.fillIn('Ada Lovelace')
 await dialog.save.click()
 ```
 
-The form is the one named `name` (its `@name`), else the class's `static formName`, else the
-first form inside the component. Each harness is created the first time you read it and kept;
-`findForm(harness, ProfileForm)` makes a one-off. To nest one Formwright form in another, use
-Formwright's own `@form` on the `FormHarness`.
+The form is the one named `name` (its `@name`). With no name, it is the form of the class's
+`static formName`, else the first form inside the component. Joinery creates each form harness the
+first time that you read it, and then keeps it. `findForm(harness, ProfileForm)` makes a one-off
+harness. To nest one Formwright form in another, use Formwright's own `@form` on the `FormHarness`.
 
 ## Field harnesses
 
@@ -71,31 +71,32 @@ Formwright's own `@form` on the `FormHarness`.
 | `DatePickerFieldHarness`    | `date-picker`                     | `text`, `isEmpty`, `pick(day)`, `datePicker`                                       |
 
 Every one is a `FieldHarness`, so it has Formwright's `label`, `hint`, `errors`, `isInvalid`,
-`isDirty`, `isRequired`, `isDisabled` and `control` too. The member named after a component
-(`checkbox`, `radioGroup`, `slider`, `rating`…, and `selectHarness`, since `select(key)` is Formwright's
-name for choosing) is Joinery's own harness for it, for what it reads and does beyond the
-field: `form.plan.radioGroup.press('ArrowDown')`. Formwright's `CurrencyHarness` drives a
-`currency` field.
+`isDirty`, `isRequired`, `isDisabled` and `control` too. Each member named after a component is
+Joinery's own harness for it: `checkbox`, `radioGroup`, `slider`, `rating` and others. Use it to
+read and do more than the field can: `form.plan.radioGroup.press('ArrowDown')`. The Select's member
+is `selectHarness`, because Formwright uses `select(key)` to choose an option. Formwright's
+`CurrencyHarness` drives a `currency` field.
 
-Each harness checks it is pointed at its control: `SelectFieldHarness` on a `switch` field fails
-with a message that says so.
+Each harness checks that it points at its own kind of control. For example, `SelectFieldHarness` on
+a `switch` field fails with a message that says so.
 
 ## Moving from Formwright's harnesses
 
-After `setupJoineryForms()`, a form's templates need no change, but its tests may: where
-Joinery's control isn't a native one, Formwright's harness for it can't drive it. Each Joinery
-harness that replaces one reads and acts as it does, so the swap is the class name:
+After `setupJoineryForms()`, a form's templates need no change, but its tests can need a change.
+Where Joinery's control is not a native one, Formwright's harness for it cannot drive it. Each
+Joinery harness that replaces a Formwright harness reads and acts as that harness does. Thus, you
+change only the class name:
 
 | Formwright's harness   | Field                             | After `setupJoineryForms()`                                      | Use instead                                                                   |
 | ---------------------- | --------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `InputHarness`         | `input` and its types, `textarea` | Works: Joinery's Input and Textarea are native                   | It, or `InputFieldHarness` (adds `placeholder`)                               |
 | `NumberHarness`        | `number`                          | Works: a native `<input type="number">`                          | It, or `NumberFieldHarness`                                                   |
-| `NumberHarness`        | `range`                           | Can't: a `range` field is a Slider, with no input to fill in     | `SliderFieldHarness`: `press(key)`, `slideTo(percent)`; its `value` is a list |
+| `NumberHarness`        | `range`                           | Fails: a `range` field is a Slider, with no input to fill in     | `SliderFieldHarness`: `press(key)`, `slideTo(percent)`; its `value` is a list |
 | `CurrencyHarness`      | `currency`                        | Works: Formwright's own control, drawn as Joinery's Input        | It                                                                            |
-| `SelectHarness`        | `select`                          | Can't: Joinery's Select is a button and a list, not a `<select>` | `SelectFieldHarness`: `select(key)`, `value`, `options`                       |
-| `RadioHarness`         | `radio`                           | Can't: it reads native radios' `checked`; Joinery's are buttons  | `RadioGroupFieldHarness`: `select(key)`, `value`, `options`                   |
-| `CheckboxHarness`      | `checkbox`                        | Can't: Joinery's Checkbox is a `role="checkbox"` button          | `CheckboxFieldHarness`: `check()`, `uncheck()`, `toggle()`, `value`           |
-| `CheckboxGroupHarness` | `checkbox-group`                  | Can't: as for a checkbox                                         | `CheckboxGroupFieldHarness`: `select(keys)`, `toggle(key)`, `value`           |
+| `SelectHarness`        | `select`                          | Fails: Joinery's Select is a button and a list, not a `<select>` | `SelectFieldHarness`: `select(key)`, `value`, `options`                       |
+| `RadioHarness`         | `radio`                           | Fails: it reads native radios' `checked`; Joinery's are buttons  | `RadioGroupFieldHarness`: `select(key)`, `value`, `options`                   |
+| `CheckboxHarness`      | `checkbox`                        | Fails: Joinery's Checkbox is a `role="checkbox"` button          | `CheckboxFieldHarness`: `check()`, `uncheck()`, `toggle()`, `value`           |
+| `CheckboxGroupHarness` | `checkbox-group`                  | Fails: as for a checkbox                                         | `CheckboxGroupFieldHarness`: `select(keys)`, `toggle(key)`, `value`           |
 
 To keep one of Formwright's controls, and its harness, leave it out of Joinery's
 (`setupJoineryForms({ except: ['select'] })`; see [Controls](/formwright/controls.md)).

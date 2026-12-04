@@ -4,26 +4,28 @@ A web app frame with the header across the top, the sidebar below it, and an asi
 
 <Example @name="web-header-sidebar" @title="web-header-sidebar" @block={{true}} @blockHeight={{800}} />
 
-A `SidebarProvider` goes round an [App Shell](/components/app-shell.md) in its default layout,
-so the header runs over the sidebar. The header holds the sidebar's trigger, the product name,
-a global search [Input](/components/input.md) in the centre, and a user menu (an
+A `SidebarProvider` goes round an [App Shell](/components/app-shell.md) in its default layout, so
+the header runs over the sidebar. The header holds the sidebar's trigger, the product name and a
+global search [Input](/components/input.md) in the centre. It also holds a user menu (an
 [Avatar](/components/avatar.md) in a [Dropdown Menu](/components/dropdown-menu.md)). The
-[Sidebar](/components/sidebar.md) starts below the header and slides off the screen. The
-content is a [Page](/components/page.md) with a [Table](/components/table.md) of invoices or an
-[Empty](/components/empty.md) state. On a screen of 1280px or more, an aside shows the details
-of the selected invoice. Pick 375 to see it on a phone. Press Glass to see it as glass.
+[Sidebar](/components/sidebar.md) starts below the header and slides off the screen. The content is
+a [Page](/components/page.md) with a [Table](/components/table.md) of invoices or an
+[Empty](/components/empty.md) state. On a screen of 1280px or more, an aside shows the details of
+the selected invoice.
+
+Pick 375 to see the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files of the shell into your app: the Template
-tab shows each file, and Copy takes them all. The shell uses `@ember-joinery/ember`,
+No package exports the shells. Copy the files of the shell into your app. The Template tab shows
+each file. The Copy button copies all the files. The shell uses `@ember-joinery/ember`,
 `@ember-joinery/primitives` and the icons of lucide:
 
 ```bash
 pnpm add @ember-joinery/ember @ember-joinery/primitives lucide
 ```
 
-It uses Tailwind utilities for its layout. See
+The shell uses Tailwind utilities for its layout. See
 [Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
@@ -38,29 +40,30 @@ It uses Tailwind utilities for its layout. See
 | `web-header-sidebar/empty-screen.gts`    | `EmptyScreen`: the empty state of a screen that has no content            |
 | `web-header-sidebar/data.ts`             | The sample data: the navigation, the screens and the invoices             |
 
-The page keeps three values in tracked properties: the current screen, the text of the search,
+The page keeps three values in tracked properties: the current screen, the search text
 and the selected invoice. The search filters the table.
 
 ## Phone mode
 
 This shell uses the **drawer** mode. Below 768px the Sidebar is a sheet, and the trigger in the
-header opens it. A link in the sheet shows its screen and closes the sheet. A search button
-stands in for the search field. It shows the field in the place of the product name, and a
-second press hides it. The aside does not show below 1280px, so put nothing there that the
-user cannot get to from the content. The controls in the header and the links in the sheet are
-44px high.
+header opens it. A link in the sheet shows its screen and closes the sheet.
+
+A search button replaces the search field. It shows the field in the place of the product name, and
+a second press hides it. The aside does not show below 1280px. Put nothing in the aside that the
+user cannot reach from the content. The controls in the header and the links in the sheet are 44px
+high.
 
 ## Glass
 
 The shell does not set `data-jn-material`. Set `data-jn-material="glass"` on the root of your
-app (see [Materials](/getting-started/materials.md)). The header is then glass, and the content
-scrolls below it, because the shell is fullscreen. The sidebar region and the aside are
+app (see [Materials](/getting-started/materials.md)). The header is then glass. The shell is
+fullscreen, so the content scrolls below the header. The sidebar region and the aside are
 materials too (`@material={{true}}`), so the Sidebar draws no background of its own.
 
 ## With the router
 
-In an app with a router, each screen is a route. Remove `screen` and `navigate`, put
-`{{outlet}}` in the `Page`, and make each link a `LinkTo`:
+In an app with a router, each screen is a route. Remove `screen` and `navigate`. Put `{{outlet}}` in
+the `Page`. Make each link a `LinkTo`:
 
 ```gts
 isActive = (route: string) => this.router.isActive(route)
@@ -87,20 +90,19 @@ current route. Render the aside from the route that has details to show.
   `Invoice details`.
 - The first element is the link `Skip to main content`.
 - The link of the current screen has `aria-current="page"`.
-- The search field has the name `Search`. The button that stands in for it on a phone has
-  `aria-expanded`, and its name changes to `Close search` while the field shows.
+- The search field has the name `Search`. On a phone, the button that replaces it has
+  `aria-expanded`. Its name changes to `Close search` while the field shows.
 - The button of the selected invoice has `aria-pressed="true"`.
-- The content is the region that scrolls, so it is in the tab order and the arrow keys scroll
-  it.
+- The content is the region that scrolls. It is in the tab order, and the arrow keys scroll it.
 - The Sidebar's `@side` is a physical side. The page reads the text direction
-  ([Direction](/primitives/direction.md)) and puts the sidebar on the right where the text runs
-  right to left.
+  ([Direction](/primitives/direction.md)). Where the text runs right to left, the page puts the
+  sidebar on the right.
 - The initials in the avatar use `bg-primary` and `text-primary-foreground`. They then have
-  the contrast that WCAG AA requires, which the default colours of the Avatar fallback do not
-  have.
+  the contrast that WCAG AA requires. The default colours of the Avatar fallback do not have this
+  contrast.
 
 ## Testing
 
-The test of the shell uses `SidebarHarness` as a page object, with `AppShellHarness`,
-`PageHarness`, `InputHarness` and `DropdownMenuHarness` as its children. It also uses
+The test of the shell uses `SidebarHarness` as a page object. The children of the page object are
+`AppShellHarness`, `PageHarness`, `InputHarness` and `DropdownMenuHarness`. The test also uses
 `TableHarness` and `EmptyHarness`. See the Test tab.

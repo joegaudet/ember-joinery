@@ -4,25 +4,27 @@ A web app frame with the navigation in the header and no sidebar.
 
 <Example @name="web-stacked" @title="web-stacked" @block={{true}} @blockHeight={{800}} />
 
-An [App Shell](/components/app-shell.md) with a header, the content and a footer. The header
-sticks to the top of the window. It holds the product name, the primary navigation as a row of
-links with the look of a [Navigation Menu](/components/navigation-menu.md) trigger, and a user
-menu (an [Avatar](/components/avatar.md) in a [Dropdown Menu](/components/dropdown-menu.md)).
+The shell is an [App Shell](/components/app-shell.md) with a header, the content and a footer. The
+header sticks to the top of the window. It holds the product name and the primary navigation. The
+navigation is a row of links with the look of a [Navigation Menu](/components/navigation-menu.md)
+trigger. The header also holds a user menu (an [Avatar](/components/avatar.md) in a
+[Dropdown Menu](/components/dropdown-menu.md)).
+
 The content is a [Page](/components/page.md) in a centred column, with a grid of
-[Cards](/components/card.md) or an [Empty](/components/empty.md) state. A plain footer is at
-the end of the content. Pick 375 to see it on a phone. Press Glass to see it as glass.
+[Cards](/components/card.md) or an [Empty](/components/empty.md) state. A plain footer is at the end
+of the content. Pick 375 to see the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files of the shell into your app: the Template
-tab shows each file, and Copy takes them all. The shell uses `@ember-joinery/ember`,
+No package exports the shells. Copy the files of the shell into your app. The Template tab shows
+each file. The Copy button copies all the files. The shell uses `@ember-joinery/ember`,
 `@ember-joinery/primitives` and the icons of lucide:
 
 ```bash
 pnpm add @ember-joinery/ember @ember-joinery/primitives lucide
 ```
 
-It uses Tailwind utilities for its layout. See
+The shell uses Tailwind utilities for its layout. See
 [Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
@@ -63,8 +65,8 @@ opaque.
 
 ## With the router
 
-In an app with a router, each screen is a route. Remove `screen` and `navigate`, put
-`{{outlet}}` in the `Page`, and make each link a `LinkTo`:
+In an app with a router, each screen is a route. Remove `screen` and `navigate`. Put `{{outlet}}` in
+the `Page`. Make each link a `LinkTo`:
 
 ```gts
 <nav aria-label="Primary" class="ms-4 flex flex-1 items-center gap-1 max-md:hidden">
@@ -87,14 +89,14 @@ link style that state. In the sheet, keep the second `click` listener that close
 - The link of the current screen has `aria-current="page"`.
 - The menu button has the name `Open menu`, and the user menu has the name `Account`.
 - The Sheet's `@side` is a physical side. The page reads the text direction
-  ([Direction](/primitives/direction.md)) and opens the sheet from the right where the text
-  runs right to left.
+  ([Direction](/primitives/direction.md)). Where the text runs right to left, the page opens the
+  sheet from the right.
 - The initials in the avatar use `bg-primary` and `text-primary-foreground`. They then have
-  the contrast that WCAG AA requires, which the default colours of the Avatar fallback do not
-  have.
+  the contrast that WCAG AA requires. The default colours of the Avatar fallback do not have this
+  contrast.
 
 ## Testing
 
-The test of the shell uses `AppShellHarness` as a page object, with `PageHarness`,
-`SheetHarness` and `DropdownMenuHarness` as its children. It also uses `CardHarness` and
+The test of the shell uses `AppShellHarness` as a page object. The children of the page object are
+`PageHarness`, `SheetHarness` and `DropdownMenuHarness`. The test also uses `CardHarness` and
 `EmptyHarness`. See the Test tab.

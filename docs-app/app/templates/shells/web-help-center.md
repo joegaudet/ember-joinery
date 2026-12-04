@@ -4,25 +4,27 @@ A help center: a search, categories, popular articles and questions.
 
 <Example @name="web-help-center" @title="web-help-center" @block={{true}} @blockHeight={{800}} />
 
-An [App Shell](/components/app-shell.md) without a sidebar. The header has the product name and
-a "Contact support" [Button](/components/button.md). The home screen has a hero with a large
-search [Input](/components/input.md), a grid of category cards (each an outline
-[Item](/components/item.md) that is a link), a list of popular articles, and the frequently
-asked questions in an [Accordion](/components/accordion.md). A category shows its articles in a
-[Page](/components/page.md) with a [Breadcrumb](/components/breadcrumb.md) and a back button.
-Pick 375 to see it on a phone. Press Glass to see it as glass.
+The shell is an [App Shell](/components/app-shell.md) without a sidebar. The header has the product
+name and a "Contact support" [Button](/components/button.md). The home screen has a hero with a
+large search [Input](/components/input.md), and a grid of category cards. Each card is an outline
+[Item](/components/item.md) that is a link. The screen also has a list of popular articles, and the
+frequently asked questions in an [Accordion](/components/accordion.md). A category shows its
+articles in a [Page](/components/page.md) with a [Breadcrumb](/components/breadcrumb.md) and a back
+button.
+
+Pick 375 to see the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files from the Template tab into your app. The
+No package exports the shells. Copy the files from the Template tab into your app. The
 shell uses these packages:
 
 ```bash
 pnpm add @ember-joinery/ember lucide
 ```
 
-It uses Tailwind utilities for its layout. See [Installation](/getting-started/installation.md)
-for a Tailwind app.
+The shell uses Tailwind utilities for its layout. See
+[Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
 
@@ -35,12 +37,12 @@ for a Tailwind app.
 | `web-help-center/data.ts`           | The categories, the popular articles, the questions and the search   |
 
 While the search has text, the results replace the categories and the popular articles. The
-`search` function in `data.ts` looks in the titles: replace it with your search service.
+`search` function in `data.ts` looks in the titles. Replace it with your search service.
 
 ## Phone mode
 
 This shell uses the **stack** mode, with no tab bar, because it has one top-level section. The
-screens are the same, in one column. A category is a screen of its own, and the back button in
+screens are the same, in one column. A category is a screen of its own. The back button in
 the `Page`'s `Nav` returns to the home screen. Each link and each button is 44px tall.
 
 ## Glass
@@ -65,8 +67,8 @@ Keep the search text in a query parameter, so a reader can share a search.
 
 ## Accessibility
 
-- Each screen has one `<h1>`: "How can we help?" on the home screen, and the category's name on
-  its page.
+- Each screen has one `<h1>`. On a category page, the heading is the name of the category. On the
+  home screen, the heading is "How can we help?"
 - The categories are a `<nav>` with the name `Categories`. The breadcrumb is a `<nav>` too, and
   its last item is the current page.
 - The search input has a name. The results are in a polite live region, so a screen reader
@@ -76,7 +78,7 @@ Keep the search text in a query parameter, so a reader can share a search.
 
 ## Testing
 
-The shell's test uses `AppShellHarness` as the base of a page object, with `InputHarness`,
-`AccordionHarness`, `PageHarness`, `BreadcrumbHarness` and `ButtonHarness` (see its Test tab).
-It covers the home screen, the search, a category's page, the stack on a phone at 375px, the
-right-to-left layout and the materials.
+The shell's test uses `AppShellHarness` as the base of a page object. The test also uses
+`InputHarness`, `AccordionHarness`, `PageHarness`, `BreadcrumbHarness` and `ButtonHarness`. See the
+Test tab. The test covers the home screen, the search and a category's page. It also covers the
+stack on a phone at 375px, the right-to-left layout and the materials.

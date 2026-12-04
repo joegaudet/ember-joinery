@@ -1,18 +1,18 @@
 # PWA
 
-An installed web app has no browser around it: no address bar, no back button, and on a phone
-no margin round the screen. The shell must do that work. This page shows what an installed app
-needs from a shell, and how Joinery gives it.
+An installed web app has no browser around it. It has no address bar and no back button. On a phone,
+it has no margin round the screen. The shell must do the work of the browser. This guide shows what
+an installed app needs from a shell, and how Joinery gives it.
 
 Each sample is from the example app
-[`examples/ember-pwa`](https://github.com/joegaudet/ember-joinery/tree/main/examples/ember-pwa):
-a phone shell with three tabs, a stack and a settings screen.
+[`examples/ember-pwa`](https://github.com/joegaudet/ember-joinery/tree/main/examples/ember-pwa). The
+app is a phone shell with three tabs, a stack and a settings screen.
 
 ## The viewport and the safe areas
 
 A phone keeps parts of the screen for itself: the notch, the rounded corners and the home
-indicator. By default the browser keeps the page out of them. An app must draw below them, so
-ask for the full screen:
+indicator. By default the browser keeps the page out of them. An app must draw below them. Ask for
+the full screen:
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -72,8 +72,8 @@ The manifest tells the browser that the page is an app, and how to show it.
 
 - `display: "standalone"` removes the browser's bars. `display_override` asks first for the
   Window Controls Overlay, which only a desktop has (see below).
-- Give the theme colours the value of the theme's `--background`, so the status bar and the
-  app's top bar have one colour.
+- Give the theme colours the value of the theme's `--background`. The status bar and the app's top
+  bar then have one colour.
 - A maskable icon fills its square, and its mark stays in the middle 80%.
 - iOS does not use an SVG icon for the home screen. Add a PNG `apple-touch-icon` of 180 by 180
   pixels for a real app. The example has none.
@@ -95,7 +95,7 @@ edge swipe of the Navigation Stack is the main case (see below).
 
 ## The service worker
 
-A service worker lets the app start with no network. The example has a small one with no
+With a service worker, the app can start with no network. The example has a small one with no
 library, in `public/sw.js`:
 
 - On install, it puts the page and the files of `public/` in a cache. The cache has a version
@@ -104,7 +104,7 @@ library, in `public/sw.js`:
   router shows the route.
 - A static file comes from the cache first. The build puts a hash in each file name, so a
   cached file is never old.
-- A new version waits. It starts only after a message from the page, so an open app does not
+- A new version waits. It starts only after a message from the page. Thus an open app does not
   change version while the user works.
 
 ```js
@@ -128,12 +128,12 @@ if (config.environment === 'production') registerServiceWorker()
 ```
 
 The example's Settings screen shows an Update button while a new version waits. The button
-sends the message, and the page loads again when the new version has control.
+sends the message. The page loads again when the new version has control.
 
 ## The shell
 
 `AppShell @fullscreen={{true}}` makes the shell the size of the window. Only the content
-scrolls, and it scrolls below the bars, so a glass bar has content to blur. The page itself
+scrolls. It scrolls below the bars, so a glass bar has content to blur. The page itself
 does not scroll or bounce.
 
 ```gts
@@ -156,7 +156,7 @@ does not scroll or bounce.
 ```
 
 The [Tab Bar](/components/tab-bar.md) is the material, so the footer is not. Each tab is a
-route, and the `item` modifier makes a `LinkTo` an item. The router's `active` class shows the
+route. The `item` modifier makes a `LinkTo` an item. The router's `active` class shows the
 current tab, also when a route below the tab's route is active.
 
 ## Stack navigation with the router
@@ -204,20 +204,22 @@ link can still go back to the list.
 `auto` is off in a browser tab, because the browser has its own back gesture on the same edge.
 Two gestures on one edge would each go back, to different places.
 
-A known risk stays. On iOS, an installed app also has a system gesture on that edge, and it
+A known risk stays. On iOS, an installed app also has a system gesture on that edge. This gesture
 goes back in the history. When the history and the stack agree, the two gestures have the same
-result. When they do not agree (the user opened the app on a deep link), they do not. Test the
-swipe on an iPhone, and set `@edgeSwipe={{false}}` if the two gestures conflict in your app.
+result. When they do not agree, the results are different. They do not agree, for example, after the
+user opens the app on a deep link.
+
+Test the swipe on an iPhone. If the two gestures conflict in your app, set `@edgeSwipe={{false}}`.
 
 ## Pull to refresh
 
-The browser has its own pull to refresh in a tab, and an installed app on Android keeps it.
+The browser has its own pull to refresh in a tab. An installed app on Android keeps it.
 [Pull to Refresh](/components/pull-to-refresh.md) sets `overscroll-behavior-y: contain` on its
 scroll container, so only one of the two runs. A fullscreen App Shell also sets
 `overscroll-behavior: none` on itself, so the page does not bounce behind the bars.
 
-In a fullscreen shell, the shell's content is the element that scrolls. Give it to the
-component, so the list still scrolls below the tab bar:
+In a fullscreen shell, the shell's content is the element that scrolls. Give that element to Pull to
+Refresh, so the list still scrolls below the tab bar:
 
 ```gts
 <PullToRefresh @onRefresh={{this.reload}} @scrollElement={{this.scrollElement}} as |pull|>
@@ -237,7 +239,7 @@ component, so the list still scrolls below the tab bar:
 scrollElement = document.querySelector('[data-jn-app-shell-main]')
 ```
 
-Always give a Refresh button. The gesture needs a touch or a pen, so a keyboard, a mouse and a
+Always give a Refresh button. The gesture needs a touch or a pen. A keyboard, a mouse and a
 screen reader cannot use it.
 
 ## Glass and "Reduce transparency"
@@ -250,8 +252,8 @@ The bars are [materials](/getting-started/materials.md). Set `data-jn-material="
 ```
 
 A material is opaque again for a user who asks the system for less transparency. Chrome and
-Firefox tell the page with the `prefers-reduced-transparency` query. Safari has no such query,
-and Safari is the browser of each installed app on iOS. Give the user a setting in the app:
+Firefox tell the page with the `prefers-reduced-transparency` query. Safari has no such query.
+Safari is the browser of each installed app on iOS. Give the user a setting in the app:
 
 ```gts
 <Label for="reduce-transparency">Reduce transparency</Label>
@@ -288,7 +290,7 @@ reads them into tokens:
 | `--jn-titlebar-width`  | Its width, without the controls | `100%`           |
 | `--jn-titlebar-height` | Its height                      | `0px`            |
 
-`TitleBar @controls="overlay"` takes its place and its size from them, and it is a drag
+`TitleBar @controls="overlay"` takes its place and its size from these tokens. It is also a drag
 region: the user moves the window with it. Render it only while the overlay shows:
 
 ```gts
@@ -314,7 +316,7 @@ overlay = navigator.windowControlsOverlay
 ```
 
 A [Navigation Bar](/components/navigation-bar.md) in the content stops below the shell's header
-with no more CSS: the content has the header's height as its scroll padding, and a sticky bar
+with no more CSS. The content has the header's height as its scroll padding. A sticky bar
 stops there.
 
 The header region is a `<div>` here, because the Title Bar is a `<header>` itself. Only
@@ -324,7 +326,7 @@ Chromium on a desktop has the overlay. For a window with no browser at all, see
 ## Test on a real phone
 
 A desktop browser does not show the safe areas, the system gestures or the installed mode.
-Install the app on an iPhone and on an Android phone, and check each point:
+Install the app on an iPhone and on an Android phone. Then check each point:
 
 - The app opens with no browser bars, and the status bar has the theme's colour.
 - No bar is below the notch or the home indicator, upright and on its side.

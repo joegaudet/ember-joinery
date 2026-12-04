@@ -1,8 +1,8 @@
 # Status Bar
 
-The bar at the bottom of a window: short, quiet text about the state of the document.
+The bar at the bottom of a window: short, muted text about the state of the document.
 
-shadcn/ui has no Status Bar: this is Joinery's own. It is 1.5rem tall, with 0.75rem muted text,
+shadcn/ui has no Status Bar. This is Joinery's own. It is 1.5rem tall, with 0.75rem muted text,
 in the theme's tokens.
 
 <Example @name="status-bar-demo" @title="Status Bar" />
@@ -13,15 +13,15 @@ in the theme's tokens.
 pnpm add @ember-joinery/ember
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add status-bar
 ```
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { StatusBar } from '@ember-joinery/ember'
@@ -47,20 +47,20 @@ piece of status. Render only the parts that the window has.
 ## Live items
 
 `<bar.Item @live={{true}}>` renders `role="status"`, a polite live region. Assistive technology
-announces a change of its text, such as "Saved". Render the live item from the start and change
-its text: a live region that is new in the page is not always announced. The first example
-above has one.
+announces a change of its text, such as "Saved". Assistive technology does not always announce a
+live region that is new in the page. So render the live item from the start. Then change its text.
+The first example above has one.
 
 ## Material
 
-The bar is a material: `jn-material` with `data-material="bar"`, and its line is at its top
+The bar is a material: `jn-material` with `data-material="bar"`. Its line is at its top
 (`data-scroll-edge-side="top"`). Pass `data-scroll-edge="soft"` for a fade, or
 `data-scroll-edge="none"` for no edge. It keeps clear of `--jn-safe-bottom`.
 
 ## RTL
 
-It lays itself out right to left inside any element with `dir="rtl"` (see
-[Direction](/primitives/direction.md)): `Leading` is on the right.
+Inside an element with `dir="rtl"`, the bar lays out from right to left (see
+[Direction](/primitives/direction.md)). `Leading` is on the right.
 
 ## API Reference
 

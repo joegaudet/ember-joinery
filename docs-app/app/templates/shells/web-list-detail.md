@@ -6,24 +6,25 @@ A web app frame with a list of records and the detail of the record that the use
 
 A `SidebarProvider` goes round an [App Shell](/components/app-shell.md) in its `alt` layout,
 fullscreen. The sidebar region holds a small [Sidebar](/components/sidebar.md) with the app's
-navigation, and the header holds its trigger and the title of the screen. The content is a
-[Split View](/components/split-view.md) of two columns. The first column is a list of contacts
-with a search [Input](/components/input.md). The second column is a
-[Page](/components/page.md) for the selected contact, with its actions. The line between the
-columns moves. The other screens show an [Empty](/components/empty.md) state. Pick 375 to see
-it on a phone. Press Glass to see it as glass.
+navigation. The header holds the sidebar's trigger and the title of the screen. The content is a
+[Split View](/components/split-view.md) of two columns.
+
+The first column is a list of contacts with a search [Input](/components/input.md). The second
+column is a [Page](/components/page.md) for the selected contact, with its actions. The line between
+the columns moves. The other screens show an [Empty](/components/empty.md) state. Pick 375 to see
+the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files of the shell into your app: the Template
-tab shows each file, and Copy takes them all. The shell uses `@ember-joinery/ember`,
+No package exports the shells. Copy the files of the shell into your app. The Template tab shows
+each file. The Copy button copies all the files. The shell uses `@ember-joinery/ember`,
 `@ember-joinery/primitives` and the icons of lucide:
 
 ```bash
 pnpm add @ember-joinery/ember @ember-joinery/primitives lucide
 ```
 
-It uses Tailwind utilities for its layout. See
+The shell uses Tailwind utilities for its layout. See
 [Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
@@ -39,8 +40,8 @@ It uses Tailwind utilities for its layout. See
 The page keeps the current screen, the search text and the selected contact in tracked
 properties. `select` sets the contact and calls the split view's `showColumn`.
 
-The example has `@cookieName={{false}}` on the `SidebarProvider` and on the `SplitView`, so the
-previews in the guide do not share their state. Remove it in an app: the sidebar and the split
+The example has `@cookieName={{false}}` on the `SidebarProvider` and on the `SplitView`. Thus the
+previews in the guide do not share their state. Remove it in an app. The sidebar and the split
 view then keep their state in a cookie.
 
 ## Phone mode
@@ -49,7 +50,7 @@ The list and the detail use the **stack** of the `SplitView`. A view narrower th
 (`@compactBreakpoint`, measured on the view) shows one column at a time. The list is the first
 screen. A contact shows the detail, and the split view's `BackButton` in the page header
 returns to the list. `BackButton` renders only in a compact view, and `SidebarToggle` only in a
-wide view, so one template serves the two layouts.
+wide view. Thus one template serves the two layouts.
 
 The app navigation uses the **drawer** mode. Below 768px the Sidebar is a sheet, and the
 trigger in the header opens it. A link in the sheet shows its screen and closes the sheet. The
@@ -65,7 +66,7 @@ the header: a split view gives each column its own scroll container.
 ## With the router
 
 In an app with a router, the list is a route and each contact is a route below it. Remove
-`selected` and `select`, put `{{outlet}}` in the `Detail`, and make each row a `LinkTo`:
+`selected` and `select`. Put `{{outlet}}` in the `Detail`. Make each row a `LinkTo`:
 
 ```gts
 <view.Sidebar @label="Contacts">
@@ -97,11 +98,11 @@ navigation, see [Web sidebar](/shells/web-sidebar.md).
 - The second line of each row uses the main text colour. Muted text on the selected row does
   not have the contrast that WCAG AA requires.
 - The Sidebar's `@side` is a physical side. The page reads the text direction
-  ([Direction](/primitives/direction.md)) and puts the sidebar on the right where the text runs
-  right to left.
+  ([Direction](/primitives/direction.md)). Where the text runs right to left, the page puts the
+  sidebar on the right.
 
 ## Testing
 
-The test of the shell uses `SidebarHarness` as a page object, with `AppShellHarness`,
-`SplitViewHarness`, `PageHarness` and `InputHarness` as its children. It also uses
+The test of the shell uses `SidebarHarness` as a page object. The children of the page object are
+`AppShellHarness`, `SplitViewHarness`, `PageHarness` and `InputHarness`. The test also uses
 `EmptyHarness`. See the Test tab.

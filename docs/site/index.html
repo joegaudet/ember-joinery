@@ -6,7 +6,7 @@
     <title>Joinery: shadcn/ui for Ember</title>
     <meta
       name="description"
-      content="Every shadcn/ui component and example for Ember: modern .gts components on a headless primitives layer, shadcn's own styles and theme tokens with Tailwind optional, and a test harness and an axe audit for every one, to WCAG 2.2 AA."
+      content="Every shadcn/ui component and example for Ember, as .gts components on a headless primitives layer. shadcn's own styles and theme tokens, with Tailwind optional. A test harness and an axe audit for each component, to WCAG 2.2 AA."
     />
     <link rel="canonical" href="https://joegaudet.com/ember-joinery/" />
     <!-- Link previews (Slack, X, LinkedIn, iMessage). The card's source is docs/social-card.html. -->
@@ -210,7 +210,7 @@
           <p class="install-note">
             Install the package, or copy a component's source in and own it. Add
             <code>@ember-joinery/test-support</code> for the harnesses. Joinery publishes to npm
-            with 1.0; until then, the <a href="guide/getting-started/installation.md">guide</a> has
+            with 1.0. Until then, the <a href="guide/getting-started/installation.md">guide</a> has
             the steps.
           </p>
         </div>
@@ -337,10 +337,10 @@
           >
         </h2>
         <p>
-          Joinery ports shadcn/ui from its source, component by component and example by example,
-          and compares every example's screenshots with shadcn's own, light and dark. What changes
-          is the framework: React's props and <code>asChild</code> become Glimmer's named arguments,
-          yielded parts and modifiers.
+          Joinery ports shadcn/ui from its source, component by component and example by example. It
+          compares the screenshots of each example with shadcn's own, in light and dark. Only the
+          framework changes: React's props and <code>asChild</code> become Glimmer's named
+          arguments, yielded parts and modifiers.
         </p>
         <div class="pair">
           <div>
@@ -382,9 +382,10 @@
         </div>
 
         <p>
-          And as with shadcn, you can own the code. <code>npx ember-joinery add dialog</code> copies
-          the Dialog's source into your app, with the Button and Icon it uses, for you to change.
-          The copy still wears Joinery's CSS, and <code>DialogHarness</code> still tests it.
+          As with shadcn, you can own the code. <code>npx ember-joinery add dialog</code> copies the
+          Dialog's source into your app, so that you can change it. It also copies the Button and
+          Icon that the Dialog uses. The copy still uses Joinery's CSS, and
+          <code>DialogHarness</code> still tests it.
         </p>
         <div class="pair">
           <div>
@@ -429,8 +430,9 @@ await dialog.read('isOpen').should.be.true()</code></pre>
                 Accessible
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                WCAG 2.2 AA and the WAI-ARIA keyboard patterns, and every test ends in an axe audit.
-                Where shadcn's markup falls short, Joinery's is fixed and the pixels stay shadcn's.
+                WCAG 2.2 AA and the WAI-ARIA keyboard patterns. Every test ends in an axe audit.
+                Where shadcn's markup falls short, Joinery fixes its markup and keeps shadcn's
+                pixels.
               </p>
             </div>
           </article>
@@ -488,8 +490,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
                 Controlled or not
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Leave state to the component, or own it, as in Radix: <code>@open</code> and
-                <code>@onOpenChange</code>, <code>@value</code> and <code>@onValueChange</code>,
+                Leave state to the component, or own it, as in Radix. Use <code>@open</code> and
+                <code>@onOpenChange</code>, or <code>@value</code> and <code>@onValueChange</code>,
                 with a <code>@default…</code> for each.
               </p>
             </div>
@@ -520,9 +522,9 @@ await dialog.read('isOpen').should.be.true()</code></pre>
                 Headless primitives
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                <code>@ember-joinery/primitives</code> is the behaviour underneath, unstyled: focus,
-                keyboard, layering with the Popover API, anchoring and ARIA, and everything
-                ember-primitives offers.
+                <code>@ember-joinery/primitives</code> is the unstyled behaviour underneath. It has
+                focus, keyboard, layering with the Popover API, anchoring and ARIA, and all of
+                ember-primitives.
               </p>
             </div>
           </article>
@@ -549,8 +551,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
                 Right to left
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Logical properties, a direction from the nearest <code>dir</code>, arrow keys that
-                flip, and every built-in string an argument with an English default.
+                Logical properties, a direction from the nearest <code>dir</code>, and arrow keys
+                that flip. Each built-in string is an argument with an English default.
               </p>
             </div>
           </article>
@@ -579,7 +581,7 @@ await dialog.read('isOpen').should.be.true()</code></pre>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
                 shadcn's style sheets, compiled to plain CSS in a cascade layer of their own. Apps
-                without Tailwind import two files; Tailwind apps can override any part with a class.
+                without Tailwind import two files. Tailwind apps can override any part with a class.
               </p>
             </div>
           </article>
@@ -598,9 +600,9 @@ await dialog.read('isOpen').should.be.true()</code></pre>
         </h2>
         <p>
           Joinery targets WCAG 2.2 AA. Every component has the roles, states, keyboard and focus
-          management of its WAI-ARIA pattern, and every test ends in an axe audit. The harnesses
-          read state through ARIA, as a screen reader does, so your own tests check the ARIA
-          contract too.
+          management of its WAI-ARIA pattern. Every test ends in an axe audit. The harnesses read
+          state through ARIA, as a screen reader does. Thus, your own tests also check the ARIA
+          contract.
         </p>
         <div class="features two-up">
           <article class="jn-card group/card" data-slot="card" data-size="default">
@@ -608,7 +610,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
               <h3 class="jn-card-title jn-font-heading" data-slot="card-title">Keyboard first</h3>
               <p class="jn-card-description" data-slot="card-description">
                 Each component follows its WAI-ARIA Authoring Practices pattern: arrows, Home and
-                End, typeahead and Escape, each listed on its guide page and covered by its tests.
+                End, typeahead and Escape. Its guide page lists each key, and its tests cover each
+                key.
               </p>
             </div>
           </article>
@@ -618,8 +621,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
                 Focus that goes where it should
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Dialogs, sheets, drawers and popovers move focus in, keep it there while modal, and
-                give it back to their trigger. A modal makes the rest of the page
+                Dialogs, sheets, drawers and popovers move focus in and keep it there while modal.
+                Then they give it back to their trigger. A modal makes the rest of the page
                 <code>inert</code>.
               </p>
             </div>
@@ -630,8 +633,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
                 An axe audit in every test
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                More than 1,600 axe audits run on every pull request: each component's tests, each
-                example in the guide, and the guide's own pages.
+                More than 1,600 axe audits run on every pull request. They cover each component's
+                tests, each example in the guide, and the guide's own pages.
               </p>
             </div>
           </article>
@@ -641,8 +644,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
                 Fixed where upstream falls short
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Progress announces its value, a wide Table scrolls from the keyboard, the menus make
-                the page inert rather than <code>aria-hidden</code>, and Data Table sorts with
+                Progress announces its value, and a wide Table scrolls from the keyboard. The menus
+                make the page inert, not <code>aria-hidden</code>. Data Table sorts with
                 <code>aria-sort</code>. The pixels stay shadcn's.
               </p>
             </div>
@@ -665,8 +668,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
         </h2>
         <p>
           Joinery's packages are v2 addons for Ember 6.12 LTS and 7. Vite (Embroider) apps import
-          them directly, and classic ember-cli apps through ember-auto-import 2. Add the components
-          and the harnesses, then import the theme's tokens and the components' CSS once.
+          them directly. Classic ember-cli apps import them through ember-auto-import 2. Add the
+          components and the harnesses. Then import the theme's tokens and the components' CSS once.
         </p>
         <div class="pair">
           <pre><code class="language-bash">pnpm add @ember-joinery/ember
@@ -678,10 +681,11 @@ import '@ember-joinery/ember/joinery.css'</code></pre>
         <h3>Or copy the source in</h3>
         <p>
           To change a component's markup or behaviour, copy it into your app with the
-          <code>ember-joinery</code> CLI, shadcn's <code>add</code> for Ember, with its options. A
-          copy keeps Joinery's CSS and its harness, and depends on the primitives and lucide, which
-          the CLI installs. Update one by running <code>add</code> again: it shows what changed,
-          updates the copies you haven't touched, and never overwrites your edits without asking.
+          <code>ember-joinery</code> CLI. The CLI is shadcn's <code>add</code> for Ember, with its
+          options. A copy keeps Joinery's CSS and its harness, and depends on the primitives and
+          lucide, which the CLI installs. To update a copy, run <code>add</code> again. It shows
+          what changed, and updates the copies that you did not change. It never overwrites your
+          edits without asking.
         </p>
         <div class="pair">
           <pre><code class="language-bash">npx ember-joinery add dialog              # copy it in
@@ -699,7 +703,7 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
         </p>
         <p>
           In a Tailwind app, put Joinery's layer between Tailwind's <code>base</code> and
-          <code>components</code>, and add <code>tailwind.css</code>, which maps the tokens to
+          <code>components</code>. Then add <code>tailwind.css</code>. It maps the tokens to
           Tailwind's theme (<code>bg-primary</code>, <code>rounded-lg</code>) and adds the
           <code>dark:</code> variant:
         </p>
@@ -707,8 +711,8 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
 @import 'tailwindcss';
 @import '@ember-joinery/ember/tailwind.css';</code></pre>
         <p>
-          The heavier components come in packages of their own, each around the one library it
-          needs, so an app installs only what it uses:
+          The heavier components come in packages of their own. Each package wraps the one library
+          that it needs. Thus, an app installs only what it uses:
         </p>
         <div class="jn-table-container site-table" data-slot="table-container">
           <table class="jn-table" data-slot="table">
@@ -724,9 +728,9 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                   <code>@ember-joinery/ember</code>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
-                  The components, styled: <code>joinery.css</code> (the Nova style) and shadcn's
-                  seven other styles, <code>tokens.css</code> and the base colours,
-                  <code>tailwind.css</code>, and <code>&lt;Icon&gt;</code> for lucide's icons.
+                  The styled components, and <code>&lt;Icon&gt;</code> for lucide's icons. It has
+                  <code>joinery.css</code> (the Nova style), shadcn's seven other styles,
+                  <code>tokens.css</code>, the base colours and <code>tailwind.css</code>.
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -763,7 +767,7 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
                   Charts (area, bar, line, pie, radar and radial) as Glimmer SVG on d3-scale and
-                  d3-shape, with an API shaped like recharts.
+                  d3-shape. Its API follows recharts.
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -833,7 +837,7 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                   <code>@ember-joinery/maskito</code>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
-                  Masked inputs, on Maskito, with number, date and time presets, and a phone input
+                  Masked inputs, on Maskito, with number, date and time presets. Also a phone input
                   with a country picker that stores E.164.
                 </td>
               </tr>
@@ -842,9 +846,9 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
         </div>
         <p>
           The <a href="guide/getting-started/installation.md">installation guide</a> has the steps
-          for each kind of app, and the repository's
-          <a href="https://github.com/joegaudet/ember-joinery/tree/main/examples">examples</a> are
-          one of each, built and tested in CI.
+          for each kind of app. The repository's
+          <a href="https://github.com/joegaudet/ember-joinery/tree/main/examples">examples</a> have
+          one app of each kind, and CI builds and tests them.
         </p>
       </section>
 
@@ -860,7 +864,8 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
         </h2>
         <p>
           Import what you use into a <code>.gts</code> file. A compound component yields its parts,
-          each as a component and as a modifier, already wired to it: ids, ARIA, focus and state.
+          each as a component and as a modifier. Each part is already wired to the component: ids,
+          ARIA, focus and state.
         </p>
         <pre><code class="language-typescript">import { on } from '@ember/modifier'
 import { Button, Dialog, Field, FieldGroup, Input, Label } from '@ember-joinery/ember'
@@ -917,9 +922,9 @@ import { Button, Dialog, Field, FieldGroup, Input, Label } from '@ember-joinery/
         <p>
           The tokens are shadcn's, in OKLCH (<code>--background</code>, <code>--primary</code>,
           <code>--ring</code>, <code>--radius</code>, <code>--chart-1</code> to
-          <code>--chart-5</code>…), and dark mode is a <code>.dark</code> class. All eight of
-          shadcn's styles ship, Nova by default, and all seven base colours. This page is styled
-          with them: pick a style and a base colour, and the whole page changes.
+          <code>--chart-5</code>…). Dark mode is a <code>.dark</code> class. All eight of shadcn's
+          styles ship, with Nova as the default, and all seven base colours. This page uses them.
+          Pick a style and a base colour, and the whole page changes.
         </p>
         <div class="theming">
           <div class="jn-card group/card" data-slot="card" data-size="default">
@@ -1362,13 +1367,14 @@ import '@ember-joinery/ember/joinery.css'</code></pre>
           </div>
         </div>
         <p>
-          A theme from <a href="https://ui.shadcn.com/create">ui.shadcn.com</a> pastes in unchanged:
-          its <code>:root</code> and <code>.dark</code> blocks go in your own CSS, after
-          <code>tokens.css</code>, and win, because Joinery's rules sit in the
+          A theme from <a href="https://ui.shadcn.com/create">ui.shadcn.com</a> pastes in unchanged.
+          Put its <code>:root</code> and <code>.dark</code> blocks in your own CSS, after
+          <code>tokens.css</code>. They win, because Joinery's rules are in the
           <code>joinery</code> cascade layer. See
-          <a href="guide/getting-started/theming.md">Theming</a>, or make one in the guide's
-          <a href="guide/getting-started/theme-builder.md">Theme Builder</a>: pick a style and a
-          base colour, edit any token, see every component follow, and copy the CSS.
+          <a href="guide/getting-started/theming.md">Theming</a>, or make a theme in the guide's
+          <a href="guide/getting-started/theme-builder.md">Theme Builder</a>. There, you pick a
+          style and a base colour, and edit any token. You see each component change, and then you
+          copy the CSS.
         </p>
       </section>
 
@@ -1943,10 +1949,10 @@ import '@ember-joinery/ember/joinery.css'</code></pre>
         </h2>
         <p>
           <code>@ember-joinery/test-support</code> has a harness class for every primitive and
-          component. It finds its component by stable <code>data-test-jn-*</code> attributes, drives
-          it the way a user does, with clicks, keys and typing, and reads its state through ARIA, so
-          every test checks the ARIA contract too. Joinery's own tests are written with them, and
-          every example in the guide shows its test.
+          component. A harness finds its component by stable <code>data-test-jn-*</code> attributes.
+          It drives the component as a user does, with clicks, keys and typing. It reads the
+          component's state through ARIA, so every test also checks the ARIA contract. Joinery's own
+          tests use the harnesses, and every example in the guide shows its test.
         </p>
         <div class="pair">
           <pre><code class="language-typescript">import {
@@ -1988,7 +1994,7 @@ export class EditProfile extends DialogHarness {
                   <code>data-test-jn="dialog"</code>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
-                  The root of a component, which its harness is scoped to
+                  The root of a component, and the scope of its harness
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -1996,7 +2002,7 @@ export class EditProfile extends DialogHarness {
                   <code>data-test-jn-name="edit-profile"</code>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
-                  The same root, given <code>@name</code>, to tell it from others
+                  The same root, with a <code>@name</code>, to tell it from others
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -2030,9 +2036,9 @@ export class EditProfile extends DialogHarness {
         <p>
           The attributes render in production, as Formwright's do, and are public API. Each
           component's guide page lists its harness's members under Testing (see
-          <a href="guide/components/dialog.md">Dialog's</a>), and the guide's
+          <a href="guide/components/dialog.md">Dialog's</a>). The guide's
           <a href="guide/getting-started/testing.md">Testing</a> page covers page objects, the
-          helpers and the base class, for writing harnesses of your own.
+          helpers and the base class. Use them to write harnesses of your own.
         </p>
       </section>
 
@@ -2047,11 +2053,12 @@ export class EditProfile extends DialogHarness {
           >
         </h2>
         <p>
-          shadcn's forms are built on react-hook-form. Joinery's are built on
+          shadcn's forms use react-hook-form. Joinery's forms use
           <a href="https://joegaudet.com/ember-formwright/">Formwright</a>, through
-          <code>@ember-joinery/formwright</code>: Joinery's inputs as Formwright controls, a field
-          layout in shadcn's Field anatomy, and field harnesses on Formwright's own. Call
-          <code>setupJoineryForms()</code> once, and a field names its control.
+          <code>@ember-joinery/formwright</code>. The package makes Joinery's inputs into Formwright
+          controls, with a field layout in shadcn's Field anatomy. It also has field harnesses on
+          Formwright's own. Call <code>setupJoineryForms()</code> once, and a field names its
+          control.
         </p>
         <pre><code class="language-handlebars">&lt;Form @model={{@profile}} @validator={{schema}} @onSubmit={{@save}} as |f|&gt;
   &lt;FieldGroup&gt;
@@ -2062,10 +2069,10 @@ export class EditProfile extends DialogHarness {
   &lt;f.Submit {{asButton}}&gt;Save&lt;/f.Submit&gt;
 &lt;/Form&gt;</code></pre>
         <p>
-          Formwright reads and writes the model, validates it with any Standard Schema, and keeps
-          the labels, hints, errors and <code>aria-invalid</code> in step; Joinery draws it. The
-          <a href="guide/formwright/index.md">Formwright guide</a> rebuilds shadcn's form examples
-          on it, one for each form (shadcn writes most of them once for each form library).
+          Formwright reads and writes the model, and validates it with any Standard Schema. It keeps
+          the labels, hints, errors and <code>aria-invalid</code> in step. Joinery draws the form.
+          The <a href="guide/formwright/index.md">Formwright guide</a> rebuilds shadcn's form
+          examples on it, one for each form. shadcn writes most of them once for each form library.
         </p>
       </section>
 
@@ -2077,15 +2084,16 @@ export class EditProfile extends DialogHarness {
           >
         </h2>
         <p>
-          shadcn's dashboard block, built with Joinery from the repository's test app: an inset
-          sidebar, section cards, an interactive chart, and a data table to select, page through and
-          reorder by dragging. The sidebar's Settings opens the settings block, a dialog with a
-          section per link. <a href="demo/">Open it on its own</a>, or see each block, and its code
-          and tests, in the <a href="guide/blocks/index.md">guide's Blocks</a>.
+          shadcn's dashboard block, built with Joinery from the repository's test app. It has an
+          inset sidebar, section cards, an interactive chart and a data table. You can select the
+          table's rows, page through them, and drag them to a new order. The sidebar's Settings
+          opens the settings block, a dialog with a section per link.
+          <a href="demo/">Open it on its own</a>, or see each block, and its code and tests, in the
+          <a href="guide/blocks/index.md">guide's Blocks</a>.
         </p>
         <p>
           Each component also has a story in <a href="stories/">the stories page</a>, made with
-          <a href="https://joegaudet.com/jig/">Jig</a>: change its arguments, see its callbacks, and
+          <a href="https://joegaudet.com/jig/">Jig</a>. Change its arguments, see its callbacks, and
           check its accessibility, one component at a time.
         </p>
         <div class="demo-window">
@@ -2108,18 +2116,17 @@ export class EditProfile extends DialogHarness {
         </h2>
         <p>
           A shell is a full application layout: the frame, the navigation and the place for each
-          screen. Joinery has 32, for web SaaS apps and in the structure of macOS, iPadOS and iOS
-          apps, in your theme. Copy one into your app from the
+          screen. Joinery has 32, in your theme. They are for web SaaS apps, and in the structure of
+          macOS, iPadOS and iOS apps. Copy one into your app from the
           <a href="guide/shells/index.md">guide's Shells</a>, as you copy a block. Each one has a
-          phone layout, works right to left, and is tested with an axe audit.
+          phone layout and works right to left. Its test ends in an axe audit.
         </p>
         <p>
-          The bars and panes are
-          <a href="guide/getting-started/materials.md">materials</a>: opaque by default, and glass
-          when your app sets <code>data-jn-material="glass"</code>. The shells keep clear of the
-          safe areas of a phone, and they work in a <a href="guide/shells/pwa.md">PWA</a> and in
-          <a href="guide/shells/electron-and-tauri.md">Electron or Tauri</a>, where the window's own
-          vibrancy shows through the sidebar. <a href="shells.html">See all 32 shells</a>.
+          The bars and panes are <a href="guide/getting-started/materials.md">materials</a>: opaque
+          by default, and glass when your app sets <code>data-jn-material="glass"</code>. The shells
+          avoid the safe areas of a phone. They work in a <a href="guide/shells/pwa.md">PWA</a> and
+          in <a href="guide/shells/electron-and-tauri.md">Electron or Tauri</a>, where the window's
+          own vibrancy shows through the sidebar. <a href="shells.html">See all 32 shells</a>.
         </p>
         <div class="shell-controls" role="group" aria-label="Shell preview">
           <button
@@ -2256,12 +2263,12 @@ export class EditProfile extends DialogHarness {
           >
         </h2>
         <p>
-          The guide has a page for each component, laid out like its ui.shadcn.com page, with every
-          upstream example ported, live, and tested with its harness, and its install and copy
-          commands. Each example switches style, base colour, radius, light and dark, and right to
-          left, shows itself at a phone's or a tablet's width, and has Template and Test tabs to
-          copy from. A theme builder shows every component in the theme you make, and the API
-          reference is generated from each package's types.
+          The guide has a page for each component, with the layout of its ui.shadcn.com page. Each
+          page has every upstream example, ported, live and tested with its harness, and the install
+          and copy commands. Each example switches style, base colour, radius, light and dark, and
+          right to left. It shows itself at a phone's or a tablet's width, and has Template and Test
+          tabs to copy from. A theme builder shows every component in the theme that you make. The
+          guide generates the API reference from each package's types.
         </p>
         <figure class="guide-shot">
           <img
@@ -2376,7 +2383,7 @@ export class EditProfile extends DialogHarness {
               </h3>
               <p class="jn-card-description" data-slot="card-description">
                 Declarative, accessible forms for Ember: any validator, any data layer, and
-                harnesses that read like your users. Joinery's forms are built on it.
+                harnesses that read like your users. Joinery's forms use it.
               </p>
             </div>
           </article>
@@ -2386,8 +2393,8 @@ export class EditProfile extends DialogHarness {
                 <a href="https://joegaudet.com/real-enums/">real-enums</a>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Enums as classes for TypeScript, with members, labels and options, which a select or
-                radio group can take as its choices.
+                Enums as classes for TypeScript, with members, labels and options. A select or radio
+                group can take them as its choices.
               </p>
             </div>
           </article>
@@ -2397,7 +2404,7 @@ export class EditProfile extends DialogHarness {
                 <a href="https://joegaudet.com/harnessed/">harnessed</a>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
-                Test harnesses for components and pages: write one class and it drives them in
+                Test harnesses for components and pages. Write one class, and it drives them in
                 jsdom, Playwright, Cypress, Ember and more.
               </p>
             </div>

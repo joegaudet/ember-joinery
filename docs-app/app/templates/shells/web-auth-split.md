@@ -4,23 +4,25 @@ A sign-in page in two halves: a brand panel and a form.
 
 <Example @name="web-auth-split" @title="web-auth-split" @block={{true}} @blockHeight={{800}} />
 
-An [App Shell](/components/app-shell.md) with two regions. The brand panel is the shell's start
-region, as an `<aside>` on the muted colour, with the product name and a quote. The form is the
-`<main>`: a heading, two [Fields](/components/field.md) with an [Input](/components/input.md)
-each, a submit [Button](/components/button.md), a separator and one single-sign-on button. The
-form has no card around it. Pick 375 to see it on a phone. Press Glass to see it as glass.
+The shell is an [App Shell](/components/app-shell.md) with two regions. The brand panel is the
+shell's start region, as an `<aside>` on the muted colour. It holds the product name and a quote.
+
+The form is the `<main>`. It has a heading and two [Fields](/components/field.md) with an
+[Input](/components/input.md) each. It also has a submit [Button](/components/button.md), a
+separator and one single-sign-on button. The form has no card around it. Pick 375 to see the shell
+on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files from the Template tab into your app. The
+No package exports the shells. Copy the files from the Template tab into your app. The
 shell uses these packages:
 
 ```bash
 pnpm add @ember-joinery/ember lucide
 ```
 
-It uses Tailwind utilities for its layout. See [Installation](/getting-started/installation.md)
-for a Tailwind app.
+The shell uses Tailwind utilities for its layout. See
+[Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
 
@@ -65,6 +67,6 @@ This page has no navigation, so only its links change. Replace each with a `Link
 
 ## Testing
 
-The shell's test uses `AppShellHarness` as the base of a page object, with `InputHarness` and
-`ButtonHarness` (see its Test tab). It covers the two halves, the form on a phone at 375px, the
-right-to-left layout, and that the shell has no material.
+The shell's test uses `AppShellHarness` as the base of a page object. The test also uses
+`InputHarness` and `ButtonHarness`. See the Test tab. The test covers the two halves, the form on a
+phone at 375px and the right-to-left layout. It also checks that the shell has no material.

@@ -1,6 +1,6 @@
 # Navigation Bar
 
-The bar at the top of a screen on a phone: a back button, a title in the centre, and actions.
+The bar at the top of a phone screen. It has a back button, a title in the centre, and actions.
 
 shadcn/ui has no navigation bar: this is Joinery's own, with the iOS navigation bar as its
 model. It uses Joinery's theme tokens and lucide icons. It is a part for application shells,
@@ -14,15 +14,15 @@ together with [Navigation Stack](/components/navigation-stack.md).
 pnpm add @ember-joinery/ember lucide
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add navigation-bar
 ```
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { NavigationBar, NavigationBarLargeTitle } from '@ember-joinery/ember'
@@ -38,19 +38,19 @@ import { NavigationBar, NavigationBarLargeTitle } from '@ember-joinery/ember'
 </NavigationBar>
 ```
 
-The bar is a `<header>`, 2.75rem tall. It is sticky at the top of the element that scrolls: the
-page, or an app shell's `Main` in fullscreen mode. It is a material (`jn-material`, the `bar`
-surface), so it becomes glass where the app sets `data-jn-material="glass"`. It keeps clear of
-the top and side safe areas (`--jn-safe-top`, `--jn-safe-left`, `--jn-safe-right`).
+The bar is a `<header>`, 2.75rem tall. It is sticky at the top of the element that scrolls. This is
+the page, or an app shell's `Main` in fullscreen mode. It is a material (`jn-material`, the `bar`
+surface), so it becomes glass where the app sets `data-jn-material="glass"`. It keeps clear of the
+top and side safe areas (`--jn-safe-top`, `--jn-safe-left`, `--jn-safe-right`).
 
 Render each part one time at most. The title stays in the centre while it fits; a long title
 truncates.
 
 ## Large title
 
-Set `@largeTitle={{true}}` on the bar, and render `NavigationBarLargeTitle` as the first thing
-in the content that scrolls, with the same text as the bar's `Title`. The large title is a
-named export, not a yielded part, because it renders outside the bar's `<header>`.
+Set `@largeTitle={{true}}` on the bar. Render `NavigationBarLargeTitle` as the first thing in the
+content that scrolls. Give it the same text as the bar's `Title`. The large title is a named export,
+not a yielded part, because it renders outside the bar's `<header>`.
 
 ```gts
 <NavigationBar @largeTitle={{true}} as |bar|>
@@ -61,23 +61,23 @@ named export, not a yielded part, because it renders outside the bar's `<header>
 ```
 
 Where the browser has CSS scroll-driven animations, the bar starts clear. Its title, its fill
-and its edge show as the large title scrolls under it. In a browser without them, and for a
-user who asked for reduced motion, the bar always shows its title, and the large title scrolls
-away with the content.
+and its edge show as the large title scrolls under it. When the browser lacks them, or the user
+asked for reduced motion, the bar always shows its title. The large title then scrolls away with the
+content.
 
 <Example @name="navigation-bar-large-title" @title="Large title" @block={{true}} />
 
 ## Actions
 
 `Leading` and `Trailing` take any controls. `@scrollEdge` sets what the bar draws where content
-scrolls under it: `soft` (a fade, the default), `hard` (a line) or `none`.
+scrolls under it. It is `soft` (a fade, the default), `hard` (a line) or `none`.
 
 <Example @name="navigation-bar-actions" @title="Actions" />
 
 ## RTL
 
-It lays itself out right to left inside any element with `dir="rtl"` (see
-[Direction](/primitives/direction.md)): `Leading` is on the right.
+Inside an element with `dir="rtl"`, the bar lays out from right to left (see
+[Direction](/primitives/direction.md)). `Leading` is on the right.
 
 ## API Reference
 
@@ -129,11 +129,11 @@ trailing.
 
 ## Accessibility
 
-- The bar is a `<header>`. At the top level of the page it is the banner landmark; inside
-  `<main>`, an `<article>` or a `<section>` it is not a landmark.
+- The bar is a `<header>`. At the top level of the page, it is the banner landmark. Inside `<main>`,
+  an `<article>` or a `<section>`, it is not a landmark.
 - `Title` is an `<h1>`. Use `@as` where the screen is not the page's main heading.
-- The large title is a copy for the eye, with `aria-hidden="true"`, so the screen has one
-  heading for assistive technology.
+- The large title is a visual copy with `aria-hidden="true"`. So the screen has one heading for
+  assistive technology.
 - A button with only an icon needs an `aria-label`.
 
 ## Testing

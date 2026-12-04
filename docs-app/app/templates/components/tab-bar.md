@@ -1,10 +1,11 @@
 # Tab Bar
 
-The tab bar of a phone or tablet app: links to the top-level sections, at the bottom of the screen.
+The tab bar of a phone or tablet app, at the bottom of the screen. It has links to the top-level
+sections.
 
-shadcn/ui has no Tab Bar: this is Joinery's own, modelled on the tab bar of iOS and iPadOS and
-drawn with Joinery's tokens. It is navigation, so it is a `<nav>` of links, not a
-[Tabs](/components/tabs.md) `tablist`.
+shadcn/ui has no Tab Bar. This is Joinery's own, modelled on the tab bar of iOS and iPadOS. It uses
+Joinery's tokens. It is navigation, so it is a `<nav>` of links, not a [Tabs](/components/tabs.md)
+`tablist`.
 
 <Example @name="tab-bar-demo" @title="Tab Bar" />
 
@@ -14,17 +15,17 @@ drawn with Joinery's tokens. It is navigation, so it is a `<nav>` of links, not 
 pnpm add @ember-joinery/ember lucide
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add tab-bar
 ```
 
-It copies the components it uses too: Icon.
+It also copies the components that it uses: Icon.
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { TabBar } from '@ember-joinery/ember'
@@ -43,20 +44,20 @@ import { TabBar } from '@ember-joinery/ember'
 </TabBar>
 ```
 
-An item is an icon (an `<svg>`) over a label (a `<span>` with no class). `Item` renders an `<a>`;
+An item is an icon (an `<svg>`) over a label (a `<span>` with no class). `Item` renders an `<a>`.
 `@as` gives it another tag. The `item` modifier makes an element of your own an item, such as a
-`LinkTo`: the `active` class that `LinkTo` adds shows it as the current item.
+`LinkTo`. The `active` class that `LinkTo` adds shows it as the current item.
 
-The bar is `position: sticky` at the bottom of its scroll container, and keeps clear of the
+The bar is `position: sticky` at the bottom of its scroll container. It keeps clear of the
 device's safe areas (`--jn-safe-bottom`, `--jn-safe-left`, `--jn-safe-right`). Its surface is a
 material (see `data-jn-material`), with a soft scroll edge.
 
 ## Floating
 
 `@variant="floating"` is a capsule inset from the edges, above the bottom safe area. `Search` is a
-round item at the inline end; in a floating bar it is a capsule of its own. `Accessory` is a
-strip above the bar, for a mini player or a status line. The accessory takes no room in the
-layout: give the content enough padding at the bottom.
+round item at the inline end. In a floating bar, it is a capsule of its own. `Accessory` is a strip
+above the bar, for a mini player or a status line. The accessory takes no room in the layout. So
+give the content enough padding at the bottom.
 
 <Example @name="tab-bar-floating" @title="Floating" />
 
@@ -74,12 +75,12 @@ count and `New` for a dot.
 
 With `@minimizeOnScroll={{true}}`, a scroll down of more than 8 pixels minimizes the bar, and a
 scroll up restores it. The bar listens to the nearest scroll container around it, or to the
-window. When the bar is not inside the scroll container (an app shell that fills the window),
-give the container as `@scrollElement`.
+window. When the bar is not inside the scroll container, give the container as `@scrollElement`.
+This is the case in an app shell that fills the window.
 
 A minimized bar is 2.75rem tall and hides its labels (assistive technology still reads them). A
-minimized floating bar is also as narrow as its icons, and its accessory moves into the row,
-between the bar and the search. `@minimized` and `@onMinimizedChange` control the state.
+minimized floating bar is also as narrow as its icons. Its accessory moves into the row, between the
+bar and the search. `@minimized` and `@onMinimizedChange` control the state.
 
 <Example @name="tab-bar-minimize" @title="Minimize on scroll" @block={{true}} />
 
@@ -93,8 +94,8 @@ between the bar and the search. `@minimized` and `@onMinimizedChange` control th
 ## In an app shell
 
 Put the bar in the `Footer` of an `AppShell`. Give the footer `@material={{false}}` and
-`@scrollEdge="none"`, because the bar is the material. Set `--app-shell-footer-height` on the
-shell to the height of the bar: `3.0625rem` for `bar`, and `4rem` for `floating` (3.5rem and the
+`@scrollEdge="none"`, because the bar is the material. Set `--app-shell-footer-height` on the shell
+to the height of the bar. This is `3.0625rem` for `bar`, and `4rem` for `floating` (3.5rem and the
 0.5rem gap). The shell adds the bottom safe area.
 
 ```gts
@@ -108,9 +109,8 @@ shell to the height of the bar: `3.0625rem` for `bar`, and `4rem` for `floating`
 
 ## RTL
 
-It lays itself out right to left inside any element with `dir="rtl"` (see
-[Direction](/primitives/direction.md)): the first item is on the right, and the search is on the
-left.
+Inside an element with `dir="rtl"`, the tab bar lays out from right to left (see
+[Direction](/primitives/direction.md)). The first item is on the right. The search is on the left.
 
 ## API Reference
 
@@ -177,9 +177,9 @@ The items are links, so each one is a tab stop, as in any navigation.
 - It is a `<nav>` named `Tabs` (`@label`). The current item has `aria-current="page"`. It does
   not use the `tablist` role: its items go to pages.
 - Each item is at least 44 by 44 CSS pixels, also when the bar is minimized.
-- A badge is hidden from assistive technology, which reads `@badgeLabel` in its place.
+- Assistive technology does not see a badge. It reads `@badgeLabel` in its place.
 - The search has an `aria-label` (`Search`).
-- A minimized bar hides its labels from the eye only.
+- A minimized bar hides its labels only visually.
 - An item with focus shows a ring. With `prefers-reduced-motion`, the bar changes its height with
   no animation.
 

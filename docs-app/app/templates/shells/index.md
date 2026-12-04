@@ -3,8 +3,8 @@
 A shell is a full application layout: the frame, the navigation and the place for each screen.
 Shells are Joinery's own. shadcn/ui has blocks, but no application shells.
 
-Shells are not exported from a package. Copy a shell's files into your app from its Template
-tab, as you do with a [block](/blocks/index.md). Each shell is built from Joinery's components:
+No package exports the shells. Copy a shell's files into your app from its Template tab, as you do
+with a [block](/blocks/index.md). Each shell uses Joinery's components:
 [App Shell](/components/app-shell.md), [Page](/components/page.md),
 [Toolbar](/components/toolbar.md), [Sidebar](/components/sidebar.md),
 [Split View](/components/split-view.md), [Inspector](/components/inspector.md),
@@ -15,18 +15,19 @@ tab, as you do with a [block](/blocks/index.md). Each shell is built from Joiner
 
 ## What each shell gives you
 
-- **A phone layout.** Each shell works at 375px. Its page says which phone mode it uses: a
-  drawer for the navigation, or a tab bar with one screen at a time. Pick 375 above a preview
-  to see it.
+- **A phone layout.** Each shell works at 375px. Its page says which phone mode it uses. The mode is
+  a drawer for the navigation, or a tab bar with one screen at a time. Pick 375 above a preview to
+  see the phone layout.
 - **Glass.** The bars and panes are [materials](/getting-started/materials.md). They are opaque
   until your app sets `data-jn-material="glass"` on its root. Press Glass above a preview to see
-  it.
-- **Right to left.** Each shell uses logical sides, and its test runs right to left. Press RTL
+  the glass.
+- **Right to left.** Each shell uses logical sides. Its test runs right to left. Press RTL
   above a preview.
 - **Tests.** Each shell has a test with harnesses and an axe audit. Copy the test with the
   shell (its Test tab).
 - **Your theme.** A shell uses the theme's tokens only. The macOS, iPadOS and iOS shells have
-  the structure of those platforms' apps, not their look: no platform fonts, icons or colours.
+  the structure of those platforms' apps, not their look. They have no platform fonts, icons or
+  colours.
 
 ## Choose a shell
 
@@ -34,7 +35,7 @@ Start from the kind of app, then the kind of screen.
 
 ### Web
 
-For web SaaS apps. Take one navigation frame, then add screens from the other rows.
+For web SaaS apps. Take one navigation frame. Then add screens from the other rows.
 
 | Shell                                           | Use it for                                                 | Phone mode        |
 | ----------------------------------------------- | ---------------------------------------------------------- | ----------------- |

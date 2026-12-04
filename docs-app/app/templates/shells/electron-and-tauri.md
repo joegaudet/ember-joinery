@@ -1,19 +1,19 @@
 # Electron and Tauri
 
 Electron and Tauri put a web page in a native window. The page can then do what a browser tab
-cannot: draw in the title bar, and show the system's blur of what is behind the window. This
-page shows what the window must do, and what Joinery does in the page.
+cannot do. It can draw in the title bar. It can show the system's blur of what is behind the window.
+This guide shows what the window must do, and what Joinery does in the page.
 
 Each sample is from the example app
-[`examples/ember-electron`](https://github.com/joegaudet/ember-joinery/tree/main/examples/ember-electron):
-a [Window Frame](/components/window-frame.md) with a full-height sidebar, a
+[`examples/ember-electron`](https://github.com/joegaudet/ember-joinery/tree/main/examples/ember-electron).
+The app is a [Window Frame](/components/window-frame.md) with a full-height sidebar, a
 [Split View](/components/split-view.md), an [Inspector](/components/inspector.md) and a
 [Status Bar](/components/status-bar.md). The same page runs in a browser tab, where its tests
 run.
 
 ## The shell
 
-`WindowFrame @fill={{true}}` is the root of the app. It fills the viewport, and it has no
+`WindowFrame @fill={{true}}` is the root of the app. It fills the viewport. It has no
 border, no radius and no shadow: the native window has those.
 
 ```gts
@@ -38,27 +38,27 @@ Tell the window to hide its title bar. The page then starts at the top edge of t
 and the [Title Bar](/components/title-bar.md) is the title bar.
 
 A window with no title bar needs a place to drag it from. The Title Bar has
-`app-region: drag` (and `-webkit-app-region: drag`), and each control in it has `no-drag`, so
+`app-region: drag` (and `-webkit-app-region: drag`). Each control in it has `no-drag`, so
 a button in the bar still gets its click. Mark your own elements with `data-no-drag`.
 
 Electron reads the CSS property. Tauri does not: it moves the window from an element with the
-`data-tauri-drag-region` attribute. The Title Bar takes attributes, so add it there:
+`data-tauri-drag-region` attribute. The Title Bar takes attributes, so add the attribute there:
 
 ```gts
 <TitleBar data-tauri-drag-region as |bar|>…</TitleBar>
 ```
 
-Tauri applies the attribute to that element only, not to its children, and the window needs
+Tauri applies the attribute to that element only, not to its children. The window also needs
 the `core:window:allow-start-dragging` permission.
 
 ## Room for the window controls
 
-On macOS the window's controls (close, minimize, zoom) stay when the title bar is hidden.
+On macOS the window's controls (close, minimize, zoom) stay when you hide the title bar.
 They are at the top left, over the page. `@controls="start"` keeps room for them at the
 inline start of the bar.
 
 The room is `--jn-window-controls-inset`. While the token is `0px`, the bar uses 78px, which
-fits the controls at their default place. Set the token when you move the controls:
+fits the controls at their default place. If you move the controls, set the token:
 
 ```css
 :root {
@@ -67,12 +67,12 @@ fits the controls at their default place. Set the token when you move the contro
 ```
 
 With a full-height sidebar, the controls are over the sidebar. Put a small Title Bar at the
-top of the sidebar for the room and the drag region, as the sample above does.
+top of the sidebar, as the sample above does. This bar gives the room and the drag region.
 
 Windows and Linux draw their controls at the other end. On Windows, Electron's
-`titleBarOverlay` draws them over the page and gives the free area as `env(titlebar-area-*)`,
-the same values as a PWA's Window Controls Overlay (see [PWA](/shells/pwa.md)). The example
-keeps their width clear at the end of the title bar:
+`titleBarOverlay` draws them over the page. It gives the free area as `env(titlebar-area-*)`. These
+are the same values as a PWA's Window Controls Overlay (see [PWA](/shells/pwa.md)). The example
+keeps the width of the controls free at the end of the title bar:
 
 ```css
 [data-jn-window-frame-title-bar] {
@@ -80,8 +80,8 @@ keeps their width clear at the end of the title bar:
 }
 ```
 
-The page must know its host to choose. In Electron, a preload script gives it the platform,
-and one small module decides:
+To make these choices, the page must know its host. In Electron, a preload script gives the platform
+to the page. One small module then makes the choice:
 
 ```js
 // electron/preload.cjs
@@ -101,11 +101,11 @@ export function shellFor(platform = hostPlatform()) {
 ## Native vibrancy
 
 Joinery's glass is a CSS `backdrop-filter`. It blurs what the page draws behind the element.
-A page cannot see what is behind its window (the desktop, an other app), so in a browser tab
-no CSS can blur it.
+A page cannot see what is behind its window (the desktop, an other app). So no CSS in a browser tab
+can blur what is behind the window.
 
 The system can. macOS calls it vibrancy, and Windows 11 has Mica. The window draws the
-material behind the page, and the page must be clear where the material shows.
+material behind the page. The page must be clear where the material shows.
 
 Set `data-jn-material="native"` on `<html>`:
 
@@ -115,13 +115,13 @@ document.documentElement.dataset.jnMaterial = shellFor().material
 
 - The background of `<html>` and `<body>` is clear.
 - A material with `data-material-blending="behind-window"` draws no fill, no blur and no edge.
-  The sidebar region of the Window Frame has that mark, and so have the App Shell's sidebar
-  and the Split View's sidebar column when they are materials.
+  The sidebar region of the Window Frame has that mark. The App Shell's sidebar and the Split View's
+  sidebar column also have it when they are materials.
 - Each other material stays CSS glass. A toolbar over content blurs the content, which is in
   the page.
 
-The Window Frame itself has the page's colour, also in the `native` mode. Make it clear, and
-give the colour to the body region:
+The Window Frame itself has the page's colour, also in the `native` mode. Make the frame clear. Give
+the colour to the body region:
 
 ```css
 html[data-jn-material='native'] [data-jn-window-frame] {
@@ -156,10 +156,10 @@ new BrowserWindow({
 })
 ```
 
-The example keeps `transparent` off. Vibrancy and Mica need only a clear background colour,
-and Electron's documentation says that a transparent window is not resizable.
+The example keeps `transparent` off. Vibrancy and Mica need only a clear background colour.
+Electron's documentation says that a transparent window is not resizable.
 
-In Tauri 2, they are in `tauri.conf.json`:
+In Tauri 2, the options are in `tauri.conf.json`:
 
 ```json
 {
@@ -182,8 +182,8 @@ In Tauri 2, they are in `tauri.conf.json`:
 ```
 
 `windowEffects` needs a transparent window. Tauri uses the first effect in the list that the
-platform has. `macOSPrivateApi` lets a macOS window be transparent. From Tauri 2.12.1 it does
-nothing, because that API is always on.
+platform has. With `macOSPrivateApi`, a macOS window can be transparent. From Tauri 2.12.1, the
+option does nothing, because that API is always on.
 
 Linux has no such material in the two hosts. The example uses CSS glass there.
 
@@ -213,7 +213,7 @@ webPreferences: {
 - `contextIsolation` runs the preload script in its own context. The page gets only what the
   script gives it through `contextBridge`: in the example, one string.
 - `sandbox` and `nodeIntegration: false` keep Node.js out of the page.
-- Deny navigation to each other origin, and deny each new window:
+- Deny navigation to each other origin. Deny each new window:
 
 ```js
 win.webContents.on('will-navigate', (event, url) => {
@@ -223,11 +223,11 @@ win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 ```
 
 Load the built app from a custom protocol, not from a file. An Ember app has absolute asset
-paths (`/assets/…`) and its router uses the History API, and a `file://` page can do neither.
+paths (`/assets/…`). Its router uses the History API. A `file://` page supports neither.
 The example registers `app://joinery/`. Its handler serves `dist/`, answers with `index.html`
 for a route, and serves no file outside `dist/`.
 
-A Node.js test in the example loads `main.cjs` with a stub in place of Electron, and it holds
+A Node.js test in the example loads `main.cjs` with a stub in place of Electron. The test checks
 these options.
 
 ## Each need, in Electron and in Tauri
@@ -247,8 +247,9 @@ these options.
 
 ## What the example does not prove
 
-The example's tests run the page in Chrome, with a host object that says `darwin`, and they
-check the options of the window with a stub in place of Electron. They do not start Electron
-or Tauri. The option names are from Electron 45's documentation and from the Tauri 2
-configuration reference. Run your app on each platform that you ship: the look of vibrancy and
-of Mica is the system's, and only a real window shows it.
+The example's tests run the page in Chrome, with a host object that says `darwin`. They check the
+options of the window with a stub in place of Electron. They do not start Electron or Tauri. The
+option names are from Electron 45's documentation and from the Tauri 2 configuration reference.
+
+Run your app on each platform that you ship. The look of vibrancy and of Mica comes from the system.
+Only a real window shows it.

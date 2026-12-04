@@ -2,9 +2,10 @@
 
 Refreshes scrolling content when the user pulls it down from the top.
 
-shadcn/ui has no Pull to Refresh: this is Joinery's own, for an installed app on a phone or a
-tablet. It wraps the content, shows the [Spinner](/components/spinner.md) while it refreshes, and
-gives the app a `refresh` action for a button.
+shadcn/ui has no Pull to Refresh. Joinery's Pull to Refresh is its own component, for an
+installed app on a phone or a tablet. It wraps the content, and shows the
+[Spinner](/components/spinner.md) while it refreshes. It gives the app a `refresh` action for a
+button.
 
 <Example @name="pull-to-refresh-demo" @title="Pull to Refresh" />
 
@@ -14,17 +15,17 @@ gives the app a `refresh` action for a button.
 pnpm add @ember-joinery/ember lucide
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add pull-to-refresh
 ```
 
-It copies the components it uses too: Icon and Spinner.
+It also copies the components that it uses: Icon and Spinner.
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { PullToRefresh } from '@ember-joinery/ember'
@@ -39,22 +40,22 @@ import { PullToRefresh } from '@ember-joinery/ember'
 </PullToRefresh>
 ```
 
-The root is the scroll container: give it a height. When the content is at the top and a touch or
-a pen pulls down, the indicator follows at half the speed of the finger. Past `@threshold` (64
+The root is the scroll container: give it a height. When the content is at the top, a touch or a
+pen can pull down. The indicator follows at half the speed of the finger. Past `@threshold` (64
 pixels) the pull is armed, and a release calls `@onRefresh`. When `@onRefresh` returns a promise,
 the refresh lasts until the promise settles. A mouse does not pull.
 
 ## A Refresh button
 
-A touch gesture alone is not enough: a user with a keyboard, a mouse or a screen reader cannot
+A touch gesture alone is not enough. A user with a keyboard, a mouse or a screen reader cannot
 pull. The component yields `refresh`, `isRefreshing` and `state`. Always give a button that calls
-`refresh`, as the example above does. A button in the content also lets the keyboard reach the
-scroll container.
+`refresh`, as the example above does. With a button in the content, the keyboard can also reach
+the scroll container.
 
 ## Scroll container
 
-By default the root scrolls, and it has `overscroll-behavior-y: contain`, so the browser's own
-pull to refresh does not also run. With `@scroll="window"` the window scrolls the content. With
+By default the root scrolls. It has `overscroll-behavior-y: contain`, so the browser's own pull
+to refresh does not also run. With `@scroll="window"` the window scrolls the content. With
 `@scrollElement` another element does. In both cases the component sets
 `overscroll-behavior-y: contain` on that scroll container, and restores it later.
 
@@ -93,7 +94,7 @@ The indicator is in the middle, so it is the same right to left.
 Its default block gets `{ refresh, isRefreshing, state }`, and its `indicator` block gets
 `{ state, progress }`. It takes attributes on its root `<div>`. When `@onRefresh` fails, the
 promise that `refresh` returns fails too, and the component announces nothing. A pull has no
-caller, so the component takes the failure of a refresh that a pull started: handle the error
+caller, so the component takes the failure of a refresh that a pull started. Handle the error
 in `@onRefresh`.
 
 ### Data attributes
@@ -118,14 +119,14 @@ in `@onRefresh`.
 
 ## Keyboard interactions
 
-The gesture has no key. Give a button that calls `refresh`: it works with `Enter` and `Space`, as
-any button.
+The gesture has no key. Give a button that calls `refresh`. It works with `Enter` and `Space`, as
+any button does.
 
 ## Accessibility
 
 - A polite live region (`role="status"`) announces `Refreshing` and then `Updated`
   (`@refreshingLabel`, `@updatedLabel`).
-- The indicator is hidden from assistive technology: the live region speaks for it.
+- Assistive technology skips the indicator. The live region announces the refresh instead.
 - The gesture works with a touch or a pen only, so the app must give a Refresh button.
 - With `prefers-reduced-motion`, the indicator moves with no animation.
 

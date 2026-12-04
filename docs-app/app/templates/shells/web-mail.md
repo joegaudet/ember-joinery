@@ -4,26 +4,27 @@ The three-column mail layout: the mailboxes, the messages of a mailbox, and one 
 
 <Example @name="web-mail" @title="web-mail" @block={{true}} @blockHeight={{800}} />
 
-An [App Shell](/components/app-shell.md), fullscreen, with a compact header (3rem). The
+The shell is a fullscreen [App Shell](/components/app-shell.md) with a compact header (3rem). The
 content is a three-column [Split View](/components/split-view.md). The first column holds the
 folders with their unread counts, and the labels. The second column holds a search
 [Input](/components/input.md), an unread [Toggle](/components/toggle.md) and the messages as a
-listbox. The third column holds a [Toolbar](/components/toolbar.md) of actions, the message,
-and a reply box (a [Textarea](/components/textarea.md) and a
-[Button](/components/button.md)). Each line between two columns moves. Pick 375 to see it on a
-phone. Press Glass to see it as glass.
+listbox. The third column holds a [Toolbar](/components/toolbar.md) of actions, the message, and a
+reply box (a [Textarea](/components/textarea.md) and a [Button](/components/button.md)). Each line
+between two columns moves.
+
+Pick 375 to see the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files of the shell into your app: the Template
-tab shows each file, and Copy takes them all. The shell uses `@ember-joinery/ember`,
+No package exports the shells. Copy the files of the shell into your app. The Template tab shows
+each file. The Copy button copies all the files. The shell uses `@ember-joinery/ember`,
 `@ember-joinery/primitives` and the icons of lucide:
 
 ```bash
 pnpm add @ember-joinery/ember @ember-joinery/primitives lucide
 ```
 
-It uses Tailwind utilities for its layout. See
+The shell uses Tailwind utilities for its layout. See
 [Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
@@ -40,7 +41,7 @@ The page keeps the current mailbox, the selected message, the search text and th
 filter in tracked properties. A message that the user opens is not unread after that.
 
 The example has `@cookieName={{false}}` on the `SplitView`, so the previews in the guide do not
-share their state. Remove it in an app: the split view then keeps the widths of its columns in
+share their state. Remove it in an app. The split view then keeps the widths of its columns in
 a cookie.
 
 ## Phone mode
@@ -62,7 +63,7 @@ themselves, below the header: a split view gives each column its own scroll cont
 ## With the router
 
 In an app with a router, a mailbox is a route and a message is a route below it. Remove
-`mailbox`, `selected` and their actions, put `{{outlet}}` in the `Detail`, and make each link
+`mailbox`, `selected` and their actions. Put `{{outlet}}` in the `Detail`. Make each link
 of the first column a `LinkTo`:
 
 ```gts
@@ -101,6 +102,6 @@ of the first column a `LinkTo`:
 
 ## Testing
 
-The test of the shell uses `AppShellHarness` as a page object, with `SplitViewHarness`,
-`InputHarness`, `ToggleHarness`, `ToolbarHarness` and `TextareaHarness` as its children. See
+The test of the shell uses `AppShellHarness` as a page object. The children of the page object are
+`SplitViewHarness`, `InputHarness`, `ToggleHarness`, `ToolbarHarness` and `TextareaHarness`. See
 the Test tab.

@@ -13,15 +13,15 @@ is the base of the [Shells](/shells/index.md).
 pnpm add @ember-joinery/ember
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add app-shell
 ```
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { AppShell } from '@ember-joinery/ember'
@@ -37,7 +37,7 @@ import { AppShell } from '@ember-joinery/ember'
 </AppShell>
 ```
 
-Render only the regions the app has. The shell is a grid: the header and the footer go across,
+Render only the regions the app has. The shell is a grid. The header and the footer go across,
 and the sidebar, the content and the aside are between them. The page scrolls, and the bars
 stick to the top and the bottom of the window.
 
@@ -70,15 +70,15 @@ sidebar starts below the header. In the alt layout, it runs the full height.
 
 ## Safe areas
 
-The bars keep clear of the device's safe areas (the notch and the home indicator) with the
-`--jn-safe-top`, `--jn-safe-right`, `--jn-safe-bottom` and `--jn-safe-left` tokens. They are 0
-in a browser tab. For an installed app on a phone, add `viewport-fit=cover` to the page's
-viewport meta tag.
+The bars stay out of the device's safe areas: the notch and the home indicator. They use the
+`--jn-safe-top`, `--jn-safe-right`, `--jn-safe-bottom` and `--jn-safe-left` tokens for this. The
+tokens are 0 in a browser tab. For an installed app on a phone, add `viewport-fit=cover` to the
+page's viewport meta tag.
 
 ## RTL
 
-It lays itself out right to left inside any element with `dir="rtl"` (see
-[Direction](/primitives/direction.md)): the sidebar is on the right and the aside on the left.
+Inside an element with `dir="rtl"`, the shell lays out from right to left (see
+[Direction](/primitives/direction.md)). The sidebar is on the right, and the aside is on the left.
 
 ## API Reference
 
@@ -102,7 +102,7 @@ It yields its regions and `mainId`, the id of `Main`.
 
 ### Data attributes
 
-The shell wraps the app, so its elements have no `data-slot`: style them by these attributes.
+The shell wraps the app, so its elements have no `data-slot`. Style them by these attributes.
 
 | Part      | Attribute                     | Value                               |
 | --------- | ----------------------------- | ----------------------------------- |
@@ -137,14 +137,14 @@ The shell wraps the app, so its elements have no `data-slot`: style them by thes
 ## Accessibility
 
 - Each region is a landmark: `<header>`, `<nav>`, `<main>`, `<aside>` and `<footer>`. The
-  sidebar and the aside have names (`@label`), so two navigation landmarks on a page are
+  sidebar and the aside have names (`@label`). Thus two navigation landmarks on a page are
   different to assistive technology.
 - A page has one `<main>`. Render `Main` one time.
 - The skip link satisfies WCAG 2.4.1 (Bypass Blocks). Keep it, unless the app has its own.
 - `Main` has `tabindex="-1"`, so the skip link can move focus to it. It shows no focus ring,
   because it is not a control.
 - In fullscreen mode, `Main` is the region that scrolls. A region that scrolls must be in reach
-  of the keyboard, so it has `tabindex="0"` and shows a focus ring. The arrow keys then scroll
+  of the keyboard. Thus it has `tabindex="0"` and shows a focus ring. The arrow keys then scroll
   it.
 
 ## Testing
@@ -175,5 +175,5 @@ await shell.read('mainHasFocus').should.be.true()
 | `mainHasFocus`  | Whether focus is on the content |
 | `skipToMain()`  | Follows the skip link           |
 
-The shell wraps the app, so the parts inside it belong to the components around them. Extend
-the harness and declare the app's components with `@child` to make a page object.
+The shell wraps the app, so the parts inside it belong to the components around them. To make a
+page object, extend the harness. Declare the app's components in it with `@child`.

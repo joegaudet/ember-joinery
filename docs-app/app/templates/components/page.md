@@ -2,8 +2,8 @@
 
 One screen of an app: a header with a title, a description and actions, over a body.
 
-shadcn/ui has no Page. This is Joinery's own, after Saas UI's `Page`. It goes in an
-[App Shell](/components/app-shell.md)'s `Main`.
+shadcn/ui has no Page. Joinery's Page is its own component, based on Saas UI's `Page`. It goes in
+an [App Shell](/components/app-shell.md)'s `Main`.
 
 <Example @name="page-demo" @title="Page" />
 
@@ -13,15 +13,15 @@ shadcn/ui has no Page. This is Joinery's own, after Saas UI's `Page`. It goes in
 pnpm add @ember-joinery/ember
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add page
 ```
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { Page } from '@ember-joinery/ember'
@@ -63,8 +63,8 @@ below the shell's header. `HeaderFooter` is a row below the header's text, for t
 
 ## RTL
 
-It lays itself out right to left inside any element with `dir="rtl"` (see
-[Direction](/primitives/direction.md)): the nav is on the right and the actions on the left.
+Inside an element with `dir="rtl"`, the page lays out from right to left (see
+[Direction](/primitives/direction.md)). The nav is on the right. The actions are on the left.
 
 ## API Reference
 
@@ -88,7 +88,7 @@ It yields its parts. Each takes `@as`.
 
 ### Data attributes
 
-A page wraps a screen's content, so its elements have no `data-slot`: style them by these
+A page wraps a screen's content, so its elements have no `data-slot`. Style them by these
 attributes.
 
 | Part          | Attribute                    | Value                   |
@@ -114,8 +114,8 @@ attributes.
 
 ## Accessibility
 
-- The title is an `<h1>`. A page has one. Where the page is not the top of the document's
-  outline, pick the level with `@as`.
+- The title is an `<h1>`. A page has one. If the page is not the top of the document's outline,
+  pick the level with `@as`.
 - The header is a `<header>`. Inside an App Shell's `<main>` it is not a banner landmark, so
   the shell's header stays the only one.
 - `Page` adds no landmark of its own. Give it `@as="section"` and an `aria-label` when a region
@@ -145,5 +145,5 @@ await page.read('title').should.equal('Contacts')
 | `headerFooter`   | The header footer's element     |
 | `body`           | The body's element              |
 
-A page wraps a screen, so the parts inside it belong to the components around them. Extend the
-harness and declare the screen's components with `@child` to make a page object.
+A page wraps a screen, so the parts inside it belong to the components around them. To make a
+page object, extend the harness. Then declare the screen's components with `@child`.

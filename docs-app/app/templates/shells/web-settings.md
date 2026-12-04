@@ -4,24 +4,26 @@ Settings with a sub-navigation and annotated sections.
 
 <Example @name="web-settings" @title="web-settings" @block={{true}} @blockHeight={{800}} />
 
-An [App Shell](/components/app-shell.md) with a header, a sub-navigation in its sidebar region,
-and a settings [Page](/components/page.md) as the content. Each sub-page has annotated sections:
-a title and a description on one side, and the [Fields](/components/field.md) in a
-[Card](/components/card.md) on the other. The fields are [Input](/components/input.md),
+The shell is an [App Shell](/components/app-shell.md) with a header and a sub-navigation in its
+sidebar region. The content is a settings [Page](/components/page.md). Each sub-page has annotated
+sections. A section has a title and a description on one side. The [Fields](/components/field.md) in
+a [Card](/components/card.md) are on the other side. The fields are [Input](/components/input.md),
 [Textarea](/components/textarea.md), [Select](/components/select.md) and
-[Switch](/components/switch.md). Pick 375 to see it on a phone. Press Glass to see it as glass.
+[Switch](/components/switch.md).
+
+Pick 375 to see the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files from the Template tab into your app. The
+No package exports the shells. Copy the files from the Template tab into your app. The
 shell uses these packages:
 
 ```bash
 pnpm add @ember-joinery/ember lucide
 ```
 
-It uses Tailwind utilities for its layout. See [Installation](/getting-started/installation.md)
-for a Tailwind app.
+The shell uses Tailwind utilities for its layout. See
+[Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
 
@@ -43,8 +45,8 @@ sections at the full width. When the user picks a section, its page replaces the
 `Page`'s `Nav` then has a back button that shows the list again. The shell has no tab bar,
 because the settings are one section of an app.
 
-The page component keeps this in the `picked` property. A wide window does not read it: the list
-and the page show together.
+The page component keeps this choice in the `picked` property. A wide window does not read it: the
+list and the page show together.
 
 ## Glass
 
@@ -54,7 +56,7 @@ The page scrolls below the sticky header. The content and the cards stay opaque.
 
 ## With the router
 
-Make each sub-page a route, and render the `Page` in the parent route's template with
+Make each sub-page a route. Render the `Page` in the parent route's template, with
 `{{outlet}}` as its body. Replace each link of the sub-navigation with a `LinkTo`. It sets
 `aria-current="page"` on the current link.
 
@@ -62,8 +64,8 @@ Make each sub-page a route, and render the `Page` in the parent route's template
 <LinkTo @route="settings.notifications" class="…">Notifications</LinkTo>
 ```
 
-On a phone, the list of sections is the `settings.index` route, and the back button is a
-`LinkTo` to it.
+On a phone, the list of sections is the `settings.index` route. The back button is a `LinkTo` to
+that route.
 
 ## Accessibility
 
@@ -77,6 +79,6 @@ On a phone, the list of sections is the `settings.index` route, and the back but
 
 ## Testing
 
-The shell's test uses `AppShellHarness` as the base of a page object, with `PageHarness`,
-`InputHarness`, `SwitchHarness` and `ButtonHarness` (see its Test tab). It covers the desktop
-layout, the phone's stack at 375px, the right-to-left layout and the materials.
+The shell's test uses `AppShellHarness` as the base of a page object. The test also uses
+`PageHarness`, `InputHarness`, `SwitchHarness` and `ButtonHarness`. See the Test tab. The test
+covers the desktop layout, the phone's stack at 375px, the right-to-left layout and the materials.

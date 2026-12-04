@@ -1,8 +1,8 @@
 # Materials
 
-A material is a surface that shows the page behind it: a blur of the backdrop, below a fill of
-the surface's own colour. Joinery's bars and panes are materials. They are opaque until the app
-asks for glass.
+A material is a surface that shows the page behind it. It is a blur of the backdrop, below a fill of
+the surface's own colour. Joinery's bars and panes are materials. They are opaque until the app asks
+for glass.
 
 shadcn/ui has no materials. These are Joinery's own, and they are the same in each style.
 
@@ -84,9 +84,10 @@ shows only on a `jn-material` element.
 Text on glass must stay readable over any backdrop.
 
 - **Contrast floor.** No material has a fill below 60%. With the theme's text, each material
-  keeps WCAG AA's 4.5:1 over a black backdrop and over a white one, in light and in dark. A
-  test in the repository holds each thickness and surface to that. Muted text
-  (`--muted-foreground`) on glass can be lower: use the theme's main text colour on a material.
+  keeps WCAG AA's 4.5:1 over a black backdrop and over a white one. This applies in light and in
+  dark. A test in the repository checks each thickness and surface for that contrast. Muted text
+  (`--muted-foreground`) on glass can have less contrast. On a material, use the theme's main
+  text colour.
 - **The user's settings.** A material is opaque when the user asks for less transparency
   (`prefers-reduced-transparency`), for more contrast (`prefers-contrast: more`), or uses forced
   colours.
@@ -97,13 +98,13 @@ Text on glass must stay readable over any backdrop.
 
 ## Native vibrancy
 
-In a browser tab, a page cannot blur what is behind the window. Electron and Tauri can: the
-window draws the blur, and the page must be clear where it shows.
+In a browser tab, a page cannot blur what is behind the window. Electron and Tauri can. The window
+draws the blur, and the page must be clear where the blur shows.
 
 Set `data-jn-material="native"` on `<html>`. The page's background is then clear, and a material
-marked `data-material-blending="behind-window"` draws no fill and no blur. The App Shell's
-sidebar region has that mark. Other materials, such as a toolbar over content, stay CSS glass.
-See [Electron and Tauri](/shells/electron-and-tauri.md).
+with `data-material-blending="behind-window"` draws no fill and no blur. The App Shell's sidebar
+region has that attribute. Other materials, such as a toolbar over content, stay CSS glass. See
+[Electron and Tauri](/shells/electron-and-tauri.md).
 
 ## Safe areas
 
@@ -134,7 +135,8 @@ Keep each opacity at 60% or more, or check the contrast of your text again.
 
 - Refraction (the bend of light at the edge of Apple's Liquid Glass) needs an SVG filter in
   `backdrop-filter`. Only Chromium supports that, so Joinery does not use it.
-- The blur is on the material's `::before`, so the element is not the containing block of its
-  fixed descendants. An element that has its own `::before` cannot be a material: wrap it.
+- The blur is on the material's `::before`, so the element is not the containing block of its fixed
+  descendants. An element that has its own `::before` cannot be a material. Wrap it in an element,
+  and make that element the material.
 - A large blurred surface costs GPU time on a phone. Use glass on bars and panes, not on the
   full page.

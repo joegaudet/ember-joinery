@@ -1,9 +1,9 @@
 # Proper Links
 
-`properLinks` lets an app use plain `<a href>` links: a click on a link to one of the app's
-routes becomes a transition, with no `<LinkTo>`. Links the browser should keep still do what
-the browser does: one with a `target`, `download` or `rel="external"`, a click with a modifier
-key or another button, a link to another site or to a heading on the page. It is
+With `properLinks`, an app can use plain `<a href>` links. A click on a link to one of the app's
+routes becomes a transition, with no `<LinkTo>`. The browser still handles a link with a
+`target`, `download` or `rel="external"`. It also handles a click with a modifier key or another
+button. The same applies to a link to another site or to a heading on the page. It is
 ember-primitives' `properLinks`.
 
 <Example @name="proper-links-decisions" @title="Who follows each link" />
@@ -25,12 +25,12 @@ export default class Router extends EmberRouter {
 }
 ```
 
-Paths that something other than the app serves can be left to the browser:
-`@properLinks({ ignore: ['/admin'] })` (a string matches anywhere in the path; a RegExp works
-too). Without decorators, call it: `properLinks(class Router extends EmberRouter {})`.
+You can leave to the browser the paths that something other than the app serves:
+`@properLinks({ ignore: ['/admin'] })`. A string matches anywhere in the path. A RegExp also
+works. Without decorators, call it: `properLinks(class Router extends EmberRouter {})`.
 
-`setupProperLinks(context, options)` does the same without the router: for anything with an
-owner, until it is destroyed. It is what a test uses.
+`setupProperLinks(context, options)` does the same without the router, for anything with an
+owner, until Ember destroys it. A test uses it.
 
 ## API
 
@@ -51,7 +51,7 @@ ember-primitives' `setup` and `handle` are `setupProperLinks` (which also takes 
 ## Testing
 
 `setupRouting` from `@ember-joinery/test-support` gives a test its own routes, without
-scaffolding them in the app, and `setupProperLinks(this.owner)` lets its plain links route:
+scaffolding them in the app. With `setupProperLinks(this.owner)`, its plain links can route:
 
 ```ts
 import { click, currentURL, visit } from '@ember/test-helpers'
@@ -74,7 +74,7 @@ test('the nav routes', async function () {
 })
 ```
 
-`setupRouting(owner, map, { rootURL })` returns the router service; call it before `visit()`.
-In a rendering test it starts the router too, so `qp` and `link` have a URL to read once you
-`transitionTo()` one. ember-primitives' `setupRouting` applies `properLinks` itself; here that is
-the separate `setupProperLinks` call.
+`setupRouting(owner, map, { rootURL })` returns the router service. Call it before `visit()`. In
+a rendering test it also starts the router. Thus `qp` and `link` have a URL to read after you
+`transitionTo()` one. ember-primitives' `setupRouting` applies `properLinks` itself. Here, the
+separate `setupProperLinks` call does that.

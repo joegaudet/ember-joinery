@@ -3,10 +3,10 @@
 Two or three columns side by side: a sidebar, an optional content list, and a detail. A narrow
 view shows one column at a time.
 
-shadcn/ui has no Split View: this is Joinery's own, after SwiftUI's `NavigationSplitView` and
-UIKit's `UISplitViewController`, and Saas UI's `SplitPage` for the narrow layout. It is built on
-the [Resizable](/primitives/resizable.md) primitive, so each line between two columns is a
-separator that a pointer or the keyboard moves.
+shadcn/ui has no Split View. This is Joinery's own, modelled on SwiftUI's `NavigationSplitView` and
+UIKit's `UISplitViewController`. For the narrow layout, it follows Saas UI's `SplitPage`. It uses
+the [Resizable](/primitives/resizable.md) primitive. So each line between two columns is a separator
+that a pointer or the keyboard moves.
 
 <Example @name="split-view-demo" @title="Split View" />
 
@@ -16,17 +16,17 @@ separator that a pointer or the keyboard moves.
 pnpm add @ember-joinery/ember lucide
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add split-view
 ```
 
-It copies the components it uses too: Button and Icon.
+It also copies the components that it uses: Button and Icon.
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { SplitView } from '@ember-joinery/ember'
@@ -47,7 +47,7 @@ import { SplitView } from '@ember-joinery/ember'
 The view fills its parent (`width: 100%`, `height: 100%`), so give the parent or the view a
 height. Each column is a `<section>` with a name (`@label`), and its content scrolls when it
 does not fit. `Sidebar` and `Content` take `@minWidth`, `@defaultWidth` and `@maxWidth` in
-pixels, and keep their width when the view changes size. `Detail` takes the rest.
+pixels. They keep their width when the view changes size. `Detail` takes the rest.
 `@resizable={{false}}` gives fixed widths with a 1px line between the columns.
 
 ## Three columns
@@ -62,14 +62,15 @@ a column a material (the `sidebar` surface of `materials.css`).
 `@visibility` says which columns a wide view shows, as SwiftUI's
 `NavigationSplitViewVisibility`: `all`, `double-column` (no sidebar) or `detail-only`. Control it
 with `@visibility` and `@onVisibilityChange`, or give `@defaultVisibility` and let the view keep
-it. `SidebarToggle` is a button that hides and shows the sidebar: between `all` and
-`double-column` in three columns, between `all` and `detail-only` in two. The view also yields
-`visibility`, `setVisibility` and `toggleSidebar`.
+it. `SidebarToggle` is a button that hides and shows the sidebar. In three columns, it switches
+between `all` and `double-column`. In two columns, it switches between `all` and `detail-only`. The
+view also yields `visibility`, `setVisibility` and `toggleSidebar`.
 
 ## Modes
 
-`@mode` says how the sidebar comes back when the view is too narrow for its columns side by side:
-narrower than the default widths of the leading columns plus the detail's `@minWidth` (320).
+`@mode` says how the sidebar comes back when the view is too narrow for its columns side by side.
+Too narrow means narrower than the default widths of the leading columns plus the detail's
+`@minWidth` (320).
 
 - `tile` (the default): the columns share the width.
 - `overlay`: the sidebar slides over the detail, with a backdrop behind it. Focus moves into the
@@ -77,27 +78,29 @@ narrower than the default widths of the leading columns plus the detail's `@minW
 - `displace`: the sidebar pushes the detail, which keeps its width and goes partly off the
   trailing edge.
 
-The view does not hide the sidebar itself when it becomes too narrow: start with
+The view does not hide the sidebar on its own when the view becomes too narrow. Start with
 `@defaultVisibility="detail-only"`, or control `@visibility`.
 
 <Example @name="split-view-modes" @title="Modes" />
 
 ## Compact
 
-A view narrower than `@compactBreakpoint` (768 pixels, measured on the view, not the window)
-shows one column at a time, as a stack. `@compactColumn`, `@defaultCompactColumn` and
-`@onCompactColumnChange` say which one; the default is `sidebar`. Call `view.showColumn` when the
-user picks an item, and put a `BackButton` in the column that shows the item. `BackButton`
-renders only in a narrow view that is past its first column, and `SidebarToggle` renders only in
-a wide view, so one template is correct for the two layouts.
+A view narrower than `@compactBreakpoint` (768 pixels) shows one column at a time, as a stack. The
+view measures its own width for this, not the window's. `@compactColumn`, `@defaultCompactColumn`
+and `@onCompactColumnChange` say which column. The default is `sidebar`.
+
+When the user picks an item, call `view.showColumn`. Put a `BackButton` in the column that shows the
+item. `BackButton` renders only in a narrow view that is past its first column. `SidebarToggle`
+renders only in a wide view. So one template is correct for the two layouts.
 
 <Example @name="split-view-compact" @title="Compact" />
 
 ## Persistence
 
-The view keeps its visibility and the widths of its columns in a cookie each time the user
-changes one (`@cookieName`, default `split_view_state`; `false` for no cookie). Read the cookie
-with `splitViewStateFromCookie()` and give its values back:
+The view keeps its visibility and the widths of its columns in a cookie. It updates the cookie each
+time the user changes one of these. `@cookieName` sets the cookie's name (default
+`split_view_state`; `false` for no cookie). Read the cookie with `splitViewStateFromCookie()`. Give
+its values back to the view:
 
 ```gts
 import { SplitView, splitViewStateFromCookie } from '@ember-joinery/ember'
@@ -115,9 +118,8 @@ const saved = splitViewStateFromCookie()
 
 ## RTL
 
-Inside an element with `dir="rtl"` (see [Direction](/primitives/direction.md)) the sidebar is on
-the right, the arrow keys on a separator swap, and the icons of the toggle and the back button
-flip.
+Inside an element with `dir="rtl"` (see [Direction](/primitives/direction.md)), the sidebar is on
+the right. The arrow keys on a separator swap. The icons of the toggle and the back button flip.
 
 ## API Reference
 
@@ -205,7 +207,7 @@ Right to left, the left and right arrows swap.
 - Each separator has `role="separator"`, a name (`Resize the sidebar`), `aria-controls` and its
   value, as the APG window splitter pattern.
 - The toggle has `aria-expanded` and `aria-controls`. When the sidebar closes with focus in it,
-  focus moves to the element that opened it, or to a toggle outside it.
+  focus moves to the element that opened the sidebar. Or it moves to a toggle outside the sidebar.
 - A narrow view hides the column that had focus when it shows a different column. Focus then
   moves to the column that shows (it has `tabindex="-1"`, and no focus ring).
 - A compact view hides the columns it does not show from assistive technology.

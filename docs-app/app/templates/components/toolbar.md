@@ -14,15 +14,15 @@ roving focus.
 pnpm add @ember-joinery/ember
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add toolbar
 ```
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { Toolbar } from '@ember-joinery/ember'
@@ -41,10 +41,9 @@ import { Toolbar } from '@ember-joinery/ember'
 </Toolbar>
 ```
 
-Put `{{t.item}}` on each control. The controls then share one tab stop: `Tab` goes into the
-toolbar and out of it in one step, and the arrow keys move between the controls. Give a
-disabled control `{{t.item focusable=false}}`, so the arrows go past it. Name the toolbar with
-`aria-label`.
+Put `{{t.item}}` on each control. The controls then share one tab stop. `Tab` goes into the toolbar
+and out of it in one step. The arrow keys move between the controls. Give a disabled control
+`{{t.item focusable=false}}`, so the arrows skip it. Name the toolbar with `aria-label`.
 
 ## Vertical
 
@@ -54,15 +53,15 @@ disabled control `{{t.item focusable=false}}`, so the arrows go past it. Name th
 
 ## Thirds
 
-`Leading`, `Center` and `Trailing` divide the toolbar in three, as a window's toolbar is. The
+`Leading`, `Center` and `Trailing` divide the toolbar in three, as in a window's toolbar. The
 two ends share the room at each side of the centre, so the centre stays in the middle.
 
 <Example @name="toolbar-thirds" @title="Thirds" />
 
 ## RTL
 
-It lays itself out right to left inside any element with `dir="rtl"` (see
-[Direction](/primitives/direction.md)), and the left and right arrows swap.
+Inside an element with `dir="rtl"`, the toolbar lays out from right to left (see
+[Direction](/primitives/direction.md)). The left and right arrows swap.
 
 ## API Reference
 
@@ -117,7 +116,7 @@ Right to left, the left and right arrows swap.
 ## Accessibility
 
 - It is a `role="toolbar"` with `aria-orientation`. Name it with `aria-label` or
-  `aria-labelledby`; a page with two toolbars needs a name on each.
+  `aria-labelledby`. A page with two toolbars needs a name on each.
 - Use a toolbar for three or more controls. A text input inside a toolbar uses the arrow keys
   itself, so put it last.
 - A group is a `role="group"`. Name it with `aria-label` when its controls belong together.

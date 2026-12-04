@@ -4,24 +4,26 @@ A flow of four steps, one at a time, with a step indicator.
 
 <Example @name="web-onboarding" @title="web-onboarding" @block={{true}} @blockHeight={{800}} />
 
-An [App Shell](/components/app-shell.md) with a header and one centred column. The column has a
-step indicator (a [Progress](/components/progress.md) and "Step 2 of 4"), the step's heading and
-the step: a workspace name ([Input](/components/input.md)), a repeatable email
-[Field](/components/field.md), and plan cards in a [Radio Group](/components/radio-group.md).
+The shell is an [App Shell](/components/app-shell.md) with a header and one centred column. The
+column has a step indicator (a [Progress](/components/progress.md) and "Step 2 of 4"), the step's
+heading and the step. The steps are a workspace name ([Input](/components/input.md)), a repeatable
+email [Field](/components/field.md), and plan cards in a [Radio Group](/components/radio-group.md).
 The last step shows a summary. Below the step are the Back, Skip and Continue
-[Buttons](/components/button.md). Pick 375 to see it on a phone. Press Glass to see it as glass.
+[Buttons](/components/button.md).
+
+Pick 375 to see the shell on a phone. Press Glass to see the shell as glass.
 
 ## Installation
 
-Shells are not exported from a package. Copy the files from the Template tab into your app. The
+No package exports the shells. Copy the files from the Template tab into your app. The
 shell uses these packages:
 
 ```bash
 pnpm add @ember-joinery/ember lucide
 ```
 
-It uses Tailwind utilities for its layout. See [Installation](/getting-started/installation.md)
-for a Tailwind app.
+The shell uses Tailwind utilities for its layout. See
+[Installation](/getting-started/installation.md) for a Tailwind app.
 
 ## Files
 
@@ -35,14 +37,14 @@ for a Tailwind app.
 | `web-onboarding/data.ts`            | The steps and the plans                                            |
 
 The page component holds each answer, so Back shows a step with its answer. The Continue button
-on the last step does nothing here: go to your app from the `next` action.
+on the last step does nothing here. Go to your app from the `next` action.
 
 ## Phone mode
 
 This shell has no navigation, so it has no drawer and no tab bar. Below the `md` breakpoint, the
-column has the full width, and the buttons are in a sticky bar at the bottom of the screen. The
-bar is a material. Its padding keeps the buttons clear of `--jn-safe-bottom`, so nothing is
-below the home indicator. Each button is 44px tall.
+column has the full width. The buttons are in a sticky bar at the bottom of the screen. The bar is a
+material. Its padding uses `--jn-safe-bottom`, so nothing is below the home indicator. Each button
+is 44px tall.
 
 ## Glass
 
@@ -53,7 +55,7 @@ plain row in the column, and the row draws no glass. See
 
 ## With the router
 
-Make each step a route, and keep the answers in a service. Back and Skip are then links:
+Make each step a route. Keep the answers in a service. Back and Skip are then links:
 
 ```gts
 <LinkTo @route="onboarding.invite" class="…">Back</LinkTo>
@@ -73,7 +75,7 @@ Move focus to the step's heading after each transition, as the `go` method does 
 
 ## Testing
 
-The shell's test uses `AppShellHarness` as the base of a page object, with `ProgressHarness`,
-`InputHarness`, `RadioGroupHarness` and `ButtonHarness` (see its Test tab). It covers the four
-steps, the live region, the focus on each heading, Skip, the sticky bar on a phone at 375px,
-the right-to-left layout and the materials.
+The shell's test uses `AppShellHarness` as the base of a page object. The test also uses
+`ProgressHarness`, `InputHarness`, `RadioGroupHarness` and `ButtonHarness`. See the Test tab. The
+test covers the four steps, the live region, the focus on each heading and Skip. It also covers the
+sticky bar on a phone at 375px, the right-to-left layout and the materials.

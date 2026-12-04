@@ -2,10 +2,9 @@
 
 The bar at the top of a window: the title, the window's controls, and a toolbar.
 
-shadcn/ui has no Title Bar: this is Joinery's own, the macOS window toolbar in the web's terms.
-It is for a macOS style application shell, for a desktop PWA with the Window Controls Overlay,
-and for an Electron or Tauri app with a hidden native title bar. It uses the theme's tokens
-only.
+shadcn/ui has no Title Bar. This is Joinery's own: the macOS window toolbar in the web's terms. It
+is for a macOS style application shell and for a desktop PWA with the Window Controls Overlay. It is
+also for an Electron or Tauri app with a hidden native title bar. It uses the theme's tokens only.
 
 <Example @name="title-bar-demo" @title="Title Bar" />
 
@@ -15,15 +14,15 @@ only.
 pnpm add @ember-joinery/ember
 ```
 
-Or copy the source into your app, to change it as your own
+Or copy the source into your app, so that you can change it
 ([Copy components](/getting-started/copy.md)):
 
 ```bash
 npx ember-joinery add title-bar
 ```
 
-Import Joinery's CSS once (see [Installation](/getting-started/installation.md)), then the
-component where you use it:
+Import Joinery's CSS once (see [Installation](/getting-started/installation.md)). Then import
+the component where you use it:
 
 ```gts
 import { TitleBar } from '@ember-joinery/ember'
@@ -44,8 +43,8 @@ import { TitleBar } from '@ember-joinery/ember'
 ```
 
 The bar is a `<header>`. `Leading` is at the inline start, then `Title`, then `Center`, and
-`Trailing` is at the inline end. Render only the parts that the window has. The title is an
-`<h1>`; `@as` changes the tag (`<bar.Title @as="h2">`) for a window inside a page.
+`Trailing` is at the inline end. Render only the parts that the window has. The title is an `<h1>`.
+For a window inside a page, `@as` changes the tag (`<bar.Title @as="h2">`).
 
 ## Variants
 
@@ -57,18 +56,17 @@ part in a row of its own under the title row.
 
 ## With a toolbar
 
-Put a `Toolbar` in a part: it keeps its one tab stop and its arrow
-keys. A search [Input](/components/input.md) goes in `Trailing`.
+Put a `Toolbar` in a part. It keeps its one tab stop and its arrow keys. A search
+[Input](/components/input.md) goes in `Trailing`.
 
 <Example @name="title-bar-toolbar" @title="Toolbar and search" />
 
 ## Drag region
 
 The bar has `app-region: drag` (and `-webkit-app-region: drag`), so the user moves an Electron
-or Tauri window with it. Each interactive descendant (`button`, `a`, `input`, `select`,
-`textarea`, `[role="button"]`, `[tabindex]`) has `no-drag`, and so has each part or element that
-you mark `data-no-drag`. `@draggable={{false}}` turns the drag region off. A browser tab ignores
-the property.
+or Tauri window with it. Each interactive descendant (`button`, `a`, `input`, `select`, `textarea`,
+`[role="button"]`, `[tabindex]`) has `no-drag`. Each part or element that you mark `data-no-drag`
+also has it. `@draggable={{false}}` turns the drag region off. A browser tab ignores the property.
 
 ## Window controls
 
@@ -88,24 +86,22 @@ page. Do not use it in a real app.
 
 ## Inactive
 
-The bar listens to the window's `blur` and `focus` events. While the window has no focus, the
-bar has `data-inactive`: its text is muted, and the mock controls lose their colours.
+The bar listens to the window's `blur` and `focus` events. While the window has no focus, the bar
+has `data-inactive`. Its text is muted, and the mock controls lose their colours.
 `@inactive={{true}}` forces the inactive look, and `@inactive={{false}}` forces the active look,
 for a mock window and for tests. A bar in an inactive [Window Frame](/components/window-frame.md)
 has the inactive look too.
 
 ## Material
 
-The bar is a material: `jn-material` with `data-material="bar"`, so
-it becomes glass where the app asks for it. `@scrollEdge` sets what it draws where content
-scrolls under it: `hard` (the default, a line), `soft` (a fade) or `none`. It keeps clear of
-`--jn-safe-top`.
+The bar is a material: `jn-material` with `data-material="bar"`, so it becomes glass where the app
+asks for it. `@scrollEdge` sets what the bar draws where content scrolls under it. The values are
+`hard` (the default, a line), `soft` (a fade) or `none`. It keeps clear of `--jn-safe-top`.
 
 ## RTL
 
-It lays itself out right to left inside any element with `dir="rtl"` (see
-[Direction](/primitives/direction.md)): `Leading` and the room for the controls are on the
-right.
+Inside an element with `dir="rtl"`, the title bar lays out from right to left (see
+[Direction](/primitives/direction.md)). `Leading` and the room for the controls are on the right.
 
 ## API Reference
 
@@ -162,17 +158,17 @@ It takes attributes on its `<header>`. It yields these parts:
 ## Keyboard interactions
 
 The bar itself takes no focus and has no keys. `Tab` moves through the controls that you put
-in it, and a `Toolbar` in a part keeps its own keys.
+in it. A `Toolbar` in a part keeps its own keys.
 
 ## Accessibility
 
 - The bar is a `<header>`. At the top level of the page it is the banner landmark. In a
   `<section>`, such as a [Window Frame](/components/window-frame.md), it is not a landmark.
-- The title is a heading. Use `@as` to give it the level that the page needs, and give its `id`
-  to the Window Frame's `@titleId` to name the window.
+- The title is a heading. Use `@as` to give it the level that the page needs. To name the window,
+  give its `id` to the Window Frame's `@titleId`.
 - In an [App Shell](/components/app-shell.md)'s header, make the region a `<div>`
-  (`<shell.Header @as="div">`). The bar is the `<header>`, and two banners, one in the other,
-  fail an accessibility audit.
+  (`<shell.Header @as="div">`). The bar is the `<header>`. Two banners, one in the other, fail
+  an accessibility audit.
 - `TrafficLights` is decorative and has `aria-hidden="true"`.
 - The inactive look keeps the theme's `--muted-foreground` text colour, which has enough
   contrast.

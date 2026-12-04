@@ -1,9 +1,9 @@
 # On Resize
 
 `{{onResize}}` calls a function each time an element changes size, with its
-`ResizeObserverEntry`. Every `{{onResize}}` in the app shares one `ResizeObserver`, which is
-much cheaper than one each, and the browser's harmless "ResizeObserver loop" message doesn't
-fail tests or reach error trackers. It is ember-primitives' `onResize`.
+`ResizeObserverEntry`. Every `{{onResize}}` in the app shares one `ResizeObserver`, which costs
+much less than one for each. The browser's harmless "ResizeObserver loop" message does not fail
+tests or reach error trackers. It is ember-primitives' `onResize`.
 
 <Example @name="on-resize-measure" @title="A box that shows its size" />
 
@@ -22,8 +22,8 @@ class Panel extends Component {
 }
 ```
 
-The function runs once at the start, once the element has a size, and on each change. Pass a
-new function and the old one stops. In JavaScript, use the same shared observer with
+The function runs once at the start, when the element has a size, and on each change. If you
+pass a new function, the old one stops. In JavaScript, use the same shared observer with
 [`resizeObserver(this)`](/primitives/resize-observer.md).
 
 ## API
@@ -34,8 +34,8 @@ new function and the old one stops. In JavaScript, use the same shared observer 
 
 ### From ember-primitives
 
-The same modifier. ember-primitives' `on-resize` also re-exports `ignoreROError`; import it from
-[`resize-observer`](/primitives/resize-observer.md), where it lives in both.
+It is the same modifier. ember-primitives' `on-resize` also re-exports `ignoreROError`. Import
+it from [`resize-observer`](/primitives/resize-observer.md), where it is in both.
 
 ## Testing
 

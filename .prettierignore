@@ -4,8 +4,13 @@ pnpm-lock.yaml
 .changeset/*.md
 coverage/
 .claude/
-# The plan's Glimmer snippet is laid out by hand.
-JOINERY_PLAN.md
+# The skillsaw pages (the plans) and the files that the skillsaw CLI writes. The CLI checks the
+# bytes. docs/site/docs/ is the copy that pages.yml makes for the site.
+docs/prd/
+docs/index.html
+docs/tree.json
+docs/site/docs/
+.skillsaw/
 docs/site/demo/
 docs/site/guide/
 docs/site/404.html

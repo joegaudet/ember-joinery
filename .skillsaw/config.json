@@ -1,0 +1,11 @@
+{
+  "livery": {
+    "name": "Joinery",
+    "logo": "docs/site/logo.svg",
+    "accent": "#b45309",
+    "accentDark": "#f5b04c"
+  },
+  "tracker": {
+    "pagesUrl": "https://joegaudet.com/ember-joinery"
+  }
+}

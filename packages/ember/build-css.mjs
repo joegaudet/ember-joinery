@@ -1,4 +1,4 @@
-// Builds @ember-joinery/ember's CSS into dist/ (see "Styling pipeline" in JOINERY_PLAN.md).
+// Builds @ember-joinery/ember's CSS into dist/ (see "Styling pipeline" in docs/prd/2026-11-11-joinery-plan/index.html).
 // The rollup build runs it after writing the JavaScript; `node build-css.mjs` runs it alone.
 //
 // What ships:

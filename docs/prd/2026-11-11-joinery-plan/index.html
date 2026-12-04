@@ -1,0 +1,2476 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Joinery: shadcn/ui for Ember, as a Formwright sibling</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="prd:version" content="1">
+<meta name="prd:kind" content="greenfield">
+<!-- skillsaw:style --><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsbGVkYnk9InQiPgogIDx0aXRsZSBpZD0idCI+Sm9pbmVyeTwvdGl0bGU+CiAgPHN0eWxlPgogICAgLmEgeyBzdG9wLWNvbG9yOiAjZjU5ZTBiOyB9CiAgICAuYiB7IHN0b3AtY29sb3I6ICM3YzJkMTI7IH0KICAgIC5kIHsgY29sb3I6ICM0MzE0MDc7IH0KICAgIEBtZWRpYSAocHJlZmVycy1jb2xvci1zY2hlbWU6IGRhcmspIHsKICAgICAgLmEgeyBzdG9wLWNvbG9yOiAjZmJiZjI0OyB9CiAgICAgIC5iIHsgc3RvcC1jb2xvcjogIzlhMzQxMjsgfQogICAgICAuZCB7IGNvbG9yOiAjNGExNjA4OyB9CiAgICB9CiAgPC9zdHlsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBjbGFzcz0iYSIgb2Zmc2V0PSIwIi8+CiAgICAgIDxzdG9wIGNsYXNzPSJiIiBvZmZzZXQ9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImgiIGN4PSIxNiIgY3k9IjQiIHI9IjU0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjI2Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwLjY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40IiBzdG9wLWNvbG9yPSIjZmZmIiBzdG9wLW9wYWNpdHk9IjAiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjYiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMDAiIHN0b3Atb3BhY2l0eT0iMC4zNCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZiIgeDE9IjAiIHkxPSIxMiIgeDI9IjAiIHkyPSI1MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmVmM2M3Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJvIiB4MT0iMCIgeTE9IjEyIiB4Mj0iMCIgeTI9IjUyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzIiB4PSItMjAlIiB5PSItMjAlIiB3aWR0aD0iMTQwJSIgaGVpZ2h0PSIxNTAlIj4KICAgICAgPGZlRHJvcFNoYWRvdyBkeD0iMCIgZHk9IjEuOCIgc3RkRGV2aWF0aW9uPSIxLjUiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIwLjMiLz4KICAgIDwvZmlsdGVyPgogICAgPG1hc2sgaWQ9ImsiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+CiAgICAgIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgZmlsbD0iI2ZmZiIvPgogICAgICA8cGF0aCBkPSJNMzMgMTJoMTVhNCA0IDAgMCAxIDQgNHYzMmE0IDQgMCAwIDEtNCA0SDMzdi02LjVMMTkgNDlWMzVsMTQgMy41di0xM0wxOSAyOVYxNWwxNCAzLjVaIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8L21hc2s+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSJ1cmwoI2cpIi8+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjaCkiLz4KICA8cmVjdCB4PSIwLjc1IiB5PSIwLjc1IiB3aWR0aD0iNjIuNSIgaGVpZ2h0PSI2Mi41IiByeD0iMTMuMjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNyKSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMS41IC0xLjc1KSI+CiAgICA8cGF0aCBkPSJNMTYgMTJoMTd2NDBIMTZhNCA0IDAgMCAxLTQtNFYxNmE0IDQgMCAwIDEgNC00WiIgZmlsbD0idXJsKCNmKSIgb3BhY2l0eT0iMC41NSIgbWFzaz0idXJsKCNrKSIvPgogICAgPGcgZmlsdGVyPSJ1cmwoI3MpIj4KICAgICAgPGcgY2xhc3M9ImQiIG9wYWNpdHk9IjAuODgiPjxnIGlkPSJlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC4yMSAwLjI1KSI+CiAgICAgIDxwYXRoIGQ9Ik0zMyAxMmgxNWE0IDQgMCAwIDEgNCA0djMyYTQgNCAwIDAgMS00IDRIMzN2LTYuNUwxOSA0OVYzNWwxNCAzLjV2LTEzTDE5IDI5VjE1bDE0IDMuNVoiIGZpbGw9ImN1cnJlbnRDb2xvciIgc3Ryb2tlPSJjdXJyZW50Q29sb3IiIHN0cm9rZS13aWR0aD0iMC44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjQzIDAuNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMC42NCAwLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjg2IDEpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuMDcgMS4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4yOSAxLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuNSAxLjc1KSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjcxIDIpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuOTMgMi4yNSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi4xNCAyLjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuMzYgMi43NSkiLz48dXNlIGhyZWY9IiNlMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMi41NyAzKSIvPjx1c2UgaHJlZj0iI2UwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjc5IDMuMjUpIi8+PHVzZSBocmVmPSIjZTAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMgMy41KSIvPjwvZz4KICAgICAgPHBhdGggZD0iTTMzIDEyaDE1YTQgNCAwIDAgMSA0IDR2MzJhNCA0IDAgMCAxLTQgNEgzM3YtNi41TDE5IDQ5VjM1bDE0IDMuNXYtMTNMMTkgMjlWMTVsMTQgMy41WiIgZmlsbD0idXJsKCNmKSIgc3Ryb2tlPSJ1cmwoI2YpIiBzdHJva2Utd2lkdGg9IjAuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogICAgPC9nPgogICAgPHBhdGggY2xhc3M9ImQiIGQ9Ik0zNiAxN2gxMk0zNyAyMS41aDlNMzYgMjdoMTJNMzYgMzJoMTNNMzcgMzdoMTBNMzYgNDJoMTJNMzcgNDdoMTBNMjIgMjBoOU0yMiAyNC41aDhNMjIgNDBoOU0yMiA0NC41aDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iY3VycmVudENvbG9yIiBzdHJva2Utb3BhY2l0eT0iMC4yNiIgc3Ryb2tlLXdpZHRoPSIwLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDwvZz4KPC9zdmc+"><style>
+:root{--accent:#b45309;--font-sans:-apple-system, "Segoe UI", system-ui, sans-serif;--font-serif:"Iowan Old Style", Georgia, serif;--font-mono:ui-monospace, "SF Mono", Menlo, monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#f5b04c}}
+:root[data-theme="dark"]{--accent:#f5b04c}
+/* skillsaw base styles. `skillsaw <kind> build` inlines this file into each artifact, after the
+   livery variables (--accent and the three font stacks). Each tint comes from --accent, so one
+   colour themes the page. Layout: a paper canvas, one document sheet, a sticky contents rail. */
+:root{
+  --paper:#f4f3f0;--surface:#ffffff;--surface-2:#faf9f7;--line:#eceae6;--line-strong:#dcdad5;
+  --muted:#5b5b5b;--text:#2e2e2e;--ink:#181818;
+  --accent-soft:color-mix(in oklab,var(--accent) 12%,var(--surface));
+  --accent-line:color-mix(in oklab,var(--accent) 38%,var(--surface));
+  --accent-strong:color-mix(in oklab,var(--accent) 86%,var(--ink));
+  --accent-ink:color-mix(in oklab,var(--accent) 62%,var(--ink));
+  --ok-bg:#e6f4ec;--ok:#157347;--warn-bg:#fbf1dd;--warn:#a05a12;--bad-bg:#fbeae8;--bad:#b42318;--info-bg:#e6eefb;--info:#1f5bb8;
+  --shadow-subtle:0 1px 0 rgba(24,24,24,.04),0 1px 2px rgba(24,24,24,.06);
+  --shadow-pop:0 1px 0 rgba(24,24,24,.06),0 12px 32px rgba(24,24,24,.12);
+  --focus-ring:0 0 0 2px var(--surface),0 0 0 4px var(--accent);
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-10:40px;--space-12:48px;
+  --radius-sm:4px;--radius-md:8px;--radius-pill:9999px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#141416;--surface:#1f1f23;--surface-2:#18181b;--line:#2a2a2f;--line-strong:#3a3a42;
+  --muted:#a0a0a6;--text:#d4d4d8;--ink:#ededee;
+  --ok-bg:#16301f;--ok:#6fcf97;--warn-bg:#33240f;--warn:#e8a65e;--bad-bg:#3a1a18;--bad:#f28b82;--info-bg:#1c2a42;--info:#8db4f5;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 1px 0 rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.5);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font:400 16px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+
+.shell{max-width:1180px;margin:0 auto;padding-block:var(--space-10);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-8);align-items:start}
+.shell.single{grid-template-columns:minmax(0,1fr)}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));display:flex;flex-direction:column;gap:var(--space-1);max-height:calc(100vh - var(--space-12));overflow-y:auto}
+@media (max-width:900px){.shell{grid-template-columns:minmax(0,1fr);padding-block:var(--space-4)}.toc{display:none}}
+.toc .overline{margin-bottom:var(--space-2)}
+.toc a{font-size:14px;color:var(--text);text-decoration:none;padding:6px var(--space-3);border-radius:var(--radius-sm)}
+.toc a:hover{background:var(--accent-soft);color:var(--accent-strong)}
+.toc a.sub{padding-left:var(--space-6);font-size:13px}
+.toc a.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.toc a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-subtle);padding:var(--space-12) var(--space-12) var(--space-10);min-width:0}
+@media (max-width:640px){.sheet{padding:var(--space-6) var(--space-4)}}
+.sheet section>*{max-width:740px}
+.sheet section>.wide,.sheet section>figure,.sheet section>.table-wrap,.sheet section>.grid,.sheet section>.tabs,.sheet section>.tab-panel{max-width:none}
+
+/* brand bar: the livery logo and the light / dark toggle */
+.brand{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-8);padding-bottom:var(--space-4);border-bottom:1px solid var(--line)}
+.brand-logo{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--ink);min-width:0}
+.brand-mark{display:inline-flex}
+.brand-mark svg,.brand-mark img{height:28px;width:auto;display:block}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.theme-toggle{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent-line);color:var(--accent-strong)}
+
+.overline{font:500 12px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:var(--space-2) 0 var(--space-3);text-wrap:balance}
+h2{font-size:24px;line-height:1.3;font-weight:600;color:var(--ink);margin:var(--space-12) 0 var(--space-3);padding-top:var(--space-8);border-top:1px solid var(--line);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h3{font-size:19px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-8) 0 var(--space-2);text-wrap:balance;scroll-margin-top:var(--space-6)}
+h4{font-size:15px;line-height:1.4;font-weight:600;color:var(--ink);margin:var(--space-6) 0 var(--space-2)}
+p,li{margin:0 0 var(--space-4)}
+li{margin-bottom:var(--space-2)}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--accent-strong)}
+a:hover{color:var(--accent-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-sm)}
+code{font:400 .86em/1.4 var(--font-mono);background:var(--line);color:var(--ink);padding:1px 5px;border-radius:var(--radius-sm);overflow-wrap:anywhere}
+pre{font:400 13px/1.5 var(--font-mono);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);overflow-x:auto}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.lead{font-size:18px;color:var(--text)}
+.foot{margin-top:var(--space-12);padding-top:var(--space-4);border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* header metadata */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--space-3) var(--space-6);margin:var(--space-6) 0 0;padding:var(--space-4) 0 0;border-top:1px solid var(--line)}
+.meta div{min-width:0}
+.meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.meta dd a{display:inline-block;margin-right:var(--space-2)}
+
+/* status tags: put data-status on the tag's parent */
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:1px 10px;border-radius:24px;white-space:nowrap;font-weight:600;background:var(--line);color:var(--text)}
+[data-status="in-review"] .tag,[data-status="proposed"] .tag,[data-status="open"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="approved"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="building"] .tag,[data-status="warn"] .tag,[data-status="closed"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="shipped"] .tag,[data-status="accepted"] .tag,[data-status="applied"] .tag,[data-status="pass"] .tag,[data-status="up"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="superseded"] .tag,[data-status="fail"] .tag,[data-status="down"] .tag{background:var(--bad-bg);color:var(--bad)}
+
+/* callouts and state markers */
+.state{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:2px;margin-right:var(--space-2)}
+.state.current{background:var(--line);color:var(--muted)}
+.state.proposed{background:var(--accent-soft);color:var(--accent-strong)}
+.callout{border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:var(--radius-md);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0;background:var(--surface-2)}
+.callout.warn{border-left-color:var(--warn)}
+.callout.bad{border-left-color:var(--bad)}
+.callout.ok{border-left-color:var(--ok)}
+.callout>:last-child{margin-bottom:0}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:var(--space-4) 0 var(--space-6)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--surface-2);color:var(--muted);font-weight:600;text-align:left;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);white-space:nowrap}
+td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);vertical-align:top;color:var(--text)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* The interview record on a phone: each row is a small card, with the question, then the answer,
+   then the source. Three columns do not fit in 390 px. */
+@media (max-width:640px){
+  table.interview,table.interview tbody,table.interview tr,table.interview td{display:block}
+  table.interview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table.interview tr{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  table.interview tr:last-child{border-bottom:0}
+  table.interview td{padding:0;border:0;overflow-wrap:anywhere}
+  table.interview td:first-child{font-weight:600;color:var(--ink);margin-bottom:var(--space-1)}
+  table.interview td:nth-child(3){margin-top:var(--space-2);font-size:13px;color:var(--muted)}
+  table.interview td:nth-child(3)::before{content:"Source: ";font-weight:600}
+}
+
+/* cards and grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.card{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);background:var(--surface);min-width:0;scroll-margin-top:var(--space-6)}
+.card>:last-child{margin-bottom:0}
+.card h3,.card h4{margin-top:0}
+.card:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px;white-space:nowrap}
+
+/* tabs: .tabs > button[data-tab="x"], then .tab-panel[data-tab="x"] */
+.tabs{display:flex;flex-wrap:wrap;gap:var(--space-1);border-bottom:1px solid var(--line-strong);margin:var(--space-6) 0 var(--space-4)}
+.tabs button{font:500 14px/1 var(--font-sans);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--accent-ink);border-bottom-color:var(--accent);font-weight:600}
+
+/* form controls for filters */
+.filter,select.filter{font:400 14px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;max-width:100%}
+
+figure{margin:var(--space-6) 0}
+figcaption{font-size:13px;color:var(--muted);margin-top:var(--space-2)}
+img{max-width:100%;height:auto}
+.clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.toc,.theme-toggle,.tabs{display:none}.shell{display:block;padding:0}.sheet{border:0;box-shadow:none;padding:0}body{background:#fff}}
+
+/* PRD and ADR styles. `skillsaw prd build` and `skillsaw adr build` inline this file after base.css.
+   It has only the parts that base.css does not have. Colour comes from the base variables, so the
+   livery of the host repo themes each part. */
+
+/* state marker of a section heading: <h2 data-state="current">. The text is not in the DOM, so the
+   contents rail shows the heading only. */
+h2[data-state]::before{display:inline-block;font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-sm);vertical-align:4px;margin-right:var(--space-2)}
+h2[data-state="current"]::before{content:"As-is";background:var(--line);color:var(--muted)}
+h2[data-state="proposed"]::before{content:"To-be";background:var(--accent-soft);color:var(--accent-strong)}
+[data-status="rejected"] .tag,[data-status="deprecated"] .tag{background:var(--line);color:var(--text)}
+
+/* cards: requirements, work items, future work, decisions */
+.req,.work,.future,.decision{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);margin:0 0 var(--space-3);scroll-margin-top:var(--space-6)}
+.req h3,.work h3,.future h3,.decision h3,.prior h3{margin:0 0 var(--space-2);font-size:16px}
+.req:target,.work:target,.future:target,.decision:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.req-id,.future-id,.decision-id,.work-id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px}
+.work-id{background:var(--line);color:var(--ink)}
+.ac{list-style:none;padding:0;margin:var(--space-2) 0 0;display:grid;gap:var(--space-2)}
+/* Gherkin: one step on each line, with the keywords in one column */
+.ac li{margin:0;padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm);font-size:14px;line-height:1.7}
+.ac b{display:inline-block;width:4.2em;font:600 11px/1.5 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-strong)}
+.work>p,.future>p{margin-bottom:var(--space-3)}
+.work-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--space-2) var(--space-4);margin:0;padding-top:var(--space-3);border-top:1px solid var(--line)}
+.work-meta div{min-width:0}
+.work-meta dt{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.work-meta dd{margin:2px 0 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.work-new{color:var(--muted)}
+.future .decides{padding:var(--space-2) var(--space-3);background:var(--surface-2);border-radius:var(--radius-sm)}
+
+/* diagrams */
+figure.uml{margin:var(--space-6) 0 var(--space-8);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+figure.uml>figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);margin:0;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface)}
+.uml-title{font-size:15px;font-weight:600;color:var(--ink)}
+.uml-bar{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.uml-group{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-md);overflow:hidden}
+.uml-bar button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:0;padding:7px 10px;cursor:pointer;min-width:32px}
+.uml-group button+button{border-left:1px solid var(--line-strong)}
+.uml-bar button:hover{background:var(--accent-soft);color:var(--accent-ink)}
+.uml-bar button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.uml-step-label{font-size:13px;color:var(--text);font-variant-numeric:tabular-nums;max-width:28ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uml-body{display:grid;grid-template-columns:minmax(0,1fr)}
+.uml-view{position:relative;overflow:hidden;min-height:160px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.uml-view.dragging{cursor:grabbing}
+.uml-view svg{display:block;transform-origin:0 0;max-width:none!important}
+.uml-hint{margin-left:auto;font-style:normal;color:var(--muted)}
+.uml-error{padding:var(--space-4);color:var(--bad);background:var(--bad-bg);font:13px/1.5 var(--font-mono);white-space:pre-wrap}
+.uml-legend{display:flex;flex-wrap:wrap;gap:var(--space-3);padding:var(--space-2) var(--space-4);border-top:1px solid var(--line);font-size:12px;color:var(--text);background:var(--surface)}
+.uml-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
+.uml-legend .added{color:var(--ok)}
+.uml-legend .changed{color:var(--warn)}
+.uml-legend .removed{color:var(--bad)}
+.uml-legend .linked{color:var(--accent-strong)}
+.uml-legend .missing{color:var(--bad);font-weight:600}
+.uml-legend .linked::before,.uml-legend .missing::before{border-radius:50%}
+
+/* each element opens its explanation; an element with no explanation has a red glow, so that the author sees it */
+.uml-hit{cursor:pointer}
+.uml-hit:hover,.uml-hit.uml-hover,.uml-hit:focus,.uml-hit.uml-sel{outline:none;filter:drop-shadow(0 0 5px var(--accent))}
+.uml-hit.uml-missing{filter:drop-shadow(0 0 2px var(--bad))}
+.uml-panel.is-missing h4 span,.uml-panel.is-missing p{color:var(--bad)}
+.uml-tip{position:fixed;z-index:30;max-width:280px;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.4;padding:6px 8px;border-radius:var(--radius-sm);box-shadow:var(--shadow-pop)}
+.uml-tip b{display:block;font-size:13px}
+.uml-panel{border-top:1px solid var(--line);background:var(--surface);padding:var(--space-4);font-size:14px}
+.uml-panel h4{margin:0 0 var(--space-2);font-size:15px;color:var(--ink);display:flex;justify-content:space-between;gap:var(--space-3)}
+.uml-panel h4 button{font:inherit;font-size:13px;background:none;border:0;color:var(--muted);cursor:pointer}
+.uml-panel p{margin:0 0 var(--space-2)}
+.uml-panel .why{border-left:3px solid var(--accent);padding-left:var(--space-3)}
+.uml-panel .chips{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-2) 0 0;padding:0;list-style:none}
+.uml-panel .chips li{margin:0}
+
+/* sequence steps */
+.uml-dim{opacity:.2;transition:opacity .15s}
+.uml-dim.uml-hover{opacity:.9}
+.uml-now{stroke:var(--accent)!important;stroke-width:2.5px!important}
+text.uml-now,.uml-now text{fill:var(--accent)!important;stroke:none!important;font-weight:600}
+
+/* full screen: a class, not the Fullscreen API, so that phones and embedded viewers work the same */
+figure.uml.is-full{position:fixed;inset:0;z-index:20;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+figure.uml.is-full .uml-body{flex:1;min-height:0}
+figure.uml.is-full .uml-body:has(.uml-panel:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,320px)}
+figure.uml.is-full .uml-view{max-height:none;height:100%;touch-action:none}
+figure.uml.is-full .uml-panel{border-top:0;border-left:1px solid var(--line);overflow-y:auto}
+@media (max-width:640px){
+  figure.uml.is-full .uml-body:has(.uml-panel:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,40%)}
+  figure.uml.is-full .uml-panel{border-left:0;border-top:1px solid var(--line)}
+}
+/* ER entities and classes that prd.js marks from the current and proposed sources */
+.uml-view g.uml-diff-added :is(rect,path,polygon){stroke:var(--ok)!important;stroke-width:2.5px!important}
+.uml-view g.uml-diff-changed :is(rect,path,polygon){stroke:var(--warn)!important;stroke-width:2.5px!important}
+.uml-view g.uml-diff-removed :is(rect,path,polygon){stroke:var(--bad)!important;stroke-width:2.5px!important;stroke-dasharray:5 4}
+/* the work items are a gantt chart with no real dates, so the axis labels are hidden */
+figure.work-graph .tick text{display:none}
+
+/* compliance regimes: the Applies tag follows data-applies of the row */
+[data-applies="yes"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-applies="no"] .tag{background:var(--line);color:var(--text)}
+[data-applies="tbd"] .tag{background:var(--bad-bg);color:var(--bad)}
+table.regimes td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+
+/* user interface: before and after screens, each an image or a mock-up page in a frame */
+figure.screen{margin:var(--space-6) 0 var(--space-8);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-2);overflow:hidden}
+figure.screen>.screen-title{display:block;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;color:var(--ink)}
+.screen-states{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);padding:var(--space-4)}
+.screen-state{min-width:0;display:grid;gap:var(--space-2);align-content:start}
+.screen-state::before{font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.screen-state[data-state="current"]::before{content:"Before"}
+.screen-state[data-state="proposed"]::before{content:"After";color:var(--accent-strong)}
+.screen-state[data-state="proposed"]:only-child::before{content:"Proposed"}
+.screen-state img,.prior img{display:block;max-width:100%;height:auto;border:1px solid var(--line-strong);border-radius:var(--radius-md)}
+.screen-state iframe,.prior iframe{display:block;width:100%;aspect-ratio:16 / 10;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:#fff}
+.screen-state iframe[data-shape="phone"],.prior iframe[data-shape="phone"]{width:min(100%,390px);aspect-ratio:9 / 19;justify-self:center}
+.screen ol.pins{margin:0;padding:var(--space-3) var(--space-4) var(--space-3) var(--space-10);border-top:1px solid var(--line);background:var(--surface);font-size:14px}
+.screen ol.pins li{margin:0 0 var(--space-1)}
+.screen ol.pins li::marker{font-weight:700;color:var(--accent-strong)}
+
+/* link to the walkthrough */
+a.walkthrough{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-1) var(--space-3);margin:var(--space-4) 0;padding:var(--space-3) var(--space-4);border:1px solid var(--accent-line);border-radius:var(--radius-md);background:var(--accent-soft);color:var(--accent-ink);font-weight:600;text-decoration:none}
+a.walkthrough::after{content:"Open \2197";margin-left:auto;font-size:13px;color:var(--accent-strong)}
+a.walkthrough span{font-weight:400;font-size:14px;color:var(--text)}
+a.walkthrough[href=""]{pointer-events:none;border-style:dashed;background:transparent}
+a.walkthrough[href=""]::after{content:"Not made yet";color:var(--muted)}
+
+/* prior art */
+.priors{display:grid;gap:var(--space-3);margin:var(--space-4) 0}
+.prior{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);min-width:0}
+.prior p{margin:0 0 var(--space-2);font-size:14px}
+.prior p:last-child{margin-bottom:0}
+.prior-where{font-size:13px;color:var(--muted)}
+.prior-shot{margin:0 0 var(--space-3)}
+.prior .source{font-size:13px}
+.prior[data-kind]::before{display:inline-block;margin-bottom:var(--space-2);font:500 11px/1.5 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:var(--radius-pill);background:var(--line);color:var(--text)}
+.prior[data-kind="competitor"]::before{content:"Competitor"}
+.prior[data-kind="standard"]::before{content:"UX standard"}
+
+/* alternatives: one card for each decision, with the chosen option marked */
+.decision[data-kind]::before{content:attr(data-kind);float:right;font:500 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:1px 8px}
+table.options td:first-child{font-weight:500}
+table.options tr.chosen td{background:var(--accent-soft);color:var(--ink)}
+table.options tr.chosen td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+table.options tr.chosen td:first-child::after{content:"Chosen";margin-left:var(--space-2);font:600 11px/1.5 var(--font-sans);background:var(--accent);color:var(--surface);padding:1px 8px;border-radius:var(--radius-pill);vertical-align:1px}
+table.options tr.do-nothing td{color:var(--muted)}
+.decision .revisit,.decision .adr,.decision .review{margin:var(--space-2) 0 0;font-size:14px;color:var(--text)}
+
+/* data model and API: an endpoint opens to its semantics and its request and response */
+.data-model,.api,.frontend{margin:var(--space-6) 0 0}
+details.endpoint{border:1px solid var(--line-strong);border-radius:var(--radius-md);margin:0 0 var(--space-2);scroll-margin-top:var(--space-6)}
+details.endpoint>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2) var(--space-3);padding:var(--space-3) var(--space-4);cursor:pointer;list-style:none}
+details.endpoint>summary::-webkit-details-marker{display:none}
+details.endpoint>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.endpoint[open]>summary::before{transform:rotate(90deg)}
+details.endpoint>summary:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:var(--radius-md)}
+details.endpoint .method{font:600 12px/1.5 var(--font-mono);padding:1px 8px;border-radius:var(--radius-sm);background:var(--line);color:var(--text)}
+details.endpoint[data-change="added"] .method{background:var(--ok-bg);color:var(--ok)}
+details.endpoint[data-change="changed"] .method{background:var(--warn-bg);color:var(--warn)}
+details.endpoint[data-change="removed"] .method{background:var(--bad-bg);color:var(--bad)}
+details.endpoint[data-change="removed"] .route{text-decoration:line-through}
+details.endpoint[data-change="removed"] .signature{text-decoration:line-through}
+details.endpoint .signature,details.endpoint .route{font:500 13px/1.5 var(--font-mono);color:var(--ink);background:none;padding:0;overflow-wrap:anywhere}
+details.endpoint .purpose{color:var(--muted);font-size:14px}
+details.endpoint>summary::after{margin-left:auto;font:500 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+details.endpoint[data-change="added"]>summary::after{content:"Added"}
+details.endpoint[data-change="changed"]>summary::after{content:"Changed"}
+details.endpoint[data-change="removed"]>summary::after{content:"Removed"}
+details.endpoint>:not(summary){padding:0 var(--space-4) var(--space-4)}
+details.endpoint .exchange{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--space-3)}
+details.endpoint pre{margin:var(--space-1) 0 0;padding:var(--space-3);border-radius:var(--radius-sm);font:12px/1.6 var(--font-mono);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details.endpoint ins{text-decoration:none;background:var(--ok-bg);color:var(--ok)}
+details.endpoint del{background:var(--bad-bg);color:var(--bad)}
+
+dl.glossary{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:var(--space-2) var(--space-6);margin:0}
+dl.glossary div{display:contents}
+dl.glossary dt{font-weight:600;color:var(--ink)}
+dl.glossary dd{margin:0;color:var(--text)}
+@media (max-width:600px){dl.glossary{grid-template-columns:1fr}dl.glossary dd{margin-bottom:var(--space-2)}}
+
+/* interview record */
+table.interview td:first-child{color:var(--ink)}
+@media (min-width:641px){table.interview td:first-child{width:45%}}
+ul.assumptions li::marker{color:var(--accent-strong)}
+@media print{figure.uml .uml-bar,.uml-hint{display:none}}
+.decision .review[data-state="in-review"]::before{content:"In review";display:inline-block;font:600 11px/1.5 var(--font-sans);text-transform:uppercase;letter-spacing:.06em;background:var(--info-bg);color:var(--info);border-radius:var(--radius-pill);padding:0 8px;margin-right:var(--space-2)}
+</style><!-- /skillsaw:style --><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li><li><a href="https://joegaudet.com/ember-joinery/docs/index.html">Knowledge base</a></li><li><a href="https://joegaudet.com/ember-joinery/docs/index.html#group-plan">Plans</a></li><li><span aria-current="page">Joinery: shadcn/ui for Ember, as a Formwright sibling</span></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><!-- /skillsaw:crumbs -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Product requirements</div>
+  <h1>Joinery: shadcn/ui for Ember, as a Formwright sibling</h1>
+  <p class="lead">Joinery follows the Formwright methodology: v2 addons in a pnpm monorepo, strict TypeScript and Glint, <code>.gts</code> everywhere, a harness class for every component, a Kolay guide whose examples are all tested, a hand-written marketing site with a live demo, Changesets, and tag-triggered OIDC releases.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="shipped"><span class="tag">Shipped</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
+    <div><dt>Created</dt><dd data-meta="created"><time>2026-11-11</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-02</time></dd></div>
+    <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
+    <div><dt>Related</dt><dd data-meta="related">None</dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+<p>Status: built (2026-11-11). The plan was agreed through a 40-question intake and built unattended
+by subagents onto one stacked PR, a draft until its last unit (<code>z-finish</code>) integrates and it is
+marked ready for review; see &quot;Autonomous execution&quot;.
+Every component page&#39;s example and every chart is mapped and compared (CI&#39;s parity runs with
+<code>--require-complete</code>), and nothing Joinery tracks has changed upstream since the pins (shadcn-ui&#39;s
+one later commit, <code>dd41d19</code>, only lists community registries in <code>registry/directory.json</code>, so
+the pins stay). One gap stays open at 1.0: the forms pages&#39; examples are rebuilt on Formwright
+but not compared (see the forms deviation below). Nothing is published; what stays with Joe is
+listed under &quot;Autonomous execution&quot;.</p>
+<p>Deviations from the intake, and why:</p>
+<ul>
+<li><strong>Application shells, materials and the parts they need</strong> (extends decisions 2 and 27; agreed
+with Joe on 2026-12-02 through a 30-question intake, and built unattended at his request).
+shadcn/ui has no application shells, so nothing here is ported and nothing has a parity
+mapping. Tests and the axe audit are the gate for it, as for the Formwright add-ons.<ul>
+<li><strong>Materials</strong> (<code>packages/ember/src/css/materials.css</code>, in <code>joinery.css</code>): a thickness scale
+and surface aliases for translucent bars and panes, opaque until the app sets
+<code>data-jn-material=&quot;glass&quot;</code>. They are frost and cross-browser highlights only. Refraction
+needs an SVG filter in <code>backdrop-filter</code>, which only Chromium supports. Each material keeps
+the theme&#39;s text at WCAG AA, and is opaque again for a user who asks for less transparency.
+The same file has the safe-area and title bar tokens for PWAs and for Electron and Tauri.</li>
+<li><strong>New core components</strong> in <code>@ember-joinery/ember</code>, each shipped whole but for the parity
+mapping: App Shell, Page, Toolbar, Split View, Inspector, Title Bar, Status Bar, Window
+Frame, Navigation Stack, Navigation Bar, Tab Bar and Pull To Refresh.</li>
+<li><strong>Shells</strong> are a guide section of their own, after Blocks: whole application layouts for
+web SaaS apps and in the structure of macOS, iPadOS and iOS apps, in Joinery&#39;s theme (no
+Apple fonts, icons or colours). They are copied from the guide&#39;s Template tab, as blocks
+are; the copy CLI does not carry them yet. Each shell&#39;s test also runs right to left, and
+its strings are English, as a block&#39;s are.</li>
+<li>1.0 was on npm before this work started, so it ships in 1.1.</li>
+</ul>
+</li>
+<li><strong>Stateful primitives run on Switchyard statecharts</strong> (extends decisions 3 and 5; agreed with
+Joe on 2026-11-22, who asked for it as one PR). <code>@ember-joinery/primitives</code>, and the add-ons
+whose components keep state of their own (file upload, power calendar, code block), depend on
+<code>@switchyard-ts/core</code>, <code>@switchyard-ts/ember</code> and <code>@real-enums/core</code>. Machines stay in each
+package&#39;s private code, so no public entry point exports one and copied components don&#39;t
+import Switchyard themselves. A machine owns modes and timers only; an open or a value stays
+in <code>ControllableState</code>, and side effects follow the value a controlled parent committed, not
+the one requested.</li>
+<li><strong>Built-in strings go through the app&#39;s translator</strong> (changes decision 20; agreed with Joe on
+2026-11-11, who authorized the change in that session). Every built-in string is still an
+argument with an English default, and the argument still wins, but the default now comes
+from the app&#39;s translator when it registers one, <code>translator:main</code>, as the msgid contract
+(<code>joegaudet/msgid</code>) has it. Each package defines its strings once, as <code>Message</code> data in
+<code>src/messages.ts</code>, exported at <code>&lt;package&gt;/messages</code> for a translation catalog, and shows
+them through <code>translate()</code> from <code>@ember-joinery/primitives/i18n</code> (or its <code>t</code> helper in a
+template), which formats English itself when there is no translator. A concatenation (<code>Value 2 of 3</code>, a selected day&#39;s name) is one message with placeholders, so a translation can order
+the words. A <code>@locale</code> that isn&#39;t given is the translator&#39;s. No package depends on <code>msgid</code>,
+which isn&#39;t published: <code>@ember-joinery/test-support</code> has <code>setupTranslator()</code> and a
+pseudo-locale of its own, and every component passes the pseudo-locale test (item 8 of the
+definition of done).</li>
+<li><strong>Accessibility and Internationalization are guide sections</strong> (2026-11-19, Joe&#39;s ask). They
+move out of Getting started, after it in the sidebar: Accessibility&#39;s overview and a Testing
+page, and Internationalization&#39;s overview and RTL. Primitives → I18n stays the API reference.
+The old addresses go to the new pages.</li>
+<li><strong>The site leads with accessibility</strong> (2026-11-11, Joe&#39;s ask). <code>docs/site/</code> gains an
+accessibility section after &quot;why&quot;, its &quot;Accessible&quot; card moves first, and the guide gains
+Getting started → Accessibility. The siblings section adds harnessed, and every sibling site
+links back to Joinery.</li>
+<li><strong>One stacked PR, built unattended</strong> (replaces decisions 8 and 38). Joe asked for subagents to
+work through everything without feedback, as one big stacked PR. Each unit lands as its own
+commits on <code>build/joinery-1.0</code>. Nothing merges to <code>main</code> and nothing publishes until Joe has
+reviewed the whole PR.</li>
+<li><strong>Copy-in CLI</strong> (replaces decision 2, at Joe&#39;s request, 2026-11-19). Besides the npm
+add-ons, <code>ember-joinery</code> (<code>packages/cli/</code>) copies a core component&#39;s source into an app, as
+shadcn&#39;s <code>add</code> does, with its options; updating is <code>add</code> again (<code>--dry-run</code>, <code>--diff</code>,
+<code>--overwrite</code>). It carries the source of its own version, built by
+<code>packages/cli/lib/build-registry.mjs</code>. Copies keep Joinery&#39;s CSS and harnesses and depend on
+the primitives. Add-ons, primitives and blocks aren&#39;t copyable yet. See <a href="../2026-11-20-copy-components-cli/index.html"><code>COPY_PLAN.md</code></a>.</li>
+<li><strong>The upstream source, corrected.</strong> ui.shadcn.com no longer renders the <code>new-york-v4</code> registry.
+Its component pages render <code>apps/v4/registry/bases/radix/ui</code>, styled by one of eight style
+sheets (<code>apps/v4/registry/styles/style-*.css</code>, Nova by default), with examples from
+<code>apps/v4/examples/radix/</code>. Joinery ports that, so the scope is the 497 examples the docs pages
+reference (501 previews: <code>button-group-demo</code>, <code>card-rtl</code> and <code>field-demo</code> each show on two pages,
+and the Hover Card page shows <code>hover-card-demo</code> twice), not new-york-v4&#39;s 244. Charts
+still come from <code>registry/new-york-v4/charts</code> (the charts gallery), and blocks from
+<code>registry/bases/radix/blocks</code>.</li>
+<li><strong>All eight shadcn styles.</strong> Upstream&#39;s components now carry semantic classes (<code>cn-button</code>,
+<code>cn-button-variant-outline</code>) that each style sheet defines with <code>@apply</code>. Joinery ports the
+sheets mechanically (<code>cn-</code> becomes <code>jn-</code>), so it ships Nova as the default and the other seven
+(Luma, Lyra, Maia, Mira, Rhea, Sera, Vega) as alternatives, and the guide&#39;s theme switcher
+offers all of them.</li>
+<li><strong>The base colours, corrected.</strong> At the pinned commit, upstream&#39;s base colours
+(<code>registry/base-colors.ts</code>) are Neutral, Stone, Zinc, Mauve, Olive, Mist and Taupe; Gray and
+Slate are gone. Joinery ships those seven, ported from <code>registry/themes.ts</code>.</li>
+<li><strong>Opt-in add-ons on Formwright&#39;s libraries</strong> (added at Joe&#39;s request; extends decisions 3 and
+23). Formwright&#39;s add-on packages wrap libraries that Joinery should also offer on their own:
+shadcn-styled, as standalone Joinery components rather than Formwright controls. Each is an
+add-on package of its own on the original library, built as Carousel and Code Block are (the
+library as a dependency, styled with Joinery&#39;s tokens and style sheets in the look of the
+nearest shadcn components, its harness at <code>&lt;package&gt;/test-support</code>, a guide page marked as an
+opt-in add-on with its install step, and Formwright&#39;s guide examples for it ported as
+standalone examples). Nothing in <code>@ember-joinery/ember</code>, <code>@ember-joinery/primitives</code> or
+<code>@ember-joinery/test-support</code> imports one or lists its library, and the core packages build,
+test and work without them. shadcn/ui has no counterparts, so they have no parity mappings.
+Each lands as its own unit and adds its package to the layout and the inventory below; the
+first are <code>@ember-joinery/file-upload</code>, on ember-file-upload, <code>@ember-joinery/tiptap</code>, on
+Tiptap, <code>@ember-joinery/power-calendar</code>, on ember-power-calendar, and
+<code>@ember-joinery/maskito</code>, on Maskito.</li>
+<li><strong>Clarified while building</strong> (no decision changed). The generated <code>meta.json</code> covers every
+A–Z section of the guide (Components, Primitives, Charts, Blocks, Formwright and Reference),
+not only Components. The Guide section now says what &quot;Autonomous execution&quot; already did: the
+acceptance test builds <code>PAGES</code> from the templates directory. And setting the repository&#39;s
+Pages source to GitHub Actions, which <code>pages.yml</code> needs, is listed among what stays with Joe.
+The naming proposal under &quot;Risks and open items&quot; is settled as the inventory already had it:
+ember-primitives&#39; FormData <code>Form</code> is <code>NativeForm</code> (<code>@ember-joinery/primitives/native-form</code>),
+and Formwright supplies <code>Form</code>. Of the 27 blocks, the four ported are <code>login-01</code>, <code>signup-01</code>,
+<code>dashboard-01</code> and, for settings, <code>sidebar-13</code> (a sidebar in a settings dialog), the one
+settings screen among them; the demo opens it over the dashboard, at <code>/settings</code>.</li>
+<li><strong>The forms, built once each, and not compared at 1.0</strong> (changes Phase 12, and item 6 of the
+definition of done for its examples; Phase 14&#39;s parity audit leaves them out, where it first
+said it would compare them before 1.0. That narrowing was made during the unattended build,
+without Joe&#39;s agreement, so it is his to confirm or overturn in review). Upstream&#39;s
+<code>registry/new-york-v4/examples/form-*</code> are 34 files: 30 examples, and the schema and action
+files of its two Next.js forms. Most are one form written three times, for React Hook Form,
+TanStack Form and Formisch; Formwright is the one form library here, so each form is one guide
+example, which names the upstream ones it rebuilds: 12 in all, the nine forms every library
+has, React Hook Form&#39;s password form, and the two Next.js forms (<code>form-next-demo</code>,
+<code>form-next-complex</code>), which are forms of their own. They aren&#39;t in the parity comparison, and
+1.0 ships without it: they are the <code>docs/forms</code> pages&#39; examples, in new-york-v4, which neither
+<code>upstream/inventory.json</code> nor the reference app covers (it renders new-york-v4 only for the
+charts), so <code>--require-complete</code> doesn&#39;t count them either. Comparing them needs the inventory
+to list those pages&#39; examples and the reference app to render them with their libraries
+(React Hook Form, TanStack Form, Formisch, and Next.js&#39;s <code>&lt;Form&gt;</code>), then a map from each
+upstream example to the Formwright example that rebuilds it. That is work for after 1.0; until
+then the gap is listed in the PR&#39;s Known gaps and on the guide&#39;s Forms page, and the upstream
+watch reports changes to the <code>docs/forms</code> pages and the <code>form-*</code> examples, so none goes
+unseen. Of Joinery&#39;s inputs, FileDrop isn&#39;t a Formwright control: it keeps no value, and File
+Upload is what keeps files.</li>
+</ul>
+<p><strong>What we&#39;re copying:</strong> <a href="https://ui.shadcn.com/">ui.shadcn.com</a>: every component, every example
+on its component pages, a subset of its blocks, and its theming. The source of truth is the code
+that builds that site, <code>shadcn-ui/ui</code> <code>apps/v4/</code> (components in <code>registry/bases/radix</code>, styles in
+<code>registry/styles</code>, examples in <code>examples/radix</code>), pinned at
+<code>8ab2771</code> (2026-11-08). Joinery also covers every feature of
+<a href="https://github.com/universal-ember/ember-primitives">ember-primitives</a> 0.64.2 (<code>9584c78</code>).
+Both are MIT.</p>
+<p>Joinery follows the Formwright methodology: v2 addons in a pnpm monorepo, strict TypeScript and
+Glint, <code>.gts</code> everywhere, a harness class for every component, a Kolay guide whose examples
+are all tested, a hand-written marketing site with a live demo, Changesets, and tag-triggered
+OIDC releases.</p>
+</section>
+
+<section id="glossary">
+  <h2>Glossary</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="problem">
+  <h2>Problem and context</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="goals">
+  <h2>Goals and non-goals</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="customers">
+  <h2>Customers</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="stakeholders">
+  <h2>Internal stakeholders</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="users">
+  <h2>Users and scenarios</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="landscape">
+  <h2>Landscape and constraints</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="proposed">
+  <h2>Proposed design</h2>
+<h3 id="md-target-layout">Target layout</h3>
+<pre><code>ember-joinery/
+  packages/
+    primitives/    @ember-joinery/primitives    headless behaviour and utilities (ember-primitives parity, Radix parts)
+    ember/         @ember-joinery/ember         styled components, joinery.css, tokens.css, themes/, tailwind.css, &lt;Icon&gt;
+    test-support/  @ember-joinery/test-support  a harness for every primitives and core component, and the selector reference
+    chart/         @ember-joinery/chart         Glimmer SVG charts on d3-scale and d3-shape   (+ /test-support)
+    carousel/      @ember-joinery/carousel      embla-carousel                              (+ /test-support)
+    data-table/    @ember-joinery/data-table    @tanstack/table-core                        (+ /test-support)
+    code-block/    @ember-joinery/code-block    shiki highlighting, line numbers, diff, copy  (+ /test-support)
+    file-upload/   @ember-joinery/file-upload   ember-file-upload: drop zone, list, queue     (+ /test-support)
+    tiptap/        @ember-joinery/tiptap        Tiptap: a rich-text editor and its toolbar    (+ /test-support)
+    power-calendar/ @ember-joinery/power-calendar ember-power-calendar: calendars, date pickers (+ /test-support)
+    maskito/       @ember-joinery/maskito       Maskito: masked input, presets, phone input   (+ /test-support)
+    formwright/    @ember-joinery/formwright    Formwright controls, Field layout, harnesses  (+ /test-support)
+    cli/           ember-joinery                the copy-in CLI: `npx ember-joinery add`, and its registry
+  test-app/        Vite Ember app: integration tests for every package; built into docs/site/demo/
+  docs-app/        the Kolay guide → docs/site/guide/
+  parity/          private: React 19 + Tailwind 4 reference app that renders shadcn&#39;s own examples
+  examples/        ember-vite-basic, ember-classic, ember-tailwind, ember-formwright (each runs in CI)
+  docs/site/       hand-written marketing page (index.html, site.css, site.js, logo.svg, favicon.svg,
+                   img/, social-card.png; joinery/, Joinery&#39;s built CSS, copied in by site-css.mjs)
+  docs/social-card.html
+  scripts/         publish.mjs, publish-plan.mjs (from Formwright), upstream.mjs, parity.mjs,
+                   port-styles.mjs, extract-classes.mjs, site-css.mjs, site-screenshots.mjs,
+                   gen-barrels.mjs, entrypoints.mjs, *.test.mjs
+  upstream.json    the shadcn-ui/ui and ember-primitives commits last synced
+  upstream/        inventory.json: every docs page&#39;s examples and their styles, the ui, charts, blocks
+  CLAUDE.md  CONTRIBUTING.md  README.md  LICENSE.md  NOTICE  JOINERY_PLAN.md
+  .changeset/  .github/workflows/{ci,parity,upstream,pages,release,bootstrap-publish}.yml
+</code></pre>
+<h3 id="md-architecture">Architecture</h3>
+<h4 id="md-layers">Layers</h4>
+<p><code>primitives</code> (behaviour, no styles) → <code>ember</code> (styled; mostly thin layers over the primitives) →
+add-ons. <code>test-support</code> mirrors them: a harness for each primitive, and the styled components
+reuse those harnesses because the parts and selectors are the same. You can use a primitive on
+its own, unstyled, the way you&#39;d use ember-primitives or Radix.</p>
+<h4 id="md-modern-ember-rules-enforced-by-lint-and-review">Modern Ember rules (enforced by lint and review)</h4>
+<ul>
+<li><code>.gts</code> template-tag components in strict mode. Glimmer components, or <code>TOC</code> for
+template-only ones. Named args only, and <code>...attributes</code> on the main element.</li>
+<li>Glint signatures for every component: <code>Args</code>, <code>Blocks</code>, <code>Element</code>. Every yielded part is typed.</li>
+<li><code>@tracked</code> state, native getters and <code>@cached</code>. Function-based modifiers via <code>ember-modifier</code>.
+Built-ins (<code>on</code>, <code>fn</code>, <code>hash</code>, <code>array</code>, <code>element</code>) instead of helper addons.</li>
+<li>No <code>@ember/component</code>, mixins, observers, <code>{{action}}</code>, positional params, or an app-wide
+service a component can&#39;t work without. Owner-scoped state (Toaster, color scheme) goes
+through the primitives&#39; <code>service</code> helper, so tests stay isolated.</li>
+</ul>
+<h4 id="md-component-anatomy-dialog-as-the-worked-example">Component anatomy (Dialog as the worked example)</h4>
+<pre><code class="language-gts">import { Dialog, Button, Input } from &#39;@ember-joinery/ember&#39;
+
+&lt;template&gt;
+  {{! uncontrolled; pass @open and @onOpenChange to control it }}
+  &lt;Dialog @name=&quot;edit-profile&quot; as |d|&gt;
+    &lt;d.Trigger @as=&quot;span&quot;&gt;Edit profile&lt;/d.Trigger&gt;   {{! or &lt;LinkTo {{d.trigger}}&gt; on your own element }}
+    &lt;d.Content @closeLabel=&quot;Close&quot;&gt;
+      &lt;d.Header&gt;
+        &lt;d.Title&gt;Edit profile&lt;/d.Title&gt;
+        &lt;d.Description&gt;Make changes to your profile here.&lt;/d.Description&gt;
+      &lt;/d.Header&gt;
+      &lt;Input @value={{this.name}} @onValueChange={{this.setName}} /&gt;
+      &lt;d.Footer&gt;
+        &lt;d.Close&gt;Cancel&lt;/d.Close&gt;
+        &lt;Button @variant=&quot;default&quot; {{on &quot;click&quot; this.save}}&gt;Save changes&lt;/Button&gt;
+      &lt;/d.Footer&gt;
+    &lt;/d.Content&gt;
+  &lt;/Dialog&gt;
+&lt;/template&gt;
+</code></pre>
+<p>Attributes on every part:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>class=&quot;jn-&lt;slot&gt;&quot;</code></td>
+<td>The styling hook; selectors sit inside <code>:where()</code> in <code>@layer joinery</code>, so app CSS always wins</td>
+</tr>
+<tr>
+<td><code>data-slot=&quot;&lt;slot&gt;&quot;</code></td>
+<td>Same as shadcn v4 (<code>dialog-content</code>, <code>button</code>…), for parity and for app CSS</td>
+</tr>
+<tr>
+<td><code>data-state</code></td>
+<td>Same as Radix: <code>open</code>/<code>closed</code>, <code>checked</code>/<code>unchecked</code>, <code>active</code>/<code>inactive</code>, <code>on</code>/<code>off</code></td>
+</tr>
+<tr>
+<td><code>data-variant</code>, <code>data-size</code>, <code>data-side</code>, <code>data-align</code>, <code>data-orientation</code>, <code>data-disabled</code>, <code>data-highlighted</code></td>
+<td>Variants and state for CSS</td>
+</tr>
+<tr>
+<td><code>data-test-jn=&quot;&lt;component&gt;&quot;</code>, <code>data-test-jn-name=&quot;&lt;@name&gt;&quot;</code></td>
+<td>Root of a component instance (the harness&#39;s scope)</td>
+</tr>
+<tr>
+<td><code>data-test-jn-part=&quot;&lt;part&gt;&quot;</code></td>
+<td>A part (<code>trigger</code>, <code>content</code>, <code>item</code>, <code>option</code>…)</td>
+</tr>
+<tr>
+<td><code>data-test-jn-owner=&quot;&lt;id&gt;&quot;</code></td>
+<td>On portalled or top-layer parts: the root they belong to</td>
+</tr>
+<tr>
+<td><code>data-test-jn-value=&quot;&lt;key&gt;&quot;</code></td>
+<td>Options, items, tabs, toggles</td>
+</tr>
+</tbody></table>
+</div>
+<p>The <code>data-test-jn-*</code> attributes are public API. They&#39;re documented in the Testing guide and
+render in production, as Formwright&#39;s <code>data-test-fw-*</code> do.</p>
+<h4 id="md-styling-pipeline">Styling pipeline</h4>
+<ul>
+<li><code>packages/ember/src/styles/&lt;style&gt;.css</code> holds shadcn&#39;s eight style sheets, ported by
+<code>scripts/port-styles.mjs</code>. The script renames <code>cn-</code> to <code>jn-</code> and makes physical sides logical
+(<code>pl-2</code> to <code>ps-2</code>, as upstream&#39;s right-to-left build does, so one sheet serves both
+directions), and otherwise keeps upstream&#39;s <code>@apply</code> rules verbatim, so upstream changes diff
+cleanly. Components render the same semantic
+classes upstream&#39;s do (<code>jn-button jn-button-variant-outline jn-button-size-sm</code>), plus the data
+attributes.</li>
+<li>Upstream also puts some utility classes inline in each component (<code>inline-flex</code>, <code>shrink-0</code>…).
+<code>scripts/extract-classes.mjs</code> pulls them out of the upstream <code>cn(...)</code> and <code>cva(...)</code> calls
+into rules that follow the style sheet&#39;s. Where a later class in upstream&#39;s class list (a
+variant, a size) overrides an inline one, the rule skips that class, so the cascade matches
+upstream&#39;s merge order.</li>
+<li>The build compiles all of that with Tailwind v4 into <code>dist/joinery.css</code> (the Nova style, in
+<code>@layer joinery</code>), <code>dist/styles/&lt;style&gt;.css</code> (the other seven), <code>dist/tokens.css</code> (the default
+neutral theme, light and <code>.dark</code>), <code>dist/themes/*.css</code> (shadcn&#39;s base colours: neutral, stone,
+zinc, mauve, olive, mist, taupe) and <code>dist/tailwind.css</code> (<code>@theme inline</code> mapping the tokens to
+utilities, for Tailwind apps).</li>
+<li>Apps without Tailwind import <code>tokens.css</code> and <code>joinery.css</code>. Tailwind apps also import
+<code>tailwind.css</code> and can override any part with <code>class</code>.</li>
+</ul>
+<h4 id="md-floating-parts-and-layering">Floating parts and layering</h4>
+<p><code>primitives/layer</code>: the Popover API (<code>popover=&quot;auto&quot;</code> or <code>&quot;manual&quot;</code>) for the top layer, with
+no portals needed. <code>primitives/anchor</code>: CSS anchor positioning (<code>anchor-name</code>,
+<code>position-try-fallbacks</code>) where <code>CSS.supports</code> says so; otherwise <code>@floating-ui/dom</code> with
+offset, flip, shift, size and arrow. The same module provides ember-primitives&#39; floating-ui
+component, modifier and middleware. <code>primitives/dismiss</code>: the dismiss stack (Escape, pointers
+and focus outside, nested layers), and <code>primitives/portal</code> for the cases that need a portal. CI
+runs the suite a second time with the fallback forced on.</p>
+<h4 id="md-harnesses">Harnesses</h4>
+<p>Formwright&#39;s model, generalized: a base <code>Harness</code> class with a live DOM lookup, <code>@child</code> and
+<code>find()</code>. Child harnesses are created once, on first use, and cached.</p>
+<pre><code class="language-ts">import { DialogHarness, ButtonHarness, child } from &#39;@ember-joinery/test-support&#39;
+import { form } from &#39;@ember-joinery/formwright/test-support&#39;
+
+class EditProfile extends DialogHarness {
+  static named = &#39;edit-profile&#39;
+  @child(ButtonHarness, &#39;save&#39;) declare save: ButtonHarness
+  @form(ProfileForm) declare profile: ProfileForm // a Formwright FormHarness
+}
+
+const dialog = new EditProfile()
+await dialog.open()
+await dialog.profile.name.fillIn(&#39;Ada&#39;)
+await dialog.save.click()
+assert.false(dialog.isOpen) // read from aria-expanded and &lt;dialog open&gt;
+assert.dom(dialog.trigger).isFocused() // focus returned
+await dialog.find(ButtonHarness, &#39;cancel&#39;) // a one-off lookup
+</code></pre>
+<p>Each harness checks it is pointed at the right component, reads state through ARIA (so every
+test also checks the ARIA contract), and drives the component the way a user does: clicks,
+keys and typing. Overlays follow <code>data-test-jn-owner</code> into the top layer. The library&#39;s own test
+suite is written on the harnesses, which is how the harnesses get tested.</p>
+</section>
+
+<section id="ui">
+  <h2>User interface and prior art</h2>
+<h3 id="md-guide-docs-app-kolay">Guide (<code>docs-app/</code>, Kolay)</h3>
+<ul>
+<li><strong>Sections:</strong> Getting started (Introduction, Installation for Vite, classic and Tailwind apps;
+Theming; Styles; the theme builder; Dark mode; Testing) · Accessibility (Overview; Testing) ·
+Internationalization (Overview; RTL) · Components (A–Z, like
+ui.shadcn.com) · Primitives (headless use and the utilities) · Charts · Blocks · Formwright ·
+Reference (<code>&lt;APIDocs&gt;</code>, a page per package, generated from its types).</li>
+<li><strong>A component page:</strong> a preview, installation and import, usage, Examples (each upstream
+example in Formwright&#39;s <code>&lt;Example&gt;</code> frame with Preview, Template and Test tabs), API (args,
+yields and data attributes for each part), keyboard interactions, accessibility, Testing (the
+component&#39;s harness members), and Upstream (a link to the shadcn page and the pinned commit).</li>
+<li><strong>The example frame</strong>, as in Formwright, plus a theme switcher (base colour, radius,
+light/dark), an RTL toggle, and width presets (375, 768, 1440). <code>@dir=&quot;rtl&quot;</code> shows one of
+upstream&#39;s right-to-left (<code>*-rtl</code>) examples, as the parity route&#39;s <code>?dir=rtl</code> does.</li>
+<li><strong>Theme builder page:</strong> edit the tokens, watch every component update live (each component
+page&#39;s first example), and copy the CSS.</li>
+<li>The acceptance test renders every page (its <code>PAGES</code> come from the templates directory), and
+every example has <code>docs-app/tests/examples/&lt;name&gt;-test.gts</code>, written with harnesses and ending
+in an axe audit.</li>
+</ul>
+<h3 id="md-marketing-site-and-demo">Marketing site and demo</h3>
+<p><code>docs/site/index.html</code> is hand-written and styled with Joinery&#39;s own <code>tokens.css</code> and
+<code>joinery.css</code> (copied from the build by <code>site-css.mjs</code>), its components written out as
+Joinery&#39;s markup. Sections: a hero (with the dovetail logo), why Joinery, accessibility, install,
+usage, theming
+(a picker that restyles the whole page in any of the eight styles and seven base colours),
+a component grid (screenshots made by <code>site-screenshots.mjs</code>, which also renders the social
+card), testing with harnesses, Formwright, the live demo (<code>test-app</code> built into
+<code>docs/site/demo/</code>: the dashboard and settings blocks), the guide, and siblings (Formwright,
+real-enums, harnessed). The footer credits shadcn/ui and ember-primitives. <code>scripts/site.test.mjs</code> holds
+the page to the repository. <code>pages.yml</code> copies the CSS in, builds the demo and guide, then
+deploys <code>docs/site</code>.</p>
+</section>
+
+<section id="requirements">
+  <h2>Requirements</h2>
+<h3 id="md-inventory">Inventory</h3>
+<h4 id="md-shadcnui-components-67-on-uishadcncomdocscomponents">shadcn/ui components (67 on ui.shadcn.com/docs/components)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Components</th>
+<th>Package</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3 Display</td>
+<td>Button, Badge, Alert, Card, Separator, Skeleton, Spinner, Kbd, Label, Aspect Ratio, Avatar, Typography, Empty, Item, Button Group, Table, Breadcrumb, Pagination, Progress</td>
+<td>ember</td>
+</tr>
+<tr>
+<td>4 Inputs</td>
+<td>Input, Textarea, Native Select, Checkbox, Radio Group, Switch, Slider, Toggle, Toggle Group, Input OTP, Input Group, Field</td>
+<td>ember</td>
+</tr>
+<tr>
+<td>5 Overlays</td>
+<td>Dialog, Alert Dialog, Sheet, Drawer, Popover, Tooltip, Hover Card, Toast and Sonner (one Toast with sonner&#39;s <code>toast()</code> / <code>&lt;Toaster&gt;</code> API; both guide pages), Collapsible, Accordion</td>
+<td>ember</td>
+</tr>
+<tr>
+<td>6 Menus</td>
+<td>Dropdown Menu, Context Menu, Menubar, Navigation Menu, Select, Combobox, Command, Tabs</td>
+<td>ember</td>
+</tr>
+<tr>
+<td>7 Dates</td>
+<td>Calendar, Date Picker (single, range, presets)</td>
+<td>ember</td>
+</tr>
+<tr>
+<td>8 App shell</td>
+<td>Sidebar, Resizable, Scroll Area, Direction</td>
+<td>ember</td>
+</tr>
+<tr>
+<td>9 Add-ons</td>
+<td>Carousel · Data Table · Code Block</td>
+<td>carousel · data-table · code-block</td>
+</tr>
+<tr>
+<td>10 Charts</td>
+<td>Chart (area, bar, line, pie, radar, radial, with tooltip, legend and config)</td>
+<td>chart</td>
+</tr>
+<tr>
+<td>11 Chat</td>
+<td>Message, Bubble, Attachment, Marker, Message Scroller, Questionnaire, Trace</td>
+<td>ember</td>
+</tr>
+<tr>
+<td>12 Forms</td>
+<td>Form (shadcn&#39;s react-hook-form <code>Form</code> becomes Formwright)</td>
+<td>formwright</td>
+</tr>
+</tbody></table>
+</div>
+<p>That is 67 docs pages: Toast and Sonner are two pages for one component.</p>
+<h4 id="md-ember-primitives-parity-each-item-goes-in-ember-joineryprimitives-unless-noted">ember-primitives parity (each item goes in <code>@ember-joinery/primitives</code> unless noted)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ember-primitives</th>
+<th>Joinery</th>
+<th>Phase</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Accordion, Avatar, Breadcrumb, Dialog/Modal, Drawer, Menu, Popover, Progress, Separator, Slider (range, multiple thumbs), Switch, Tabs, Toggle, ToggleGroup, OTP, Resizable/panel-group</td>
+<td>The headless part under the matching shadcn component</td>
+<td>with that component</td>
+</tr>
+<tr>
+<td>CommandPalette</td>
+<td>Command plus <code>CommandDialog</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>Rating (half ratings)</td>
+<td>Rating, plus a styled <code>Rating</code> in ember</td>
+<td>4</td>
+</tr>
+<tr>
+<td>FileDrop, DocumentFileDrop</td>
+<td>FileDrop, plus a styled drop zone in ember</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Form (<code>dataFrom</code> FormData)</td>
+<td><code>NativeForm</code> (renamed so it can&#39;t clash with Formwright&#39;s <code>&lt;Form&gt;</code>; see the open items)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>floating-ui component, modifier and middleware</td>
+<td><code>primitives/anchor</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>Portal, PortalTargets</td>
+<td><code>primitives/portal</code> (top layer first; portals for the cases that need them)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>VisuallyHidden, Key/KeyCombo, color-scheme, tabster (focus)</td>
+<td><code>primitives/visually-hidden</code>, <code>/keys</code>, <code>/color-scheme</code>, <code>/focus</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>Scroller, Zoetrope, Hero, StickyFooter, Link (active-aware), ExternalLink, Heading (heading level), IncrementalEach, Shadowed</td>
+<td>Components, with styled versions where shadcn has a counterpart</td>
+<td>8</td>
+</tr>
+<tr>
+<td>head, qp, service, store, body-class, link helper, proper-links, iframe, load, InViewport/viewport, on-resize/resize-observer, dom-context, narrowing/type utils</td>
+<td>One subpath export each (<code>primitives/head</code>, <code>/qp</code>, …)</td>
+<td>8</td>
+</tr>
+<tr>
+<td>test-support (a11y, dom, otp, rating, routing, zoetrope)</td>
+<td>Folded into <code>@ember-joinery/test-support</code></td>
+<td>with each feature</td>
+</tr>
+</tbody></table>
+</div>
+<h4 id="md-opt-in-add-ons-on-formwrights-libraries-joes-request-see-the-deviations-above">Opt-in add-ons on Formwright&#39;s libraries (Joe&#39;s request; see the deviations above)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>What it is</th>
+<th>Package (library)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>File Upload</td>
+<td>A drop zone, a file list (Items with previews and remove) and an upload queue with Progress, for one file or many</td>
+<td>file-upload (ember-file-upload)</td>
+</tr>
+<tr>
+<td>Rich Text Editor</td>
+<td>A document in an Input Group, under a toolbar: a text style Dropdown Menu, Toggle Groups for marks and blocks, undo and redo, Tooltips, Separators</td>
+<td>tiptap (Tiptap)</td>
+</tr>
+<tr>
+<td>Power Calendar (a day, a range, several days)</td>
+<td>shadcn&#39;s Calendar drawn over ember-power-calendar&#39;s PowerCalendar, PowerCalendarRange, PowerCalendarMultiple</td>
+<td>power-calendar (ember-power-calendar)</td>
+</tr>
+<tr>
+<td>Power Date Picker, Power Date Range Picker</td>
+<td>A Power Calendar in a Popover, opened from an outlined Button or an Input Group&#39;s input</td>
+<td>power-calendar (ember-power-calendar)</td>
+</tr>
+<tr>
+<td>Masked Input</td>
+<td>Input with a Maskito mask (component and <code>{{maskito}}</code> modifier), with number, date and time presets from <code>@maskito/kit</code></td>
+<td>maskito (<code>@maskito/core</code>, <code>@maskito/kit</code>)</td>
+</tr>
+<tr>
+<td>Phone Input</td>
+<td>Input Group with a Select of countries in its addon, masked by <code>@maskito/phone</code> per country; stores E.164</td>
+<td>maskito (<code>@maskito/phone</code>, <code>libphonenumber-js</code>)</td>
+</tr>
+</tbody></table>
+</div>
+<h4 id="md-react-only-dependencies-replaced">React-only dependencies replaced</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Upstream dependency</th>
+<th>Joinery</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>radix-ui</td>
+<td><code>@ember-joinery/primitives</code></td>
+</tr>
+<tr>
+<td>class-variance-authority, <code>cn</code></td>
+<td>Typed <code>@variant</code>/<code>@size</code> args and data attributes; classes compiled at build time</td>
+</tr>
+<tr>
+<td>lucide-react</td>
+<td><code>lucide</code> (framework-agnostic), imported per icon, plus <code>&lt;Icon&gt;</code></td>
+</tr>
+<tr>
+<td>cmdk, vaul, sonner, input-otp, react-resizable-panels, react-day-picker</td>
+<td>Written in primitives and ember</td>
+</tr>
+<tr>
+<td>embla-carousel-react</td>
+<td><code>embla-carousel</code> in <code>@ember-joinery/carousel</code></td>
+</tr>
+<tr>
+<td>@tanstack/react-table</td>
+<td><code>@tanstack/table-core</code> in <code>@ember-joinery/data-table</code></td>
+</tr>
+<tr>
+<td>recharts</td>
+<td><code>@ember-joinery/chart</code> (Glimmer SVG on d3)</td>
+</tr>
+<tr>
+<td>react-hook-form (Form)</td>
+<td>Formwright, via <code>@ember-joinery/formwright</code></td>
+</tr>
+<tr>
+<td>next-themes</td>
+<td><code>primitives/color-scheme</code></td>
+</tr>
+</tbody></table>
+</div>
+<h4 id="md-size">Size</h4>
+<p>12 packages; ~67 shadcn components, ~15 components only ember-primitives has, ~20 utilities;
+~95 harness classes. The docs pages reference 497 examples, the charts gallery has 70, and we
+port 4 of the 27 blocks. Every ported example becomes a guide example with its own harness test
+and axe audit, so about 570 example tests, plus the integration suite. <code>--require-complete</code>
+expects all 567 docs examples and charts in the parity map (<code>upstream/inventory.json</code> has the
+current counts).</p>
+<h3 id="md-definition-of-done-for-every-component">Definition of done for every component</h3>
+<ol>
+<li>If it has behaviour, the primitive exists in <code>primitives</code>, with integration tests.</li>
+<li>The styled component is in <code>.gts</code> with a Glint signature, the attributes listed above, its
+CSS ported from upstream, and RTL handled.</li>
+<li><strong>Its harness</strong> is in <code>test-support</code> (or the add-on&#39;s <code>/test-support</code>), and the component&#39;s
+own tests are written with it.</li>
+<li>Tests cover rendering, controlled and uncontrolled state, the APG keyboard pattern, focus
+management, RTL and an axe audit, on Ember 7.3 and 6.12.</li>
+<li>Its guide page has every upstream example for the component, each tested with the harness.</li>
+<li>Each upstream example is mapped in <code>parity/map/&lt;component&gt;.json</code>, and the screenshot
+comparison passes in light and dark.</li>
+<li>A changeset, and <code>docs/site/</code> updated wherever the site shows the component.</li>
+<li>It passes the pseudo-locale test: rendered with <code>pseudoTranslator</code>, every built-in string it
+shows (text, <code>aria-label</code>, <code>title</code>, <code>placeholder</code>) is wrapped, and an argument still beats it.</li>
+</ol>
+<h3 id="md-the-gate-contributingmd">The gate (CONTRIBUTING.md)</h3>
+<pre><code class="language-bash">pnpm format:check
+pnpm build
+pnpm lint
+pnpm typecheck
+node --test scripts/*.test.mjs
+pnpm test                          # test-app, Ember 7.3
+pnpm --filter docs-app test        # every guide example and page
+pnpm test:examples                 # vite-basic, classic, tailwind, formwright
+pnpm parity                        # screenshot comparison (CI: parity.yml)
+</code></pre>
+<p>As in Formwright, CI also runs the suite on 6.12 by overriding <code>ember-source</code> for the whole
+workspace.</p>
+</section>
+
+<section id="data-api">
+  <h2>Data model and API changes</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="security">
+  <h2>Security and permissions</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="observability">
+  <h2>Observability and success metrics</h2>
+<h3 id="md-parity-and-upstream-watch">Parity and upstream watch</h3>
+<ul>
+<li><strong>Reference app</strong> (<code>parity/</code>, private, its own pnpm workspace): a React 19 + Tailwind 4 Vite
+app that renders shadcn&#39;s <code>registry/bases/radix/ui</code> and <code>examples/radix/</code>, each example in the
+style its docs page uses (charts from <code>registry/new-york-v4/charts</code>), from the commit pinned in
+<code>upstream.json</code>. <code>upstream.mjs fetch</code> downloads them into a gitignored <code>.upstream/</code>, and the
+app generates upstream&#39;s <code>styles/&lt;style&gt;/ui</code> from them with the published <code>shadcn</code> package&#39;s
+transforms, as upstream&#39;s registry build does.</li>
+<li><strong>Joinery side:</strong> docs-app has a <code>/parity/&lt;id&gt;</code> route that renders one example with no frame.</li>
+<li><strong>Comparison</strong> (<code>scripts/parity.mjs</code>, the <code>parity.yml</code> workflow): pinned Playwright Chromium,
+fixed viewport, fonts loaded, animations off. Both sides are screenshotted in light and dark and
+diffed with pixelmatch, over the content&#39;s bounding box rather than the whole page. The check
+fails over a threshold (1% of the box&#39;s pixels by default; an override
+for an example needs a written reason in <code>parity/map/&lt;component&gt;.json</code>), and a side-by-side report is
+uploaded. With <code>--require-complete</code>, an upstream example missing from the map also fails, which
+keeps coverage complete. CI runs with that flag: every component page&#39;s example and every
+chart is mapped (the forms pages&#39; examples are not; see the forms deviation).</li>
+<li><strong>Upstream watch</strong> (<code>scripts/upstream.mjs changes</code>, a weekly <code>upstream.yml</code>): lists upstream
+changes since the pinned shas in shadcn&#39;s <code>registry/bases/radix/{ui,blocks}</code>, <code>registry/styles</code>
+(down to the rules that changed), <code>examples/radix</code>, <code>registry/new-york-v4/charts</code>, its docs
+pages, the <code>docs/forms</code> pages and their <code>registry/new-york-v4/examples/form-*</code>, <code>packages/react</code>
+(the chat set&#39;s headless parts), and <code>ember-primitives/src</code>, mapped to
+Joinery components, plus new upstream components, and updates one tracking issue. A sync PR
+ports the changes and bumps <code>upstream.json</code>.</li>
+</ul>
+</section>
+
+<section id="rollout">
+  <h2>Rollout and migration</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="work-items">
+  <h2>Work items</h2>
+<h3 id="md-phases-the-order-of-the-work-each-phase-is-a-group-of-units-in-the-stacked-pr">Phases (the order of the work; each phase is a group of units in the stacked PR)</h3>
+<h4 id="md-phase-0-bootstrap">Phase 0: Bootstrap</h4>
+<ul>
+<li>Create the public repo <code>joegaudet/ember-joinery</code> with <code>gh</code>, and Joe claims the npm org
+<code>@ember-joinery</code> (the npm website is the only way to create one). <strong>Publishing waits on the org.</strong></li>
+<li>First PR: this plan, README stub, <code>LICENSE.md</code> (MIT), <code>NOTICE</code> (crediting shadcn/ui and
+ember-primitives), <code>CONTRIBUTING.md</code>, and <code>CLAUDE.md</code>. CLAUDE.md carries Formwright&#39;s rules
+(keep the site in sync, keep the guide in sync) plus two of Joinery&#39;s own: every component
+ships with its harness and parity mapping, and <code>upstream.json</code> moves only in sync PRs.</li>
+</ul>
+<h4 id="md-phase-1-monorepo-tooling-ci">Phase 1: Monorepo, tooling, CI</h4>
+<ul>
+<li>Formwright&#39;s setup, copied and renamed: pnpm workspace, <code>useNodeVersion</code> 24, flat ESLint,
+Prettier with the template-tag plugin, TypeScript 6, Glint, <code>@embroider/addon-dev</code> + rollup, and
+Formwright&#39;s Kolay workarounds (ember-repl patch, <code>@glint/template</code> override, <code>keepNames</code>).</li>
+<li>Package skeletons for <code>primitives</code>, <code>ember</code> and <code>test-support</code>. The CSS build pipeline (Tailwind
+v4 to <code>dist/*.css</code>). <code>test-app</code>, a <code>docs-app</code> shell with the <code>&lt;Example&gt;</code> frame, the site shell,
+and the four example apps.</li>
+<li>The harness base (<code>Harness</code>, <code>@child</code>, <code>find</code>, owner-following, the selector reference), with
+tests. <code>extract-classes.mjs</code>, <code>upstream.mjs</code>, the parity reference app and <code>parity.mjs</code>, with
+<code>node --test</code> coverage.</li>
+<li>Workflows: <code>ci</code> (static; tests on 7.3 and 6.12; a second run with the anchor fallback forced;
+guide; examples), <code>parity</code>, <code>upstream</code>, <code>pages</code>, <code>release</code>, <code>bootstrap-publish</code>.</li>
+</ul>
+<h4 id="md-phase-2-primitives-foundation">Phase 2: Primitives foundation</h4>
+<p>The controllable-state helper; ids; Direction; Portal and PortalTargets; layering (the Popover
+API); <code>anchor</code> (CSS anchor positioning plus floating-ui); a dismiss stack (Escape, outside
+click, nested layers); focus scope and trap; roving focus; typeahead; presence (exit
+animations driven by <code>data-state</code>); the <code>@as</code> + yielded-modifier pattern; VisuallyHidden;
+Key/KeyCombo; color-scheme. Each one gets integration tests, and a harness where it is visible.</p>
+<h4 id="md-phase-3-theme-and-display-components">Phase 3: Theme and display components</h4>
+<p><code>tokens.css</code>, the base-colour themes, <code>tailwind.css</code>, and <code>&lt;Icon&gt;</code>. The 19 display components
+listed above. The guide&#39;s theme switcher, RTL toggle and width presets go in here, because
+every later page uses them. Nothing publishes during the build (see &quot;Autonomous execution&quot;).</p>
+<h4 id="md-phase-4-inputs">Phase 4: Inputs</h4>
+<p>The 12 input components, plus Rating, FileDrop and <code>NativeForm</code>. Each standalone control takes
+<code>@value</code> and <code>@onValueChange</code> (Formwright comes in Phase 12).</p>
+<h4 id="md-phase-5-overlays">Phase 5: Overlays</h4>
+<p>Dialog, Alert Dialog, Sheet, Drawer (drag to dismiss, snap points, scaled background, as in
+vaul), Popover, Tooltip, Hover Card, Toast (stacking, swipe, promise toasts, as in sonner),
+Collapsible and Accordion.</p>
+<h4 id="md-phase-6-menus-selection-navigation">Phase 6: Menus, selection, navigation</h4>
+<p>Dropdown Menu, Context Menu, Menubar and Navigation Menu (submenus, checkbox and radio items,
+typeahead, pointer grace areas). Select, Combobox, Command plus <code>CommandDialog</code>, and Tabs.
+This is the heaviest phase and may split into 6a (menus) and 6b (selection and Tabs).</p>
+<h4 id="md-phase-7-dates">Phase 7: Dates</h4>
+<p>Calendar (single, multiple and range; month and year dropdowns; locale-aware week start; RTL)
+and Date Picker (popover, range, presets). Built so: Calendar&#39;s headless layer,
+<code>@ember-joinery/primitives/calendar</code>, replaces React DayPicker with its markup and options, and
+reads every name, number and week start from Intl in <code>@locale</code>; <code>@calendar</code> takes any calendar
+Intl knows (the Persian example&#39;s), worked out from Intl&#39;s own reading of each day. The Date
+Picker is upstream&#39;s composition of Popover and Calendar, with no component of its own;
+<code>DatePickerHarness</code> (a <code>PopoverHarness</code> that picks a day) drives it, and its page ports the
+eight examples upstream&#39;s references (the presets now show on the Calendar page only).</p>
+<h4 id="md-phase-8-app-shell-and-utilities">Phase 8: App shell and utilities</h4>
+<p>Sidebar (collapsible: offcanvas, icon and none; mobile sheet; a keyboard shortcut; persisted
+state), Resizable, Scroll Area and Direction. ember-primitives&#39; Scroller, Zoetrope, Hero,
+StickyFooter, Link, ExternalLink, Heading, IncrementalEach and Shadowed. All the app utilities
+(head, qp, service/store, body-class, proper-links, iframe, load, InViewport, resize).</p>
+<h4 id="md-phase-9-carousel-data-table-code-block">Phase 9: Carousel, Data Table, Code Block</h4>
+<p>Each in its own package, with its example app in CI. Carousel&#39;s headless part, the <code>{{embla}}</code>
+modifier, ships in <code>@ember-joinery/carousel</code> rather than as a primitive, so <code>primitives</code> takes no
+Embla dependency. Upstream&#39;s Data Table is a guide, not a component, so <code>@ember-joinery/data-table</code>
+is what that guide builds with in Ember: <code>createTable()</code> (TanStack Table v9&#39;s <code>table-core</code> on
+reactivity bindings over autotracking, upstream&#39;s <code>useTable</code>), <code>FlexRender</code>, and <code>DataTable</code>, the
+element around a table whose yielded modifiers mark its parts for <code>DataTableHarness</code>.</p>
+<h4 id="md-phase-10-charts">Phase 10: Charts</h4>
+<p><code>@ember-joinery/chart</code>: a container with config and <code>--chart-N</code> colours, tooltip and legend,
+and area, bar, line, pie, radar and radial charts. All 70 upstream chart examples.</p>
+<h4 id="md-phase-11-chat-components">Phase 11: Chat components</h4>
+<p>Message, Bubble, Attachment, Marker, Message Scroller (anchoring to turns, following a stream,
+loading history without jumping, jumping to a message), Questionnaire and Trace. These use Code
+Block from Phase 9.</p>
+<h4 id="md-phase-12-formwright-bridge">Phase 12: Formwright bridge</h4>
+<p><code>@ember-joinery/formwright</code>: every Joinery input that keeps a value registered as a Formwright
+control, a Field layout using shadcn&#39;s Field anatomy, and harnesses built on Formwright&#39;s
+<code>FieldHarness</code>. The 34 upstream <code>form-*</code> files are rebuilt on Formwright, one guide example for
+each form (see the deviations above). There is an <code>ember-formwright</code> example app.</p>
+<h4 id="md-phase-13-blocks-demo-site-theme-builder-reference">Phase 13: Blocks, demo, site, theme builder, reference</h4>
+<p>Login, signup, dashboard with sidebar, and settings as guide examples and in the demo. The
+finished marketing site, the social card, the theme builder page, and <code>&lt;APIDocs&gt;</code> reference
+pages.</p>
+<h4 id="md-phase-14-10">Phase 14: 1.0</h4>
+<p>A parity audit: every upstream example is mapped and passing with <code>--require-complete</code> (but
+for the forms pages&#39;, which stay uncompared at 1.0; see the forms deviation). A last
+upstream sync. The full gate, including the 6.12 run. PRs to ember-formwright and real-enums for
+the cross-links (opened, not merged). Then the stacked PR is marked ready for review. Joe merges
+it and releases 1.0.0.</p>
+<h3 id="md-autonomous-execution">Autonomous execution</h3>
+<p>Joe asked for the whole plan to be built by subagents without feedback, as one big stacked PR.</p>
+<ul>
+<li><p><strong>One branch, one PR.</strong> <code>build/joinery-1.0</code> starts from Phase 0 and backs a single draft PR
+into <code>main</code>. Each unit lands on it as its own commits, in dependency order, so the PR reads as
+a stack: review it commit by commit or unit by unit. Nothing merges to <code>main</code>, nothing
+publishes, and no tag is pushed until Joe has reviewed it.</p>
+</li>
+<li><p><strong>Units.</strong> The phases are split into about 48 units: one or a few related components, or one
+piece of tooling. The orchestrating workflow&#39;s unit list is the authoritative split, and each
+unit names its dependencies.</p>
+</li>
+<li><p><strong>Per unit:</strong></p>
+<ol>
+<li>An implement agent works in its own worktree (<code>/home/user/jn-wt/&lt;unit&gt;</code>, branch
+<code>unit/&lt;unit&gt;</code>, cut from the integration branch).</li>
+<li>An independent review agent checks the result against the definition of done and the
+upstream examples. Up to two rounds of fixes follow.</li>
+<li>An integrate agent rebases the unit onto the integration branch, runs the gate,
+fast-forwards and pushes.</li>
+</ol>
+<p>Units integrate one at a time; implementation runs in parallel wherever the dependencies
+allow.</p>
+</li>
+<li><p><strong>CI stays green.</strong> Before integrating, the integrate agent checks GitHub CI on the branch tip
+and fixes any failure first. CI covers the 6.12 run, the anchor-fallback run and parity, which
+the local gate skips to save time.</p>
+</li>
+<li><p><strong>Shared files don&#39;t collide.</strong> Registries that every component touches are either one file per
+component or generated:</p>
+<ul>
+<li>the package barrels (<code>src/index.ts</code>) and the test-support index are generated from the files
+present, by <code>scripts/gen-barrels.mjs</code> on every build (they are gitignored);</li>
+<li>the <code>meta.json</code> of the guide&#39;s A–Z sections (Components, and likewise Primitives, Charts,
+Blocks, Formwright and Reference) is generated, in alphabetical order;</li>
+<li>each component has its own <code>parity/map/&lt;component&gt;.json</code>;</li>
+<li>the acceptance test&#39;s <code>PAGES</code> is built from the templates directory.</li>
+</ul>
+<p>Phase 1 sets all of these up.</p>
+</li>
+<li><p><strong>No silent gaps.</strong> A unit that can&#39;t meet an item of the definition of done lists it, with the
+reason, under &quot;Known gaps&quot; in the PR body. A unit that can&#39;t be built at all is reported as
+blocked, and the units that depend on it are skipped and reported. Everything else carries on.</p>
+</li>
+<li><p><strong>Progress</strong> is a checklist in the PR body, ticked as each unit integrates.</p>
+</li>
+<li><p><strong>What stays with Joe:</strong></p>
+<ul>
+<li>reviewing and merging the PR;</li>
+<li>publishing: the npm-bootstrap environment&#39;s <code>NPM_TOKEN</code>, approving the bootstrap run,
+setting up trusted publishers, and pushing the tag;</li>
+<li>required status checks on <code>main</code>;</li>
+<li>setting the repository&#39;s Pages source to &quot;GitHub Actions&quot;, so <code>pages.yml</code> can deploy;</li>
+<li>merging the sibling PRs on ember-formwright and real-enums.</li>
+</ul>
+</li>
+</ul>
+<h3 id="md-next-steps">Next steps</h3>
+<ol>
+<li>Every unit is on <code>build/joinery-1.0</code> once <code>z-finish</code> integrates. The step after that marks
+the PR ready for review; if it is still a draft, that step is left to do.</li>
+<li>Joe reviews it, merges it, and releases 1.0.0 (see &quot;What stays with Joe&quot; and &quot;Releasing&quot; in
+CONTRIBUTING.md), then merges the sibling PRs, joegaudet/ember-formwright#32 and
+joegaudet/real-enums#17.</li>
+<li>After 1.0: compare the forms pages&#39; examples (see the forms deviation).</li>
+</ol>
+</section>
+
+<section id="future-work">
+  <h2>Future work and research</h2>
+<p>Not recorded in the original plan.</p>
+</section>
+
+<section id="alternatives">
+  <h2>Alternatives considered</h2>
+<h3 id="md-decisions-from-intake">Decisions (from intake)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Area</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Name</td>
+<td><strong>Joinery</strong>. Repo <code>joegaudet/ember-joinery</code>, npm <code>@ember-joinery/*</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Distribution</td>
+<td>npm v2 addons, plus <code>npx ember-joinery add</code> to copy a core component&#39;s source in (see the deviations)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Packages</td>
+<td>Core plus opt-in add-ons, one add-on per heavy dependency</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Positioning</td>
+<td>Its own brand. &quot;Design and API ported from shadcn/ui (MIT)&quot; in the README, the site footer and <code>NOTICE</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Primitives</td>
+<td>Our own headless <code>@ember-joinery/primitives</code>, covering all of ember-primitives plus the Radix parts shadcn needs. No ember-primitives dependency</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Repo</td>
+<td><code>joegaudet/ember-joinery</code>, public, created with <code>gh</code> from Joe&#39;s machine</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Plan</td>
+<td>This file, committed as <a href="index.html"><code>JOINERY_PLAN.md</code></a> in the repo&#39;s first PR</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Process</td>
+<td>One stacked PR on <code>build/joinery-1.0</code>, built unattended by subagents (see the deviations above); Joe reviews and merges it at the end</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Ember</td>
+<td>7.3 (latest) and 6.12 (previous LTS), both in CI</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Consumers</td>
+<td>Vite/Embroider and classic ember-cli apps, each with an example app in CI</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Composition</td>
+<td>Yielded parts: <code>&lt;Dialog as |d|&gt;&lt;d.Trigger&gt;…&lt;/d.Trigger&gt;&lt;d.Content&gt;…</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>State</td>
+<td>Controlled or uncontrolled, as in Radix: <code>@open</code>/<code>@defaultOpen</code>/<code>@onOpenChange</code>, <code>@value</code>/<code>@defaultValue</code>/<code>@onValueChange</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Styling</td>
+<td>shadcn&#39;s style sheets ported with <code>cn-*</code> renamed <code>jn-*</code>, compiled with Tailwind v4, and shipped as plain CSS on those semantic classes in <code>@layer joinery</code>. Tailwind is optional for apps</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Tokens</td>
+<td>shadcn&#39;s names in OKLCH (<code>--background</code>, <code>--primary</code>, <code>--ring</code>, <code>--radius</code>, <code>--chart-1..5</code>, <code>--sidebar-*</code>…), so any shadcn theme pastes in unchanged</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Variants</td>
+<td>Typed <code>@variant</code> and <code>@size</code> args, rendered as <code>data-variant</code> and <code>data-size</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td>Dark mode</td>
+<td>A <code>.dark</code> class, plus a color-scheme utility (follows the OS, saves the choice, syncs tabs)</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Floating parts</td>
+<td>The Popover API for layering. CSS anchor positioning where the browser has it, <code>@floating-ui/dom</code> otherwise. Supported: the last 2 versions of evergreen browsers</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>asChild</code></td>
+<td>An <code>@as</code> tag, plus a yielded modifier for each part that needs one, e.g. <code>&lt;LinkTo {{d.trigger}}&gt;</code></td>
+</tr>
+<tr>
+<td>19</td>
+<td>Accessibility</td>
+<td>WCAG 2.2 AA: an axe audit in every test, plus APG keyboard and focus tests for each component</td>
+</tr>
+<tr>
+<td>20</td>
+<td>i18n</td>
+<td>RTL: logical properties, a Direction provider, arrow keys flip. Every built-in string is an arg whose default is the app&#39;s translator&#39;s (<code>translator:main</code>), or English without one</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Scope</td>
+<td>All ~67 shadcn components, the chat set included, plus every ember-primitives component</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Utilities</td>
+<td>ember-primitives&#39; non-visual utilities go in <code>@ember-joinery/primitives</code>, one subpath export per feature</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Heavy deps</td>
+<td>We write Command, Drawer, Toast, Resizable, OTP and Calendar ourselves. Add-ons wrap embla-carousel, <code>@tanstack/table-core</code>, shiki and d3</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Charts</td>
+<td>Declarative Glimmer SVG on <code>d3-scale</code> and <code>d3-shape</code>, with an API shaped like recharts</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Formwright</td>
+<td><code>@ember-joinery/formwright</code>: Joinery controls as Formwright controls, a Field-anatomy layout, and harnesses</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Icons</td>
+<td>Lucide (the framework-agnostic <code>lucide</code> package), imported per icon. Apps get <code>&lt;Icon&gt;</code>, and every icon slot can be replaced</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Blocks</td>
+<td>Login, signup, dashboard with sidebar, and settings, as tested guide examples and in the demo (not exported)</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Dates</td>
+<td><code>Date</code> in and out (<code>{ from, to }</code> for ranges), formatted with <code>Intl</code>; no date library</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Harness pkg</td>
+<td><code>@ember-joinery/test-support</code>; each add-on exports its own harnesses from a <code>/test-support</code> subpath</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Harness lookup</td>
+<td><code>data-test-jn-*</code> attributes find and scope; state is read through ARIA</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Harness compose</td>
+<td>Formwright-style decorators (<code>@child</code>, <code>@form</code>) plus <code>find()</code> for one-off lookups. Portalled content is followed through its owner id</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Runners</td>
+<td><code>@ember/test-helpers</code> (QUnit or Vitest)</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Site CSS</td>
+<td>Hand-written HTML styled with Joinery&#39;s own compiled CSS (no Pico)</td>
+</tr>
+<tr>
+<td>34</td>
+<td>Guide</td>
+<td>One page per component, laid out like ui.shadcn.com&#39;s</td>
+</tr>
+<tr>
+<td>35</td>
+<td>Guide extras</td>
+<td>Theme switcher, RTL and width toggles, a theme builder page, generated API reference</td>
+</tr>
+<tr>
+<td>36</td>
+<td>Brand</td>
+<td>The sibling layout and type of Formwright and real-enums, with its own accent and logo (a dovetail mark)</td>
+</tr>
+<tr>
+<td>37</td>
+<td>Release</td>
+<td>Formwright&#39;s machinery: Changesets with all packages versioned together, a version PR from the GitHub App, a release on a pushed tag (OIDC), and <code>bootstrap-publish.yml</code></td>
+</tr>
+<tr>
+<td>38</td>
+<td>Versions</td>
+<td>Nothing publishes during the build. After Joe merges, the changesets that have built up become 1.0.0, released through the bootstrap workflow for each new package</td>
+</tr>
+<tr>
+<td>39</td>
+<td>Siblings</td>
+<td>PRs to ember-formwright and real-enums adding Joinery to their sibling lists, and a pointer in Formwright&#39;s guide</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Fidelity</td>
+<td>CI compares screenshots with shadcn&#39;s own examples, in light and dark. An upstream watch lists what changed upstream since the last sync</td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Defaults I chose without asking; please check them:</strong> the MIT licence plus a <code>NOTICE</code> file; the core
+package is named <code>@ember-joinery/ember</code> (like <code>@ember-formwright/ember</code>); the test prefix is <code>jn</code>; Node
+≥ 22.12, pnpm 10, TypeScript 6; QUnit with ember-a11y-testing; GitHub Pages at
+<code>joegaudet.com/ember-joinery/</code>, with <code>/guide/</code> and <code>/demo/</code> under it; the default font is the
+system stack, with Geist in the guide and the parity runs (as on ui.shadcn.com).</p>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+<h3 id="md-risks-and-open-items">Risks and open items</h3>
+<ul>
+<li><strong>Upstream&#39;s colours and WCAG AA.</strong> In shadcn&#39;s light themes, two of upstream&#39;s parts fall
+short of the 4.5:1 AA asks of small text: Kbd&#39;s keys (<code>--muted-foreground</code> on <code>--muted</code>, 3.9:1
+to 4.5:1 across the base colours) and the destructive Badge (<code>--destructive</code> on its own 10%
+tint, about 4:1). Joinery keeps upstream&#39;s colours, documents the CSS that meets AA on each
+page, and audits everything around those elements (see &quot;Upstream&#39;s colours and AA&quot; in
+CONTRIBUTING.md). Whether Joinery should darken them instead, at a cost in fidelity, is Joe&#39;s
+call.</li>
+<li><strong>Where Table and Progress part from upstream, for WCAG.</strong> Upstream&#39;s Progress
+leaves its value off the Radix root, so it always reads as indeterminate; Joinery&#39;s announces
+it. Upstream&#39;s Table container scrolls a wide table with no way in from the keyboard; Joinery&#39;s
+joins the tab order while it scrolls and has nothing focusable. The pixels are upstream&#39;s.
+Like upstream&#39;s right-to-left copy, Progress fills from the left in both directions (its
+example adds <code>rtl:rotate-180</code>); filling from the inline start instead is Joe&#39;s call.</li>
+<li><strong>Where the menus part from Radix, for WCAG.</strong> Radix&#39;s modal Dropdown Menu and Context Menu
+hide the rest of the page with <code>aria-hidden</code>, which leaves its buttons focusable but hidden (axe&#39;s
+<code>aria-hidden-focus</code>); Joinery&#39;s make it inert instead, as a modal dialog does. The pixels are
+upstream&#39;s. Radix&#39;s Navigation Menu marks the focus proxy that sends Tab into an open content
+<code>aria-hidden</code> though it is focusable, the same rule; Joinery&#39;s leaves that off (it is empty, and
+passes focus on at once).</li>
+<li><strong>An unattended build at this scale.</strong> About 150–200 agent runs over several days. On a 4-CPU
+machine, two agents run at a time. The workflow journal lets a restarted session resume where
+it stopped.</li>
+<li><strong>ui.shadcn.com does not resolve from Claude&#39;s cloud sessions.</strong> Everything here comes from
+its GitHub source, and parity runs in GitHub Actions, which needs no access to the site. If you
+want sessions to read the live site, add <code>ui.shadcn.com</code> to the environment&#39;s allowed hosts.</li>
+<li><strong>Size.</strong> About 570 example tests and ~95 harnesses. Upstream&#39;s examples serve as the spec, and
+big components split into several units.</li>
+<li><strong>Pixel noise.</strong> Fonts, anti-aliasing, animations, and whitespace differences between React
+and Glimmer DOM can trip the comparison. One pinned browser and font set, a threshold, and
+written reasons for each override.</li>
+<li><strong>Upstream moves fast.</strong> The chat set arrived in 2026, and shadcn now also ships Base UI and
+React Aria variants. Joinery tracks the Radix base and its eight styles only.</li>
+<li><strong>Hardest behaviours.</strong> Each gets a spike at the start of its phase: Drawer gestures, Navigation
+Menu motion, the menus&#39; pointer grace areas, Message Scroller anchoring, chart tooltips and
+animation.</li>
+<li><strong>Naming.</strong> shadcn&#39;s <code>Form</code> (react-hook-form), ember-primitives&#39; FormData <code>Form</code> and
+Formwright&#39;s <code>&lt;Form&gt;</code> collide. Formwright supplies <code>Form</code>, and the FormData helper is
+<code>NativeForm</code> (<code>@ember-joinery/primitives/native-form</code>), whose <code>dataFromEvent</code> is ported from
+form-data-utils so Joinery&#39;s button controls take part through their hidden inputs.</li>
+<li><strong>Toasts outside components.</strong> sonner&#39;s module-level <code>toast()</code> needs owner-scoped state for test
+isolation: <code>toast</code> resolves the app&#39;s Toaster through the owner, and test-support provides a
+<code>setupToaster(hooks)</code> helper. Built so: the toasts are a per-owner service, <code>toast()</code> uses the
+owner of the newest rendered <code>&lt;Toaster&gt;</code>, and <code>setupToaster(hooks)</code> points it at each test&#39;s
+owner through <code>globalThis.JOINERY_TOAST_OWNER</code>, as <code>JOINERY_ANCHOR_FALLBACK</code> does for anchoring.</li>
+<li>Classic apps need ember-auto-import ≥ 2 to consume <code>.gts</code> v2 addons; the classic example proves it.</li>
+<li><strong>Where the data table parts from upstream, for WCAG.</strong> Upstream&#39;s sortable header says
+nothing of its sort but for its button&#39;s name; Joinery&#39;s <code>dt.head</code> puts it in <code>aria-sort</code> on the
+header cell, as the APG&#39;s sortable table does. Upstream&#39;s actions column has an empty header
+cell (axe&#39;s <code>empty-table-header</code>), which the guide&#39;s examples name with visually hidden text.
+The pixels are upstream&#39;s.</li>
+<li><strong>Where Calendar parts from upstream.</strong> Its selection is <code>@value</code>, <code>@defaultValue</code> and
+<code>@onValueChange</code> (react-day-picker&#39;s <code>selected</code> and <code>onSelect</code>), controlled while <code>@value</code> is
+set or <code>@onValueChange</code> comes without <code>@defaultValue</code>, as <code>onSelect</code> controls <code>selected</code>.
+There is no <code>timeZone</code>: each day is a <code>Date</code> at local midnight. Weekday headings are Intl&#39;s
+(two letters in English, as date-fns&#39; short names; the narrow ones where the short ones are
+whole words), so the Arabic and Persian headings differ from date-fns&#39;. For WCAG, its week
+numbers leave off the <code>scope</code> upstream&#39;s <code>td</code>s carry, and the custom-days example names each
+day&#39;s price in its button. The pixels are upstream&#39;s.</li>
+<li><strong>Where the Date Picker&#39;s examples part from upstream.</strong> Upstream writes dates with date-fns&#39;
+<code>format</code>; with no date library, the examples write <code>PPP</code> from Intl, its ordinal suffix
+included (<code>November 10th, 2026</code>), and the Arabic one in date-fns&#39; <code>arSA</code> order from Intl&#39;s
+parts (<code>نوفمبر 10, 2026</code>). The natural-language example keeps upstream&#39;s <code>chrono-node</code>, a
+dependency of the guide only. Radix&#39;s Popover renders no element, so upstream&#39;s trigger sits
+directly in its parent; Joinery&#39;s root is an element (<code>display: contents</code>) between them, so
+the time example&#39;s button says <code>w-full</code>, which its Field&#39;s <code>*:w-full</code> gives upstream&#39;s. In
+the input examples, input-group.css restates each sheet&#39;s <code>has-[&gt;button]</code> addon margin one
+overlay root down (under the <code>style-&lt;name&gt;</code> variants build-css.mjs declares), so the calendar
+button, and any overlay&#39;s button in an addon, sits where upstream&#39;s does.</li>
+<li><strong>Where Select and Combobox part from upstream, for WCAG.</strong> Radix&#39;s open Select hides the rest
+of the page with <code>aria-hidden</code>, leaving the trigger focusable but hidden; Joinery&#39;s makes it
+inert, as a modal dialog does. Base UI&#39;s Combobox leaves its chevron, clear and chip remove
+buttons unnamed and gives its separator <code>role=&quot;separator&quot;</code>, which a listbox may not hold;
+Joinery&#39;s name the buttons (an argument with an English default each) and hide the separator
+from assistive technology. Upstream&#39;s examples leave their comboboxes unlabelled. The
+guide&#39;s Select examples name the trigger, with <code>aria-label</code>, or in a Field with its label&#39;s
+<code>for</code> and the trigger&#39;s <code>id</code>. Most of its Combobox examples keep
+upstream&#39;s markup, whose input its placeholder names; only <code>combobox-multiple</code>&#39;s chips input
+(which has no placeholder) and <code>combobox-popup</code>&#39;s trigger (a combobox its text doesn&#39;t name)
+add one. The pixels are upstream&#39;s.</li>
+<li><strong>A Tooltip on a Toggle.</strong> Radix&#39;s Tooltip trigger, put on a Toggle with <code>asChild</code>, passes its
+own <code>data-state</code> (<code>closed</code>, <code>delayed-open</code>) down over the toggle&#39;s <code>on</code>/<code>off</code>, so while the
+tooltip is open the toggle loses the pressed look its style rules key on
+(<code>data-[state=on]:bg-muted</code>). Joinery&#39;s parts do the same, the last to set an attribute
+winning. The Rich Text Editor&#39;s toolbar keeps each toggle&#39;s own <code>data-state</code> on top; a plain
+<code>&lt;Toggle {{t.trigger}}&gt;</code> in core doesn&#39;t, and whether it should is Joe&#39;s call.</li>
+<li><strong>Where Sidebar parts from upstream, for WCAG.</strong> Upstream&#39;s trigger toggles the sidebar without
+saying whether it is open; Joinery&#39;s has <code>aria-expanded</code>, and its class keeps a ghost
+trigger from taking the ghost Button&#39;s <code>aria-expanded</code> fill, so it looks as upstream&#39;s does.
+Upstream&#39;s offcanvas sidebar, slid off the screen, leaves its menu buttons, links and actions
+in the tab order (WCAG 2.2&#39;s Focus Visible and Focus Not Obscured); Joinery&#39;s hides them once
+the slide ends (<code>visibility: hidden</code>, but for the rail), and moves focus that was inside to the
+trigger as it closes. Upstream&#39;s menu button tooltips open
+while the sidebar is expanded too, hidden, which repeats each label to a screen reader and
+takes the Escape that should close the mobile sheet; Joinery&#39;s stay closed then. The guide&#39;s
+<code>sidebar-menu-collapsible</code> makes each Collapsible the menu&#39;s <code>&lt;li&gt;</code> (as <code>sidebar-demo</code> does),
+where upstream&#39;s puts a <code>&lt;div&gt;</code> straight inside the <code>&lt;ul&gt;</code>. The pixels are upstream&#39;s.</li>
+<li><strong>Where Questionnaire parts from upstream.</strong> Its arrows that go back and forward between items
+swap right to left (decision 20); upstream&#39;s are left and right in both directions. In the
+guide&#39;s Dialog example, only the active item&#39;s question is the dialog&#39;s title and description:
+upstream renders a dialog title in every item, so two elements share the dialog&#39;s title id and
+the dialog is always named by the first question. An item&#39;s <code>@name</code> is both its answers&#39; form
+name and its harness value, since the item is a part of its questionnaire, not a component.</li>
+</ul>
+</section>
+
+<section id="open-questions">
+  <h2>Open questions</h2>
+<p>The original plan lists its open items under Risks.</p>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
+  <div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+<tr><td>Where does the text of this page come from?</td><td>From the Markdown file <code>JOINERY_PLAN.md</code> at commit <code>a289065</code>. The text of each section is the text of the Markdown file. A section that the Markdown file does not have says so.</td><td>Document: JOINERY_PLAN.md</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="num">2026-11-11</td><td>Joe Gaudet</td><td>Commit a73065d: Joinery 1.0: every shadcn/ui component for Ember (stacked) (#2)</td></tr>
+<tr><td class="num">2026-11-12</td><td>Joe Gaudet</td><td>Commit 17c5b5c: feat: translate every built-in string through translator:main (#5, #6, #7, #8)</td></tr>
+<tr><td class="num">2026-11-12</td><td>Joe Gaudet</td><td>Commit 4dc5858: docs(site): lead with accessibility, and link harnessed as a sibling (#9)</td></tr>
+<tr><td class="num">2026-11-19</td><td>Joe Gaudet</td><td>Commit f264775: docs: make accessibility and internationalization top-level guide sections (#12)</td></tr>
+<tr><td class="num">2026-11-20</td><td>Joe Gaudet</td><td>Commit ca6e3e3: feat(cli): copy components into your app with `npx ember-joinery add` (#13)</td></tr>
+<tr><td class="num">2026-11-23</td><td>Joe Gaudet</td><td>Commit 2b887bf: refactor: run the stateful primitives on Switchyard statecharts (#19)</td></tr>
+<tr><td class="num">2026-12-02</td><td>Joe Gaudet</td><td>Commit 9728270: feat: application shells, materials and 12 shell components (#28)</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from JOINERY_PLAN.md to this page. The text is the text of the Markdown file.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: @ember-joinery/ember 1.1.0 is on npm. The Markdown file says &quot;Status: built (2026-11-11)&quot;.</td></tr></tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>prd</code> skill of skillsaw wrote this page. The HTML in this file is the source of truth. The diagrams are the Mermaid sources in it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- mermaid 11.17.2: its licence is in ../_assets/mermaid.LICENSE.txt -->
+<script src="../_assets/mermaid.min.js"></script><script>
+window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\" role=\"img\" aria-labelledby=\"t\">\n  \u003ctitle id=\"t\">Joinery\u003c/title>\n  \u003cstyle>\n    .a { stop-color: #f59e0b; }\n    .b { stop-color: #7c2d12; }\n    .d { color: #431407; }\n    @media (prefers-color-scheme: dark) {\n      .a { stop-color: #fbbf24; }\n      .b { stop-color: #9a3412; }\n      .d { color: #4a1608; }\n    }\n  \u003c/style>\n  \u003cdefs>\n    \u003clinearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n      \u003cstop class=\"a\" offset=\"0\"/>\n      \u003cstop class=\"b\" offset=\"1\"/>\n    \u003c/linearGradient>\n    \u003cradialGradient id=\"h\" cx=\"16\" cy=\"4\" r=\"54\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.26\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n    \u003c/radialGradient>\n    \u003clinearGradient id=\"r\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0.65\"/>\n      \u003cstop offset=\"0.4\" stop-color=\"#fff\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"0.6\" stop-color=\"#000\" stop-opacity=\"0\"/>\n      \u003cstop offset=\"1\" stop-color=\"#000\" stop-opacity=\"0.34\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"f\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fff\"/>\n      \u003cstop offset=\"1\" stop-color=\"#fef3c7\"/>\n    \u003c/linearGradient>\n    \u003clinearGradient id=\"o\" x1=\"0\" y1=\"12\" x2=\"0\" y2=\"52\" gradientUnits=\"userSpaceOnUse\">\n      \u003cstop offset=\"0\" stop-color=\"#fde68a\"/>\n      \u003cstop offset=\"1\" stop-color=\"#f59e0b\"/>\n    \u003c/linearGradient>\n    \u003cfilter id=\"s\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"150%\">\n      \u003cfeDropShadow dx=\"0\" dy=\"1.8\" stdDeviation=\"1.5\" flood-color=\"#000\" flood-opacity=\"0.3\"/>\n    \u003c/filter>\n    \u003cmask id=\"k\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"64\" height=\"64\">\n      \u003crect width=\"64\" height=\"64\" fill=\"#fff\"/>\n      \u003cpath d=\"M33 12h15a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H33v-6.5L19 49V35l14 3.5v-13L19 29V15l14 3.5Z\" stroke=\"#000\" stroke-width=\"3.4\" stroke-linejoin=\"round\"/>\n    \u003c/mask>\n  \u003c/defs>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#g)\"/>\n  \u003crect width=\"64\" height=\"64\" rx=\"14\" fill=\"url(#h)\"/>\n  \u003crect x=\"0.75\" y=\"0.75\" width=\"62.5\" height=\"62.5\" rx=\"13.25\" fill=\"none\" stroke=\"url(#r)\" stroke-width=\"1.5\"/>\n  \u003cg transform=\"translate(-1.5 -1.75)\">\n    \u003cpath d=\"M16 12h17v40H16a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4Z\" fill=\"url(#f)\" opacity=\"0.55\" mask=\"url(#k)\"/>\n    \u003cg filter=\"url(#s)\">\n      \u003cg class=\"d\" opacity=\"0.88\">\u003cg id=\"e0\" transform=\"translate(0.21 0.25)\">\n      \u003cpath d=\"M33 12h15a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H33v-6.5L19 49V35l14 3.5v-13L19 29V15l14 3.5Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/>\u003c/g>\u003cuse href=\"#e0\" transform=\"translate(0.43 0.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.64 0.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(0.86 1)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.07 1.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.29 1.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.5 1.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.71 2)\"/>\u003cuse href=\"#e0\" transform=\"translate(1.93 2.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.14 2.5)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.36 2.75)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.57 3)\"/>\u003cuse href=\"#e0\" transform=\"translate(2.79 3.25)\"/>\u003cuse href=\"#e0\" transform=\"translate(3 3.5)\"/>\u003c/g>\n      \u003cpath d=\"M33 12h15a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H33v-6.5L19 49V35l14 3.5v-13L19 29V15l14 3.5Z\" fill=\"url(#f)\" stroke=\"url(#f)\" stroke-width=\"0.8\" stroke-linejoin=\"round\"/>\n    \u003c/g>\n    \u003cpath class=\"d\" d=\"M36 17h12M37 21.5h9M36 27h12M36 32h13M37 37h10M36 42h12M37 47h10M22 20h9M22 24.5h8M22 40h9M22 44.5h8\" fill=\"none\" stroke=\"currentColor\" stroke-opacity=\"0.26\" stroke-width=\"0.8\" stroke-linecap=\"round\"/>\n  \u003c/g>\n\u003c/svg>\u003c/span>\u003cspan class=\"brand-name\">Joinery\u003c/span>","name":"Joinery"}</script>
+<script>
+// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
+// It adds the brand bar, the light / dark toggle, the contents rail and the tabs.
+// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+(() => {
+  const root = document.documentElement;
+  const data = window.SKILLSAW || {};
+
+  // ---------- theme ----------
+  const KEY = 'skillsaw-theme';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
+
+  function themeButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-toggle';
+    const label = () => {
+      btn.textContent = isDark() ? '☀ Light' : '☾ Dark';
+      btn.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+    };
+    btn.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      label();
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: next }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+    label();
+    return btn;
+  }
+
+  // ---------- brand bar ----------
+  function brandBar() {
+    const sheet = document.querySelector('main.sheet');
+    if (!sheet || sheet.querySelector(':scope > .brand')) return;
+    const bar = document.createElement('div');
+    bar.className = 'brand';
+    const logo = document.createElement('span');
+    logo.className = 'brand-logo';
+    logo.innerHTML = data.brand || ''; // built by the CLI from the livery; the logo SVG is sanitised there
+    bar.append(logo, themeButton());
+    sheet.prepend(bar);
+  }
+
+  // ---------- contents rail ----------
+  function contents() {
+    const nav = document.querySelector('nav.toc');
+    if (!nav || nav.children.length) return;
+    const heads = [...document.querySelectorAll('main.sheet section[id] > h2')];
+    if (!heads.length) return;
+    const over = document.createElement('div');
+    over.className = 'overline';
+    over.textContent = 'Contents';
+    nav.append(over);
+    const links = heads.map((h) => {
+      const a = document.createElement('a');
+      a.href = '#' + h.parentElement.id;
+      a.textContent = h.textContent;
+      nav.append(a);
+      return a;
+    });
+    if (!('IntersectionObserver' in window)) return;
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target);
+      const first = heads.findIndex((h) => seen.has(h.parentElement));
+      links.forEach((a, i) => a.classList.toggle('on', i === first));
+    }, { rootMargin: '-10% 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h.parentElement));
+  }
+
+  // ---------- tabs ----------
+  // <div class="tabs" data-group="g"><button data-tab="a">A</button>…</div>
+  // <div class="tab-panel" data-group="g" data-tab="a">…</div>
+  function tabs() {
+    document.querySelectorAll('.tabs').forEach((bar) => {
+      const group = bar.dataset.group || '';
+      const buttons = [...bar.querySelectorAll('button[data-tab]')];
+      const panels = [...document.querySelectorAll('.tab-panel')].filter((p) => (p.dataset.group || '') === group);
+      bar.setAttribute('role', 'tablist');
+      const show = (name) => {
+        buttons.forEach((b) => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      };
+      buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
+      const start = buttons.find((b) => b.getAttribute('aria-selected') === 'true') || buttons[0];
+      if (start) show(start.dataset.tab);
+    });
+  }
+
+  const start = () => { brandBar(); contents(); tabs(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+<script>
+/* PRD and ADR runtime. `skillsaw prd build` and `skillsaw adr build` inline this file after Mermaid and base.js.
+   base.js makes the brand bar, the theme toggle and the contents rail. This file makes each
+   <figure class="uml"> an interactive diagram: pan, zoom, full screen, an explanation for each element,
+   a Current / Proposed toggle, diff colours and sequence steps. It also shows the facts of the work items.
+   Markup contract: skills/prd/reference/diagrams.md */
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  // Resolve a CSS token to #rrggbb: Mermaid's colour maths and classDef syntax both reject `rgb(a b c)`.
+  const probe = document.createElement('span');
+  function token(name) {
+    probe.style.color = `var(${name})`;
+    if (!probe.isConnected) document.body.appendChild(probe);
+    const m = getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) || ['0', '0', '0'];
+    return '#' + m.slice(0, 3).map((n) => Math.round(+n).toString(16).padStart(2, '0')).join('');
+  }
+  const isDark = () =>
+    root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+
+  function mermaidConfig() {
+    const font = getComputedStyle(root).getPropertyValue('--font-sans').trim();
+    return {
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      fontFamily: font,
+      sequence: { mirrorActors: true }, // participant boxes at the top and bottom of every lifeline
+      themeVariables: {
+        darkMode: isDark(),
+        fontFamily: font,
+        fontSize: '14px',
+        background: token('--surface-2'),
+        primaryColor: token('--surface'),
+        primaryTextColor: token('--ink'),
+        primaryBorderColor: token('--accent'),
+        secondaryColor: token('--accent-soft'),
+        tertiaryColor: token('--surface-2'),
+        lineColor: token('--muted'),
+        textColor: token('--text'),
+        edgeLabelBackground: token('--surface'),
+        noteBkgColor: token('--warn-bg'),
+        noteTextColor: token('--ink'),
+        noteBorderColor: token('--warn'),
+      },
+    };
+  }
+
+  // ---------- diagrams ----------
+  const DIFF = ['added', 'changed', 'removed'];
+  // Diagram types whose every element must carry an explanation (the same list as EXTRACTORS in src/prd/diagrams.ts).
+  const ENFORCED = /^(flowchart|graph|classDiagram|erDiagram|stateDiagram(-v2)?|sequenceDiagram|gantt)$/;
+
+  function dedent(text) {
+    const lines = text.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    const pad = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^\s*/)[0].length));
+    return lines.map((l) => l.slice(pad)).join('\n');
+  }
+
+  // Give `:::added` / `class X changed` real colours from the theme, unless the author defined them.
+  function withDiffClasses(code) {
+    const used = DIFF.filter((c) => new RegExp(`(:::${c}\\b)|(^\\s*class\\s+.+\\s${c}\\s*;?$)|(cssClass\\s+.+\\s${c}\\b)`, 'm').test(code));
+    if (!used.length) return { code, used };
+    if (!DIFF_TYPES.test(code)) return { code, used: [] }; // no classDef support, so no colours to put in the legend
+    const colours = {
+      added: [token('--ok-bg'), token('--ok'), ''],
+      changed: [token('--warn-bg'), token('--warn'), ''],
+      removed: [token('--bad-bg'), token('--bad'), ',stroke-dasharray:5 4'],
+    };
+    const defs = used
+      .filter((c) => !new RegExp(`classDef\\s+${c}\\b`).test(code))
+      .map((c) => `  classDef ${c} fill:${colours[c][0]},stroke:${colours[c][1]},stroke-width:2px${colours[c][2]}`)
+      .join('\n');
+    return { code: defs ? code.replace(DIFF_TYPES, (line) => `${line}\n${defs}`) : code, used };
+  }
+
+
+  // skillsaw:pure
+  // The declaration line of a diagram type that takes classDef diff colours. The word must end at whitespace or the
+  // line's end, so a `flowchart:` key inside Mermaid's YAML front matter is not mistaken for it.
+  const DIFF_TYPES = /^\s*(flowchart|graph|stateDiagram(-v2)?|classDiagram)(?=\s|$).*$/m;
+
+  // Pure helpers, tested by tests/prd/diagrams.test.ts: keep them free of the DOM.
+
+  // ER and class diagrams: Mermaid's ER diagrams take no diff classes and class-diagram classes don't colour
+  // reliably, so compare the two sources. An element only in the proposed source is added, one whose body
+  // (attributes or members) differs is changed, one only in the current source is removed.
+  function diagramDiff(type, current, proposed) {
+    const word = '[A-Za-z_][\\w-]*';
+    const parse = (code) => {
+      const names = new Set();
+      const bodies = new Map();
+      const add = (n, line) => {
+        names.add(n);
+        if (line != null) bodies.set(n, [bodies.get(n), line].filter(Boolean).join(' '));
+      };
+      if (type === 'erDiagram') {
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})\\s+[|}{o.\\-]+\\s+(${word})\\s*:`, 'gm'))) { add(m[1]); add(m[2]); }
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})(?:\\[[^\\]]*\\])?\\s*\\{([^}]*)\\}`, 'gm'))) add(m[1], m[2].trim().split(/\s+/).join(' '));
+      } else {
+        for (const m of code.matchAll(new RegExp(`^\\s*class\\s+(${word})(?:\\s*\\{([^}]*)\\})?`, 'gm'))) add(m[1], m[2] == null ? null : m[2].trim().split(/\s+/).join(' '));
+        for (const m of code.matchAll(new RegExp(`^\\s*(${word})\\s*:\\s*(.+)$`, 'gm'))) add(m[1], m[2].trim());
+        const rel = new RegExp(`^\\s*(${word})\\s*(?:"[^"]*"\\s*)?(?:<\\|--|\\*--|o--|-->|--\\*|--o|--\\|>|--|\\.\\.>|\\.\\.\\|>|<\\.\\.|\\.\\.)\\s*(?:"[^"]*"\\s*)?(${word})`, 'gm');
+        for (const m of code.matchAll(rel)) { add(m[1]); add(m[2]); }
+        names.delete('class');
+        names.delete('cssClass');
+      }
+      return { names, bodies };
+    };
+    const c = parse(current);
+    const p = parse(proposed);
+    const out = { added: [], changed: [], removed: [] };
+    p.names.forEach((n) => {
+      if (!c.names.has(n)) out.added.push(n);
+      else if ((c.bodies.get(n) || '') !== (p.bodies.get(n) || '')) out.changed.push(n);
+    });
+    c.names.forEach((n) => { if (!p.names.has(n)) out.removed.push(n); });
+    return out;
+  }
+
+  // Work items as a Mermaid gantt: one section per team, each bar as long as its points, starting after
+  // the items it depends on. The dates are arbitrary; the page hides the axis because a PRD has no schedule.
+  function workGantt(items) {
+    const gid = (id) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const label = (t) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim();
+    const teams = [...new Set(items.map((i) => i.team || 'Unassigned'))];
+    // Bars are as long as their points, too short for titles: label them by id; hover and the cards carry the rest.
+    const lines = [
+      '---', 'config:', '  gantt:', '    barHeight: 22', '    barGap: 6', '    fontSize: 13', '    sectionFontSize: 13',
+      '    leftPadding: 110', '    rightPadding: 40', '    topPadding: 36', '    useWidth: 1100', '---',
+      'gantt', '  dateFormat YYYY-MM-DD', '  axisFormat %d', '  todayMarker off',
+    ];
+    teams.forEach((team) => {
+      lines.push(`  section ${label(team)}`);
+      items.filter((i) => (i.team || 'Unassigned') === team).forEach((i) => {
+        const start = i.depends.length ? `after ${i.depends.map(gid).join(' ')}` : '2026-01-05';
+        lines.push(`  ${i.id} :${gid(i.id)}, ${start}, ${Math.max(1, +i.estimate || 0)}d`);
+      });
+    });
+    return lines.join('\n');
+  }
+  // /skillsaw:pure
+
+  let renderSeq = 0;
+  let queue = Promise.resolve();
+  const tip = document.createElement('div');
+  tip.className = 'uml-tip';
+  tip.hidden = true;
+
+  class Diagram {
+    constructor(fig) {
+      this.fig = fig;
+      this.sources = [...fig.querySelectorAll('script[type="text/x-mermaid"]')].map((s) => ({
+        state: s.dataset.state || 'current',
+        code: dedent(s.textContent),
+      }));
+      if (!this.sources.length) throw new Error('it has no \x3Cscript type="text/x-mermaid"> source');
+      const det = fig.querySelector('script.uml-details');
+      try {
+        this.details = det ? JSON.parse(det.textContent) : {};
+      } catch (e) {
+        this.details = {};
+        console.error(`skillsaw: ${fig.id} has invalid details JSON`, e);
+      }
+      const wanted = fig.dataset.default;
+      this.state = this.sources.some((s) => s.state === wanted) ? wanted : this.sources[0].state;
+      this.k = 1; this.tx = 0; this.ty = 0; this.touched = false;
+      this.step = 0; this.steps = []; this.all = true; // `all` is its own state: step n is also a real step
+      this.build();
+    }
+
+    build() {
+      const fig = this.fig;
+      const states = this.sources.map((s) => s.state);
+      const cap = document.createElement('figcaption');
+      cap.innerHTML = `<span class="uml-title">${esc(fig.dataset.title || '')}</span><div class="uml-bar"></div>`;
+      const bar = cap.querySelector('.uml-bar');
+      const group = (html) => {
+        const g = document.createElement('div');
+        g.className = 'uml-group';
+        g.innerHTML = html;
+        bar.appendChild(g);
+        return g;
+      };
+      if (states.length > 1) {
+        this.stateGroup = group(
+          states.map((s) => `<button type="button" data-state="${esc(s)}">${s === 'current' ? 'Current' : s === 'proposed' ? 'Proposed' : esc(s)}</button>`).join('')
+        );
+        this.stateGroup.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (b && b.dataset.state !== this.state) { this.state = b.dataset.state; this.touched = false; this.render(); }
+        });
+      }
+      this.stepGroup = group(
+        '<button type="button" data-step="first" aria-label="First step">⏮</button><button type="button" data-step="prev" aria-label="Previous step">◀</button><button type="button" data-step="next" aria-label="Next step">▶</button><button type="button" data-step="all">All</button>'
+      );
+      this.stepGroup.hidden = true;
+      this.stepLabel = document.createElement('span');
+      this.stepLabel.className = 'uml-step-label';
+      this.stepLabel.hidden = true;
+      bar.appendChild(this.stepLabel);
+      this.stepGroup.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        const n = this.steps.length;
+        if (!b || !n) return;
+        if (b.dataset.step === 'all') {
+          this.all = true;
+          this.step = n;
+        } else {
+          const from = this.all ? 0 : this.step;
+          this.step = { first: 1, prev: Math.max(1, from - 1), next: Math.min(n, from + 1) }[b.dataset.step];
+          this.all = false;
+        }
+        this.showStep();
+      });
+      const zoom = group(
+        '<button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit">Fit</button><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="full" aria-label="Toggle fullscreen">⛶</button>'
+      );
+      zoom.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const r = this.view.getBoundingClientRect();
+        if (b.dataset.z === 'in') this.zoomAt(1.25, r.width / 2, r.height / 2);
+        if (b.dataset.z === 'out') this.zoomAt(0.8, r.width / 2, r.height / 2);
+        if (b.dataset.z === 'fit') { this.touched = false; this.fit(); }
+        if (b.dataset.z === 'full') this.toggleFull();
+      });
+
+      const body = document.createElement('div');
+      body.className = 'uml-body';
+      this.view = document.createElement('div');
+      this.view.className = 'uml-view';
+      this.view.tabIndex = 0;
+      this.view.setAttribute('aria-label', `${fig.dataset.title || 'Diagram'}: drag to pan, plus and minus keys to zoom`);
+      this.panel = document.createElement('aside');
+      this.panel.className = 'uml-panel';
+      this.panel.hidden = true;
+      body.append(this.view, this.panel);
+      this.legend = document.createElement('div');
+      this.legend.className = 'uml-legend';
+      fig.replaceChildren(cap, body, this.legend, ...fig.querySelectorAll('script'));
+      this.bindView();
+    }
+
+    render() {
+      queue = queue.then(() => this.renderNow()).catch((e) => console.error(`skillsaw: ${this.fig.id} failed to render`, e));
+      return queue;
+    }
+
+    async renderNow() {
+      const src = this.sources.find((s) => s.state === this.state);
+      if (this.stateGroup) this.stateGroup.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === this.state)));
+      const { code, used } = withDiffClasses(src.code);
+      this.renderId = `uml-svg-${++renderSeq}`;
+      const first = code.replace(/^\s*---[\s\S]*?\n\s*---\s*\n/, '').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('%%')) || '';
+      this.type = (first.match(/^[\w-]+/) || [''])[0];
+      // participant id -> label, so details can be keyed by either
+      this.aliases = new Map([...code.matchAll(/^\s*(?:participant|actor)\s+(\S+)\s+as\s+(.+)$/gm)].map((m) => [m[2].trim(), m[1]]));
+      try {
+        const { svg } = await mermaid.render(this.renderId, code);
+        this.view.innerHTML = svg;
+      } catch (e) {
+        this.view.innerHTML = `<div class="uml-error">This diagram did not render. Mermaid said:\n${esc(e.message || e)}</div>`;
+        this.svg = null;
+        document.querySelectorAll(`#d${this.renderId}, #${this.renderId}`).forEach((n) => n.remove());
+        // The previous render's elements are gone: drop its steps, hits, panel and legend so nothing points at them.
+        this.hits = new Map();
+        this.steps = [];
+        this.stepGroup.hidden = this.stepLabel.hidden = this.panel.hidden = true;
+        this.legend.replaceChildren();
+        return;
+      }
+      this.svg = this.view.querySelector('svg');
+      const vb = this.svg.viewBox.baseVal;
+      this.w = vb && vb.width ? vb.width : this.svg.getBBox().width;
+      this.h = vb && vb.height ? vb.height : this.svg.getBBox().height;
+      this.svg.setAttribute('width', this.w);
+      this.svg.setAttribute('height', this.h);
+      this.svg.style.maxWidth = 'none';
+      this.isSequence = /^\s*sequenceDiagram\b/m.test(code);
+      this.bindNodes();
+      this.setupSteps();
+      this.renderLegend([...new Set([...used, ...this.markDiff()])]);
+      if (!this.touched) this.fit(); else this.apply();
+      // Re-apply the selection only now that steps and layout belong to this render. Steps reset to All.
+      if (this.selected && this.hits.has(this.selected) && !/^\d+$/.test(this.selected)) this.select(this.selected);
+      else this.panel.hidden = true;
+    }
+
+    // Colour ER entities and classes by comparing this figure's current and proposed sources (see diagramDiff).
+    markDiff() {
+      const cur = this.sources.find((s) => s.state === 'current');
+      const prop = this.sources.find((s) => s.state === 'proposed');
+      if (!['erDiagram', 'classDiagram'].includes(this.type) || !cur || !prop) return [];
+      const d = diagramDiff(this.type, cur.code, prop.code);
+      const marks = this.state === 'proposed' ? { added: d.added, changed: d.changed } : { removed: d.removed };
+      return Object.entries(marks).filter(([kind, names]) => {
+        names.forEach((n) => (this.hits.get(n) || []).forEach((el) => el.classList.add(`uml-diff-${kind}`)));
+        return names.some((n) => this.hits.has(n));
+      }).map(([kind]) => kind);
+    }
+
+    renderLegend(used) {
+      const items = used.map((c) => `<span class="${c}">${c[0].toUpperCase() + c.slice(1)}</span>`);
+      if (this.hits.size) items.push('<span class="linked">Click any element for its explanation</span>');
+      const missing = [...this.hits.keys()].filter((k) => !this.details[k]).length;
+      if (missing) items.push(`<span class="missing">${missing} element${missing > 1 ? 's' : ''} without an explanation</span>`);
+      this.legend.innerHTML = `${items.join('')}<em class="uml-hint">Double-click to expand · drag to pan · ⌘/Ctrl + scroll to zoom</em>`;
+    }
+
+    // ----- pan / zoom -----
+    fit() {
+      if (!this.svg) return;
+      const full = this.fig.classList.contains('is-full');
+      const vw = this.view.clientWidth || this.fig.clientWidth;
+      if (full) this.view.style.height = '';
+      // Inline: fit both the width and the screen height (less the toolbar and legend), never upscaling, so the
+      // whole diagram is visible at rest. Fullscreen: fill the screen, up to 3x.
+      const chrome = this.fig.offsetHeight - this.view.offsetHeight - (this.panel.hidden ? 0 : this.panel.offsetHeight);
+      const maxH = full ? this.view.clientHeight : Math.max(200, window.innerHeight - chrome - 32);
+      this.k = full ? Math.min(3, vw / this.w, maxH / this.h) : Math.min(1, vw / this.w, maxH / this.h);
+      this.minK = Math.min(0.2, this.k); // a huge diagram fits below 0.2; zooming out must never enlarge it
+      if (!full) this.view.style.height = `${Math.max(160, this.h * this.k)}px`;
+      const vh = this.view.clientHeight;
+      this.tx = (vw - this.w * this.k) / 2;
+      this.ty = Math.max(0, (vh - this.h * this.k) / 2);
+      this.apply();
+    }
+    apply() {
+      if (this.svg) this.svg.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.k})`;
+    }
+    zoomAt(factor, cx, cy) {
+      const k = clamp(this.k * factor, this.minK ?? 0.2, 6);
+      this.tx = cx - (cx - this.tx) * (k / this.k);
+      this.ty = cy - (cy - this.ty) * (k / this.k);
+      this.k = k;
+      this.touched = true;
+      this.apply();
+    }
+    pan(dx, dy) {
+      this.tx += dx;
+      this.ty += dy;
+      this.touched = true;
+      this.apply();
+    }
+    toggleFull(force) {
+      const on = force ?? !this.fig.classList.contains('is-full');
+      this.fig.classList.toggle('is-full', on);
+      document.body.style.overflow = on ? 'hidden' : '';
+      this.touched = false;
+      requestAnimationFrame(() => this.fit());
+      if (on) {
+        this.returnFocus = document.activeElement;
+        this.view.focus();
+      } else {
+        this.endSteps();
+        this.returnFocus?.focus({ preventScroll: true }); // preventScroll: a requirement link may have just jumped
+        this.returnFocus = null;
+      }
+    }
+
+    // Fullscreen is modal: Tab wraps within the diagram instead of reaching the page hidden underneath.
+    trapFocus(e) {
+      if (e.key !== 'Tab' || !this.fig.classList.contains('is-full')) return;
+      const items = [...this.fig.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(
+        (n) => !n.disabled && n.getClientRects().length
+      );
+      const edge = e.shiftKey ? items[0] : items.at(-1);
+      if (items.length && document.activeElement !== edge) return;
+      e.preventDefault();
+      (e.shiftKey ? items.at(-1) : items[0])?.focus();
+    }
+
+    // Leaving a step-through (closing its panel or fullscreen) returns the diagram to All, undimmed.
+    endSteps() {
+      if (this.steps.length < 2 || this.all) return;
+      this.all = true;
+      this.step = this.steps.length;
+      this.showStep();
+    }
+
+    // Light up every piece of one element (a message's arrow and label together), dimmed or not.
+    hover(key, on) {
+      (this.hits.get(key) || []).forEach((n) => n.classList.toggle('uml-hover', on));
+    }
+
+    bindView() {
+      const v = this.view;
+      let start = null;
+      v.addEventListener('pointerdown', (e) => {
+        this.suppressClick = false; // a captured drag's click lands on the view, so a stale flag must not eat this one
+        if (e.button !== 0) return;
+        start = { x: e.clientX, y: e.clientY, tx: this.tx, ty: this.ty, id: e.pointerId, moved: false };
+      });
+      v.addEventListener('pointermove', (e) => {
+        if (!start || e.pointerId !== start.id) return;
+        const dx = e.clientX - start.x;
+        const dy = e.clientY - start.y;
+        if (!start.moved && Math.hypot(dx, dy) < 4) return;
+        if (!start.moved) { start.moved = true; v.setPointerCapture(e.pointerId); v.classList.add('dragging'); }
+        this.tx = start.tx + dx;
+        this.ty = start.ty + dy;
+        this.touched = true;
+        this.apply();
+      });
+      const end = () => {
+        if (start && start.moved) this.suppressClick = true;
+        start = null;
+        v.classList.remove('dragging');
+      };
+      v.addEventListener('pointerup', end);
+      v.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        this.toggleFull();
+      });
+      v.addEventListener('pointercancel', end);
+      v.addEventListener(
+        'wheel',
+        (e) => {
+          const full = this.fig.classList.contains('is-full');
+          if (!(e.ctrlKey || e.metaKey || full)) return;
+          e.preventDefault();
+          const r = v.getBoundingClientRect();
+          if (e.ctrlKey || e.metaKey) this.zoomAt(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
+          else this.pan(-e.deltaX, -e.deltaY);
+        },
+        { passive: false }
+      );
+      v.addEventListener('keydown', (e) => {
+        const r = v.getBoundingClientRect();
+        const keys = {
+          '+': () => this.zoomAt(1.25, r.width / 2, r.height / 2),
+          '=': () => this.zoomAt(1.25, r.width / 2, r.height / 2),
+          '-': () => this.zoomAt(0.8, r.width / 2, r.height / 2),
+          0: () => { this.touched = false; this.fit(); },
+          ArrowLeft: () => this.pan(40, 0),
+          ArrowRight: () => this.pan(-40, 0),
+          ArrowUp: () => this.pan(0, 40),
+          ArrowDown: () => this.pan(0, -40),
+          Escape: () => this.fig.classList.contains('is-full') && this.toggleFull(false),
+        };
+        if (e.target.closest('.uml-hit') && e.key === 'Enter') return;
+        if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
+      });
+      this.fig.addEventListener('keydown', (e) => this.trapFocus(e));
+      if ('ResizeObserver' in window) new ResizeObserver(() => { if (!this.touched) this.fit(); }).observe(this.view);
+    }
+
+    // ----- explanations on hover / click -----
+    // Every element is clickable. Keys are the Mermaid id (participant label for sequences, "1", "2"... for
+    // messages): the same keys that the check command needs in uml-details.
+    collectElements() {
+      const svg = this.svg;
+      const out = new Map();
+      const add = (key, el) => {
+        if (!key || !el) return;
+        if (!out.has(key)) out.set(key, []);
+        out.get(key).push(el);
+      };
+      const pre = `${this.renderId}-`;
+      const local = (g) => (g.id.startsWith(pre) ? g.id.slice(pre.length) : g.id);
+      const idKey = (g, kind) => (local(g).match(new RegExp(`^${kind}-(.+)-\\d+$`)) || [])[1];
+      const t = this.type;
+      if (t === 'flowchart' || t === 'graph') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'flowchart'), g));
+        svg.querySelectorAll('g.cluster[id]').forEach((g) => add(local(g), g));
+      } else if (t === 'classDiagram') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'classId'), g));
+      } else if (t === 'erDiagram') {
+        svg.querySelectorAll('g.node[id]').forEach((g) => add(idKey(g, 'entity'), g));
+      } else if (t.startsWith('stateDiagram')) {
+        const states = [...svg.querySelectorAll('g.node[id], g.statediagram-cluster[id]')].map((g) => [idKey(g, 'state'), g]).filter(([k]) => k);
+        const names = new Set(states.map(([k]) => k));
+        states.forEach(([k, g]) => {
+          const m = k.match(/^(.+)_(start|end)$/);
+          if (!(m && (m[1] === 'root' || names.has(m[1])))) add(k, g); // skip Mermaid's own [*] pseudo-states only
+        });
+      } else if (t === 'gantt') {
+        // Each task's label is <id>-text next to its bar <id>; both open the task, keyed by its name.
+        svg.querySelectorAll('text[id$="-text"]').forEach((tx) => {
+          if (!/taskText/.test(tx.getAttribute('class') || '')) return;
+          const key = tx.textContent.trim();
+          add(key, tx);
+          add(key, svg.querySelector(`#${CSS.escape(tx.id.slice(0, -'-text'.length))}`));
+        });
+        svg.querySelectorAll('text.sectionTitle').forEach((tx) => add(tx.textContent.trim(), tx));
+      } else if (t === 'sequenceDiagram') {
+        svg.querySelectorAll('text.actor').forEach((tx) => {
+          const label = tx.textContent.trim();
+          const g = tx.closest('g');
+          add(this.aliases.get(label) || label, g && g.querySelectorAll('text').length <= 3 ? g : tx);
+        });
+        const lines = [...svg.querySelectorAll('.messageLine0, .messageLine1')];
+        const texts = [...svg.querySelectorAll('text.messageText')];
+        lines.forEach((l, i) => {
+          add(String(i + 1), l);
+          if (texts.length === lines.length) add(String(i + 1), texts[i]);
+        });
+      }
+      Object.keys(this.details).forEach((key) => {
+        if (out.has(key)) return;
+        const id = this.aliases.get(key); // details keyed by a participant's label rather than its id
+        if (id && out.has(id)) {
+          out.set(key, out.get(id));
+          out.delete(id);
+        } else if (!ENFORCED.test(t)) {
+          // Gantt, C4, journey and the rest: only explained elements, found by id or visible label.
+          const found = this.findTargets(key);
+          if (found.length) out.set(key, found);
+        }
+      });
+      return out;
+    }
+
+    findTargets(key) {
+      const svg = this.svg;
+      const re = new RegExp(`(^|[-_])${escRe(key)}([-_]\\d+)*$`);
+      let hits = [...svg.querySelectorAll('g[id]')].filter(
+        (g) => re.test(g.id) && !g.closest('.edgeLabel, .edgeLabels, .edgePaths, .edgePath') && g !== svg.firstElementChild
+      );
+      if (!hits.length) {
+        const labels = [...svg.querySelectorAll('text, foreignObject span, foreignObject p')].filter(
+          (n) => n.textContent.trim() === key && ![...n.children].some((c) => c.textContent.trim() === key && c.matches('span, p'))
+        );
+        hits = labels.map((n) => {
+          const g = n.closest('g');
+          return g && g.querySelectorAll('text, foreignObject').length <= 3 ? g : n;
+        });
+      }
+      return [...new Set(hits)].filter((h) => !hits.some((o) => o !== h && o.contains(h)));
+    }
+
+    // The explanation for a key, or a visible placeholder telling the author what to add.
+    info(key) {
+      if (this.details[key]) return this.details[key];
+      const name = /^\d+$/.test(key) ? `Step ${key}` : key;
+      return { title: name, summary: 'No explanation yet.', body: `Add "${key}" to this figure's uml-details.`, missing: true };
+    }
+
+    bindNodes() {
+      this.hits = this.collectElements();
+      this.hits.forEach((targets, key) => {
+        const d = this.info(key);
+        targets.forEach((t) => {
+          t.classList.add('uml-hit');
+          t.classList.toggle('uml-missing', !!d.missing);
+          t.dataset.umlKey = key;
+          t.setAttribute('tabindex', '0');
+          t.setAttribute('role', 'button');
+          t.setAttribute('aria-label', d.title || key);
+        });
+      });
+      const missing = [...this.hits.keys()].filter((k) => !this.details[k]);
+      if (missing.length) console.warn(`skillsaw: ${this.fig.id} (${this.state}) has no explanation for: ${missing.join(', ')}`);
+      const svg = this.svg;
+      const hitOf = (e) => e.target.closest && e.target.closest('.uml-hit');
+      svg.addEventListener('pointerover', (e) => {
+        const h = hitOf(e);
+        if (!h) return;
+        const d = this.info(h.dataset.umlKey);
+        this.hover(h.dataset.umlKey, true);
+        tip.innerHTML = `<b>${esc(d.title || h.dataset.umlKey)}</b>${d.summary ? esc(d.summary) : ''}`;
+        tip.hidden = false;
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (tip.hidden) return;
+        tip.style.left = `${Math.min(e.clientX + 14, window.innerWidth - 300)}px`;
+        tip.style.top = `${e.clientY + 14}px`;
+      });
+      svg.addEventListener('pointerout', (e) => {
+        const h = hitOf(e);
+        if (!h || h.contains(e.relatedTarget)) return;
+        tip.hidden = true;
+        this.hover(h.dataset.umlKey, false);
+      });
+      svg.addEventListener('click', (e) => {
+        if (this.suppressClick) { this.suppressClick = false; return; }
+        const h = hitOf(e);
+        if (h) this.select(h.dataset.umlKey);
+      });
+      svg.addEventListener('keydown', (e) => {
+        const h = hitOf(e);
+        if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.select(h.dataset.umlKey); }
+      });
+    }
+
+    select(key, fromStep = false) {
+      // Clicking a message moves the step-through to it.
+      if (!fromStep && /^\d+$/.test(key) && this.steps.length > 1) {
+        this.step = +key;
+        this.all = false;
+        this.showStep();
+        return;
+      }
+      this.selected = key;
+      this.svg.querySelectorAll('.uml-sel').forEach((n) => n.classList.remove('uml-sel'));
+      (this.hits.get(key) || []).forEach((n) => n.classList.add('uml-sel'));
+      const d = this.info(key);
+      const paras = String(d.body || '').split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
+      const reqs = (d.reqs || []).map((r) => {
+        const el = document.getElementById(r);
+        const name = el ? el.querySelector('h3')?.textContent.replace(r, '').trim() : '';
+        // In an ADR the requirement is in the linked PRD, so the link goes to that page.
+        const prd = el ? '' : document.querySelector('dd[data-meta="prd"] a')?.getAttribute('href') || '';
+        return `<li><a href="${esc(prd)}#${esc(r)}"><code>${esc(r)}</code></a>${name ? ` ${esc(name)}` : ''}</li>`;
+      });
+      const paths = (d.paths || []).map((p) => `<li><code class="path">${esc(p)}</code></li>`);
+      const over = /^\d+$/.test(key) && this.steps.length ? `<div class="overline">Step ${key} of ${this.steps.length}</div>` : '';
+      this.panel.classList.toggle('is-missing', !!d.missing);
+      this.panel.innerHTML =
+        `${over}<h4><span>${esc(d.title || key)}</span><button type="button" aria-label="Close details">Close</button></h4>` +
+        (d.why ? `<div class="overline">Why</div><p class="why">${esc(d.why)}</p>` : '') +
+        `${paras}` +
+        (reqs.length ? `<div class="overline">Requirements</div><ul class="chips">${reqs.join('')}</ul>` : '') +
+        (paths.length ? `<div class="overline">Code</div><ul class="chips">${paths.join('')}</ul>` : '');
+      this.panel.hidden = false;
+      // A requirement link scrolls the page, so leave fullscreen first or the target stays under the overlay.
+      this.panel.querySelectorAll('a[href^="#"]').forEach((link) =>
+        link.addEventListener('click', () => { if (this.fig.classList.contains('is-full')) this.toggleFull(false); })
+      );
+      this.panel.querySelector('button').addEventListener('click', () => {
+        // Hiding the focused Close button would drop focus to the body, where Tab escapes a fullscreen figure.
+        if (this.panel.contains(document.activeElement)) this.view.focus({ preventScroll: true });
+        this.panel.hidden = true;
+        this.selected = null;
+        this.svg.querySelectorAll('.uml-sel').forEach((n) => n.classList.remove('uml-sel'));
+        this.endSteps();
+      });
+    }
+
+    // ----- sequence step-through -----
+    setupSteps() {
+      this.steps = [];
+      if (this.isSequence) {
+        const lines = [...this.svg.querySelectorAll('.messageLine0, .messageLine1')];
+        const texts = [...this.svg.querySelectorAll('text.messageText')];
+        this.steps = lines.map((line, i) => ({ els: texts.length === lines.length ? [line, texts[i]] : [line], label: texts.length === lines.length ? texts[i].textContent.trim() : '' }));
+      }
+      const on = this.steps.length > 1;
+      this.stepGroup.hidden = !on;
+      this.stepLabel.hidden = !on;
+      this.step = this.steps.length;
+      this.all = true;
+      if (on) this.showStep();
+    }
+
+    showStep() {
+      const n = this.steps.length;
+      this.steps.forEach((s, i) =>
+        s.els.forEach((el) => {
+          el.classList.toggle('uml-dim', !this.all && i >= this.step);
+          el.classList.toggle('uml-now', !this.all && i === this.step - 1);
+        })
+      );
+      const cur = this.steps[this.step - 1];
+      this.stepLabel.textContent = !this.all ? `${this.step} / ${n}: ${cur.label}` : `${n} steps`;
+      this.stepLabel.title = this.stepLabel.textContent;
+      this.stepGroup.querySelector('[data-step="all"]').setAttribute('aria-pressed', String(this.all));
+      if (!this.all) {
+        this.reveal(cur.els[0]);
+        this.select(String(this.step), true); // the panel narrates each step
+      }
+    }
+
+    // Keep the current message inside the viewport while stepping.
+    reveal(el) {
+      const v = this.view.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (r.top >= v.top + 8 && r.bottom <= v.bottom - 8) return;
+      this.ty += v.top + v.height / 2 - (r.top + r.height / 2);
+      this.touched = true;
+      this.apply();
+    }
+  }
+
+  // A space-separated data-* attribute (data-reqs, data-depends) as a list of ids.
+  const words = (el, name) => (el.dataset[name] || '').split(/\s+/).filter(Boolean);
+
+  // ---------- work items ----------
+  // Cards carry their facts as data-* attributes (the check command validates them). Render each card's footer,
+  // and turn the empty figure.work-graph into a normal interactive diagram of the dependencies.
+  function buildWorkItems() {
+    const items = [...document.querySelectorAll('article.work')];
+    if (!items.length) return;
+    const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && n.classList.contains('work-id'))).map((n) => n.textContent).join('').trim();
+    const reqName = (r) => document.getElementById(r)?.querySelector('h3')?.textContent.replace(r, '').trim() || '';
+    let points = 0;
+    items.forEach((el) => {
+      points += +el.dataset.estimate || 0;
+      const reqs = words(el, 'reqs').map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ');
+      const deps = words(el, 'depends').map((d) => `<a href="#${esc(d)}"><code>${esc(d)}</code></a>`).join(' ') || 'None';
+      const issue = el.dataset.issue || '';
+      const link = /^https:\/\//.test(issue)
+        ? `<a href="${esc(issue)}">${esc(issue.split(/[?#]/)[0].split('/').filter(Boolean).pop() || 'Issue')}</a>`
+        : '<span class="work-new">No issue yet</span>';
+      el.insertAdjacentHTML(
+        'beforeend',
+        `<dl class="work-meta"><div><dt>Covers</dt><dd>${reqs}</dd></div><div><dt>Depends on</dt><dd>${deps}</dd></div>` +
+          `<div><dt>Estimate</dt><dd>${esc(el.dataset.estimate || '?')} pts</dd></div><div><dt>Team</dt><dd>${esc(el.dataset.team || '')}</dd></div>` +
+          `<div><dt>Issue</dt><dd>${link}</dd></div></dl>`
+      );
+    });
+    document.querySelectorAll('figure.work-graph').forEach((fig) => {
+      const data = items.map((el) => ({ id: el.id, title: title(el), team: el.dataset.team || 'Unassigned', estimate: +el.dataset.estimate || 0, depends: words(el, 'depends') }));
+      const details = {};
+      const code = workGantt(data);
+      // gantt elements are keyed by their visible task text and section name (see collectElements)
+      code.split('\n').forEach((line) => {
+        const task = line.match(/^\s+(WI-\d+) :/);
+        const section = line.match(/^\s+section (.+)$/);
+        if (section) {
+          const team = section[1];
+          const own = data.filter((d) => d.team.replace(/[:;#]/g, ' -') === team);
+          details[team] = {
+            title: `${team}`,
+            summary: `${own.length} item${own.length === 1 ? '' : 's'} · ${own.reduce((n, d) => n + d.estimate, 0)} pts`,
+            body: own.map((d) => `${d.id} ${d.title}`).join('\n\n'),
+          };
+        }
+        if (!task) return;
+        const el = items.find((i) => i.id === task[1]);
+        const reqs = words(el, 'reqs');
+        const deps = words(el, 'depends');
+        details[task[1]] = {
+          title: `${el.id} · ${title(el)}`,
+          summary: `${el.dataset.estimate || '?'} pts · ${el.dataset.team || ''}${deps.length ? ` · after ${deps.join(', ')}` : ''}`,
+          body: [...el.querySelectorAll(':scope > p')].map((p) => p.textContent.trim()).join('\n\n') +
+            (reqs.length ? `\n\nCovers: ${reqs.map((r) => `${r} ${reqName(r)}`.trim()).join('; ')}` : ''),
+          reqs,
+        };
+      });
+      fig.classList.add('uml');
+      fig.dataset.title = `${fig.dataset.title || 'Work items'} · ${items.length} items · ${points} pts · bar length is points`;
+      const src = document.createElement('script');
+      src.type = 'text/x-mermaid';
+      src.textContent = code;
+      const det = document.createElement('script');
+      det.type = 'application/json';
+      det.className = 'uml-details';
+      det.textContent = JSON.stringify(details);
+      fig.append(src, det);
+    });
+  }
+
+  // ---------- future work and research ----------
+  // Spikes and stretch goals carry their facts as data-* attributes, like work items; show them as a footer.
+  function buildFutureWork() {
+    const links = (ids) => ids.map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ') || 'None';
+    document.querySelectorAll('article.future').forEach((el) => {
+      const kind = el.dataset.kind === 'spike' ? 'Spike' : 'Stretch goal';
+      el.insertAdjacentHTML(
+        'beforeend',
+        `<dl class="work-meta"><div><dt>Kind</dt><dd>${kind}</dd></div>` +
+          (el.dataset.timebox ? `<div><dt>Time box</dt><dd>${esc(el.dataset.timebox)}</dd></div>` : '') +
+          `<div><dt>Covers</dt><dd>${links(words(el, 'reqs'))}</dd></div><div><dt>After</dt><dd>${links(words(el, 'depends'))}</dd></div></dl>`
+      );
+    });
+  }
+
+  function start() {
+    buildWorkItems();
+    buildFutureWork();
+    const figs = [...document.querySelectorAll('figure.uml')];
+    if (!figs.length) return;
+    document.body.appendChild(tip);
+    if (!window.mermaid) {
+      figs.forEach((f) => f.insertAdjacentHTML('beforeend', '<div class="uml-error">Mermaid is missing. Run the build command of skillsaw on this file.</div>'));
+      return;
+    }
+    mermaid.initialize(mermaidConfig());
+    // A figure with an error (for example no Mermaid source) shows its own error and does not stop the others.
+    const diagrams = figs.flatMap((f) => {
+      try {
+        return [new Diagram(f)];
+      } catch (e) {
+        console.error(`skillsaw: ${f.id} could not be set up`, e);
+        f.insertAdjacentHTML('beforeend', `<div class="uml-error">This diagram could not be set up: ${esc(e.message || e)}. Run the check command of skillsaw on this file.</div>`);
+        return [];
+      }
+    });
+    diagrams.forEach((d) => d.render());
+    window.addEventListener('resize', () => diagrams.forEach((d) => !d.touched && d.fit()));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') diagrams.forEach((d) => d.fig.classList.contains('is-full') && d.toggleFull(false));
+    });
+    // Mermaid gets its colours as values, so a theme change needs a new render.
+    const rerender = () => {
+      mermaid.initialize(mermaidConfig());
+      diagrams.forEach((d) => d.render());
+    };
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
+    document.addEventListener('skillsaw:theme', rerender);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script><!-- /skillsaw:script -->

@@ -23,7 +23,7 @@ written the modern Ember way, on a headless primitives layer, and each with a te
 
 **Joinery 1.0.0 is in review.** Every component is built, and nothing is on npm yet: the
 packages publish once the release is merged. The plan, and every decision behind it, is in
-[JOINERY_PLAN.md](https://github.com/joegaudet/ember-joinery/blob/main/JOINERY_PLAN.md).
+[docs/prd/2026-11-11-joinery-plan/index.html](https://joegaudet.com/ember-joinery/docs/prd/2026-11-11-joinery-plan/index.html).
 
 </div>
 

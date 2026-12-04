@@ -1,7 +1,8 @@
 # Joinery
 
 Contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md). The gate is in its "The gate" section: run
-it, don't assume it. The plan and every decision behind it: [JOINERY_PLAN.md](JOINERY_PLAN.md).
+it, don't assume it. The plan and every decision behind it: the PRD page
+`docs/prd/2026-11-11-joinery-plan/index.html` (see "Plans and decisions").
 Change a decision only with the maintainer's agreement, and record the change at the top of the
 plan.
 
@@ -51,3 +52,22 @@ in the same PR. The live demo is `test-app/app`.
 The guide (`docs-app/`) documents every public component, argument, primitive and harness, each
 with a live, tested example. A change to the public API updates its guide page and example in the
 same PR. See "The guide" in CONTRIBUTING.md.
+
+## Plans and decisions
+
+The plans are skillsaw pages: one HTML file for each, and the HTML is the source. The Joinery
+plan is `docs/prd/2026-11-11-joinery-plan/index.html`, and the plan of the copy CLI
+(`npx ember-joinery add`) is `docs/prd/2026-11-20-copy-components-cli/index.html`.
+`docs/index.html` is the knowledge base of these pages. They are on the site at
+https://joegaudet.com/ember-joinery/docs/index.html. Do not write a new plan or ADR in Markdown.
+
+- A new plan: `npx @skillsaw/cli prd new <slug> --title "<Title>" --owner "<Owner>"`. A new
+  decision: `npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" --prd docs/prd/<dir>`.
+- After you edit a page: `npx @skillsaw/cli prd build <file>` (or `adr build`), then
+  `npx @skillsaw/cli tree build`. Do not edit `docs/prd/index.html`, `docs/index.html` or
+  `docs/*/_assets/`: the CLI writes them.
+- `docs/tree.json` places the pages in the knowledge base. Its `up` link goes to the Ember
+  Workbench knowledge base.
+- The pages that came from Markdown keep the text of the Markdown file. A section that the
+  Markdown file did not have says "Not recorded in the original plan", so `prd check` reports
+  those sections.

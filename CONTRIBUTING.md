@@ -1,6 +1,6 @@
 # Contributing
 
-> **1.0.0, in review.** Everything in [JOINERY_PLAN.md](JOINERY_PLAN.md) is built, and nothing is
+> **1.0.0, in review.** Everything in [docs/prd/2026-11-11-joinery-plan/index.html](https://joegaudet.com/ember-joinery/docs/prd/2026-11-11-joinery-plan/index.html) is built, and nothing is
 > published yet; the plan's "Next steps" say what is left.
 
 ## Setup
@@ -721,6 +721,11 @@ gives the shell the whole page (`&material=glass` and `&theme=dark` as the page'
 `site.js` writes the address). `scripts/site.test.mjs` holds both to the guide: the section and
 the gallery link and frame every page of the guide's Shells section that is a shell, and say how
 many there are. So a new shell fails it until both list it.
+
+The plans are skillsaw pages in `docs/prd/`, with the knowledge base `docs/index.html` (see
+"Plans and decisions" in CLAUDE.md). `pages.yml` copies them into `docs/site/docs/` (gitignored),
+so the knowledge base is at https://joegaudet.com/ember-joinery/docs/index.html. To see them on
+your computer, run `mkdir -p docs/site/docs && cp -R docs/prd docs/index.html docs/site/docs/`.
 
 The live demo is `test-app/app`, built into `docs/site/demo/` by `pnpm demo:build`, and
 `pages.yml` copies Joinery's CSS in and builds the demo and the guide into `docs/site/`, then

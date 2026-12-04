@@ -1,0 +1,26 @@
+{
+  "title": "Joinery knowledge base",
+  "owner": "Joe Gaudet",
+  "groups": [
+    {
+      "id": "plan",
+      "title": "Plans",
+      "summary": "The plan of Joinery, and the plan of the copy CLI (npx ember-joinery add)."
+    }
+  ],
+  "place": {
+    "prd/2026-11-11-joinery-plan": {
+      "group": "plan",
+      "order": 1
+    },
+    "prd/2026-11-20-copy-components-cli": {
+      "group": "plan",
+      "order": 2
+    }
+  },
+  "published": {},
+  "up": {
+    "title": "Ember Workbench",
+    "url": "https://ember-workbench.dev/knowledge-base/"
+  }
+}

@@ -17,6 +17,15 @@ async function examplesWhere(match: (source: string) => boolean): Promise<string
 }
 
 module('Unit | the template form is the default', function () {
+  test('the questionnaires declare their items: one example gives @items', async function (assert) {
+    const styled = (source: string) =>
+      /import \{[^}]*\bQuestionnaire\b[^}]*\} from '@ember-joinery\/ember'/.test(source)
+    const withItems = await examplesWhere(
+      source => styled(source) && /<Questionnaire\b[^>]*@items=/.test(source),
+    )
+    assert.deepEqual(withItems, ['questionnaire-conditional'], 'the upstream shape, in one place')
+  })
+
   test('the charts declare their series: one example keeps the config object', async function (assert) {
     const withConfig = await examplesWhere(source => /<ChartContainer\b[^>]*@config=/.test(source))
     assert.deepEqual(

@@ -4,6 +4,7 @@ import { isDestroying } from '@ember/destroyable'
 import { isDevelopingApp, macroCondition } from '@embroider/macros'
 import type { TOC } from '@ember/component/template-only'
 import { htmlSafe, type SafeString } from '@ember/template'
+import { isUndefined } from '@sindresorhus/is'
 import JoineryTable from '@ember-joinery/ember/components/table'
 import { As, type TagName } from '@ember-joinery/primitives/as'
 import type { CheckedState } from '@ember-joinery/primitives/checkbox'
@@ -228,8 +229,13 @@ export default class DataTable<
   /** The declarations of the columns, with `@data`. */
   readonly registry = new PartRegistry<Declaration>()
   #owned: EmberTable<TFeatures, TData> | undefined
-  /** An element outside the page, where the declarations render their markers. */
-  readonly scratch = document.createElement('div')
+  /**
+   * An element outside the page, where the declarations render their markers. A server render
+   * (FastBoot) has no `document`, so there the template form has no columns: give `@table`.
+   */
+  readonly scratch: HTMLElement | undefined = isUndefined(globalThis.document)
+    ? undefined
+    : globalThis.document.createElement('div')
   #options: TableOptions<TFeatures, TData> | undefined
 
   get id(): string {
@@ -261,7 +267,7 @@ export default class DataTable<
   get declarations(): readonly Declaration[] {
     const items = this.registry.items
     const order = new Map<string, number>()
-    this.scratch.querySelectorAll('[data-jn-column]').forEach((marker, index) => {
+    this.scratch?.querySelectorAll('[data-jn-column]').forEach((marker, index) => {
       order.set(marker.getAttribute('data-jn-column')!, index)
     })
     const declarations = items
@@ -453,21 +459,23 @@ export default class DataTable<
     >
       {{~#if this.ownsTable~}}
         {{! The declarations register first, outside the page. Nothing above reads them. }}
-        {{~#in-element this.scratch insertBefore=null~}}
-          {{~#let
-            (this.parts
-              (component Declaration registry=this.registry)
-              (component Declaration registry=this.registry kind="selection")
-            )
-            as |t|
-          ~}}
-            {{~#if (has-block "columns")~}}
-              {{yield t to="columns"}}
-            {{~else~}}
-              {{yield t}}
-            {{~/if~}}
-          {{~/let~}}
-        {{~/in-element~}}
+        {{~#if this.scratch~}}
+          {{~#in-element this.scratch insertBefore=null~}}
+            {{~#let
+              (this.parts
+                (component Declaration registry=this.registry)
+                (component Declaration registry=this.registry kind="selection")
+              )
+              as |t|
+            ~}}
+              {{~#if (has-block "columns")~}}
+                {{yield t to="columns"}}
+              {{~else~}}
+                {{yield t}}
+              {{~/if~}}
+            {{~/let~}}
+          {{~/in-element~}}
+        {{~/if~}}
         {{yield this.inertParts to="toolbar"}}
         <Around @class={{@tableClass}}>
           <JoineryTable as |tp|>

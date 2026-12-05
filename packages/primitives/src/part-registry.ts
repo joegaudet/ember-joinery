@@ -10,8 +10,10 @@
  * computation"). A registration sets `revision`, so nothing may read `items` earlier in a render
  * than the block that registers: not in the first render, and not in a later one, where a part
  * the block adds inside an `{{#if}}` registers while the render revalidates the template in
- * order. So a parent reads its parts only after its `{{yield}}` (an attribute on the wrapper,
- * which is evaluated before the block, would trip it). And a registration never reads what it
+ * order. So a parent reads its parts only after its `{{yield}}`. An attribute on the wrapper is
+ * evaluated before the block, and in a later render so is a modifier on it: either would trip
+ * it, so a parent whose wrapper reads its parts renders the block that registers before the
+ * wrapper (the questionnaire does). And a registration never reads what it
  * writes: the list is a plain array, and `add()` and `remove()` only set the revision.
  */
 import { tracked } from '@glimmer/tracking'

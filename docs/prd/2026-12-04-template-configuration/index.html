@@ -362,7 +362,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <ul>
     <li>2026-12-05: Joe Gaudet approved the plan (DEC-1) and asked to build it. The template form is the default of each guide page. FW-2 and FW-3 stay out of scope. The release is a minor release.</li>
     <li>FW-1 passes. The test renders 1,000 rows by 10 columns, with blocks in 5 columns, on a development build. The template form takes 3,665 ms and the upstream shape takes 3,497 ms (median of 3 runs): a ratio of 1.05. The first render and an <code>if</code> that adds a column give no backtracking assertion. A column that an <code>if</code> adds later goes to its place in the template.</li>
-    <li>DEC-4 changed: row mode replaces cell mode. The table renders the block one time in each body row, and each declaration renders its own cell. So the headers and the cells follow the template order. The column order state and the pinning state of the table do not change that order. Visibility stays with the table. Joe Gaudet decides.</li>
+    <li>DEC-4 changed: row mode replaces cell mode. The table renders the block one time in each body row, and each declaration renders its own cell. So the headers and the cells follow the template order. The column order state and the pinning state of the table do not change that order. Visibility stays with the table. Joe Gaudet agreed on 2026-12-05.</li>
     <li>NFR-4 passes: the template form adds 3,043 B gzip to <code>@ember-joinery/data-table</code>. The limit is 3,072 B. The package is 5,636 B gzip.</li>
     <li>The development checks of the data table use <code>@embroider/macros</code>, a new dependency of the package.</li>
     <li><code>DataTableHarness</code> has <code>scrollToEnd()</code>, for the sentinel of <code>&lt;:bodyEnd&gt;</code>. The name comes from the <code>ListHarness</code> of Lattice.</li>
@@ -1113,13 +1113,14 @@ columns.items            // in DataTable, after the block</code></pre></div>
     <div class="table-wrap"><table class="options">
       <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
       <tbody>
-        <tr class="chosen"><td>Cell mode: in each cell of a block column, the table renders the declarations block; only the matching declaration renders its cell block</td><td>One declaration call for each declaration in each block cell; FW-1 measures it</td><td>The same technique as Lattice. Column visibility and order stay with the table. <a href="#FR-2">FR-2</a></td></tr>
+        <tr class="chosen"><td>Row mode (build change, 2026-12-05): the table renders the declarations block one time in each body row; each declaration renders its own cell</td><td>One declarations block for each row</td><td>The cells follow the template order. The column order and the pinning state of the table do not move a column. Visibility stays with the table. <a href="#FR-2">FR-2</a></td></tr>
+        <tr><td>Cell mode: in each cell of a block column, the table renders the declarations block; only the matching declaration renders its cell block</td><td>One declaration call for each declaration in each block cell; FW-1 measures it</td><td>The first choice. Row mode replaced it during the build. Column visibility and order stay with the table.</td></tr>
         <tr><td>The app writes each row: <code>&lt;:row as |row|&gt;&lt;row.Cell @column='email'&gt;</code></td><td>Small</td><td>The app writes the column order twice. Each cell must hide itself when its column is hidden.</td></tr>
         <tr><td><code>@cell=&#123;&#123;StatusCell&#125;&#125;</code> only</td><td>No new cost</td><td>The fallback if FW-1 fails. The content is a template, but outside the column.</td></tr>
       </tbody>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> Glimmer gets a way to pass a block as a value.</p>
-    <p><b>Changed during the build (2026-12-05):</b> row mode replaces cell mode. The table renders the block one time in each body row, and each declaration renders its own cell. So the cells follow the template order. Joe Gaudet decides. See the Summary.</p>
+    <p><b>Changed during the build (2026-12-05):</b> row mode replaces cell mode. The table renders the block one time in each body row, and each declaration renders its own cell. So the cells follow the template order. Joe Gaudet agreed on 2026-12-05. See the Summary.</p>
   </article>
   <article class="decision" id="DEC-5" data-kind="technical" data-reqs="FR-8">
     <h3><span class="decision-id">DEC-5</span>Where does an app declare the label and colour of a series?</h3>
@@ -1166,12 +1167,13 @@ columns.items            // in DataTable, after the block</code></pre></div>
 
 <section id="open-questions">
   <h2>Open questions</h2>
+  <p>No question is open. Joe Gaudet answered each one on 2026-12-05.</p>
   <ul>
-    <li>Does this PRD extend decisions 11 and 24 of the plan as proposed? Joe Gaudet, before the status In review.</li>
-    <li>Which chart examples change to <code>chart.Series</code>: all 79, or one on each chart page? Joe Gaudet, before WI-11.</li>
-    <li>The declarations: in the default block, or always in <code>&lt;:columns&gt;</code>? Glimmer needs a named block when the app also uses <code>&lt;:toolbar&gt;</code>. Joe Gaudet decides once for Joinery and Lattice, before WI-2.</li>
-    <li>The names: <code>chart.Series</code> for a pie category; <code>@label</code> or <code>@header</code>; <code>&lt;:bodyEnd&gt;</code>. Joe Gaudet and the Lattice track, before WI-2 (DEC-3).</li>
-    <li>Is FW-2 (tooltip and legend blocks) in this release? Joe Gaudet.</li>
+    <li>Does this PRD extend decisions 11 and 24 of the plan as proposed? Yes. Joe Gaudet approved the plan, and the Joinery plan records the change.</li>
+    <li>Which chart examples change to <code>chart.Series</code>? All of them.</li>
+    <li>Where do the declarations go? In the default block. When the app also uses another named block, such as <code>&lt;:toolbar&gt;</code>, they go in <code>&lt;:columns&gt;</code>. Lattice uses the same rule.</li>
+    <li>The names: <code>chart.Series</code> is also the name for a pie category. <code>@label</code> and <code>&lt;:bodyEnd&gt;</code> stay as DEC-3 proposed, with the approval of the plan.</li>
+    <li>Is FW-2 (tooltip and legend blocks) in this release? No. FW-2 and FW-3 are out of scope.</li>
   </ul>
 </section>
 
@@ -1199,7 +1201,8 @@ columns.items            // in DataTable, after the block</code></pre></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the review of 2026-12-04 and an audit of the Joinery packages.</td></tr>
-<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Status Building: Joe Gaudet approved the plan. WI-1 to WI-11 and FW-1 are built, and the gate passes. The FW-1 result, the DEC-4 change and the changes during the build are in the Summary.</td></tr></tbody>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Status Building: Joe Gaudet approved the plan. WI-1 to WI-11 and FW-1 are built, and the gate passes. The FW-1 result, the DEC-4 change and the changes during the build are in the Summary.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Joe Gaudet agreed to the DEC-4 change: row mode is the chosen option. Each open question has its answer.</td></tr></tbody>
   </table></div>
 </section>
 

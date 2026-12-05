@@ -12,6 +12,10 @@ on a headless primitives layer, and each with a test harness.
 - **Every shadcn/ui component**, written the modern Ember way: `.gts` template-tag components
   with full Glint types, yielded parts (`<Dialog as |d|><d.Trigger>`), state you can control or
   leave to the component, and typed `@variant` and `@size` arguments.
+- **The template is the configuration:** a data table declares its columns in the template
+  (`<DataTable @data={{@payments}} as |t|><t.Column @id="email" @label="Email" />`), a chart its
+  series (`<chart.Series>`), and a rich-text editor the tools of its toolbar. The upstream shapes
+  (`createTable()`, `@config`, `@toolbar`) stay, for a port of shadcn/ui's examples.
 - **Headless primitives** (`@ember-joinery/primitives`): the unstyled, accessible behaviour
   underneath, including everything [ember-primitives](https://github.com/universal-ember/ember-primitives)
   offers.

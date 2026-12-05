@@ -768,7 +768,8 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
                   Charts (area, bar, line, pie, radar and radial) as Glimmer SVG on d3-scale and
-                  d3-shape. Its API follows recharts.
+                  d3-shape. Its API follows recharts. Declare each series in the template with
+                  <code>chart.Series</code>.
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -785,7 +786,7 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
                   Data Table: sorting, filtering, pagination, row selection and column visibility,
-                  on TanStack Table's core.
+                  on TanStack Table's core. Declare the columns in the template.
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -821,7 +822,7 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
                   A rich-text editor, on Tiptap: a toolbar of toggles, a heading menu and tooltips,
-                  stored as HTML or JSON.
+                  stored as HTML or JSON. Declare the tools of the toolbar in the template.
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -891,6 +892,27 @@ import { Button, Dialog, Field, FieldGroup, Input, Label } from '@ember-joinery/
       &lt;/d.Footer&gt;
     &lt;/d.Content&gt;
   &lt;/Dialog&gt;
+&lt;/template&gt;</code></pre>
+        <p>
+          The template is the configuration. A data table takes its rows, and you declare its
+          columns in the template. A chart declares its series, and a rich-text editor declares its
+          tools, in the same way.
+        </p>
+        <pre><code class="language-typescript">import { Badge } from '@ember-joinery/ember'
+import { DataTable } from '@ember-joinery/data-table'
+
+const usd = (amount: number) =&gt;
+  amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+
+&lt;template&gt;
+  &lt;DataTable @data={{@payments}} @name="payments" as |t|&gt;
+    &lt;t.SelectionColumn /&gt;
+    &lt;t.Column @id="customer" @field="customer.name" @label="Customer" @sortable={{true}} /&gt;
+    &lt;t.Column @id="status" @label="Status"&gt;
+      &lt;:cell as |c|&gt;&lt;Badge @variant="outline"&gt;{{c.value}}&lt;/Badge&gt;&lt;/:cell&gt;
+    &lt;/t.Column&gt;
+    &lt;t.Column @id="amount" @label="Amount" @format={{usd}} @align="end" /&gt;
+  &lt;/DataTable&gt;
 &lt;/template&gt;</code></pre>
         <div class="pair">
           <div>

@@ -350,9 +350,9 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Status</dt><dd data-meta="status" data-status="shipped"><span class="tag">Shipped</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-11-11</time></dd></div>
-    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-02</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-05</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related">None</dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../2026-12-04-template-configuration/index.html">The template is the configuration</a> (PRD, building)</dd></div>
   </dl>
 </header>
 
@@ -369,6 +369,7 @@ but not compared (see the forms deviation below). Nothing is published; what sta
 listed under &quot;Autonomous execution&quot;.</p>
 <p>Deviations from the intake, and why:</p>
 <ul>
+<li><strong>2026-12-04: the template is the configuration</strong> (extends decisions 11 and 24; agreed 2026-12-05). A team review found that the data table and the chart need a JS object for their columns and series. The PRD <a href="../2026-12-04-template-configuration/index.html">The template is the configuration</a> adds a template form to them and to four more components. The upstream shapes stay, so parity and the copy CLI do not change. Joe Gaudet agreed to the change on 2026-12-05. The guide shows the template form first, and the work items are built.</li>
 <li><strong>A destructive Alert&#39;s description has the full <code>--destructive</code></strong> (2026-12-05, at the
 maintainer&#39;s request; for WCAG AA). This changes the risk item &quot;Upstream&#39;s colours and WCAG
 AA&quot; for this one part. Each of upstream&#39;s eight style sheets gives the description 90% of
@@ -1283,7 +1284,7 @@ joegaudet/real-enums#17.</li>
 <tr>
 <td>11</td>
 <td>Composition</td>
-<td>Yielded parts: <code>&lt;Dialog as |d|&gt;&lt;d.Trigger&gt;…&lt;/d.Trigger&gt;&lt;d.Content&gt;…</code></td>
+<td>Yielded parts: <code>&lt;Dialog as |d|&gt;&lt;d.Trigger&gt;…&lt;/d.Trigger&gt;&lt;d.Content&gt;…</code>. Extension, agreed 2026-12-05: the data table declares its columns as yielded parts (<a href="../2026-12-04-template-configuration/index.html">The template is the configuration</a>).</td>
 </tr>
 <tr>
 <td>12</td>
@@ -1348,7 +1349,7 @@ joegaudet/real-enums#17.</li>
 <tr>
 <td>24</td>
 <td>Charts</td>
-<td>Declarative Glimmer SVG on <code>d3-scale</code> and <code>d3-shape</code>, with an API shaped like recharts</td>
+<td>Declarative Glimmer SVG on <code>d3-scale</code> and <code>d3-shape</code>, with an API shaped like recharts. Extension, agreed 2026-12-05: <code>chart.Series</code> declares each config key in the template, and <code>@config</code> stays (<a href="../2026-12-04-template-configuration/index.html">The template is the configuration</a>).</td>
 </tr>
 <tr>
 <td>25</td>
@@ -1579,6 +1580,8 @@ name and its harness value, since the item is a part of its questionnaire, not a
 <tr><td class="num">2026-12-02</td><td>Joe Gaudet</td><td>Commit 9728270: feat: application shells, materials and 12 shell components (#28)</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Converted from JOINERY_PLAN.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: @ember-joinery/ember 1.1.0 is on npm. The Markdown file says &quot;Status: built (2026-11-11)&quot;.</td></tr>
+<tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Proposed change: the template is the configuration. Added to the deviations and to decisions 11 and 24, with a link to the new PRD. Not agreed yet.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Joe Gaudet agreed to the template form. The deviation and decisions 11 and 24 now say so. The PRD has the build results.</td></tr>
 <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Deviation for WCAG AA: a destructive Alert&#39;s description has the full <code>--destructive</code>. Upstream&#39;s 90% is 4.49:1 in the light themes, and the full colour is 4.76:1. Added to the deviations in the Summary and to the risk item &quot;Upstream&#39;s colours and WCAG AA&quot;.</td></tr></tbody>
   </table></div>
 </section>

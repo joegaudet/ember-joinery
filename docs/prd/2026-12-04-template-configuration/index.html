@@ -346,10 +346,10 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <h1>The template is the configuration</h1>
   <p class="lead">An app writes the columns of a Joinery data table and the series of a chart in its template. Each other Joinery part that takes content or structure in JS gets a template form too.</p>
   <dl class="meta">
-    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Status</dt><dd data-meta="status" data-status="building"><span class="tag">Building</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-04</time></dd></div>
-    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-04</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-05</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
     <div><dt>Related</dt><dd data-meta="related"><a href="https://joegaudet.com/ember-lattice/docs/prd/2026-12-04-template-configuration/index.html">Lattice PRD: The template is the configuration</a></dd></div>
   </dl>
@@ -358,6 +358,24 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 <section id="summary">
   <h2>Summary</h2>
   <p>A team review of a Lattice example said that "the template is the configuration", and the maintainer agreed. An audit of Joinery found the same problem in two places and a smaller form of it in four more. The data table needs a JS table, a column array and one component for each custom cell or header. The chart needs a JS config object for the label and the colour of each series. This PRD adds a template form to the data table, the chart, the questionnaire, the rich text toolbar and four Formwright choice controls. The upstream shapes stay, so the parity with shadcn/ui and the copy CLI do not change. It has 12 functional and 5 non-functional requirements in 11 work items, one spike and two stretch goals. The most risk is in the cell blocks of the data table. Glimmer cannot pass a block as a value, so spike FW-1 must prove one render and the cost.</p>
+  <p><strong>Changes during the build</strong></p>
+  <ul>
+    <li>2026-12-05: Joe Gaudet approved the plan (DEC-1) and asked to build it. The template form is the default of each guide page. FW-2 and FW-3 stay out of scope. The release is a minor release.</li>
+    <li>FW-1 passes. The test renders 1,000 rows by 10 columns, with blocks in 5 columns, on a development build. The template form takes 3,665 ms and the upstream shape takes 3,497 ms (median of 3 runs): a ratio of 1.05. The first render and an <code>if</code> that adds a column give no backtracking assertion. A column that an <code>if</code> adds later goes to its place in the template.</li>
+    <li>DEC-4 changed: row mode replaces cell mode. The table renders the block one time in each body row, and each declaration renders its own cell. So the headers and the cells follow the template order. The column order state and the pinning state of the table do not change that order. Visibility stays with the table. Joe Gaudet decides.</li>
+    <li>NFR-4 passes: the template form adds 3,043 B gzip to <code>@ember-joinery/data-table</code>. The limit is 3,072 B. The package is 5,636 B gzip.</li>
+    <li>The development checks of the data table use <code>@embroider/macros</code>, a new dependency of the package.</li>
+    <li><code>DataTableHarness</code> has <code>scrollToEnd()</code>, for the sentinel of <code>&lt;:bodyEnd&gt;</code>. The name comes from the <code>ListHarness</code> of Lattice.</li>
+    <li>FR-9 correction: Next of a questionnaire stays enabled, as before this work. On a required item with no answer, Next keeps the item and shows its error. The acceptance test of FR-9 said that Next is disabled.</li>
+    <li>The questionnaire renders its block two times: one time outside the page, where the items declare themselves, and one time in the page. The headless <code>Questionnaire</code> of the primitives still needs <code>@items</code>.</li>
+    <li>FR-12: two guide examples use <code>createTable(</code>, and the test of FR-12 expected one. They are <code>data-table-upstream</code> and the <code>dashboard-01</code> block. Each row of the block needs a drag-handle modifier, and the template form has no part for it. The counting test records this exception.</li>
+    <li>77 of the 78 chart examples use <code>chart.Series</code>. <code>chart-pie-interactive</code> keeps <code>@config</code>, because its <code>ChartStyle</code> is outside the chart. <code>chart-tooltip</code> has no chart.</li>
+    <li>The default groups of the rich text toolbar are <code>role="group"</code> elements. Before, they were toggle group roots. A <code>&lt;button&gt;</code> of the app in the toolbar joins the arrow keys: <code>RovingFocus</code> has <code>adopt</code> and <code>isItem</code> for this. Undo and redo have a 4 px gap. The history group has no <code>data-test-jn-value</code>.</li>
+    <li>The combobox and the native select give their option block only the option, as the toggle group does. The block of a choice list always puts the option in <code>FieldContent</code>.</li>
+    <li>NFR-2 passes: <code>pnpm parity --require-complete</code> passes. The template-form demo of the data table has the same pixels as the old demo, in light and dark.</li>
+    <li>Open: a server render (FastBoot) has no <code>document</code>, so the declarations cannot register. There, a data table needs <code>@table</code> and a questionnaire needs <code>@items</code>.</li>
+    <li>Open: when an <code>each</code> changes the order of its items, the columns and the questionnaire items keep their first order.</li>
+  </ul>
 </section>
 
 <section id="glossary">
@@ -376,11 +394,11 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <h2>Problem and context</h2>
   <p>On 2026-12-04 a team review of the Lattice guide said: "the template is the configuration". The JS table form of the guide example "breaks the abstraction", and the maintainer agreed. The review asked for the same check in Joinery. Decision 11 of the Joinery plan already says "Yielded parts". The audit found these exceptions.</p>
   <ul>
-    <li><b>Data table.</b> <code>DataTable</code> has one data argument, <code>@table</code>, "from <code>createTable()</code>" (<code class="path">packages/data-table/src/components/data-table.gts:117</code>). The demo makes 4 state fields, one feature set and a table in a class (<code class="path">docs-app/app/examples/data-table-demo.gts:217</code>). Its column array has 9 <code>flexComponent</code> calls (<code class="path">docs-app/app/examples/data-table-demo.gts:181</code>). Each custom cell and header is a separate component, so the file has 10 templates. The app then writes the header loop and the body loop with <code>FlexRender</code> (<code class="path">docs-app/app/examples/data-table-demo.gts:281</code>).</li>
-    <li><b>Chart.</b> <code>ChartContainer</code> requires <code>@config</code>, a JS object with the label, the icon and the colour of each series (<code class="path">packages/chart/src/components/chart-container.gts:36</code>, <code class="path">packages/chart/src/types.ts:33</code>). 79 guide examples declare <code>chartConfig ... satisfies ChartConfig</code> at module scope.</li>
-    <li><b>Questionnaire.</b> <code>@items</code> repeats the names, the required flags and the fixed answers of the items that the template renders (<code class="path">packages/ember/src/components/questionnaire.gts:633</code>). Without it, progress and the shortcuts are wrong on the first render. All 15 examples pass it.</li>
-    <li><b>Rich text editor.</b> <code>@toolbar</code> is an array of tool names, in the order of their groups (<code class="path">packages/tiptap/src/components/rich-text-editor/index.gts:47</code>). An app cannot add its own button between two tools.</li>
-    <li><b>Formwright choice controls.</b> The radio group, the checkbox group, the combobox and the native select show each option from accessors such as <code>optionDescription</code> (<code class="path">packages/formwright/src/controls/radio-group.gts:37</code>). The select and the toggle group controls already take a block for the options (<code class="path">packages/formwright/src/controls/select.gts:22</code>, <code class="path">packages/formwright/src/controls/toggle-group.gts:29</code>).</li>
+    <li><b>Data table.</b> <code>DataTable</code> has one data argument, <code>@table</code>, "from <code>createTable()</code>" (<code class="path">packages/data-table/src/components/data-table.gts:121</code>). The demo (now the example <code>data-table-upstream</code>) makes 4 state fields, one feature set and a table in a class (<code class="path">docs-app/app/examples/data-table-upstream.gts:219</code>). Its column array has 9 <code>flexComponent</code> calls (<code class="path">docs-app/app/examples/data-table-upstream.gts:181</code>). Each custom cell and header is a separate component, so the file has 10 templates. The app then writes the header loop and the body loop with <code>FlexRender</code> (<code class="path">docs-app/app/examples/data-table-upstream.gts:283</code>).</li>
+    <li><b>Chart.</b> <code>ChartContainer</code> requires <code>@config</code>, a JS object with the label, the icon and the colour of each series (<code class="path">packages/chart/src/components/chart-container.gts:50</code>, <code class="path">packages/chart/src/types.ts:33</code>). 79 guide examples declare <code>chartConfig ... satisfies ChartConfig</code> at module scope.</li>
+    <li><b>Questionnaire.</b> <code>@items</code> repeats the names, the required flags and the fixed answers of the items that the template renders (<code class="path">packages/ember/src/components/questionnaire.gts:642</code>). Without it, progress and the shortcuts are wrong on the first render. All 15 examples pass it.</li>
+    <li><b>Rich text editor.</b> <code>@toolbar</code> is an array of tool names, in the order of their groups (<code class="path">packages/tiptap/src/components/rich-text-editor/index.gts:53</code>). An app cannot add its own button between two tools.</li>
+    <li><b>Formwright choice controls.</b> The radio group, the checkbox group, the combobox and the native select show each option from accessors such as <code>optionDescription</code> (<code class="path">packages/formwright/src/controls/radio-group.gts:39</code>). The select and the toggle group controls already take a block for the options (<code class="path">packages/formwright/src/controls/select.gts:22</code>, <code class="path">packages/formwright/src/controls/toggle-group.gts:29</code>).</li>
   </ul>
   <p>The audit found no problem in the other components. Most take yielded parts. The values that stay in JS are data: rows, items, options, dates and data functions.</p>
 </section>
@@ -451,8 +469,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="current-state">
   <h2 data-state="current">Current state</h2>
-  <p>The app makes the table with <code>createTable()</code> (<code class="path">packages/data-table/src/table.ts:76</code>). A custom cell is a component that <code>flexComponent</code> wraps (<code class="path">packages/data-table/src/components/flex-render.gts:103</code>). <code>DataTable</code> renders a wrapper element and yields modifiers that mark the parts for the harness. The app writes the whole table markup, and <code>FlexRender</code> renders each header and cell (<code class="path">docs-app/app/examples/data-table-demo.gts:294</code>).</p>
-  <p>The chart parts register with their chart in their constructors, and the chart reads the list after its block (<code class="path">packages/chart/src/-private/registry.ts:18</code>). The container renders the colour style from <code>@config</code> before its block (<code class="path">packages/chart/src/components/chart-container.gts:86</code>).</p>
+  <p>The app makes the table with <code>createTable()</code> (<code class="path">packages/data-table/src/table.ts:76</code>). A custom cell is a component that <code>flexComponent</code> wraps (<code class="path">packages/data-table/src/components/flex-render.gts:104</code>). <code>DataTable</code> renders a wrapper element and yields modifiers that mark the parts for the harness. The app writes the whole table markup, and <code>FlexRender</code> renders each header and cell (<code class="path">docs-app/app/examples/data-table-upstream.gts:296</code>).</p>
+  <p>The chart parts register with their chart in their constructors, and the chart reads the list after its block (<code class="path">packages/primitives/src/part-registry.ts:32</code>). The container renders the colour style from <code>@config</code> before its block (<code class="path">packages/chart/src/components/chart-container.gts:140</code>).</p>
   <figure class="uml" id="fig-current-flow" data-title="How an app makes a data table today">
     <script type="text/x-mermaid">
       flowchart LR
@@ -464,13 +482,13 @@ ul.assumptions li::marker{color:var(--accent-strong)}
         Table --> Markup[App table markup with FlexRender]
     </script>
     <script type="application/json" class="uml-details">
-      {"App": {"title": "App class", "summary": "Owns the table and its state.", "body": "The demo has four tableState fields and passes each to createTable.", "paths": ["docs-app/app/examples/data-table-demo.gts:217"]},
-       "Cols": {"title": "columns array", "summary": "Content in JS.", "body": "Each custom header and cell is a separate component, wrapped by flexComponent.", "paths": ["docs-app/app/examples/data-table-demo.gts:181"]},
+      {"App": {"title": "App class", "summary": "Owns the table and its state.", "body": "The demo has four tableState fields and passes each to createTable.", "paths": ["docs-app/app/examples/data-table-upstream.gts:219"]},
+       "Cols": {"title": "columns array", "summary": "Content in JS.", "body": "Each custom header and cell is a separate component, wrapped by flexComponent.", "paths": ["docs-app/app/examples/data-table-upstream.gts:181"]},
        "Feat": {"title": "tableFeatures", "summary": "Engine plug-ins.", "body": "The demo picks filtering, visibility, pagination, selection and sorting, with their row models."},
        "CT": {"title": "createTable", "summary": "TanStack table-core with Ember reactivity.", "body": "The upstream useTable.", "paths": ["packages/data-table/src/table.ts:76"]},
        "Table": {"title": "Table", "summary": "State and row models.", "body": "The table of @tanstack/table-core."},
        "DT": {"title": "DataTable", "summary": "A wrapper with modifiers.", "body": "It renders no table. It marks the parts for DataTableHarness and gives aria-sort.", "paths": ["packages/data-table/src/components/data-table.gts:117"]},
-       "Markup": {"title": "App table markup", "summary": "Header and body loops.", "body": "The app writes each loop and calls FlexRender for each header and cell.", "paths": ["docs-app/app/examples/data-table-demo.gts:281"]}}
+       "Markup": {"title": "App table markup", "summary": "Header and body loops.", "body": "The app writes each loop and calls FlexRender for each header and cell.", "paths": ["docs-app/app/examples/data-table-upstream.gts:283"]}}
     </script>
   </figure>
 </section>
@@ -537,10 +555,10 @@ import { payments, usd, idOf } from './data/payments.ts'
        "CT": {"title": "createTable", "summary": "No change.", "body": "The template form calls it inside DataTable.", "paths": ["packages/data-table/src/table.ts:76"]},
        "Feat": {"title": "tableFeatures", "summary": "A default set in the template form.", "body": "The demo set is the default. @features replaces it.", "reqs": ["FR-4"]},
        "Table": {"title": "Table", "summary": "No change.", "body": "The same table-core state and row models."},
-       "Markup": {"title": "App table markup", "summary": "Upstream shape only.", "body": "The app writes the header and body loops with FlexRender. The template form renders them in DataTable.", "paths": ["docs-app/app/examples/data-table-demo.gts:281"]},
+       "Markup": {"title": "App table markup", "summary": "Upstream shape only.", "body": "The app writes the header and body loops with FlexRender. The template form renders them in DataTable.", "paths": ["docs-app/app/examples/data-table-upstream.gts:283"]},
        "Render": {"title": "Table parts", "summary": "DataTable renders the table.", "body": "The header row, the body rows and the cells, with the Table parts of Joinery. A cell with a block renders the block.", "reqs": ["FR-2", "FR-5"]},
        "App": {"title": "App class", "summary": "Upstream shape only.", "body": "The shadcn guide example and generated columns keep the class and @table."},
-       "Cols": {"title": "columns array", "summary": "Upstream shape only.", "body": "No change. The template form makes the same column defs (FR-6).", "paths": ["docs-app/app/examples/data-table-demo.gts:181"]}}
+       "Cols": {"title": "columns array", "summary": "Upstream shape only.", "body": "No change. The template form makes the same column defs (FR-6).", "paths": ["docs-app/app/examples/data-table-upstream.gts:181"]}}
     </script>
   </figure>
   <figure class="uml" id="fig-first-render" data-title="The first render of the template form" data-new>
@@ -878,7 +896,7 @@ columns.items            // in DataTable, after the block</code></pre></div>
           PartRegistry --> Table
       </script>
       <script type="application/json" class="uml-details">
-        {"Registry": {"title": "Registry (today)", "summary": "Private to the chart.", "body": "A plain array and one tracked revision.", "paths": ["packages/chart/src/-private/registry.ts:18"]},
+        {"Registry": {"title": "Registry (today)", "summary": "Private to the chart.", "body": "A plain array and one tracked revision.", "paths": ["packages/primitives/src/part-registry.ts:32"]},
          "PartRegistry": {"title": "PartRegistry", "summary": "The same class, in primitives.", "body": "The chart, the data table and the questionnaire use it.", "why": "Glimmer has no context, so a declaration needs an object of its parent to register with. Three packages need the same rule.", "reqs": ["NFR-1", "FR-3"]},
          "Table": {"title": "Table", "summary": "No change.", "body": "The table of @tanstack/table-core. DataTable calls createTable and setOptions on it.", "paths": ["packages/data-table/src/table.ts:76"]},
          "ColumnDeclaration": {"title": "ColumnDeclaration (new)", "summary": "The state of one t.Column.", "body": "Maps the args to a column def, and says if the column has a cell block.", "why": "The table needs the defs before it renders its rows.", "reqs": ["FR-1", "FR-6"]}}
@@ -1034,6 +1052,7 @@ columns.items            // in DataTable, after the block</code></pre></div>
     <h3><span class="future-id">FW-1</span>Can the data table render cell blocks in one render, at a good cost?</h3>
     <p>Start from the result of the Lattice spike on cell blocks. Build the registry and the cell path in a branch. Measure three things. First, a backtracking assertion on the first render and on an <code>if</code> that adds a column. Second, the template order of a column that an <code>if</code> adds later. Third, the render time of 1,000 rows by 10 columns, with blocks in 5 columns, against the upstream shape.</p>
     <p class="decides"><b>Decides:</b> DEC-4. If the block path is more than 20% slower, cells use <code>@cell</code> components only. Joe Gaudet decides.</p>
+    <p><b>Result (2026-12-05):</b> No backtracking assertion on the first render or on an <code>if</code> that adds a column, and the added column takes its template place. On a development build, 1,000 rows by 10 columns take 3,665 ms in the template form. The upstream shape takes 3,497 ms: a ratio of 1.05. The block path is less than 20% slower, so cell blocks stay.</p>
   </article>
   <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-7">
     <h3><span class="future-id">FW-2</span>Tooltip and legend content as blocks</h3>
@@ -1100,6 +1119,7 @@ columns.items            // in DataTable, after the block</code></pre></div>
       </tbody>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> Glimmer gets a way to pass a block as a value.</p>
+    <p><b>Changed during the build (2026-12-05):</b> row mode replaces cell mode. The table renders the block one time in each body row, and each declaration renders its own cell. So the cells follow the template order. Joe Gaudet decides. See the Summary.</p>
   </article>
   <article class="decision" id="DEC-5" data-kind="technical" data-reqs="FR-8">
     <h3><span class="decision-id">DEC-5</span>Where does an app declare the label and colour of a series?</h3>
@@ -1134,7 +1154,7 @@ columns.items            // in DataTable, after the block</code></pre></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr></thead>
     <tbody>
-      <tr><td>A read of the columns before the block gives a backtracking assertion</td><td>Medium</td><td>High</td><td>The block renders first. The colour style of the chart moves after its block (<code class="path">packages/chart/src/components/chart-container.gts:86</code>). The tests run on the development runtime.</td></tr>
+      <tr><td>A read of the columns before the block gives a backtracking assertion</td><td>Medium</td><td>High</td><td>The block renders first. The colour style of the chart moves after its block (<code class="path">packages/chart/src/components/chart-container.gts:140</code>). The tests run on the development runtime.</td></tr>
       <tr><td>A column that an <code>if</code> adds later gets the wrong place</td><td>Medium</td><td>Medium</td><td>FW-1 and the Lattice spike test it. The chart registry has the same case today.</td></tr>
       <tr><td>Cell mode costs too much</td><td>Low</td><td>Medium</td><td>The data table shows one page of rows. FW-1 measures it. The fallback is <code>@cell</code> components.</td></tr>
       <tr><td>A rewritten example changes its parity result</td><td>Medium</td><td>Medium</td><td>The DOM stays the same. The parity job runs on each pull request (NFR-2).</td></tr>
@@ -1178,7 +1198,8 @@ columns.items            // in DataTable, after the block</code></pre></div>
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the review of 2026-12-04 and an audit of the Joinery packages.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the review of 2026-12-04 and an audit of the Joinery packages.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Status Building: Joe Gaudet approved the plan. WI-1 to WI-11 and FW-1 are built, and the gate passes. The FW-1 result, the DEC-4 change and the changes during the build are in the Summary.</td></tr></tbody>
   </table></div>
 </section>
 

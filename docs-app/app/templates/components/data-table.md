@@ -72,7 +72,8 @@ blocks (`<:toolbar>`, `<:footer>`, `<:empty>` or `<:bodyEnd>`), put the declarat
 ### Columns
 
 `<t.Column>` declares one column. The columns are in template order. An `{{#if}}` or an `{{#each}}`
-adds a column in its place.
+adds a column in its place. The column order state of table-core does not move a column: to move
+one, move its declaration.
 
 | Argument    | Type                       | Default      | What it is                                                                                            |
 | ----------- | -------------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
@@ -223,6 +224,12 @@ A sentinel in `<:bodyEnd>` loads the next page when it scrolls into view. The ex
 page to `@data`. Its features have no pagination, so the table shows all the rows that it has.
 
 <Example @name="data-table-load-more" @title="Load more rows" @align="start" />
+
+### Server rendering
+
+A server render (FastBoot) has no `document`, so the columns cannot declare themselves there. The
+table then has no columns. For a server render, give `@table` from `createTable()` (see
+[Build the table yourself](#build-the-table-yourself-upstream-shape)).
 
 ## RTL
 

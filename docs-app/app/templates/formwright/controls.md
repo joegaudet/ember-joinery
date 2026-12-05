@@ -116,7 +116,9 @@ slots with a separator (`(array 3 3)`). `@pattern` limits what they take
 
 ## Combobox
 
-A `combobox` field filters its `@options` by label as you type, and stores the one chosen.
+A `combobox` field filters its `@options` by label as you type, and stores the one chosen. A
+block on `field.Control` writes each item, given its option. The label still filters the list
+and shows in the input.
 
 <Example @name="formwright-combobox" @title="Combobox" />
 
@@ -145,7 +147,7 @@ app's [translator](/internationalization/index.md)'s locale. With no date, the b
 ## Native Select, Number and Currency
 
 A `native-select` field is a native `<select>` of its `@options`, after an empty option that
-shows `@placeholder`. `number` stores a number. `currency` is Formwright's own control, which
+shows `@placeholder`. A block on `field.Control` writes the text of each option. `number` stores a number. `currency` is Formwright's own control, which
 Joinery's Input draws. It stores a number and shows it formatted in `@currency` and `@locale`. If
 you do not give a locale, it uses the app's translator's locale.
 
@@ -171,13 +173,15 @@ as a count after it. Here, the textarea goes in an Input Group, with its length 
 
 ## Select, Radio Group and Checkbox Group
 
-| Argument             | Control                             | On `field.Control`                                             |
-| -------------------- | ----------------------------------- | -------------------------------------------------------------- |
-| `@position`          | `select`                            | `item-aligned` (the default) or `popper`                       |
-| `@size`              | `select`, `native-select`, `switch` | The component's `@size`                                        |
-| a block              | `select`                            | The items, with the Select's parts (`s.Item`, `s.Separator`)   |
-| `@variant`           | `radio`                             | `list` (the default) or `card`                                 |
-| `@optionDescription` | `radio`, `checkbox-group`           | Each option's description: a key or a function (`description`) |
+| Argument             | Control                             | On `field.Control`                                                              |
+| -------------------- | ----------------------------------- | ------------------------------------------------------------------------------- |
+| `@position`          | `select`                            | `item-aligned` (the default) or `popper`                                        |
+| `@size`              | `select`, `native-select`, `switch` | The component's `@size`                                                         |
+| a block              | `select`                            | The items, with the Select's parts (`s.Item`, `s.Separator`)                    |
+| a block              | `radio`, `checkbox-group`           | Each choice: `option.Title` and `option.Description`, then the option           |
+| a block              | `combobox`, `native-select`         | Each item or option, given the option                                           |
+| `@variant`           | `radio`                             | `list` (the default) or `card`                                                  |
+| `@optionDescription` | `radio`, `checkbox-group`           | Without a block, each option's description: a key or a function (`description`) |
 
 ## Not here
 

@@ -14,7 +14,7 @@ It ships no CSS of its own: `@ember-joinery/ember`'s `joinery.css` (or any of it
 styles the charts, their tooltip and their legend, in the theme's `--chart-1` to `--chart-5`.
 
 ```gts
-import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@ember-joinery/chart'
+import { ChartContainer, ChartTooltipContent } from '@ember-joinery/chart'
 
 const chartData = [
   { month: 'January', desktop: 186, mobile: 80 },
@@ -22,13 +22,10 @@ const chartData = [
   { month: 'March', desktop: 237, mobile: 120 },
 ]
 
-const chartConfig = {
-  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
-} satisfies ChartConfig
-
 <template>
-  <ChartContainer @config={{chartConfig}} class="min-h-[200px] w-full" as |chart|>
+  <ChartContainer class="min-h-[200px] w-full" as |chart|>
+    <chart.Series @key="desktop" @label="Desktop" @color="var(--chart-1)" />
+    <chart.Series @key="mobile" @label="Mobile" @color="var(--chart-2)" />
     <chart.BarChart @data={{chartData}} as |c|>
       <c.CartesianGrid @vertical={{false}} />
       <c.XAxis @dataKey="month" @tickLine={{false}} @axisLine={{false}} />
@@ -40,8 +37,9 @@ const chartConfig = {
 </template>
 ```
 
-`ChartContainer` takes the chart's `@config` (each series' label, icon and colour, set as
-`--color-<key>`, light and dark) and yields `AreaChart`, `BarChart`, `LineChart`, `PieChart`,
+`ChartContainer` yields `Series`: each `chart.Series` declares the label, the icon and the
+colour of one key (set as `--color-<key>`, light and dark). It also takes shadcn's `@config`
+object, and a declaration replaces the entry of its key. It yields `AreaChart`, `BarChart`, `LineChart`, `PieChart`,
 `RadarChart` and `RadialBarChart`. Each chart yields recharts' parts, with recharts' arguments
 and defaults: `XAxis`, `YAxis`, `CartesianGrid`, `Area`, `Bar` and `Line` (each with
 `LabelList`, and a bar with `Cell`), or a pie chart's `Pie` (with `LabelList`, `Label` and

@@ -30,6 +30,12 @@ import { Button, FieldGroup, asButton } from '@ember-joinery/ember'
       <f.Field @for="name" @label="Name" @hint="Your public name." />
       <f.Field @for="language" @control="select" @label="Language" @options={{@languages}} />
       <f.Field @for="notify" @control="switch" @label="Email me" />
+      <f.Field @for="plan" @control="radio" @label="Plan" @options={{@plans}} as |field|>
+        <field.Control @variant="card" as |option plan|>
+          <option.Title>{{plan.name}}</option.Title>
+          <option.Description>{{plan.price}}</option.Description>
+        </field.Control>
+      </f.Field>
     </FieldGroup>
     <f.Submit {{asButton}}>Save</f.Submit>
   </Form>
@@ -45,6 +51,11 @@ import { Button, FieldGroup, asButton } from '@ember-joinery/ember'
   `rating`, `input-otp` and `date-picker`. Each is also exported (`SelectControl`…) and listed
   in `joineryControls`. FileDrop isn't a control, since it keeps no value; the guide's Controls
   page says more.
+- **Options in the template**: a block on `field.Control` writes each option of a `radio`,
+  `checkbox-group`, `combobox` or `native-select` field. A radio or a checkbox gets
+  `option.Title` and `option.Description`, then the option; a combobox item and a native option
+  get the option. `@options` stays the data. Without a block, `@optionLabel` and
+  `@optionDescription` write each option.
 - **The layout**, `JoineryFieldLayout` (`@layout="joinery"`, `"joinery-vertical"`,
   `"joinery-horizontal"`, `"joinery-responsive"`), renders shadcn's `Field`, `FieldLabel`,
   `FieldDescription` and `FieldError`, a group control's `FieldSet` and `FieldLegend`, with

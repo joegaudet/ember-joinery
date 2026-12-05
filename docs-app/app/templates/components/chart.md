@@ -32,7 +32,8 @@ need them**.
 import { ChartContainer, ChartTooltipContent } from '@ember-joinery/chart'
 
 <template>
-  <ChartContainer @config={{chartConfig}} as |chart|>
+  <ChartContainer as |chart|>
+    <chart.Series @key="value" @label="Value" @color="var(--chart-1)" />
     <chart.BarChart @data={{data}} as |c|>
       <c.Bar @dataKey="value" />
       <c.ChartTooltip @content={{component ChartTooltipContent}} />
@@ -41,8 +42,8 @@ import { ChartContainer, ChartTooltipContent } from '@ember-joinery/chart'
 </template>
 ```
 
-`ChartContainer` yields the charts (`AreaChart`, `BarChart`, `LineChart`). Each chart yields its
-parts: `XAxis`, `YAxis`, `CartesianGrid`, `Area`, `Bar`, `Line`, `ChartTooltip` and
+`ChartContainer` yields `Series` and the charts (`AreaChart`, `BarChart`, `LineChart`). A
+`chart.Series` declares the label and the colour of one key. Each chart yields its parts: `XAxis`, `YAxis`, `CartesianGrid`, `Area`, `Bar`, `Line`, `ChartTooltip` and
 `ChartLegend`. A part draws nothing where you write it. It tells its chart what to draw. The
 chart draws everything in Recharts' order (grid, areas, bars, lines, axes, dots, labels). The
 order of the parts in your template does not change it.
@@ -102,22 +103,16 @@ const chartData = [
 ]
 ```
 
-**Define your chart config.** The chart config holds configuration for the chart. This is where
-you place human-readable strings, such as labels, icons and color tokens for theming.
+**Declare your series.** A `chart.Series` gives one key of your data its label, its icon and its
+colour. Put the human-readable strings and the colour tokens here. Declare the series before the
+chart.
 
-```ts
-import type { ChartConfig } from '@ember-joinery/chart'
-
-const chartConfig = {
-  desktop: {
-    label: 'Desktop',
-    color: '#2563eb',
-  },
-  mobile: {
-    label: 'Mobile',
-    color: '#60a5fa',
-  },
-} satisfies ChartConfig
+```gts
+<ChartContainer class="min-h-[200px] w-full" as |chart|>
+  <chart.Series @key="desktop" @label="Desktop" @color="#2563eb" />
+  <chart.Series @key="mobile" @label="Mobile" @color="#60a5fa" />
+  …
+</ChartContainer>
 ```
 
 **Build your chart.** Give the `ChartContainer` a height: a `min-h-*`, an `h-*` or an aspect
@@ -130,7 +125,9 @@ ratio. The default is `aspect-video`. The chart needs a height to be responsive.
 Add a grid to the chart. The chart yields `CartesianGrid`.
 
 ```gts
-<ChartContainer @config={{chartConfig}} class="min-h-[200px] w-full" as |chart|>
+<ChartContainer class="min-h-[200px] w-full" as |chart|>
+  <chart.Series @key="desktop" @label="Desktop" @color="#2563eb" />
+  <chart.Series @key="mobile" @label="Mobile" @color="#60a5fa" />
   <chart.BarChart @accessibilityLayer={{true}} @data={{chartData}} as |c|>
     <c.CartesianGrid @vertical={{false}} />
     <c.Bar @dataKey="desktop" @fill="var(--color-desktop)" @radius={{4}} />
@@ -195,14 +192,32 @@ You have built your first chart. Next, read these sections:
 - [Tooltip](#tooltip)
 - [Legend](#legend)
 
-## Chart Config
+## Chart Series
 
-The chart config is where you define the labels, icons and colors for a chart.
+A `chart.Series` declares the labels, icons and colors of one key of the chart. It draws
+nothing. The chart data stays separate from it.
 
-By design, it is separate from the chart data.
+```gts
+import { hash } from '@ember/helper'
+import { Monitor } from 'lucide'
 
-Thus you can share config and color tokens between charts. It can also work on its own, if your
-data or color tokens are remote or in another format.
+<ChartContainer as |chart|>
+  {{! A color like 'hsl(220, 98%, 61%)' or 'var(--color-name)' }}
+  <chart.Series @key="desktop" @label="Desktop" @icon={{Monitor}} @color="#2563eb" />
+  {{! OR a theme object with 'light' and 'dark' keys }}
+  <chart.Series @key="mobile" @label="Mobile" @theme={{hash light="#2563eb" dark="#dc2626"}} />
+  …
+</ChartContainer>
+```
+
+An `@icon` is a `lucide` icon (as `<Icon>` takes it) or a component of your own. A key can be the
+data key of a series or a category of a pie (`chrome`, `safari`). Declare the series before the
+chart: the chart reads them after they are declared.
+
+### The chart config (upstream shape)
+
+shadcn's `ChartContainer` takes a `config` object, and Joinery's takes it as `@config`. Use it to
+share the config and its colour tokens between charts, or when the config comes from your data.
 
 ```ts
 import { Monitor } from 'lucide'
@@ -223,7 +238,16 @@ const chartConfig = {
 } satisfies ChartConfig
 ```
 
-An `icon` is a `lucide` icon (as `<Icon>` takes it) or a component of your own.
+```gts
+<ChartContainer @config={{chartConfig}} class="min-h-[200px] w-full" as |chart|>
+  <chart.BarChart @data={{chartData}} as |c|>
+    <c.Bar @dataKey="desktop" @fill="var(--color-desktop)" />
+  </chart.BarChart>
+</ChartContainer>
+```
+
+You can give `@config` and `chart.Series` together. A declaration then replaces the whole entry of
+its key. The other entries of `@config` stay.
 
 ## Theming
 
@@ -246,38 +270,28 @@ Define your colors in your css file:
 }
 ```
 
-Then add the color to your `chartConfig`:
+Then give the color to each series:
 
-```ts
-const chartConfig = {
-  desktop: {
-    label: 'Desktop',
-    color: 'var(--chart-1)',
-  },
-  mobile: {
-    label: 'Mobile',
-    color: 'var(--chart-2)',
-  },
-} satisfies ChartConfig
+```gts
+<chart.Series @key="desktop" @label="Desktop" @color="var(--chart-1)" />
+<chart.Series @key="mobile" @label="Mobile" @color="var(--chart-2)" />
 ```
 
 ### hex, hsl or oklch
 
-You can also define your colors directly in the chart config. Use the color format you prefer.
+You can also give the colors directly to the series. Use the color format you prefer.
 
-```ts
-const chartConfig = {
-  desktop: { label: 'Desktop', color: '#2563eb' },
-  mobile: { label: 'Mobile', color: 'hsl(220, 98%, 61%)' },
-  tablet: { label: 'Tablet', color: 'oklch(0.5 0.2 240)' },
-  laptop: { label: 'Laptop', color: 'var(--chart-2)' },
-} satisfies ChartConfig
+```gts
+<chart.Series @key="desktop" @label="Desktop" @color="#2563eb" />
+<chart.Series @key="mobile" @label="Mobile" @color="hsl(220, 98%, 61%)" />
+<chart.Series @key="tablet" @label="Tablet" @color="oklch(0.5 0.2 240)" />
+<chart.Series @key="laptop" @label="Laptop" @color="var(--chart-2)" />
 ```
 
 ### Using Colors
 
 To use the theme colors in your chart, reference the colors with the format `var(--color-KEY)`.
-`ChartContainer` sets one CSS variable for each config entry with a colour.
+`ChartContainer` sets one CSS variable for each series (or config entry) with a colour.
 
 In the chart's parts:
 
@@ -336,7 +350,7 @@ Use the following arguments to customize the tooltip. Curry them into its `@cont
 
 ### Colors
 
-The tooltip takes its colors from the chart config.
+The tooltip takes its colors from the series.
 
 ### Custom
 
@@ -347,20 +361,12 @@ const chartData = [
   { browser: 'chrome', visitors: 187, fill: 'var(--color-chrome)' },
   { browser: 'safari', visitors: 200, fill: 'var(--color-safari)' },
 ]
+```
 
-const chartConfig = {
-  visitors: {
-    label: 'Total Visitors',
-  },
-  chrome: {
-    label: 'Chrome',
-    color: 'var(--chart-1)',
-  },
-  safari: {
-    label: 'Safari',
-    color: 'var(--chart-2)',
-  },
-} satisfies ChartConfig
+```gts
+<chart.Series @key="visitors" @label="Total Visitors" />
+<chart.Series @key="chrome" @label="Chrome" @color="var(--chart-1)" />
+<chart.Series @key="safari" @label="Safari" @color="var(--chart-2)" />
 ```
 
 ```gts
@@ -384,7 +390,7 @@ import { ChartLegendContent } from '@ember-joinery/chart'
 
 ### Colors
 
-The legend takes its colors from the chart config.
+The legend takes its colors from the series.
 
 ### Custom
 
@@ -395,17 +401,11 @@ const chartData = [
   { browser: 'chrome', visitors: 187, fill: 'var(--color-chrome)' },
   { browser: 'safari', visitors: 200, fill: 'var(--color-safari)' },
 ]
+```
 
-const chartConfig = {
-  chrome: {
-    label: 'Chrome',
-    color: 'var(--chart-1)',
-  },
-  safari: {
-    label: 'Safari',
-    color: 'var(--chart-2)',
-  },
-} satisfies ChartConfig
+```gts
+<chart.Series @key="chrome" @label="Chrome" @color="var(--chart-1)" />
+<chart.Series @key="safari" @label="Safari" @color="var(--chart-2)" />
 ```
 
 ```gts
@@ -454,16 +454,29 @@ The box a chart draws in, and its colours.
 
 | Argument            | Type                | Default     | What it does                                                 |
 | ------------------- | ------------------- | ----------- | ------------------------------------------------------------ |
-| `@config`           | `ChartConfig`       |             | The labels, icons and colours of the chart's data            |
+| `@config`           | `ChartConfig`       |             | The labels, icons and colours of the keys (upstream shape)   |
 | `@id`               | `string`            | a new one   | Its id, in `data-chart`                                      |
 | `@name`             | `string`            |             | Its name, for `ChartHarness` (`data-test-jn-name`)           |
 | `@initialDimension` | `{ width, height }` | `320 × 200` | The size the chart draws at before the container is measured |
 
-It takes attributes on its element, `class` and `style` included. It yields `AreaChart`,
-`BarChart`, `LineChart`, `PieChart`, `RadarChart` and `RadialBarChart`. It gives each chart the
-config and the initial size. The polar charts, `RadarChart` and `RadialBarChart`, and their parts
+It takes attributes on its element, `class` and `style` included. It yields `Series`,
+`AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart` and `RadialBarChart`. It gives each
+chart the config and the initial size. The config is `@config` with the entry of each `Series`.
+It writes the colour style after its block. The polar charts, `RadarChart` and `RadialBarChart`, and their parts
 are on [Radar Charts](/charts/radar.md#api-reference) and
 [Radial Charts](/charts/radial.md#api-reference).
+
+### Series
+
+`chart.Series` declares one key of the config. It draws nothing.
+
+| Argument | Type                      | Default | What it does                                   |
+| -------- | ------------------------- | ------- | ---------------------------------------------- |
+| `@key`   | `string`                  |         | The key: a data key, or a category of a pie    |
+| `@label` | `string`                  |         | The label that the tooltip and the legend show |
+| `@color` | `string`                  |         | The colour, as `--color-<key>`                 |
+| `@theme` | `{ light, dark }`         |         | A colour for each theme, in place of `@color`  |
+| `@icon`  | `IconNode` or a component |         | The icon that the tooltip and the legend show  |
 
 ### AreaChart, BarChart, LineChart
 

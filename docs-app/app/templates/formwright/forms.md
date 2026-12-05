@@ -235,6 +235,8 @@ errors, are in `f.state.errors`.
 - A set of checkboxes is `@control="checkbox-group"`, which stores the options checked. It is a
   `FieldSet` under a legend, with its checkboxes in a `FieldGroup` with
   `data-slot="checkbox-group"`. Upstream says to write them this way.
+- The control's block writes each choice: `option.Title` is the checkbox's label, and
+  `option.Description` goes under it. The control keeps the checkbox, its id and its name.
 
 <Example @name="formwright-checkbox" @title="Checkbox" />
 
@@ -246,23 +248,58 @@ errors, are in `f.state.errors`.
   @options={{tasks}}
   @storeKey={{true}}
   @layout={{component JoineryFieldLayout legend="label"}}
-/>
+  as |field|
+>
+  <field.Control as |option task|>
+    <option.Title>{{task.label}}</option.Title>
+  </field.Control>
+</f.Field>
 ```
 
 ### Radio Group
 
 - A radio group is `@control="radio"`, Joinery's [Radio Group](/components/radio-group.md), in
   a `FieldSet` under a legend.
-- `@variant="card"` on its control shows each choice as a card, with each option's description
-  (`description`, or `@optionDescription`).
+- `@variant="card"` on its control shows each choice as a card.
+- The control's block writes each card: `option.Title` names the radio, and
+  `option.Description` goes under it. Put anything else in the card too, such as a Badge.
 
 <Example @name="formwright-radiogroup" @title="Radio Group" />
 
 ```gts
-<f.Field @for="plan" @control="radio" @label="Plan" @options={{plans}} @optionLabel="title" as |field|>
-  <field.Control @variant="card" />
+<f.Field @for="plan" @control="radio" @label="Plan" @options={{plans}} as |field|>
+  <field.Control @variant="card" as |option plan|>
+    <option.Title>{{plan.title}}</option.Title>
+    <option.Description>{{plan.description}}</option.Description>
+  </field.Control>
 </f.Field>
 ```
+
+### Option content in the template
+
+The radio group, checkbox group, combobox and native select controls take a block for the
+content of each option. The select control takes one for its items, and the toggle group control
+for the content of each toggle. `@options` stays the data. Each control keeps its keyboard, its
+ids and the value that it stores.
+
+- A radio group or a checkbox group gives the block `option.Title` and `option.Description`,
+  then the option.
+- A combobox gives the block the option. The block writes the item. The option's label still
+  filters the list, names the item and shows in the input.
+- A native select gives the block the option. The block writes the text of the `<option>`, which
+  holds text only.
+
+```gts
+<f.Field @for="owner" @control="combobox" @options={{people}} @optionLabel="name" as |field|>
+  <field.Control as |person|>
+    {{person.name}}
+    <span class="text-muted-foreground ms-auto">{{person.team}}</span>
+  </field.Control>
+</f.Field>
+```
+
+Without a block, the accessors write each option: `@optionLabel` and `@optionDescription` (or the
+option's `label` and `description`).
 
 ### Switch
 

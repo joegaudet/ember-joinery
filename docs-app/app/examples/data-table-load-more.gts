@@ -55,7 +55,12 @@ export default class DataTableLoadMore extends Component {
   })
 
   <template>
-    <div class="h-80 w-full overflow-auto rounded-md border" tabindex="0" aria-label="Payments">
+    <div
+      class="h-80 w-full overflow-auto rounded-md border"
+      role="region"
+      tabindex="0"
+      aria-label="Payments"
+    >
       <DataTable @data={{this.payments}} @features={{features}} @name="payments">
         <:columns as |t|>
           <t.Column @id="id" @label="Payment" />

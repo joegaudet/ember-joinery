@@ -523,7 +523,7 @@ module('Integration | components | data-table | template form', function (hooks)
     const features = tableFeatures({})
     await render(
       <template>
-        <div class="h-40 overflow-auto" tabindex="0" aria-label="Payments">
+        <div style="height: 10rem; overflow: auto" role="region" tabindex="0" aria-label="Payments">
           <DataTable @data={{feed.payments}} @features={{features}} @name="payments">
             <:columns as |t|>
               <t.Column @id="id" @label="Payment" />

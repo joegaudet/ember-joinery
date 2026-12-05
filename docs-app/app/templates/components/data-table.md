@@ -123,8 +123,8 @@ of the row: `c.cell.row.getIsSelected()`.
 </t.Column>
 ```
 
-Glint types the blocks from the rows of `@data`. In the example above, `c.row.email` is a `string`,
-and `c.row.emial` is an error.
+Glint types the blocks from the rows of `@data`. When `@data` has payments, `c.row.email` is a
+`string`, and `c.row.emial` is an error.
 
 ### Select rows
 

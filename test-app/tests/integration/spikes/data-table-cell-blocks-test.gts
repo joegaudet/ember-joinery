@@ -71,10 +71,10 @@ const Cell: TOC<CellComponentSignature<Core, Row, string>> = <template>
 const BLOCKS = ['a', 'b', 'c', 'd', 'e'] as const
 const TEXT = ['f', 'g', 'h', 'i', 'j'] as const
 
-const upstreamColumns = [
+const upstreamColumns = helper.columns([
   ...BLOCKS.map(key => helper.accessor(key, { header: key, cell: flexComponent(Cell) })),
   ...TEXT.map(key => helper.accessor(key, { header: key })),
-]
+])
 
 const median = (values: number[]) => [...values].sort((x, y) => x - y)[values.length >> 1]!
 

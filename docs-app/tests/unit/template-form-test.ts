@@ -26,6 +26,21 @@ module('Unit | the template form is the default', function () {
     assert.deepEqual(withItems, ['questionnaire-conditional'], 'the upstream shape, in one place')
   })
 
+  test('the data tables declare their columns: one example builds the table itself', async function (assert) {
+    const withCreateTable = await examplesWhere(source => /\bcreateTable\(/.test(source))
+    assert.deepEqual(
+      withCreateTable,
+      ['dashboard-01', 'data-table-upstream'],
+      'the upstream shape, in one place, and the dashboard block, whose rows a drag handle sorts',
+    )
+    const fromPackage = (source: string) =>
+      /import \{[^}]*\bDataTable\b[^}]*\} from '@ember-joinery\/data-table'/.test(source)
+    const withData = await examplesWhere(
+      source => fromPackage(source) && /<DataTable\b[^>]*@data=/.test(source),
+    )
+    assert.deepEqual(withData, ['data-table-demo', 'data-table-load-more', 'data-table-rtl'])
+  })
+
   test('the charts declare their series: one example keeps the config object', async function (assert) {
     const withConfig = await examplesWhere(source => /<ChartContainer\b[^>]*@config=/.test(source))
     assert.deepEqual(

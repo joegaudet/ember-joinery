@@ -5,6 +5,7 @@ import {
   DropdownMenuHarness,
   Harness,
   TableHarness,
+  scrollIntoView,
 } from '@ember-joinery/test-support'
 
 const collapse = (value: string | null | undefined): string =>
@@ -129,6 +130,21 @@ export class DataTableHarness extends Harness {
   get emptyText(): string | null {
     if (!this.isEmpty) return null
     return collapse([...this.table.table.tBodies].map(body => body.textContent).join(' '))
+  }
+
+  /**
+   * Scrolls the last row of the body into view, as a user who scrolls down does, and waits for
+   * the observers. It scrolls again while the table gets more rows, so a sentinel in
+   * `<:bodyEnd>` that appends the next page to `@data` loads each page.
+   */
+  async scrollToEnd(): Promise<void> {
+    let count = -1
+    while (count !== this.rowCount) {
+      count = this.rowCount
+      const last = [...this.table.table.tBodies].at(-1)?.lastElementChild
+      if (!last) return
+      await scrollIntoView(last)
+    }
   }
 
   /** The row at `index`, counting from 0. Throws when there is none. */

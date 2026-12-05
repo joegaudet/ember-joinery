@@ -4,6 +4,7 @@ import { render, rerender, resetOnerror, setupOnerror } from '@ember/test-helper
 import { tracked } from '@glimmer/tracking'
 import { array, fn, hash } from '@ember/helper'
 import { on } from '@ember/modifier'
+import { modifier } from 'ember-modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ArrowUpDown } from 'lucide'
 import { Badge, Button, Icon, Input } from '@ember-joinery/ember'
@@ -494,6 +495,57 @@ module('Integration | components | data-table | template form', function (hooks)
     const last = payments.table.table.tBodies[0]!.lastElementChild!
     assert.dom('[data-sentinel]', last).hasText('Loading more…')
     assert.dom('td', last).hasAttribute('colspan', '2')
+    await a11yAudit()
+  })
+
+  test('a sentinel in <:bodyEnd> appends the next page to @data; the harness scrolls to the end', async function (assert) {
+    const all = Array.from({ length: 36 }, (_, index) => ({
+      ...TWELVE[index % 12]!,
+      id: `p${index + 1}`,
+    }))
+    class Feed {
+      @tracked payments = all.slice(0, 12)
+      get done() {
+        return this.payments.length >= all.length
+      }
+      more = () => {
+        if (!this.done) this.payments = all.slice(0, this.payments.length + 12)
+      }
+    }
+    const feed = new Feed()
+    const sentinel = modifier((element: Element, [onSeen]: [() => void]) => {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) onSeen()
+      })
+      observer.observe(element)
+      return () => observer.disconnect()
+    })
+    const features = tableFeatures({})
+    await render(
+      <template>
+        <div class="h-40 overflow-auto" tabindex="0" aria-label="Payments">
+          <DataTable @data={{feed.payments}} @features={{features}} @name="payments">
+            <:columns as |t|>
+              <t.Column @id="id" @label="Payment" />
+              <t.Column @id="email" @label="Email" />
+            </:columns>
+            <:bodyEnd>
+              {{#if feed.done}}
+                <p>No more payments.</p>
+              {{else}}
+                <p {{sentinel feed.more}}>Loading more…</p>
+              {{/if}}
+            </:bodyEnd>
+          </DataTable>
+        </div>
+      </template>,
+    )
+    const payments = new DataTableHarness('payments')
+    assert.strictEqual(payments.rowCount, 12, 'no pagination: the table shows every row of @data')
+    await payments.scrollToEnd()
+    assert.strictEqual(payments.rowCount, 36, 'the sentinel loaded each page as it came into view')
+    assert.strictEqual(payments.column('id').at(-1), 'p36')
+    assert.dom(payments.table.table.tBodies[0]!.lastElementChild).hasText('No more payments.')
     await a11yAudit()
   })
 

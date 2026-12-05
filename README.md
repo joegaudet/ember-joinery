@@ -122,6 +122,73 @@ await dialog.save.click()
 await dialog.isFocusedAt('trigger').should.be.true() // focus went back
 ```
 
+## With or without Veneer
+
+[Veneer](https://joegaudet.com/veneer/), a distribution of Ember, is not released yet, and no
+Veneer package is on npm. Joinery does not need Veneer. It works the same in a stock Ember app,
+and it does not depend on Veneer.
+
+Many arguments take an array or an object, for example the `@defaultValue` of a Slider and the
+`@items` of a Combobox. Veneer adds array and object literals to templates.
+
+Without Veneer (stock Ember):
+
+```gts
+import { array, hash } from '@ember/helper'
+import { Combobox, Slider } from '@ember-joinery/ember'
+
+<template>
+  <Slider @defaultValue={{array 25 50}} @max={{100}} @step={{5}} />
+
+  <Combobox
+    @items={{array (hash value="next" label="Next.js") (hash value="astro" label="Astro")}}
+    as |c|
+  >
+    <c.Input placeholder="Select a framework" />
+    <c.Content>
+      <c.List as |item|>
+        <c.Item @value={{item}}>{{item.label}}</c.Item>
+      </c.List>
+    </c.Content>
+  </Combobox>
+</template>
+```
+
+With Veneer:
+
+<!-- prettier-ignore -->
+```gts
+import { Combobox, Slider } from '@ember-joinery/ember'
+
+<template>
+  <Slider @defaultValue={{[25, 50]}} @max={{100}} @step={{5}} />
+
+  <Combobox
+    @items={{[
+      { value: "next", label: "Next.js" },
+      { value: "astro", label: "Astro" },
+    ]}}
+    as |c|
+  >
+    <c.Input placeholder="Select a framework" />
+    <c.Content>
+      <c.List as |item|>
+        <c.Item @value={{item}}>{{item.label}}</c.Item>
+      </c.List>
+    </c.Content>
+  </Combobox>
+</template>
+```
+
+The Veneer compiler changes each literal to `(array)` or `(hash)` before Ember compiles the
+template, so the components get the same values. In Ember 7.4.2, the template compiler supplies
+`array` and `hash`, so the Veneer module does not import them. To go back to stock Ember, run
+`npx veneer-literals rollback app`. Glint, Prettier and ember-template-lint do not know the
+literal syntax yet.
+
+The server render of Joinery is not tested yet. Some parts use browser APIs, for example
+`ResizeObserver`, `IntersectionObserver` and `matchMedia`.
+
 ## Packages
 
 | Package                         |                                                                                    |

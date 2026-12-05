@@ -23,8 +23,10 @@ export type DataTableColumn = string | number
 export type DataTableSort = 'ascending' | 'descending' | 'none'
 
 /**
- * Drives a data table: the parts inside a `<DataTable>` from `@ember-joinery/data-table`, which
- * its modifiers mark. It reads the rows and columns the table shows, each column's sort (from
+ * Drives a data table: the parts inside a `<DataTable>` from `@ember-joinery/data-table`, in both
+ * forms. In the template form (`@data`), the data table renders and marks each part. In the
+ * upstream shape (`@table`), its modifiers mark the parts that you write. It reads the rows and
+ * columns the table shows, each column's sort (from
  * the header cell's `aria-sort`), which rows are selected (from each row's checkbox), and the
  * filter and pages, and works them as a user does: with the sort buttons in the headers, the
  * filter input, the row checkboxes, the page buttons and the column menu.

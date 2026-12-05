@@ -523,8 +523,7 @@ no other workflow publishes.
 
 `release.yml` checks that the tag is on `main` and matches every public package's version. Then
 it builds the packages and publishes whatever is not already on npm through
-`scripts/release-kit/publish.mjs` (OIDC trusted publishing with provenance; there is no
-`NPM_TOKEN`), and the job creates the GitHub release. If a run fails, re-run it: it skips what is
+`scripts/release-kit/publish.mjs` (OIDC trusted publishing with provenance; an optional `NPM_TOKEN` secret publishes a package that has no trust setting yet), and the job creates the GitHub release. If a run fails, re-run it: it skips what is
 already published. The script replaces `changeset publish`, which hands the publish to pnpm, and
 pnpm supports neither OIDC nor provenance; its header explains.
 `node scripts/release-kit/publish.mjs --dry-run` packs and checks every package without

@@ -15,6 +15,10 @@ export interface NativeSelectControlSignature {
     /** NativeSelect's `@size`: `default` or `sm`. */
     size?: NativeSelectSize
   }
+  Blocks: {
+    /** The text of each option, in place of its label, given the option. */
+    default: [option: unknown]
+  }
   Element: HTMLSelectElement
 }
 
@@ -22,6 +26,11 @@ export interface NativeSelectControlSignature {
  * Joinery's Native Select as a Formwright control, `@control="native-select"`: a native
  * `<select>` of the field's `@options`, after an empty option that shows `@placeholder`. It
  * stores the option chosen (or its key, with `@storeKey`), or `null` for the empty option.
+ *
+ * With a block, the block writes the text of each option, given the option. An `<option>` holds
+ * text only:
+ *
+ *   <field.Control as |country|>{{country.flag}} {{country.name}}</field.Control>
  */
 export class NativeSelectControl extends Component<NativeSelectControlSignature> {
   get options(): readonly unknown[] {
@@ -70,7 +79,7 @@ export class NativeSelectControl extends Component<NativeSelectControlSignature>
           @value={{this.keyFor option}}
           disabled={{this.isDisabled option}}
           data-test-fw-option={{this.keyFor option}}
-        >{{this.labelFor option}}</s.Option>
+        >{{#if (has-block)}}{{yield option}}{{else}}{{this.labelFor option}}{{/if}}</s.Option>
       {{/each}}
     </NativeSelect>
   </template>

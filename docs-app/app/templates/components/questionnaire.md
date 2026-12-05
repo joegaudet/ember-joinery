@@ -31,67 +31,39 @@ upstream's comes from `@shadcn/react`.
 
 ## Usage
 
-```ts
-const items = [
-  {
-    name: 'direction',
-    required: true,
-    prompt: 'What should we prototype next?',
-    description: 'Choose a direction or write your own.',
-    choices: [
-      {
-        value: 'delegation',
-        label: 'Delegation',
-        description: 'Show how work moves to a specialist.',
-      },
-      {
-        value: 'questions',
-        label: 'Question prompts',
-        description: 'Show choices while the interface waits.',
-      },
-      { value: 'both', label: 'Both together' },
-    ],
-    input: { label: 'Another answer', placeholder: 'Type another answer…' },
-  },
-  {
-    name: 'detail',
-    required: false,
-    prompt: 'How much detail should it include?',
-    description: 'Skip this if you are not sure yet.',
-    choices: [
-      { value: 'focused', label: 'Focused' },
-      { value: 'complete', label: 'Complete flow' },
-    ],
-  },
-]
-```
-
-Define the collection once. Pass it to `Questionnaire` as `@items`, so that progress, actions and
-shortcuts are right from the first render. Then map it into the parts.
+Write each item in the template. Each `q.Item` gives its name, `@required` and `@disabled`, and
+each `i.Choice` gives a fixed answer. The questionnaire reads them before it renders, so progress,
+actions and shortcuts are right from the first render.
 
 ```gts
-<Questionnaire @items={{items}} @onSubmit={{handleSubmit}} as |q|>
+<Questionnaire @onSubmit={{handleSubmit}} as |q|>
   <q.Progress />
-  {{#each items as |question|}}
-    <q.Item @name={{question.name}} @required={{question.required}} as |i|>
-      <i.Title>{{question.prompt}}</i.Title>
-      <i.Description>{{question.description}}</i.Description>
-      <i.Choices>
-        {{#each question.choices as |choice|}}
-          <i.Choice @value={{choice.value}}>
-            <span class="font-medium">{{choice.label}}</span>
-            {{#if choice.description}}
-              <span class="text-muted-foreground">{{choice.description}}</span>
-            {{/if}}
-          </i.Choice>
-        {{/each}}
-        {{#if question.input}}
-          <i.Input aria-label={{question.input.label}} placeholder={{question.input.placeholder}} />
-        {{/if}}
-      </i.Choices>
-      <i.Error />
-    </q.Item>
-  {{/each}}
+  <q.Item @name="direction" @required={{true}} as |i|>
+    <i.Title>What should we prototype next?</i.Title>
+    <i.Description>Choose a direction or write your own.</i.Description>
+    <i.Choices>
+      <i.Choice @value="delegation">
+        <span class="font-medium">Delegation</span>
+        <span class="text-muted-foreground">Show how work moves to a specialist.</span>
+      </i.Choice>
+      <i.Choice @value="questions">
+        <span class="font-medium">Question prompts</span>
+        <span class="text-muted-foreground">Show choices while the interface waits.</span>
+      </i.Choice>
+      <i.Choice @value="both">Both together</i.Choice>
+      <i.Input aria-label="Another answer" placeholder="Type another answer…" />
+    </i.Choices>
+    <i.Error />
+  </q.Item>
+  <q.Item @name="detail" as |i|>
+    <i.Title>How much detail should it include?</i.Title>
+    <i.Description>Skip this if you are not sure yet.</i.Description>
+    <i.Choices>
+      <i.Choice @value="focused">Focused</i.Choice>
+      <i.Choice @value="complete">Complete flow</i.Choice>
+    </i.Choices>
+    <i.Error />
+  </q.Item>
   <q.Actions>
     <q.Previous />
     <q.Skip />
@@ -101,6 +73,10 @@ shortcuts are right from the first render. Then map it into the parts.
 </Questionnaire>
 ```
 
+The questionnaire renders its block two times. The first time, outside the page, the items only
+declare themselves. Do not make an item depend on the active item: the questionnaire hides the
+items that are not active.
+
 ```ts
 function handleSubmit(event: SubmitEvent) {
   event.preventDefault()
@@ -108,6 +84,54 @@ function handleSubmit(event: SubmitEvent) {
   // answers.get('direction'), answers.getAll(…) for multiple items.
 }
 ```
+
+### The items as data (upstream shape)
+
+shadcn's `Questionnaire` takes the collection as `items`. Joinery's takes it as `@items`. When you
+give it, it is the source: the questionnaire uses it, and not the items of the block. Use it when
+the questions come from data, and map the collection into the parts.
+
+```ts
+const items = [
+  {
+    name: 'direction',
+    required: true,
+    prompt: 'What should we prototype next?',
+    choices: [
+      { value: 'delegation', label: 'Delegation' },
+      { value: 'questions', label: 'Question prompts' },
+    ],
+  },
+  {
+    name: 'detail',
+    prompt: 'How much detail should it include?',
+    choices: [
+      { value: 'focused', label: 'Focused' },
+      { value: 'complete', label: 'Complete flow' },
+    ],
+  },
+]
+```
+
+```gts
+<Questionnaire @items={{items}} @onSubmit={{handleSubmit}} as |q|>
+  <q.Progress />
+  {{#each items as |question|}}
+    <q.Item @name={{question.name}} @required={{question.required}} as |i|>
+      <i.Title>{{question.prompt}}</i.Title>
+      <i.Choices>
+        {{#each question.choices as |choice|}}
+          <i.Choice @value={{choice.value}}>{{choice.label}}</i.Choice>
+        {{/each}}
+      </i.Choices>
+      <i.Error />
+    </q.Item>
+  {{/each}}
+  <q.Actions><q.Previous /><q.Skip /><q.Next /><q.Submit /></q.Actions>
+</Questionnaire>
+```
+
+The [Conditional Items](#conditional-items) example gives `@items`.
 
 ## Composition
 
@@ -134,9 +158,10 @@ persistence, transport, and branching.
 
 ## Server Rendering
 
-Pass `@items`, so that the questionnaire knows the active item, progress, actions and answer
-shortcuts before the items render. Without it, the questionnaire steps through the rendered items
-in document order, after they render.
+A server render (FastBoot) has no `document`, so the items cannot declare themselves there. Pass
+`@items`, so that the questionnaire knows the active item, progress, actions and answer shortcuts
+before the items render. Without it, the questionnaire steps through the rendered items in
+document order, after they render.
 
 ## Multiple Selection
 
@@ -184,7 +209,8 @@ Restore a saved active item and default answers. Then reset changes back to that
 
 ## Conditional Items
 
-Disable items that do not apply to the user's earlier answers.
+Disable items that do not apply to the user's earlier answers. This example gives the collection
+as `@items`, as upstream's does (see [The items as data](#the-items-as-data-upstream-shape)).
 
 <Example @name="questionnaire-conditional" @title="Conditional Items" @align="end" />
 
@@ -269,7 +295,7 @@ A native `<form>` (with `novalidate`), so you can read the answers with `FormDat
 
 | Argument        | Type                            | Default   | What it does                                                    |
 | --------------- | ------------------------------- | --------- | --------------------------------------------------------------- |
-| `@items`        | `QuestionnaireItemDefinition[]` |           | The items in order: `name`, `required`, `disabled`, `choices`   |
+| `@items`        | `QuestionnaireItemDefinition[]` | the block | The items in order: `name`, `required`, `disabled`, `choices`   |
 | `@item`         | `string`                        |           | The active item, controlled. Pass `@onItemChange` too           |
 | `@defaultItem`  | `string`                        | the first | The item it starts on                                           |
 | `@onItemChange` | `(item: string) => void`        |           | Called with each item it moves to                               |
@@ -287,8 +313,9 @@ and `last`. The form has `data-current`, `data-total`, `data-first`, `data-last`
 
 If `@item` (or `@defaultItem`) names an unknown or now-disabled item, the questionnaire moves to
 the first item. It calls `@onItemChange` with that item, as upstream does, so a host that controls
-`@item` follows. In development, it also warns where `@items` and the rendered items differ, as
-upstream does. It warns about a name defined twice and an unknown `@defaultItem`. It also warns
+`@item` follows. Without `@items`, the items of the block give the same definitions, in template
+order. In development, it also warns where `@items` and the rendered items differ, as upstream
+does. It warns about a name defined twice and an unknown `@defaultItem`. It also warns
 about an item or a choice on one side only, and about mismatched choice shortcuts.
 
 ### Progress

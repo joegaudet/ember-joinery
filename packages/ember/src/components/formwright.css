@@ -121,6 +121,16 @@
 }
 
 /*
+ * A choice that its block writes (option.Title, option.Description) sits in a FieldContent. Its
+ * label alone is font-normal, as above. With a description, it keeps FieldLabel's weight, as
+ * upstream's examples with a description write it.
+ */
+:where(.jn-formwright-option-content:not(:has(> [data-slot='field-description'])))
+  > :where([data-slot='field-label']) {
+  @apply font-normal;
+}
+
+/*
  * The date picker's trigger and popover, as upstream's Date Picker example styles them:
  * `justify-between text-left font-normal data-[empty=true]:text-muted-foreground` on the
  * Button, and `w-auto p-0` on the content, over the Popover content's own size and padding

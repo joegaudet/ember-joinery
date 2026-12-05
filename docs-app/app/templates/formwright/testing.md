@@ -52,23 +52,28 @@ harness. To nest one Formwright form in another, use Formwright's own `@form` on
 
 ## Field harnesses
 
-| Harness                     | Controls                          | Adds                                                                               |
-| --------------------------- | --------------------------------- | ---------------------------------------------------------------------------------- |
-| `InputFieldHarness`         | `input` and its types, `textarea` | Formwright's `InputHarness` (`fillIn`, `value`), `placeholder`                     |
-| `NumberFieldHarness`        | `number`                          | Formwright's `NumberHarness` (`fillIn(n)`, `value`)                                |
-| `NativeSelectFieldHarness`  | `native-select`                   | Formwright's `SelectHarness` (`select(key)`, `value`, `options`)                   |
-| `SelectFieldHarness`        | `select`                          | `value`, `text`, `options`, `isOpen`, `open()`, `select(key)`, `selectHarness`     |
-| `ComboboxFieldHarness`      | `combobox`                        | `value`, `items`, `open()`, `typeIn(text)`, `select(label)`, `clear()`, `combobox` |
-| `CheckboxFieldHarness`      | `checkbox`                        | `value`, `check()`, `uncheck()`, `toggle()`, `checkbox`                            |
-| `SwitchFieldHarness`        | `switch`                          | `value`, `check()`, `uncheck()`, `toggle()`, `switch`                              |
-| `ToggleFieldHarness`        | `toggle`                          | `value`, `toggle()`, `toggleButton`                                                |
-| `CheckboxGroupFieldHarness` | `checkbox-group`                  | `value`, `options`, `select(keys)`, `toggle(key)`, `isOptionDisabled(key)`         |
-| `RadioGroupFieldHarness`    | `radio`                           | `value`, `options`, `select(key)`, `radioGroup`                                    |
-| `ToggleGroupFieldHarness`   | `toggle-group`                    | `value`, `options`, `select(keys)`, `toggle(key)`, `toggleGroup`                   |
-| `SliderFieldHarness`        | `slider`, `range`                 | `value`, `press(key, thumb?)`, `slideTo(percent)`, `slider`                        |
-| `RatingFieldHarness`        | `rating`                          | `value`, `options`, `stars`, `select(value)`, `press(key)`, `focus()`, `rating`    |
-| `InputOTPFieldHarness`      | `input-otp`                       | `value`, `isComplete`, `fillIn(code)`, `typeIn(text)`, `paste(text)`, `otp`        |
-| `DatePickerFieldHarness`    | `date-picker`                     | `text`, `isEmpty`, `pick(day)`, `datePicker`                                       |
+| Harness                     | Controls                          | Adds                                                                                                                     |
+| --------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `InputFieldHarness`         | `input` and its types, `textarea` | Formwright's `InputHarness` (`fillIn`, `value`), `placeholder`                                                           |
+| `NumberFieldHarness`        | `number`                          | Formwright's `NumberHarness` (`fillIn(n)`, `value`)                                                                      |
+| `NativeSelectFieldHarness`  | `native-select`                   | Formwright's `SelectHarness` (`select(key)`, `value`, `options`), `text`, `optionText(key)`                              |
+| `SelectFieldHarness`        | `select`                          | `value`, `text`, `options`, `isOpen`, `open()`, `select(key)`, `selectHarness`                                           |
+| `ComboboxFieldHarness`      | `combobox`                        | `value`, `items`, `itemTexts`, `open()`, `typeIn(text)`, `select(label)`, `clear()`, `combobox`                          |
+| `CheckboxFieldHarness`      | `checkbox`                        | `value`, `check()`, `uncheck()`, `toggle()`, `checkbox`                                                                  |
+| `SwitchFieldHarness`        | `switch`                          | `value`, `check()`, `uncheck()`, `toggle()`, `switch`                                                                    |
+| `ToggleFieldHarness`        | `toggle`                          | `value`, `toggle()`, `toggleButton`                                                                                      |
+| `CheckboxGroupFieldHarness` | `checkbox-group`                  | `value`, `options`, `select(keys)`, `toggle(key)`, `isOptionDisabled(key)`, `optionLabel(key)`, `optionDescription(key)` |
+| `RadioGroupFieldHarness`    | `radio`                           | `value`, `options`, `select(key)`, `radioGroup`, `optionLabel(key)`, `optionDescription(key)`                            |
+| `ToggleGroupFieldHarness`   | `toggle-group`                    | `value`, `options`, `select(keys)`, `toggle(key)`, `toggleGroup`                                                         |
+| `SliderFieldHarness`        | `slider`, `range`                 | `value`, `press(key, thumb?)`, `slideTo(percent)`, `slider`                                                              |
+| `RatingFieldHarness`        | `rating`                          | `value`, `options`, `stars`, `select(value)`, `press(key)`, `focus()`, `rating`                                          |
+| `InputOTPFieldHarness`      | `input-otp`                       | `value`, `isComplete`, `fillIn(code)`, `typeIn(text)`, `paste(text)`, `otp`                                              |
+| `DatePickerFieldHarness`    | `date-picker`                     | `text`, `isEmpty`, `pick(day)`, `datePicker`                                                                             |
+
+The option readers read both forms: what the accessors write, and what a control's block
+writes. `optionLabel(key)` reads the name of a radio or a checkbox, and `optionDescription(key)`
+the text under it. `itemTexts` reads what each combobox item shows, and `optionText(key)` what a
+native select's option shows.
 
 Every one is a `FieldHarness`, so it has Formwright's `label`, `hint`, `errors`, `isInvalid`,
 `isDirty`, `isRequired`, `isDisabled` and `control` too. Each member named after a component is

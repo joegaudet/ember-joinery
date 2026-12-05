@@ -37,6 +37,19 @@ export type SplitViewColumn = 'sidebar' | 'content' | 'detail'
 /** How the sidebar shows in a view that is too narrow for its columns side by side. */
 export type SplitViewMode = 'tile' | 'overlay' | 'displace'
 
+/**
+ * The layout of a split view, from its two breakpoints, as Material's window size classes:
+ * `compact` (one column at a time), `medium` (too narrow for the columns side by side, so the
+ * sidebar shows as `@mode` says) and `expanded`.
+ */
+export type SplitViewLayout = 'compact' | 'medium' | 'expanded'
+
+/**
+ * How a compact view shows its sidebar: `stack` (the sidebar is the first column of the stack)
+ * or `overlay` (the stack starts after the sidebar, and the toggle shows the sidebar over it).
+ */
+export type SplitViewCompactMode = 'stack' | 'overlay'
+
 /** What the cookie holds: the visibility, and the widths of the leading columns in pixels. */
 export interface SplitViewState {
   visibility?: SplitViewVisibility
@@ -88,6 +101,20 @@ export function splitViewStateFromCookie(
   if (isWidth(saved?.['sidebar'])) state.sidebar = saved['sidebar']
   if (isWidth(saved?.['content'])) state.content = saved['content']
   return state
+}
+
+/**
+ * The layout of a view of this width: `compact` below the compact breakpoint, `expanded` from
+ * the expanded one, and `medium` between them. The expanded breakpoint is the compact one when
+ * it is not given or is less, so there is no medium layout.
+ */
+function layoutFor(
+  width: number,
+  compactBreakpoint: number = SPLIT_VIEW_COMPACT_BREAKPOINT,
+  expandedBreakpoint: number = compactBreakpoint,
+): SplitViewLayout {
+  if (width < compactBreakpoint) return 'compact'
+  return width < expandedBreakpoint ? 'medium' : 'expanded'
 }
 
 const materialClass = (material: boolean | undefined): string | undefined =>
@@ -239,9 +266,12 @@ export interface SplitViewButtonSignature {
   Element: HTMLButtonElement | HTMLAnchorElement
 }
 
-/** A button that hides and shows the sidebar. A compact view does not render it. */
+/**
+ * A button that hides and shows the sidebar. A compact view renders it only with
+ * `@compactMode="overlay"`, where it shows the sidebar over the column that shows.
+ */
 const SidebarToggle: TOC<SplitViewButtonSignature> = <template>
-  {{#unless @view.isCompact}}
+  {{#if @view.hasSidebarToggle}}
     <Button
       @variant="ghost"
       @size="icon-sm"
@@ -255,7 +285,7 @@ const SidebarToggle: TOC<SplitViewButtonSignature> = <template>
       <Icon @icon={{if @icon @icon PanelLeft}} class="jn-rtl-flip" />
       <span {{visuallyHidden}}>{{if @label @label (t messages.splitViewToggleSidebar)}}</span>
     </Button>
-  {{/unless}}
+  {{/if}}
 </template>
 
 /** A button that goes to the column before. Only a compact view past its first column renders it. */
@@ -307,8 +337,13 @@ export interface SplitViewParts {
   visibility: SplitViewVisibility
   /** Sets which columns a wide view shows. */
   setVisibility: (visibility: SplitViewVisibility) => void
-  /** Hides or shows the sidebar. In a compact view, it shows the sidebar column. */
+  /**
+   * Hides or shows the sidebar. In a compact view, it shows the sidebar column, or with
+   * `@compactMode="overlay"` it shows or hides the sidebar over the column that shows.
+   */
   toggleSidebar: () => void
+  /** The layout from the two breakpoints: `compact`, `medium` or `expanded`. */
+  layout: SplitViewLayout
   /** Whether the view is narrower than `@compactBreakpoint`, and shows one column at a time. */
   isCompact: boolean
   /** The column a compact view shows. */
@@ -336,9 +371,27 @@ export interface SplitViewSignature {
     resizable?: boolean
     /** The width in pixels below which the view shows one column at a time. Default 768. */
     compactBreakpoint?: number
+    /**
+     * The width in pixels from which the view has its expanded layout. From
+     * `@compactBreakpoint` to this width, the layout is `medium`: the view is too narrow for
+     * its columns side by side, so the sidebar shows as `@mode` says. Default
+     * `@compactBreakpoint`, so a view has no medium layout.
+     */
+    expandedBreakpoint?: number
+    /** Called with the layout after the first measure, and then with each new layout. */
+    onLayoutChange?: (layout: SplitViewLayout) => void
+    /**
+     * How a compact view shows its sidebar: `stack` (the default: the sidebar is the first
+     * column of the stack) or `overlay` (the toggle shows the sidebar over the column that
+     * shows).
+     */
+    compactMode?: SplitViewCompactMode
     /** The column a compact view shows, controlled. */
     compactColumn?: SplitViewColumn
-    /** The first compact column, uncontrolled. Default `sidebar`. */
+    /**
+     * The first compact column, uncontrolled. Default `sidebar`, or `detail` with
+     * `@compactMode="overlay"`.
+     */
     defaultCompactColumn?: SplitViewColumn
     /** Called with each new compact column. */
     onCompactColumnChange?: (column: SplitViewColumn) => void
@@ -365,16 +418,27 @@ export interface SplitViewSignature {
  *     <view.Detail><view.SidebarToggle /> …</view.Detail>
  *   </SplitView>
  *
- * A view narrower than `@compactBreakpoint` shows one column at a time. It wraps the app, so it
- * is a wrapper for the harnesses (`data-test-jn-wrapper`), and its elements are styled by
- * `data-jn-split-view-*` attributes.
+ * A view narrower than `@compactBreakpoint` shows one column at a time. With
+ * `@expandedBreakpoint`, a view between the two breakpoints has a medium layout. It wraps the
+ * app, so it is a wrapper for the harnesses (`data-test-jn-wrapper`), and its elements are
+ * styled by `data-jn-split-view-*` attributes.
  */
 export default class SplitView extends Component<SplitViewSignature> {
   visibilityState = controllable(this, 'visibility', 'all')
-  columnState = controllable(this, 'compactColumn', 'sidebar')
+  columnState = controllable(
+    this,
+    'compactColumn',
+    this.args.compactMode === 'overlay' ? 'detail' : 'sidebar',
+  )
 
   /** The view's own width in CSS pixels. Infinity before the first measure. */
   @tracked width = Infinity
+
+  /** Whether a compact view with `@compactMode="overlay"` shows its sidebar over the column. */
+  @tracked compactSidebarOpen = false
+
+  /** The last layout that the view gave `@onLayoutChange`: none before its first measure. */
+  #layout: SplitViewLayout | undefined
 
   /**
    * @internal The resizable group that the tiled columns are panels of. A group scales its
@@ -384,7 +448,7 @@ export default class SplitView extends Component<SplitViewSignature> {
   @cached
   get group(): ResizableGroup {
     void this.visibility
-    void this.isCompact
+    void this.layout
     void this.sidebarLayout
     return new ResizableGroup({
       disabled: () => this.args.resizable === false,
@@ -414,35 +478,70 @@ export default class SplitView extends Component<SplitViewSignature> {
     return this.visibilityState.value
   }
 
-  get compactColumn(): SplitViewColumn {
-    return this.columnState.value
+  get compactMode(): SplitViewCompactMode {
+    return this.args.compactMode ?? 'stack'
   }
 
-  get isCompact(): boolean {
-    return this.width < (this.args.compactBreakpoint ?? SPLIT_VIEW_COMPACT_BREAKPOINT)
-  }
-
-  get isSidebarShown(): boolean {
-    return this.visibility === 'all'
-  }
-
-  get canGoBack(): boolean {
-    return this.isCompact && this.compactColumn !== 'sidebar'
+  /** Whether a compact view keeps its sidebar out of the stack, and shows it over a column. */
+  get overlaysCompact(): boolean {
+    return this.compactMode === 'overlay'
   }
 
   /**
-   * How a wide view shows its sidebar. It is `overlaid` or `displaced` only while the view is
-   * narrower than the widths its columns need. The needs are not tracked: they are known after
-   * the first render, and the width is not known before that.
+   * The column a compact view shows. With `@compactMode="overlay"` the sidebar is not a column
+   * of the stack, so a compact column of `sidebar` shows the detail.
+   */
+  get compactColumn(): SplitViewColumn {
+    const column = this.columnState.value
+    return this.overlaysCompact && column === 'sidebar' ? 'detail' : column
+  }
+
+  /** The layout from the view's width and its two breakpoints. */
+  get layout(): SplitViewLayout {
+    return layoutFor(this.width, this.args.compactBreakpoint, this.args.expandedBreakpoint)
+  }
+
+  get isCompact(): boolean {
+    return this.layout === 'compact'
+  }
+
+  /** Whether the sidebar shows: in a wide view by its visibility, in a compact overlay when open. */
+  get isSidebarShown(): boolean {
+    if (this.isCompact && this.overlaysCompact) return this.compactSidebarOpen
+    return this.visibility === 'all'
+  }
+
+  /** @internal Whether the view renders its sidebar toggles. */
+  get hasSidebarToggle(): boolean {
+    return !this.isCompact || this.overlaysCompact
+  }
+
+  /** The first column of the compact stack: the sidebar, or with an overlay the next one. */
+  get #firstColumn(): SplitViewColumn {
+    if (!this.overlaysCompact) return 'sidebar'
+    return this.#needs.content ? 'content' : 'detail'
+  }
+
+  get canGoBack(): boolean {
+    return this.isCompact && this.compactColumn !== this.#firstColumn
+  }
+
+  /**
+   * How the view shows its sidebar. A wide view has it `overlaid` or `displaced` only in the
+   * medium layout, or while it is narrower than the widths its columns need. The needs are not
+   * tracked: they are known after the first render, and the width is not known before that. A
+   * compact view has it only with `@compactMode="overlay"`: `overlaid` or `hidden`.
    */
   get sidebarLayout(): 'tiled' | 'overlaid' | 'displaced' | 'hidden' | undefined {
-    if (this.isCompact) return undefined
+    if (this.isCompact) {
+      if (!this.overlaysCompact) return undefined
+      return this.compactSidebarOpen ? 'overlaid' : 'hidden'
+    }
     if (!this.isSidebarShown) return 'hidden'
     const needs = this.#needs
     const mode = this.args.mode ?? 'tile'
-    if (mode === 'tile' || this.width >= needs.sidebar + needs.content + needs.detail) {
-      return 'tiled'
-    }
+    const fits = this.width >= needs.sidebar + needs.content + needs.detail
+    if (mode === 'tile' || (this.layout === 'expanded' && fits)) return 'tiled'
     return mode === 'overlay' ? 'overlaid' : 'displaced'
   }
 
@@ -451,10 +550,15 @@ export default class SplitView extends Component<SplitViewSignature> {
     this.#needs[column] = width
   }
 
-  /** @internal Whether a leading column renders. A compact view renders each, and shows one. */
-  shows = (column: 'sidebar' | 'content'): boolean =>
-    this.isCompact ||
-    (column === 'sidebar' ? this.isSidebarShown : this.visibility !== 'detail-only')
+  /**
+   * @internal Whether a leading column renders. A compact view renders each, and shows one;
+   * with `@compactMode="overlay"` it renders the sidebar only while it is over the column.
+   */
+  shows = (column: 'sidebar' | 'content'): boolean => {
+    if (column === 'sidebar')
+      return this.isCompact && !this.overlaysCompact ? true : this.isSidebarShown
+    return this.isCompact || this.visibility !== 'detail-only'
+  }
 
   /** @internal Whether a leading column is over the detail, not a panel of the group. */
   floats = (column: 'sidebar' | 'content'): boolean =>
@@ -496,13 +600,33 @@ export default class SplitView extends Component<SplitViewSignature> {
     target?.focus()
   }
 
+  /** Shows or hides the sidebar over the column of a compact view with an overlay. */
+  #setCompactSidebar(open: boolean): void {
+    if (open === this.compactSidebarOpen) return
+    const active = this.#root?.ownerDocument.activeElement
+    if (open) {
+      this.#opener = active instanceof HTMLElement ? active : undefined
+      this.#focusSidebar = true
+    } else {
+      this.#keepFocus(active)
+    }
+    this.compactSidebarOpen = open
+  }
+
   toggleSidebar = (): void => {
-    if (this.isCompact) this.showColumn('sidebar')
+    if (this.isCompact && this.overlaysCompact) this.#setCompactSidebar(!this.compactSidebarOpen)
+    else if (this.isCompact) this.showColumn('sidebar')
     else if (!this.isSidebarShown) this.setVisibility('all')
     else this.setVisibility(this.#needs.content ? 'double-column' : 'detail-only')
   }
 
   showColumn = (column: SplitViewColumn): void => {
+    if (this.isCompact && this.overlaysCompact) {
+      // The sidebar is not a column of the stack: it shows over the column. An item picked in
+      // it shows its column, and closes it.
+      if (column === 'sidebar') return this.#setCompactSidebar(true)
+      this.#setCompactSidebar(false)
+    }
     const root = this.#root
     this.#moveFocus =
       this.isCompact &&
@@ -529,8 +653,10 @@ export default class SplitView extends Component<SplitViewSignature> {
 
   back = (): void => {
     const column = this.compactColumn
-    if (column === 'detail') this.showColumn(this.#needs.content ? 'content' : 'sidebar')
-    else if (column === 'content') this.showColumn('sidebar')
+    // A compact view with an overlay has no sidebar column to go back to.
+    const stacked = !(this.isCompact && this.overlaysCompact)
+    if (column === 'detail' && this.#needs.content) this.showColumn('content')
+    else if (column !== 'sidebar' && stacked) this.showColumn('sidebar')
   }
 
   #column(column: SplitViewColumn): HTMLElement | null {
@@ -577,6 +703,12 @@ export default class SplitView extends Component<SplitViewSignature> {
         // The width the group is wider by while the sidebar displaces the detail.
         element.style.setProperty('--jn-split-view-sidebar', `${this.#needs.sidebar}px`)
         if (element.offsetWidth !== this.width) this.width = element.offsetWidth
+        const layout = this.layout
+        if (layout === this.#layout) return
+        this.#layout = layout
+        // The sidebar over a compact column does not stay open in another layout.
+        if (layout !== 'compact') this.compactSidebarOpen = false
+        this.args.onLayoutChange?.(layout)
       }
       // Not during this render, which has read the width already.
       queueMicrotask(measure)
@@ -613,7 +745,9 @@ export default class SplitView extends Component<SplitViewSignature> {
       data-visibility={{this.visibility}}
       data-mode={{if @mode @mode "tile"}}
       data-sidebar={{this.sidebarLayout}}
+      data-layout={{this.layout}}
       data-compact={{if this.isCompact ""}}
+      data-compact-mode={{this.compactMode}}
       data-compact-column={{this.compactColumn}}
       data-test-jn="split-view"
       data-test-jn-wrapper
@@ -632,6 +766,7 @@ export default class SplitView extends Component<SplitViewSignature> {
             visibility=this.visibility
             setVisibility=this.setVisibility
             toggleSidebar=this.toggleSidebar
+            layout=this.layout
             isCompact=this.isCompact
             compactColumn=this.compactColumn
             showColumn=this.showColumn

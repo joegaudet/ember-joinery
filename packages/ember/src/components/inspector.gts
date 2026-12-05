@@ -23,12 +23,33 @@ export const INSPECTOR_COOKIE_NAME = 'inspector_state'
 export const INSPECTOR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 /** The width in pixels below which an inspector shows its pane in a sheet. */
 export const INSPECTOR_COMPACT_BREAKPOINT = 768
+
+/**
+ * The layout of an inspector, from its two breakpoints, as Material's window size classes:
+ * `compact` (the pane is a sheet from `@compactSide`), `medium` (the pane is a sheet from the
+ * inline end) and `expanded` (the pane is beside the content).
+ */
+export type InspectorLayout = 'compact' | 'medium' | 'expanded'
 /** The smallest and the largest width of the pane in pixels, without `@minWidth` and `@maxWidth`. */
 export const INSPECTOR_MIN_WIDTH = 240
 export const INSPECTOR_MAX_WIDTH = 480
 
 /** How far an arrow key moves the resize handle, in pixels. */
 const STEP = 16
+
+/**
+ * The layout of an inspector of this width: `compact` below the compact breakpoint, `expanded`
+ * from the expanded one, and `medium` between them. The expanded breakpoint is the compact one
+ * when it is not given or is less, so there is no medium layout.
+ */
+function layoutFor(
+  width: number,
+  compactBreakpoint: number = INSPECTOR_COMPACT_BREAKPOINT,
+  expandedBreakpoint: number = compactBreakpoint,
+): InspectorLayout {
+  if (width < compactBreakpoint) return 'compact'
+  return width < expandedBreakpoint ? 'medium' : 'expanded'
+}
 
 /** What the cookie holds: the open state, and the width of the pane in pixels. */
 export interface InspectorState {
@@ -104,7 +125,7 @@ export interface InspectorPaneSignature {
     label?: string
     /**
      * Whether the `<aside>` is a material (`jn-material`, the `sidebar` surface). Default
-     * `false`. The sheet of a compact inspector keeps the look of a sheet.
+     * `false`. The sheet of a compact or medium inspector keeps the look of a sheet.
      */
     material?: boolean
     /** @internal Bound by the inspector. */
@@ -117,11 +138,11 @@ export interface InspectorPaneSignature {
 const materialClass = (material: boolean | undefined): string | undefined =>
   material ? 'jn-material' : undefined
 
-/** The inspector: an `<aside>` after the content, or a sheet in a compact inspector. */
+/** The inspector: an `<aside>` after the content, or a sheet in a compact or medium inspector. */
 const Pane: TOC<InspectorPaneSignature> = <template>
-  {{#if @inspector.isCompact}}
+  {{#if @inspector.isSheet}}
     <Sheet @open={{@inspector.compactOpen}} @onOpenChange={{@inspector.setOpen}} as |sheet|>
-      <sheet.Content @side={{@inspector.compactSide}} data-jn-inspector-pane="sheet" ...attributes>
+      <sheet.Content @side={{@inspector.sheetSide}} data-jn-inspector-pane="sheet" ...attributes>
         <sheet.Header {{visuallyHidden}}>
           <sheet.Title>{{if @label @label (t messages.inspectorLabel)}}</sheet.Title>
         </sheet.Header>
@@ -179,8 +200,8 @@ const Trigger: TOC<InspectorTriggerSignature> = <template>
     @size="icon-sm"
     type="button"
     aria-expanded={{if @inspector.open "true" "false"}}
-    aria-controls={{unless @inspector.isCompact @inspector.paneId}}
-    aria-haspopup={{if @inspector.isCompact "dialog"}}
+    aria-controls={{unless @inspector.isSheet @inspector.paneId}}
+    aria-haspopup={{if @inspector.isSheet "dialog"}}
     data-jn-inspector-trigger
     ...attributes
     {{on "click" @inspector.toggle}}
@@ -198,12 +219,14 @@ export interface InspectorParts {
   Pane: WithBoundArgs<typeof Pane, 'inspector'>
   /** A button that opens and closes the pane. */
   Trigger: WithBoundArgs<typeof Trigger, 'inspector'>
-  /** Whether the pane is open: the sheet, in a compact inspector. */
+  /** Whether the pane is open: the sheet, in a compact or medium inspector. */
   open: boolean
   /** Opens (`true`) or closes (`false`) the pane. */
   setOpen: (open: boolean) => void
   /** Opens the pane if it is closed, and closes it if it is open. */
   toggle: () => void
+  /** The layout from the two breakpoints: `compact`, `medium` or `expanded`. */
+  layout: InspectorLayout
   /** Whether the inspector is narrower than `@compactBreakpoint`, so the pane is a sheet. */
   isCompact: boolean
 }
@@ -224,9 +247,17 @@ export interface InspectorSignature {
     maxWidth?: number
     /** Whether a `role="separator"` before the pane resizes it. Default `false`. */
     resizable?: boolean
-    /** The width in pixels below which the pane is a sheet. Default 768. */
+    /** The width in pixels below which the pane is a sheet from `@compactSide`. Default 768. */
     compactBreakpoint?: number
-    /** The edge the sheet comes from. Default `bottom`. */
+    /**
+     * The width in pixels from which the pane is beside the content. From `@compactBreakpoint`
+     * to this width, the layout is `medium`: the pane is a sheet from the inline end. Default
+     * `@compactBreakpoint`, so an inspector has no medium layout.
+     */
+    expandedBreakpoint?: number
+    /** Called with the layout after the first measure, and then with each new layout. */
+    onLayoutChange?: (layout: InspectorLayout) => void
+    /** The edge the sheet of a compact inspector comes from. Default `bottom`. */
     compactSide?: 'bottom' | 'right'
     /** A key that toggles the pane with Ctrl+Alt (⌘⌥ on a Mac), such as `i`. Default `false`. */
     keyboardShortcut?: string | false
@@ -244,7 +275,9 @@ export interface InspectorSignature {
 
 /**
  * A pane after the content it inspects, which is a sheet when there is no room. Joinery's own
- * (shadcn/ui has no inspector), after SwiftUI's `.inspector(isPresented:)`.
+ * (shadcn/ui has no inspector), after SwiftUI's `.inspector(isPresented:)`. With
+ * `@expandedBreakpoint`, a medium inspector shows the pane in a sheet from the inline end, as
+ * Material's side sheet; a compact one shows it from `@compactSide`.
  *
  *   <Inspector as |inspector|>
  *     <inspector.Content><inspector.Trigger /> …</inspector.Content>
@@ -261,7 +294,7 @@ export interface InspectorSignature {
 export default class Inspector extends Component<InspectorSignature> {
   openState = controllable(this, 'open', true)
 
-  /** Whether the sheet of a compact inspector is open. */
+  /** Whether the sheet of a compact or medium inspector is open. */
   @tracked compactOpen = false
 
   /** The inspector's own width in CSS pixels. Infinity before the first measure. */
@@ -273,16 +306,34 @@ export default class Inspector extends Component<InspectorSignature> {
   #root: HTMLElement | undefined
   #pane: HTMLElement | undefined
 
+  /** The last layout that the inspector gave `@onLayoutChange`: none before its first measure. */
+  #layout: InspectorLayout | undefined
+
+  /** The layout from the inspector's width and its two breakpoints. */
+  get layout(): InspectorLayout {
+    return layoutFor(this.rootWidth, this.args.compactBreakpoint, this.args.expandedBreakpoint)
+  }
+
   get isCompact(): boolean {
-    return this.rootWidth < (this.args.compactBreakpoint ?? INSPECTOR_COMPACT_BREAKPOINT)
+    return this.layout === 'compact'
+  }
+
+  /** @internal Whether the pane is a sheet: in a compact or a medium inspector. */
+  get isSheet(): boolean {
+    return this.layout !== 'expanded'
   }
 
   get open(): boolean {
-    return this.isCompact ? this.compactOpen : this.openState.value
+    return this.isSheet ? this.compactOpen : this.openState.value
   }
 
   get compactSide(): 'bottom' | 'right' {
     return this.args.compactSide ?? 'bottom'
+  }
+
+  /** @internal The edge the sheet comes from: `@compactSide`, or the inline end when medium. */
+  get sheetSide(): 'bottom' | 'right' {
+    return this.isCompact ? this.compactSide : 'right'
   }
 
   get isResizable(): boolean {
@@ -323,7 +374,7 @@ export default class Inspector extends Component<InspectorSignature> {
   }
 
   setOpen = (open: boolean): void => {
-    if (this.isCompact) {
+    if (this.isSheet) {
       this.compactOpen = open
       return
     }
@@ -391,9 +442,12 @@ export default class Inspector extends Component<InspectorSignature> {
     element: element => {
       this.#root = element
       const measure = () => {
-        if (!this.isDestroying && element.offsetWidth !== this.rootWidth) {
-          this.rootWidth = element.offsetWidth
-        }
+        if (this.isDestroying) return
+        if (element.offsetWidth !== this.rootWidth) this.rootWidth = element.offsetWidth
+        const layout = this.layout
+        if (layout === this.#layout) return
+        this.#layout = layout
+        this.args.onLayoutChange?.(layout)
       }
       // Not during this render, which has read the width already.
       queueMicrotask(measure)
@@ -436,6 +490,7 @@ export default class Inspector extends Component<InspectorSignature> {
     <div
       data-jn-inspector
       data-state={{if this.open "open" "closed"}}
+      data-layout={{this.layout}}
       data-compact={{if this.isCompact ""}}
       data-test-jn="inspector"
       data-test-jn-wrapper
@@ -451,6 +506,7 @@ export default class Inspector extends Component<InspectorSignature> {
           open=this.open
           setOpen=this.setOpen
           toggle=this.toggle
+          layout=this.layout
           isCompact=this.isCompact
         )
       }}

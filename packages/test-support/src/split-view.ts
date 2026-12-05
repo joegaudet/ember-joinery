@@ -88,16 +88,26 @@ export class SplitViewHarness extends Harness {
   }
 
   /**
-   * How a wide view shows its sidebar now: `tiled`, `overlaid`, `displaced` or `hidden`. `null`
-   * in a narrow view.
+   * How it shows its sidebar now: `tiled`, `overlaid`, `displaced` or `hidden`. `null` in a
+   * narrow view with `@compactMode="stack"`, where the sidebar is a column of the stack.
    */
   get sidebarLayout(): string | null {
     return this.element.getAttribute('data-sidebar')
   }
 
+  /** Its layout from its two breakpoints: `compact`, `medium` or `expanded`. */
+  get layout(): string | null {
+    return this.element.getAttribute('data-layout')
+  }
+
   /** Whether it is narrower than its `@compactBreakpoint`, and shows one column at a time. */
   get isCompact(): boolean {
     return this.element.hasAttribute('data-compact')
+  }
+
+  /** Its `@compactMode`: `stack` or `overlay`. */
+  get compactMode(): string | null {
+    return this.element.getAttribute('data-compact-mode')
   }
 
   /** The column a narrow view shows: `sidebar`, `content` or `detail`. */
@@ -117,7 +127,7 @@ export class SplitViewHarness extends Harness {
     return this.element.querySelector<HTMLElement>(':scope > [data-jn-split-view-backdrop]')
   }
 
-  /** The sidebar toggle, or `null` (a narrow view has none). */
+  /** The sidebar toggle, or `null` (a narrow view has one only with `@compactMode="overlay"`). */
   get sidebarToggle(): HTMLElement | null {
     return this.#own('[data-jn-split-view-toggle]')[0] ?? null
   }

@@ -83,8 +83,10 @@
   outline: none;
 }
 
+/* A floating sidebar paints its own surface, so it gives its text the colour of that surface. */
 :where([data-jn-split-view-column][data-floating]:not(.jn-material)) {
   background-color: var(--background);
+  color: var(--foreground);
 }
 
 :where([data-jn-split-view-backdrop]) {
@@ -101,7 +103,8 @@
 
 /*
  * Compact: one column at a time. The primitive sets `display` in each column's inline style, so
- * only `!important` hides a column here.
+ * only `!important` hides a column here. A sidebar over the column (`@compactMode="overlay"`)
+ * is not a column of the stack, so it stays.
  */
 :where(
   [data-jn-split-view][data-compact] > [data-jn-split-view-group] > [data-jn-split-view-separator]
@@ -109,17 +112,17 @@
 :where(
   [data-compact][data-compact-column='sidebar']
     > [data-jn-split-view-group]
-    > [data-jn-split-view-column]:not([data-jn-split-view-column='sidebar'])
+    > [data-jn-split-view-column]:not([data-jn-split-view-column='sidebar'], [data-floating])
 ),
 :where(
   [data-compact][data-compact-column='content']
     > [data-jn-split-view-group]
-    > [data-jn-split-view-column]:not([data-jn-split-view-column='content'])
+    > [data-jn-split-view-column]:not([data-jn-split-view-column='content'], [data-floating])
 ),
 :where(
   [data-compact][data-compact-column='detail']
     > [data-jn-split-view-group]
-    > [data-jn-split-view-column]:not([data-jn-split-view-column='detail'])
+    > [data-jn-split-view-column]:not([data-jn-split-view-column='detail'], [data-floating])
 ) {
   display: none !important;
 }

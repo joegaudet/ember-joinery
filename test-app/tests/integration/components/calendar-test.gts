@@ -3,6 +3,7 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { click, render, rerender, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { hash } from '@ember/helper'
+import { modifier } from 'ember-modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -671,6 +672,52 @@ module('Integration | components | calendar', function (hooks) {
         <template><Calendar @mode="single" @today={{TODAY}} @autoFocus={{true}} /></template>,
       )
       assert.strictEqual(new CalendarHarness().focusedDay, '2026-01-15')
+      await a11yAudit()
+    })
+
+    test('a modifier that moves focus off a day does not come to depend on the days', async function (assert) {
+      // A form field can focus its control from a modifier each time the field changes.
+      // Formwright's inline fields do this. Focus then leaves the day in that modifier, and the
+      // blur listener of the day runs while Ember records what the modifier reads. The listener
+      // must read nothing of the days. Each render makes new days, so the modifier would run
+      // again at each render. Ember's development build also asserts that the render changed a
+      // value that the modifier read.
+      class Field {
+        @tracked version = 0
+        runs = 0
+      }
+      const field = new Field()
+      const changes = new Changes()
+      const pick = (value: CalendarValue) => {
+        changes.record(value)
+        field.version += 1
+      }
+      const focusControl = modifier((element: HTMLElement, [_version]: [number]) => {
+        field.runs += 1
+        element.querySelector<HTMLElement>('[data-control]')?.focus()
+      })
+      await render(
+        <template>
+          <div {{focusControl field.version}}>
+            <button type="button" data-control>Control</button>
+            <Calendar
+              @mode="single"
+              @today={{TODAY}}
+              @value={{changes.value}}
+              @onValueChange={{pick}}
+            />
+          </div>
+        </template>,
+      )
+      const calendar = new CalendarHarness()
+      assert.strictEqual(field.runs, 1)
+      await calendar.select('2026-01-20')
+      assert.strictEqual(isos(changes.value), '2026-01-20')
+      assert.strictEqual(field.runs, 2, 'the pick runs the modifier, which takes focus')
+      await calendar.focus('2026-01-20')
+      await calendar.press('ArrowRight')
+      assert.strictEqual(calendar.focusedDay, '2026-01-21')
+      assert.strictEqual(field.runs, 2, 'a render of the calendar alone does not run it')
       await a11yAudit()
     })
   })

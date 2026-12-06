@@ -53,7 +53,9 @@ import { Calendar } from '@ember-joinery/primitives/calendar'
 
 The state behind it is `CalendarState`. The styled Calendar renders from it too. For markup of
 your own, build one with `new CalendarState(() => this.args, () => this.args.classNames, this)`.
-The last argument, the component, is where its labels and locale find the app's translator. The
+The last argument, the component, is where its labels and locale find the app's translator. Put
+`{{this.state.dayEvents day}}` on the button of each day. It handles the clicks, focus and keys
+of that day. The
 module also exports its date helpers: `addDays`, `startOfDay`, `isSameDay`, `isoDate` and
 `parseIsoDate` (`yyyy-MM-dd` in local time). It also exports `isMatch(date, matchers)`,
 `rangeIncludesDate`, `addToRange` (DayPicker's), `calendarSystem(id)` (a calendar's months and

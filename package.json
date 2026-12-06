@@ -27,7 +27,7 @@
     "site:css": "node scripts/site-css.mjs",
     "site:screenshots": "node scripts/site-screenshots.mjs",
     "start": "pnpm --filter test-app start",
-    "release": "pnpm build && node scripts/publish.mjs"
+    "release": "pnpm build && node scripts/release-kit/publish.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

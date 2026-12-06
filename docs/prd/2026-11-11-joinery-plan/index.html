@@ -443,6 +443,14 @@ but not compared (see the forms deviation below). Nothing is published; what sta
 listed under &quot;Autonomous execution&quot;.</p>
 <p>Deviations from the intake, and why:</p>
 <ul>
+<li><strong>Releases use the Ember Workbench release kit</strong> (changes decision 37; agreed with Joe on
+2026-12-05). The kit is in <code>scripts/release-kit/</code>. It writes <code>release.yml</code> from
+<code>release-kit.json</code>, so do not edit <code>release.yml</code>. A pushed tag publishes each version that
+npm does not have. npm tries OIDC trusted publishing first. When a package has no trust
+setting, npm uses the optional <code>NPM_TOKEN</code> secret. <code>ember-workbench/release-kit/token.mjs</code> in
+joegaudet.github.io writes that secret. <code>bootstrap-publish.yml</code> and <code>scripts/publish.mjs</code>
+are removed. For a new npm name, <code>claim.mjs</code> of the kit or the token replaces the bootstrap
+workflow. The layout and &quot;What stays with Joe&quot; below keep their text from the 1.0 build.</li>
 <li><strong>2026-12-04: the template is the configuration</strong> (extends decisions 11 and 24; agreed 2026-12-05). A team review found that the data table and the chart need a JS object for their columns and series. The PRD <a href="../2026-12-04-template-configuration/index.html">The template is the configuration</a> adds a template form to them and to four more components. The upstream shapes stay, so parity and the copy CLI do not change. Joe Gaudet agreed to the change on 2026-12-05. The guide shows the template form first, and the work items are built.</li>
 <li><strong>A destructive Alert&#39;s description has the full <code>--destructive</code></strong> (2026-12-05, at the
 maintainer&#39;s request; for WCAG AA). This changes the risk item &quot;Upstream&#39;s colours and WCAG
@@ -1656,6 +1664,7 @@ name and its harness value, since the item is a part of its questionnaire, not a
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Status Shipped: @ember-joinery/ember 1.1.0 is on npm. The Markdown file says &quot;Status: built (2026-11-11)&quot;.</td></tr>
 <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Proposed change: the template is the configuration. Added to the deviations and to decisions 11 and 24, with a link to the new PRD. Not agreed yet.</td></tr>
 <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Joe Gaudet agreed to the template form. The deviation and decisions 11 and 24 now say so. The PRD has the build results.</td></tr>
+<tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Decision 37 changed: releases use the Ember Workbench release kit. OIDC comes first, and an optional <code>NPM_TOKEN</code> secret is the fallback. Joe agreed. The change is the first deviation in the Summary.</td></tr></tbody>
 <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Deviation for WCAG AA: a destructive Alert&#39;s description has the full <code>--destructive</code>. Upstream&#39;s 90% is 4.49:1 in the light themes, and the full colour is 4.76:1. Added to the deviations in the Summary and to the risk item &quot;Upstream&#39;s colours and WCAG AA&quot;.</td></tr></tbody>
   </table></div>
 </section>

@@ -395,7 +395,10 @@ needs it, and a file in `docs-app/tests/acceptance/upstream-contrast/` for the g
 test), so everything around them is still checked. Better still, leave them out of the
 colour-contrast rule alone, as Avatar's tests and the pages test do: one audit with
 `color-contrast` turned off, then one that runs only it (`runOnly: ['color-contrast']`) with
-those elements excluded, so every other rule still runs on them.
+those elements excluded, so every other rule still runs on them. There is one exception: a
+destructive Alert's description. Upstream gives it 90% of `--destructive` (4.49:1). A rule by
+hand at the end of `alert.css` gives it the full colour. The plan's Summary records this
+deviation from upstream.
 
 **The guide page** follows its ui.shadcn.com page: the title and description, the first example,
 Installation, Usage, then each of upstream's sections in upstream's order, with its `<Example>`

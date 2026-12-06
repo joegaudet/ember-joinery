@@ -1,6 +1,6 @@
 # @ember-joinery/data-table
 
-What shadcn/ui's Data Table guide builds with, in Ember: `createTable()` on TanStack Table's framework-agnostic core, `FlexRender` and `DataTable`. It is an opt-in add-on. Its harness is in `@ember-joinery/data-table/test-support`. Its `table-core` module re-exports TanStack Table's own API.
+shadcn/ui's Data Table for Ember, on TanStack Table's framework-agnostic core. Give `DataTable` the rows as `@data`, and declare the columns in its block with `t.Column`. The upstream shape stays: `createTable()`, `FlexRender`, and `DataTable` around a table that you build. It is an opt-in add-on. Its harness is in `@ember-joinery/data-table/test-support`. Its `table-core` module re-exports TanStack Table's own API.
 
 ```bash
 pnpm add @ember-joinery/data-table @ember-joinery/ember

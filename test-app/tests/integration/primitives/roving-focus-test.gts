@@ -1,10 +1,14 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { find, focus, render, settled } from '@ember/test-helpers'
+import { find, focus, render, settled, triggerKeyEvent } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { RovingFocusGroup, getFocusIntent } from '@ember-joinery/primitives/roving-focus'
+import {
+  RovingFocus,
+  RovingFocusGroup,
+  getFocusIntent,
+} from '@ember-joinery/primitives/roving-focus'
 import { RovingFocusGroupHarness, tab } from '@ember-joinery/test-support'
 
 module('Integration | primitives | roving-focus', function (hooks) {
@@ -366,6 +370,43 @@ module('Integration | primitives | roving-focus', function (hooks) {
     assert.dom('#own').isFocused().hasAttribute('tabindex', '0')
     assert.dom('#first-state').hasText('has')
     assert.dom('#current').hasText(/^jn-\d+$/, 'an item without @tabStopId gets an id of its own')
+    await a11yAudit()
+  })
+
+  test('adopt() makes an element that has no modifier an item, and lets it go', async function (assert) {
+    const roving = new RovingFocus({ orientation: () => 'horizontal' })
+    await render(
+      <template>
+        <div role="toolbar" aria-label="Adopt" {{roving.group}}>
+          <button id="first" type="button" {{roving.item tabStopId="first"}}>First</button>
+          <button id="own" type="button">Own</button>
+          <button id="last" type="button" {{roving.item tabStopId="last"}}>Last</button>
+        </div>
+      </template>,
+    )
+    const own = find('#own') as HTMLButtonElement
+    assert.false(roving.isItem(own), 'a plain button is not an item')
+    assert.true(roving.isItem(find('#first') as HTMLElement))
+    const release = roving.adopt(own, { tabStopId: 'own' })
+    assert.true(roving.isItem(own))
+    assert.dom(own).hasAttribute('tabindex', '-1', 'it leaves the tab order')
+
+    await focus('#first')
+    await triggerKeyEvent('#first', 'keydown', 'ArrowRight')
+    assert.dom(own).isFocused('the arrows reach it, in document order')
+    assert.strictEqual(roving.currentTabStopId, 'own')
+    assert.dom(own).hasAttribute('tabindex', '0', 'it is the tab stop')
+    await triggerKeyEvent(own, 'keydown', 'ArrowRight')
+    assert.dom('#last').isFocused()
+    assert.dom(own).hasAttribute('tabindex', '-1', 'the tab stop moved on')
+
+    own.disabled = true
+    await triggerKeyEvent('#last', 'keydown', 'ArrowLeft')
+    assert.dom('#first').isFocused('a disabled element is passed over')
+
+    release()
+    assert.false(roving.isItem(own))
+    assert.dom(own).doesNotHaveAttribute('tabindex', 'it gets its own tabindex back')
     await a11yAudit()
   })
 

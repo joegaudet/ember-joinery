@@ -16,6 +16,10 @@
     "prd/2026-11-20-copy-components-cli": {
       "group": "plan",
       "order": 2
+    },
+    "prd/2026-12-04-template-configuration": {
+      "parent": "prd/2026-11-11-joinery-plan",
+      "order": 3
     }
   },
   "published": {

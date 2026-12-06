@@ -27,9 +27,19 @@ export class InspectorHarness extends Harness {
     return this.element.getAttribute('data-state') === 'open'
   }
 
+  /** Its layout from its two breakpoints: `compact`, `medium` or `expanded`. */
+  get layout(): string | null {
+    return this.element.getAttribute('data-layout')
+  }
+
   /** Whether it is narrower than its `@compactBreakpoint`, so the pane is a sheet. */
   get isCompact(): boolean {
     return this.element.hasAttribute('data-compact')
+  }
+
+  /** Whether the pane is a sheet: in the compact and the medium layout. */
+  get isSheet(): boolean {
+    return this.isCompact || this.layout === 'medium'
   }
 
   /** The content it inspects. Throws when it has none. */
@@ -41,13 +51,13 @@ export class InspectorHarness extends Harness {
 
   /** The pane: the `<aside>`, or the sheet's content in a narrow layout. `null` while closed. */
   get pane(): HTMLElement | null {
-    if (this.isCompact) return this.sheet.content
+    if (this.isSheet) return this.sheet.content
     return this.element.querySelector<HTMLElement>(':scope > [data-jn-inspector-pane]')
   }
 
   /** The pane's name for assistive technology, or `''` while it is closed. */
   get label(): string {
-    return this.isCompact ? this.sheet.label : (this.pane?.getAttribute('aria-label') ?? '')
+    return this.isSheet ? this.sheet.label : (this.pane?.getAttribute('aria-label') ?? '')
   }
 
   /** The text of the pane's `Title`, or `''`. */
@@ -95,7 +105,7 @@ export class InspectorHarness extends Harness {
   /** Closes the pane, if it is open: with the trigger, or with Escape for the sheet. */
   async close(): Promise<void> {
     if (!this.isOpen) return
-    if (this.isCompact) await this.sheet.pressEscape()
+    if (this.isSheet) await this.sheet.pressEscape()
     else await this.toggle()
   }
 

@@ -28,13 +28,12 @@ module('Example | alert-destructive', function (hooks) {
     await alert.read('hasIcon').should.be.true()
     // its text is --destructive
     await alert.styleOf('element', 'color').should.equal(await alert.read('destructiveColor'))
+    // and so is its description: upstream's 90% of --destructive is 4.49:1 on --card, under
+    // AA's 4.5:1 for small text, so Joinery gives it the full colour
+    await alert
+      .styleOf(alert.part('description'), 'color')
+      .should.equal(await alert.read('destructiveColor'))
 
-    // Upstream's description is 90% of --destructive on --card: 4.49:1 by axe, a hair under
-    // AA's 4.5:1 for small text. The guide's Accessibility section says how to give it the full
-    // colour; the rest of the page is audited.
-    await a11yAudit({
-      include: [['#ember-testing-container']],
-      exclude: [['[data-variant="destructive"] > [data-slot="alert-description"]']],
-    })
+    await a11yAudit()
   })
 })

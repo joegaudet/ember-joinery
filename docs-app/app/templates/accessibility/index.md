@@ -45,3 +45,7 @@ In shadcn's light themes, two of upstream's colours do not meet the 4.5:1 that A
 text. They are [Kbd](/components/kbd.md)'s keys and the destructive [Badge](/components/badge.md).
 Joinery keeps upstream's colours. Each of those pages has the CSS that meets AA. The audits still
 check everything around them.
+
+Upstream's colour for the description of a destructive [Alert](/components/alert.md) also does
+not meet AA. It is 90% of `--destructive`, which is 4.49:1 in the light themes. Joinery changes
+this one colour to the full `--destructive`, which is 4.76:1.

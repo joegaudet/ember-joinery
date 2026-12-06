@@ -646,7 +646,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
               <p class="jn-card-description" data-slot="card-description">
                 Progress announces its value, and a wide Table scrolls from the keyboard. The menus
                 make the page inert, not <code>aria-hidden</code>. Data Table sorts with
-                <code>aria-sort</code>. The pixels stay shadcn's.
+                <code>aria-sort</code>. A destructive Alert's description has the full red, so it
+                meets 4.5:1 contrast. The other pixels stay shadcn's.
               </p>
             </div>
           </article>
@@ -767,7 +768,8 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
                   Charts (area, bar, line, pie, radar and radial) as Glimmer SVG on d3-scale and
-                  d3-shape. Its API follows recharts.
+                  d3-shape. Its API follows recharts. Declare each series in the template with
+                  <code>chart.Series</code>.
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -784,7 +786,7 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
                   Data Table: sorting, filtering, pagination, row selection and column visibility,
-                  on TanStack Table's core.
+                  on TanStack Table's core. Declare the columns in the template.
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -820,7 +822,7 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                 </th>
                 <td class="jn-table-cell" data-slot="table-cell">
                   A rich-text editor, on Tiptap: a toolbar of toggles, a heading menu and tooltips,
-                  stored as HTML or JSON.
+                  stored as HTML or JSON. Declare the tools of the toolbar in the template.
                 </td>
               </tr>
               <tr class="jn-table-row" data-slot="table-row">
@@ -890,6 +892,27 @@ import { Button, Dialog, Field, FieldGroup, Input, Label } from '@ember-joinery/
       &lt;/d.Footer&gt;
     &lt;/d.Content&gt;
   &lt;/Dialog&gt;
+&lt;/template&gt;</code></pre>
+        <p>
+          The template is the configuration. A data table takes its rows, and you declare its
+          columns in the template. A chart declares its series, and a rich-text editor declares its
+          tools, in the same way.
+        </p>
+        <pre><code class="language-typescript">import { Badge } from '@ember-joinery/ember'
+import { DataTable } from '@ember-joinery/data-table'
+
+const usd = (amount: number) =&gt;
+  amount.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+
+&lt;template&gt;
+  &lt;DataTable @data={{@payments}} @name="payments" as |t|&gt;
+    &lt;t.SelectionColumn /&gt;
+    &lt;t.Column @id="customer" @field="customer.name" @label="Customer" @sortable={{true}} /&gt;
+    &lt;t.Column @id="status" @label="Status"&gt;
+      &lt;:cell as |c|&gt;&lt;Badge @variant="outline"&gt;{{c.value}}&lt;/Badge&gt;&lt;/:cell&gt;
+    &lt;/t.Column&gt;
+    &lt;t.Column @id="amount" @label="Amount" @format={{usd}} @align="end" /&gt;
+  &lt;/DataTable&gt;
 &lt;/template&gt;</code></pre>
         <div class="pair">
           <div>
@@ -2469,6 +2492,16 @@ export class EditProfile extends DialogHarness {
     <script
       src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-handlebars.min.js"
       integrity="sha384-ztX0VXoOKuZtIC5fdYHz1UPQzBgLQ+IS5Q3mhfHTv2vLoKSRSU0r15sc/9cnlWp5"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"
+      integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"
+      integrity="sha384-RhrmFFMb0ZCHImjFMpR/UE3VEtIVTCtNrtKQqXCzqXZNJala02N3UbVhi+qzw3CY"
       crossorigin="anonymous"
     ></script>
     <script src="site.js"></script>

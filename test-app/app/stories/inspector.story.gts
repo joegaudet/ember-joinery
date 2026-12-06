@@ -1,4 +1,4 @@
-import { Inspector } from '@ember-joinery/ember'
+import { Inspector, type InspectorLayout } from '@ember-joinery/ember'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 
 const props = createStoryProps({
@@ -19,6 +19,14 @@ const props = createStoryProps({
     max: 1600,
     step: 16,
   },
+  expandedBreakpoint: {
+    type: 'number',
+    label: 'Expanded breakpoint (the same as the compact one: no medium layout)',
+    defaultValue: 768,
+    min: 0,
+    max: 1600,
+    step: 16,
+  },
 })
 
 export const story = {
@@ -29,6 +37,7 @@ export const story = {
       props.open = open
       return `open: ${open}`
     },
+    onLayoutChange: (layout: InspectorLayout) => `layout: ${layout}`,
   }),
 }
 
@@ -42,6 +51,8 @@ export const template = <template>
     @resizable={{story.props.resizable}}
     @compactSide={{story.props.compactSide}}
     @compactBreakpoint={{story.props.compactBreakpoint}}
+    @expandedBreakpoint={{story.props.expandedBreakpoint}}
+    @onLayoutChange={{story.actions.onLayoutChange}}
     @keyboardShortcut="i"
     @cookieName={{false}}
     style="height: 24rem; border: 1px solid var(--border); border-radius: var(--radius);"

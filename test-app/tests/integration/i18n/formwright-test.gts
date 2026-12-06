@@ -42,6 +42,7 @@ module('Integration | i18n | formwright', function (hooks) {
               @control="combobox"
               @label="⟦framework⟧"
               @options={{OPTIONS}}
+              @storeKey={{true}}
             />
             <f.Field @for="dob" @control="date-picker" @label="⟦dob⟧" />
             <f.Field @for="price" @control="range" @label="⟦price⟧" @min={{0}} @max={{100}} />

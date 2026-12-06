@@ -1,10 +1,13 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
+import { tracked } from '@glimmer/tracking'
 import { hash } from '@ember/helper'
+import { modifier } from 'ember-modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
   Calendar,
+  type CalendarValue,
   addDays,
   addToRange,
   calendarLocale,
@@ -140,6 +143,48 @@ module('Integration | primitives | calendar', function (hooks) {
     )
     assert.dom('button', calendar.cell('2025-12-28')).doesNotExist()
     assert.dom(calendar.cell('2026-01-15')).hasClass('rdp-day').hasClass('rdp-today')
+    await a11yAudit()
+  })
+
+  test('a modifier that moves focus off a day does not come to depend on the days', async function (assert) {
+    // See the same test of the styled Calendar. The listeners of the days read nothing of the
+    // days. So a modifier that takes focus from a day does not run again at each render.
+    class Field {
+      @tracked version = 0
+      @tracked value: CalendarValue = undefined
+      runs = 0
+      pick = (value: CalendarValue) => {
+        this.value = value
+        this.version += 1
+      }
+    }
+    const field = new Field()
+    const today = day('2026-01-15')
+    const focusControl = modifier((element: HTMLElement, [_version]: [number]) => {
+      field.runs += 1
+      element.querySelector<HTMLElement>('[data-control]')?.focus()
+    })
+    await render(
+      <template>
+        <div {{focusControl field.version}}>
+          <button type="button" data-control>Control</button>
+          <Calendar
+            @mode="single"
+            @today={{today}}
+            @value={{field.value}}
+            @onValueChange={{field.pick}}
+          />
+        </div>
+      </template>,
+    )
+    const calendar = new CalendarHarness()
+    await calendar.select('2026-01-20')
+    assert.deepEqual(calendar.selectedDays, ['2026-01-20'])
+    assert.strictEqual(field.runs, 2, 'the pick runs the modifier, which takes focus')
+    await calendar.focus('2026-01-20')
+    await calendar.press('ArrowRight')
+    assert.strictEqual(calendar.focusedDay, '2026-01-21')
+    assert.strictEqual(field.runs, 2, 'a render of the calendar alone does not run it')
     await a11yAudit()
   })
 

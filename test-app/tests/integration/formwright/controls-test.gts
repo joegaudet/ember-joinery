@@ -336,11 +336,11 @@ module('Integration | formwright | controls', function (hooks) {
     await form.tasks.toggle('email')
     assert.deepEqual(model.tasks, ['email'])
     assert.deepEqual(form.tasks.value, ['email'])
-    assert.true(form.tasks.isOptionDisabled('push'), '@max is reached')
-    assert.true(form.tasks.isOptionDisabled('sms'), 'a disabled option')
+    assert.true(await form.tasks.isOptionDisabled('push'), '@max is reached')
+    assert.true(await form.tasks.isOptionDisabled('sms'), 'a disabled option')
     await form.tasks.select([])
     assert.deepEqual(model.tasks, [])
-    assert.false(form.tasks.isOptionDisabled('push'))
+    assert.false(await form.tasks.isOptionDisabled('push'))
     await a11yAudit()
   })
 
@@ -655,7 +655,13 @@ module('Integration | formwright | controls', function (hooks) {
           >
             <FieldGroup>
               <f.Field @for="bio" @label="Bio" />
-              <f.Field @for="language" @control="select" @label="Language" @options={{languages}} />
+              <f.Field
+                @for="language"
+                @control="select"
+                @label="Language"
+                @options={{languages}}
+                @storeKey={{true}}
+              />
               <f.Field
                 @for="framework"
                 @control="combobox"
@@ -806,6 +812,41 @@ module('Integration | formwright | controls', function (hooks) {
     await a11yAudit()
   })
 
+  test("Glint checks a field against the args of Joinery's control of its name", async function (assert) {
+    // Formwright's own textarea takes no @rows, @autocomplete or @group. Joinery declares its
+    // names, so Glint checks each field against Joinery's control.
+    const model = new Settings()
+    await render(
+      <template>
+        <Form @model={{model}} @name="settings" as |f|>
+          <f.Field @for="about" @control="textarea" @label="About" @maxLength={{200}} as |field|>
+            <field.Control @rows={{6}} @autocomplete="off" />
+          </f.Field>
+          <f.Field @for="bio" @control="textarea" @label="Bio" as |field|>
+            <InputGroup as |g|>
+              <field.Control @group={{g}} @rows={{3}} />
+            </InputGroup>
+          </f.Field>
+          <f.Field @for="seats" @control="number" @label="Seats" as |field|>
+            {{! @glint-expect-error: Joinery's Input has no @rows }}
+            <field.Control @rows={{6}} />
+          </f.Field>
+          {{! @glint-expect-error: "code" holds a string, and a number field stores a number }}
+          <f.Field @for="code" @control="number" @label="Code" />
+        </Form>
+      </template>,
+    )
+    const form = new SettingsForm()
+    assert
+      .dom(form.about.control)
+      .hasTagName('textarea')
+      .hasAttribute('rows', '6')
+      .hasAttribute('autocomplete', 'off')
+      .hasAttribute('maxlength', '200')
+    assert.dom(form.bio.control).hasAttribute('rows', '3').hasClass('jn-input-group-textarea')
+    await a11yAudit()
+  })
+
   test("a textarea field's @showCount puts its count in an Input Group, as Formwright's shows one", async function (assert) {
     const model = new Settings()
     await render(
@@ -905,7 +946,13 @@ module('Integration | formwright | controls', function (hooks) {
           <f.Field @for="about" @control="textarea" @label="About" />
           <f.Field @for="seats" @control="number" @label="Seats" />
           <f.Field @for="budget" @control="currency" @label="Budget" @locale="en-US" />
-          <f.Field @for="language" @control="select" @label="Language" @options={{languages}} />
+          <f.Field
+            @for="language"
+            @control="select"
+            @label="Language"
+            @options={{languages}}
+            @storeKey={{true}}
+          />
           <f.Field
             @for="nativeLanguage"
             @control="native-select"
@@ -922,7 +969,13 @@ module('Integration | formwright | controls', function (hooks) {
           <f.Field @for="agree" @control="checkbox" @label="Agree" />
           <f.Field @for="notify" @control="switch" @label="Notify" />
           <f.Field @for="bold" @control="toggle" @label="Bold" />
-          <f.Field @for="plan" @control="radio" @label="Plan" @options={{plans}} />
+          <f.Field
+            @for="plan"
+            @control="radio"
+            @label="Plan"
+            @options={{plans}}
+            @storeKey={{true}}
+          />
           <f.Field
             @for="tasks"
             @control="checkbox-group"

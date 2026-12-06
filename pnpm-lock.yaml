@@ -88,11 +88,11 @@ importers:
         specifier: ^7.29.7
         version: 7.29.13
       '@ember-formwright/ember':
-        specifier: ^1.3.0
-        version: 1.3.0(@babel/core@7.29.13)(@glimmer/component@2.2.1)(ember-source@7.3.1(@glimmer/component@2.2.1))
+        specifier: ^4.0.1
+        version: 4.0.1(@babel/core@7.29.13)(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
       '@ember-formwright/test-support':
-        specifier: ^1.3.0
-        version: 1.3.0(@ember/test-helpers@5.8.0(@babel/core@7.29.13))
+        specifier: ^4.0.1
+        version: 4.0.1(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(typescript@6.0.3)
       '@ember-joinery/carousel':
         specifier: workspace:*
         version: link:../packages/carousel
@@ -175,11 +175,11 @@ importers:
         specifier: ^1.9.0
         version: 1.11.1
       '@harnessed-ts/core':
-        specifier: ^0.10.0
-        version: 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+        specifier: ^0.11.0
+        version: 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
       '@harnessed-ts/should':
-        specifier: ^0.10.0
-        version: 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+        specifier: ^0.11.0
+        version: 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
       '@rollup/plugin-babel':
         specifier: ^7.1.0
         version: 7.1.0(@babel/core@7.29.13)(rollup@4.68.0)
@@ -534,8 +534,8 @@ importers:
   examples/ember-formwright:
     dependencies:
       '@ember-formwright/ember':
-        specifier: ^1.3.0
-        version: 1.3.0(@babel/core@7.29.13)(@glimmer/component@2.2.1)(ember-source@7.3.1(@glimmer/component@2.2.1))
+        specifier: ^4.0.1
+        version: 4.0.1(@babel/core@7.29.13)(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
       '@ember-joinery/ember':
         specifier: workspace:*
         version: link:../../packages/ember
@@ -553,8 +553,8 @@ importers:
         specifier: ^7.29.7
         version: 7.29.13
       '@ember-formwright/test-support':
-        specifier: ^1.3.0
-        version: 1.3.0(@ember/test-helpers@5.8.0(@babel/core@7.29.13))
+        specifier: ^4.0.1
+        version: 4.0.1(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(typescript@6.0.3)
       '@ember-joinery/test-support':
         specifier: workspace:*
         version: link:../../packages/test-support
@@ -1170,11 +1170,11 @@ importers:
         specifier: ^8.1.0
         version: 8.1.0
       '@switchyard-ts/core':
-        specifier: ^0.3.0
-        version: 0.3.0(@real-enums/core@2.3.0)
+        specifier: '>=0.3.0 <0.9.0'
+        version: 0.8.0(@real-enums/core@2.3.0)
       '@switchyard-ts/ember':
-        specifier: ^0.3.0
-        version: 0.3.0(@babel/core@7.29.13)(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
+        specifier: '>=0.3.0 <0.9.0'
+        version: 0.8.0(@babel/core@7.29.13)(@switchyard-ts/core@0.8.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@7.29.13)
@@ -1251,6 +1251,9 @@ importers:
       '@embroider/addon-shim':
         specifier: ^1.10.3
         version: 1.11.0
+      '@embroider/macros':
+        specifier: ^1.21.4
+        version: 1.21.4(@babel/core@7.29.13)(@glint/template@1.11.1)
       '@sindresorhus/is':
         specifier: ^8.1.0
         version: 8.1.0
@@ -1404,11 +1407,11 @@ importers:
         specifier: ^8.1.0
         version: 8.1.0
       '@switchyard-ts/core':
-        specifier: ^0.3.0
-        version: 0.3.0(@real-enums/core@2.3.0)
+        specifier: '>=0.3.0 <0.9.0'
+        version: 0.8.0(@real-enums/core@2.3.0)
       '@switchyard-ts/ember':
-        specifier: ^0.3.0
-        version: 0.3.0(@babel/core@7.29.13)(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
+        specifier: '>=0.3.0 <0.9.0'
+        version: 0.8.0(@babel/core@7.29.13)(@switchyard-ts/core@0.8.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@7.29.13)
@@ -1508,11 +1511,11 @@ importers:
         specifier: ^7.29.7
         version: 7.29.13
       '@ember-formwright/ember':
-        specifier: ^1.3.0
-        version: 1.3.0(@babel/core@7.29.13)(@glimmer/component@2.2.1)(ember-source@7.3.1(@glimmer/component@2.2.1))
+        specifier: ^4.0.1
+        version: 4.0.1(@babel/core@7.29.13)(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
       '@ember-formwright/test-support':
-        specifier: ^1.3.0
-        version: 1.3.0(@ember/test-helpers@5.8.0(@babel/core@7.29.13))
+        specifier: ^4.0.1
+        version: 4.0.1(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(typescript@6.0.3)
       '@ember-joinery/ember':
         specifier: workspace:*
         version: link:../ember
@@ -1659,11 +1662,11 @@ importers:
         specifier: ^8.1.0
         version: 8.1.0
       '@switchyard-ts/core':
-        specifier: ^0.3.0
-        version: 0.3.0(@real-enums/core@2.3.0)
+        specifier: '>=0.3.0 <0.9.0'
+        version: 0.8.0(@real-enums/core@2.3.0)
       '@switchyard-ts/ember':
-        specifier: ^0.3.0
-        version: 0.3.0(@babel/core@7.29.13)(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
+        specifier: '>=0.3.0 <0.9.0'
+        version: 0.8.0(@babel/core@7.29.13)(@switchyard-ts/core@0.8.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@7.29.13)
@@ -1753,11 +1756,11 @@ importers:
         specifier: ^8.1.0
         version: 8.1.0
       '@switchyard-ts/core':
-        specifier: ^0.3.0
-        version: 0.3.0(@real-enums/core@2.3.0)
+        specifier: '>=0.3.0 <0.9.0'
+        version: 0.8.0(@real-enums/core@2.3.0)
       '@switchyard-ts/ember':
-        specifier: ^0.3.0
-        version: 0.3.0(@babel/core@7.29.13)(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
+        specifier: '>=0.3.0 <0.9.0'
+        version: 0.8.0(@babel/core@7.29.13)(@switchyard-ts/core@0.8.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
       decorator-transforms:
         specifier: ^2.4.0
         version: 2.4.0(@babel/core@7.29.13)
@@ -1814,11 +1817,11 @@ importers:
         specifier: ^1.10.3
         version: 1.11.0
       '@harnessed-ts/core':
-        specifier: ^0.10.0
-        version: 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+        specifier: '>=0.10.0 <0.12.0'
+        version: 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
       '@harnessed-ts/ember':
-        specifier: ^0.10.0
-        version: 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(@testing-library/dom@10.4.2)(typescript@6.0.3)
+        specifier: '>=0.10.0 <0.12.0'
+        version: 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(@testing-library/dom@10.4.2)(typescript@6.0.3)
       '@sindresorhus/is':
         specifier: ^8.1.0
         version: 8.1.0
@@ -1939,11 +1942,11 @@ importers:
         specifier: ^7.29.7
         version: 7.29.13
       '@ember-formwright/ember':
-        specifier: ^1.3.0
-        version: 1.3.0(@babel/core@7.29.13)(@glimmer/component@2.2.1)(ember-source@7.3.1(@glimmer/component@2.2.1))
+        specifier: ^4.0.1
+        version: 4.0.1(@babel/core@7.29.13)(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
       '@ember-formwright/test-support':
-        specifier: ^1.3.0
-        version: 1.3.0(@ember/test-helpers@5.8.0(@babel/core@7.29.13))
+        specifier: ^4.0.1
+        version: 4.0.1(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(typescript@6.0.3)
       '@ember-joinery/carousel':
         specifier: workspace:*
         version: link:../packages/carousel
@@ -2026,11 +2029,11 @@ importers:
         specifier: ^1.9.0
         version: 1.11.1
       '@harnessed-ts/core':
-        specifier: ^0.10.0
-        version: 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+        specifier: ^0.11.0
+        version: 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
       '@harnessed-ts/should':
-        specifier: ^0.10.0
-        version: 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+        specifier: ^0.11.0
+        version: 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
       '@jig-ts/ember':
         specifier: ^0.2.0
         version: 0.2.0(@babel/core@7.29.13)(@glimmer/component@2.2.1)(@real-enums/core@2.3.0)(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
@@ -2914,13 +2917,6 @@ packages:
   '@ember-data/rfc395-data@0.0.4':
     resolution: {integrity: sha512-tGRdvgC9/QMQSuSuJV45xoyhI0Pzjm7A9o/MVVA3HakXIImJbbzx/k/6dO9CUEQXIyS2y0fW6C1XaYOG7rY0FQ==}
 
-  '@ember-formwright/ember@1.3.0':
-    resolution: {integrity: sha512-eHMCRwwEXw8rE5jw/mvihY5GGt6ttZxyRfGzFCeh57jVGfVGDFrDfKH3SK8F8CLL8+SwbxhH9nng6hMkzsbWfw==}
-    engines: {node: '>=22.12.0'}
-    peerDependencies:
-      '@glimmer/component': '>= 2.0.0'
-      ember-source: '>= 6.12.0'
-
   '@ember-formwright/ember@2.0.1':
     resolution: {integrity: sha512-+tIwpe2wo8WEITRmmbrL7x0y3GwxKepwwV2g8f6chRzfJ7NeVnjdEyUajGNi73kuUlMJT68COr65c/wX/AadjQ==}
     engines: {node: '>=22.12.0'}
@@ -2928,8 +2924,15 @@ packages:
       '@glimmer/component': '>= 2.0.0'
       ember-source: '>= 6.12.0'
 
-  '@ember-formwright/test-support@1.3.0':
-    resolution: {integrity: sha512-FIbgjmubATJhKY+PhASUY6sutJ4Ly8qkDfWsLLOWg7e0CpjBOvC0iIOWRexqdHhzBCpljAxb+/mZ78zjow+Z6A==}
+  '@ember-formwright/ember@4.0.1':
+    resolution: {integrity: sha512-rS/yL+gdhlrBdYzr5DgQmslRVR+A/ggjlLAe+htG+FcQ/+/6mGC2zNHFC0nzgSDHR8MGuCOfk3XVAw5kt/VEMg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@glimmer/component': '>= 2.0.0'
+      ember-source: '>= 6.12.0'
+
+  '@ember-formwright/test-support@4.0.1':
+    resolution: {integrity: sha512-G/Ps9QaG+IvnGU/XP8Yw8i1BsWm4bkeAGlGsVyN8iYCAaR5mj8EsllCZmr0F0Ji5uHmlBC4mJxunBNLIEkPX7Q==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@ember/test-helpers': '>= 5.0.0'
@@ -3161,8 +3164,35 @@ packages:
       typescript:
         optional: true
 
-  '@harnessed-ts/ember@0.10.0':
-    resolution: {integrity: sha512-Oy4V6gbr7A1aLUyuYr5srkPwAEnzuiV/TIB20mP6Nqcis90VeI8FPv1grQrUPEcQWxw4yDWBTT1CxWwhMTKJQA==}
+  '@harnessed-ts/core@0.11.0':
+    resolution: {integrity: sha512-UxqUeU9tpX3ofd1rsMHT0w8RC7Riy7ewQzYjcj35TlyntUDSyInbIFBdR3KQUDch+Pbj9x/+y2qhioaRaLlF8g==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@babel/core': '>=7.24.0 <8'
+      '@babel/plugin-proposal-decorators': '>=7.24.0 <8'
+      '@babel/plugin-syntax-jsx': '>=7.24.0 <8'
+      '@babel/plugin-transform-class-static-block': '>=7.24.0 <8'
+      '@babel/plugin-transform-typescript': '>=7.24.0 <8'
+      esbuild: '>=0.21'
+      typescript: '>=5.2'
+    peerDependenciesMeta:
+      '@babel/core':
+        optional: true
+      '@babel/plugin-proposal-decorators':
+        optional: true
+      '@babel/plugin-syntax-jsx':
+        optional: true
+      '@babel/plugin-transform-class-static-block':
+        optional: true
+      '@babel/plugin-transform-typescript':
+        optional: true
+      esbuild:
+        optional: true
+      typescript:
+        optional: true
+
+  '@harnessed-ts/ember@0.11.0':
+    resolution: {integrity: sha512-dvsQZPiwEkKz0XOs6Ih3HqkHmlkWx7RPfmnM9B7ZEkzYUk7Wnj1JPeDf1uIKNpJvqAl4Ub9LXavjworatMtCQA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@ember/test-helpers': '>=5'
@@ -3172,8 +3202,8 @@ packages:
       '@mswjs/interceptors':
         optional: true
 
-  '@harnessed-ts/mock@0.10.0':
-    resolution: {integrity: sha512-TW2x0jVlKEQUEH7awMg7Q32oYdYQ+fBsEL2rmM3dGNoSDs+V4IK9MEUh7rqAJpOGtUE7icczLBX+8z/aO6F4tg==}
+  '@harnessed-ts/mock@0.11.0':
+    resolution: {integrity: sha512-XWpfTZ4lv6Gn1Czgrg+pWUVL7YxitXEFOxG5NujWo7rocMHTMP9Oorl09cqXHEzf89wktsuZKd1w/0M3EAT6Pg==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@mswjs/interceptors': '>=0.39'
@@ -3187,14 +3217,14 @@ packages:
       vitest:
         optional: true
 
-  '@harnessed-ts/resolve@0.10.0':
-    resolution: {integrity: sha512-t37qM8Lzl1KZkwIActz5Q5zPDOslvBXFcejv0oaUwDFJkijTcAhrv+FlYc5ga5fob703SrH4SmIzUxuHZr8YLw==}
+  '@harnessed-ts/resolve@0.11.0':
+    resolution: {integrity: sha512-VS1YA3sBuUJ9sj4EQ15kgmFuqnyGqiW/UuXpdYE2H+PExSGubuzIGCLgbvTl7HM3DbWJ2RlKkvOSnMHJFr4gIA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@testing-library/dom': '>=10'
 
-  '@harnessed-ts/should@0.10.0':
-    resolution: {integrity: sha512-xrCD4Z2qeSWq3cPfKYocwzr7olXhFkaGOlxa8wSID4ULwv65zZS8QfmgijBGuLt70CGAzGvjrFv/wJKpSKOixA==}
+  '@harnessed-ts/should@0.11.0':
+    resolution: {integrity: sha512-F9xM/sCBP368d99DGfo0nqyWm1yCc7ju2FeK46LVt3dxu9gLvto1xnDvIoppItBnaz8JYdoJRiG3am39viH1PA==}
     engines: {node: '>=22.12.0'}
 
   '@humanfs/core@0.19.2':
@@ -4092,8 +4122,8 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
-  '@switchyard-ts/core@0.3.0':
-    resolution: {integrity: sha512-TWnFjhCMKkSZu4RIfXBC/JO5rCq+/ZoaehusVemArBIV4IXP5T+L6UWD01FZh72oHUpKV2dUIiZRLR0o/8u5jA==}
+  '@switchyard-ts/core@0.1.0':
+    resolution: {integrity: sha512-+5SZHJvwcvZlv28PS+EpN67yEX+TR9ieEDa1HfZNWOZRtK+ZZTUfWCPjxW7ILjMCq6oa3AEjbhlqPpt4S1KhvQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@real-enums/core': ^2.2.0
@@ -4104,12 +4134,18 @@ packages:
     peerDependencies:
       '@real-enums/core': ^2.2.0
 
-  '@switchyard-ts/ember@0.3.0':
-    resolution: {integrity: sha512-lFhyU7ZKA9gZvgX/IZtKyJKYcPX1O2TYBoaGBR/jqQDFbRMHdPFmcgmULbiR/9+V1bnms0iEaaAjfODZmVvrng==}
+  '@switchyard-ts/core@0.8.0':
+    resolution: {integrity: sha512-roNPsUW+yRCgQHZ2Lfm6agevQ1hd/qVUnxXRfHeUVQst/iekJMZsSR6/oT6Q/c8jDQYZ0dJ058D3nVZICfmyeQ==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      '@switchyard-ts/core': ^0.3.0
-      '@switchyard-ts/graph': ^0.3.0
+      '@real-enums/core': ^2.2.0
+
+  '@switchyard-ts/ember@0.1.0':
+    resolution: {integrity: sha512-Id2M8HF4im9in2M1AhZqytdUGoNxuI7VBkJwG5ryxhhen3eQrWdOwfnJp+zw+8w/O0T6C+QGeU16cKYBwCkvDw==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@switchyard-ts/core': ^0.1.0
+      '@switchyard-ts/graph': ^0.1.0
       ember-resources: '>= 7.0.0'
       ember-source: '>= 6.12.0'
     peerDependenciesMeta:
@@ -4124,6 +4160,20 @@ packages:
     peerDependencies:
       '@switchyard-ts/core': ^0.5.0
       '@switchyard-ts/graph': ^0.5.0
+      ember-resources: '>= 7.0.0'
+      ember-source: '>= 6.12.0'
+    peerDependenciesMeta:
+      '@switchyard-ts/graph':
+        optional: true
+      ember-resources:
+        optional: true
+
+  '@switchyard-ts/ember@0.8.0':
+    resolution: {integrity: sha512-V2EKbEg0PaT9EJXKP5yTqY2IvC7lh6XqSybTxUZRcXvak6TJ24HX8z5xKgF29gC4B5eA7hoB9R9y5370dtUNYw==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@switchyard-ts/core': ^0.8.0
+      '@switchyard-ts/graph': ^0.8.0
       ember-resources: '>= 7.0.0'
       ember-source: '>= 6.12.0'
     peerDependenciesMeta:
@@ -10698,18 +10748,6 @@ snapshots:
 
   '@ember-data/rfc395-data@0.0.4': {}
 
-  '@ember-formwright/ember@1.3.0(@babel/core@7.29.13)(@glimmer/component@2.2.1)(ember-source@7.3.1(@glimmer/component@2.2.1))':
-    dependencies:
-      '@ember/test-waiters': 4.1.2
-      '@embroider/addon-shim': 1.11.0
-      '@glimmer/component': 2.2.1
-      '@standard-schema/spec': 1.1.0
-      decorator-transforms: 2.4.0(@babel/core@7.29.13)
-      ember-modifier: 4.3.0(@babel/core@7.29.13)
-      ember-source: 7.3.1(@glimmer/component@2.2.1)
-    transitivePeerDependencies:
-      - '@babel/core'
-
   '@ember-formwright/ember@2.0.1(@babel/core@7.29.13)(@glimmer/component@2.2.1)(ember-source@7.3.1(@glimmer/component@2.2.1))':
     dependencies:
       '@ember/test-waiters': 4.1.2
@@ -10722,10 +10760,38 @@ snapshots:
     transitivePeerDependencies:
       - '@babel/core'
 
-  '@ember-formwright/test-support@1.3.0(@ember/test-helpers@5.8.0(@babel/core@7.29.13))':
+  '@ember-formwright/ember@4.0.1(@babel/core@7.29.13)(@glimmer/component@2.2.1)(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))':
+    dependencies:
+      '@ember/test-waiters': 4.1.2
+      '@embroider/addon-shim': 1.11.0
+      '@glimmer/component': 2.2.1
+      '@real-enums/core': 2.3.0
+      '@sindresorhus/is': 8.1.0
+      '@standard-schema/spec': 1.1.0
+      '@switchyard-ts/core': 0.1.0(@real-enums/core@2.3.0)
+      '@switchyard-ts/ember': 0.1.0(@babel/core@7.29.13)(@switchyard-ts/core@0.1.0(@real-enums/core@2.3.0))(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))
+      decorator-transforms: 2.4.0(@babel/core@7.29.13)
+      ember-modifier: 4.3.0(@babel/core@7.29.13)
+      ember-source: 7.3.1(@glimmer/component@2.2.1)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@switchyard-ts/graph'
+      - ember-resources
+
+  '@ember-formwright/test-support@4.0.1(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(typescript@6.0.3)':
     dependencies:
       '@ember/test-helpers': 5.8.0(@babel/core@7.29.13)
       '@embroider/addon-shim': 1.11.0
+      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+      '@sindresorhus/is': 8.1.0
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@babel/plugin-proposal-decorators'
+      - '@babel/plugin-syntax-jsx'
+      - '@babel/plugin-transform-class-static-block'
+      - '@babel/plugin-transform-typescript'
+      - esbuild
+      - typescript
 
   '@ember-tooling/blueprint-blueprint@0.3.0': {}
 
@@ -11155,12 +11221,20 @@ snapshots:
       '@babel/plugin-transform-typescript': 7.29.9(@babel/core@7.29.13)
       typescript: 6.0.3
 
-  '@harnessed-ts/ember@0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(@testing-library/dom@10.4.2)(typescript@6.0.3)':
+  '@harnessed-ts/core@0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)':
+    optionalDependencies:
+      '@babel/core': 7.29.13
+      '@babel/plugin-proposal-decorators': 7.29.7(@babel/core@7.29.13)
+      '@babel/plugin-transform-class-static-block': 7.29.7(@babel/core@7.29.13)
+      '@babel/plugin-transform-typescript': 7.29.9(@babel/core@7.29.13)
+      typescript: 6.0.3
+
+  '@harnessed-ts/ember@0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@ember/test-helpers@5.8.0(@babel/core@7.29.13))(@testing-library/dom@10.4.2)(typescript@6.0.3)':
     dependencies:
       '@ember/test-helpers': 5.8.0(@babel/core@7.29.13)
-      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
-      '@harnessed-ts/mock': 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
-      '@harnessed-ts/resolve': 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@testing-library/dom@10.4.2)(typescript@6.0.3)
+      '@harnessed-ts/core': 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+      '@harnessed-ts/mock': 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+      '@harnessed-ts/resolve': 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@testing-library/dom@10.4.2)(typescript@6.0.3)
       '@testing-library/dom': 10.4.2
     transitivePeerDependencies:
       - '@babel/core'
@@ -11173,9 +11247,9 @@ snapshots:
       - typescript
       - vitest
 
-  '@harnessed-ts/mock@0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)':
+  '@harnessed-ts/mock@0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)':
     dependencies:
-      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+      '@harnessed-ts/core': 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
     transitivePeerDependencies:
       - '@babel/core'
       - '@babel/plugin-proposal-decorators'
@@ -11185,9 +11259,9 @@ snapshots:
       - esbuild
       - typescript
 
-  '@harnessed-ts/resolve@0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@testing-library/dom@10.4.2)(typescript@6.0.3)':
+  '@harnessed-ts/resolve@0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(@testing-library/dom@10.4.2)(typescript@6.0.3)':
     dependencies:
-      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+      '@harnessed-ts/core': 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
       '@testing-library/dom': 10.4.2
     transitivePeerDependencies:
       - '@babel/core'
@@ -11198,9 +11272,9 @@ snapshots:
       - esbuild
       - typescript
 
-  '@harnessed-ts/should@0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)':
+  '@harnessed-ts/should@0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)':
     dependencies:
-      '@harnessed-ts/core': 0.10.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
+      '@harnessed-ts/core': 0.11.0(@babel/core@7.29.13)(@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-class-static-block@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.13))(typescript@6.0.3)
     transitivePeerDependencies:
       - '@babel/core'
       - '@babel/plugin-proposal-decorators'
@@ -11947,7 +12021,7 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@switchyard-ts/core@0.3.0(@real-enums/core@2.3.0)':
+  '@switchyard-ts/core@0.1.0(@real-enums/core@2.3.0)':
     dependencies:
       '@real-enums/core': 2.3.0
       '@sindresorhus/is': 8.1.0
@@ -11957,16 +12031,21 @@ snapshots:
       '@real-enums/core': 2.3.0
       '@sindresorhus/is': 8.1.0
 
-  '@switchyard-ts/ember@0.3.0(@babel/core@7.29.13)(@switchyard-ts/core@0.3.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))':
+  '@switchyard-ts/core@0.8.0(@real-enums/core@2.3.0)':
+    dependencies:
+      '@real-enums/core': 2.3.0
+      '@sindresorhus/is': 8.1.0
+
+  '@switchyard-ts/ember@0.1.0(@babel/core@7.29.13)(@switchyard-ts/core@0.1.0(@real-enums/core@2.3.0))(@switchyard-ts/graph@0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0)))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))':
     dependencies:
       '@ember/test-waiters': 4.1.2
       '@embroider/addon-shim': 1.11.0
-      '@sindresorhus/is': 8.1.0
-      '@switchyard-ts/core': 0.3.0(@real-enums/core@2.3.0)
+      '@switchyard-ts/core': 0.1.0(@real-enums/core@2.3.0)
       decorator-transforms: 2.4.0(@babel/core@7.29.13)
       ember-modifier: 4.3.0(@babel/core@7.29.13)
       ember-source: 7.3.1(@glimmer/component@2.2.1)
     optionalDependencies:
+      '@switchyard-ts/graph': 0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0))
       ember-resources: 7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1)
     transitivePeerDependencies:
       - '@babel/core'
@@ -11982,6 +12061,20 @@ snapshots:
       ember-source: 7.3.1(@glimmer/component@2.2.1)
     optionalDependencies:
       '@switchyard-ts/graph': 0.5.0(@switchyard-ts/core@0.5.0(@real-enums/core@2.3.0))
+      ember-resources: 7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1)
+    transitivePeerDependencies:
+      - '@babel/core'
+
+  '@switchyard-ts/ember@0.8.0(@babel/core@7.29.13)(@switchyard-ts/core@0.8.0(@real-enums/core@2.3.0))(ember-resources@7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1))(ember-source@7.3.1(@glimmer/component@2.2.1))':
+    dependencies:
+      '@ember/test-waiters': 4.1.2
+      '@embroider/addon-shim': 1.11.0
+      '@sindresorhus/is': 8.1.0
+      '@switchyard-ts/core': 0.8.0(@real-enums/core@2.3.0)
+      decorator-transforms: 2.4.0(@babel/core@7.29.13)
+      ember-modifier: 4.3.0(@babel/core@7.29.13)
+      ember-source: 7.3.1(@glimmer/component@2.2.1)
+    optionalDependencies:
       ember-resources: 7.1.0(@glimmer/component@2.2.1)(@glint/template@1.11.1)
     transitivePeerDependencies:
       - '@babel/core'

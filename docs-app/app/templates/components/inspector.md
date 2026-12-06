@@ -1,7 +1,7 @@
 # Inspector
 
 A pane after the content it inspects, for the details of what the user selected. A narrow
-inspector shows the pane in a sheet.
+inspector shows the pane in a sheet. Two breakpoints give three layouts.
 
 shadcn/ui has no Inspector: this is Joinery's own, with SwiftUI's `.inspector(isPresented:)` as its
 model. In a narrow layout the pane is Joinery's [Sheet](/components/sheet.md).
@@ -69,6 +69,30 @@ for the wide layout.
 
 <Example @name="inspector-compact" @title="Compact" />
 
+## Breakpoints
+
+An inspector has a layout from two breakpoints, as Material's window size classes:
+
+- `compact`: narrower than `@compactBreakpoint`. The pane is a sheet from `@compactSide`.
+- `medium`: from `@compactBreakpoint` to `@expandedBreakpoint`. The pane is a sheet from the inline
+  end, as Material's side sheet.
+- `expanded`: from `@expandedBreakpoint`. The pane is beside the content.
+
+By default, `@expandedBreakpoint` is `@compactBreakpoint`, so an inspector has no medium layout. The
+inspector yields its `layout`. It calls `@onLayoutChange` with its first layout, then with each new
+layout. The two sheets share one open state, and it is closed at the start. A new layout keeps the
+content in the page.
+
+While the pane is a sheet, show its main facts in the content, for example as chips. A chip calls
+`inspector.setOpen` with `true` to open the sheet. In the example, the frame's 375, 768 and 1440
+pixel viewports show the three layouts.
+
+<Example @name="inspector-breakpoints" @title="Breakpoints" />
+
+shadcn/ui has one breakpoint: its Sidebar is a sheet below 768 pixels (`useIsMobile`). It has no
+second breakpoint. ember-primitives has no breakpoints. So the breakpoints use the arguments of the
+Compact section.
+
 ## Keyboard shortcut
 
 `@keyboardShortcut="i"` toggles the pane with Ctrl+Alt+I, or ⌘⌥I on a Mac. It has no shortcut by
@@ -99,22 +123,25 @@ left. The arrow keys on the separator swap.
 
 ## API Reference
 
-| Argument             | Type                      | Default           | What it does                                        |
-| -------------------- | ------------------------- | ----------------- | --------------------------------------------------- |
-| `@open`              | `boolean`                 |                   | Whether the pane is open, controlled                |
-| `@defaultOpen`       | `boolean`                 | `true`            | Whether it is open at the start, uncontrolled       |
-| `@onOpenChange`      | `(open: boolean) => void` |                   | Called with each change in the wide layout          |
-| `@defaultWidth`      | `number`                  |                   | The pane's first width in pixels                    |
-| `@minWidth`          | `number`                  | `240`             | Its smallest width in pixels                        |
-| `@maxWidth`          | `number`                  | `480`             | Its largest width in pixels                         |
-| `@resizable`         | `boolean`                 | `false`           | Whether it has a separator that resizes it          |
-| `@compactBreakpoint` | `number`                  | `768`             | The width in pixels below which the pane is a sheet |
-| `@compactSide`       | `"bottom" \| "right"`     | `bottom`          | The edge the sheet comes from                       |
-| `@keyboardShortcut`  | `string \| false`         | `false`           | The key that toggles it with Ctrl/⌘ and Alt         |
-| `@cookieName`        | `string \| false`         | `inspector_state` | The cookie for the open state and the width         |
-| `@name`              | `string`                  |                   | Its name, for `InspectorHarness`                    |
+| Argument              | Type                      | Default              | What it does                                                  |
+| --------------------- | ------------------------- | -------------------- | ------------------------------------------------------------- |
+| `@open`               | `boolean`                 |                      | Whether the pane is open, controlled                          |
+| `@defaultOpen`        | `boolean`                 | `true`               | Whether it is open at the start, uncontrolled                 |
+| `@onOpenChange`       | `(open: boolean) => void` |                      | Called with each change in the wide layout                    |
+| `@defaultWidth`       | `number`                  |                      | The pane's first width in pixels                              |
+| `@minWidth`           | `number`                  | `240`                | Its smallest width in pixels                                  |
+| `@maxWidth`           | `number`                  | `480`                | Its largest width in pixels                                   |
+| `@resizable`          | `boolean`                 | `false`              | Whether it has a separator that resizes it                    |
+| `@compactBreakpoint`  | `number`                  | `768`                | The width in pixels below which the pane is a sheet           |
+| `@expandedBreakpoint` | `number`                  | `@compactBreakpoint` | The width in pixels from which the pane is beside the content |
+| `@onLayoutChange`     | `(layout) => void`        |                      | Called with the first and each new layout                     |
+| `@compactSide`        | `"bottom" \| "right"`     | `bottom`             | The edge the sheet of a compact inspector comes from          |
+| `@keyboardShortcut`   | `string \| false`         | `false`              | The key that toggles it with Ctrl/⌘ and Alt                   |
+| `@cookieName`         | `string \| false`         | `inspector_state`    | The cookie for the open state and the width                   |
+| `@name`               | `string`                  |                      | Its name, for `InspectorHarness`                              |
 
-It yields `Content`, `Pane`, `Trigger`, `open`, `setOpen`, `toggle` and `isCompact`.
+It yields `Content`, `Pane`, `Trigger`, `open`, `setOpen`, `toggle`, `layout` (`compact`, `medium`
+or `expanded`) and `isCompact`.
 
 | Part      | Argument    | Type            | Default               | What it does                                    |
 | --------- | ----------- | --------------- | --------------------- | ----------------------------------------------- |
@@ -131,7 +158,8 @@ It yields `Content`, `Pane`, `Trigger`, `open`, `setOpen`, `toggle` and `isCompa
 | --------- | ----------------------------- | --------------------------------------------- |
 | root      | `data-jn-inspector`           | present                                       |
 | root      | `data-state`                  | `open` or `closed`                            |
-| root      | `data-compact`                | present while the pane is a sheet             |
+| root      | `data-layout`                 | `compact`, `medium` or `expanded`             |
+| root      | `data-compact`                | present while it is compact                   |
 | root      | `data-test-jn`                | `inspector`                                   |
 | content   | `data-jn-inspector-content`   | present                                       |
 | pane      | `data-jn-inspector-pane`      | `inline` on the `<aside>`, `sheet` in a sheet |
@@ -154,16 +182,16 @@ It yields `Content`, `Pane`, `Trigger`, `open`, `setOpen`, `toggle` and `isCompa
 | `ArrowLeft`, `ArrowRight` | On the separator: makes the pane wider or narrower by 16px |
 | `Home`, `End`             | On the separator: the pane's smallest or largest width     |
 | `Ctrl+Alt` and the key    | Toggles the pane, with `@keyboardShortcut`                 |
-| `Escape`                  | Closes the sheet of a compact inspector                    |
+| `Escape`                  | Closes the sheet of a compact or medium inspector          |
 
 Right to left, the left and right arrows swap.
 
 ## Accessibility
 
-- The pane is an `<aside>` with a name (`@label`). In a compact inspector it is a modal dialog
-  with the same name.
-- The trigger has `aria-expanded`, and `aria-controls` in the wide layout or
-  `aria-haspopup="dialog"` in the compact layout.
+- The pane is an `<aside>` with a name (`@label`). In a compact or medium inspector it is a modal
+  dialog with the same name.
+- The trigger has `aria-expanded`, and `aria-controls` in the expanded layout or
+  `aria-haspopup="dialog"` while the pane is a sheet.
 - The separator has `role="separator"`, a name, `aria-controls` and its value in pixels.
 - When the pane closes with focus in it, focus moves to the trigger.
 
@@ -182,13 +210,15 @@ await inspector.read('isOpen').should.be.false()
 | Member                | What it is                                                 |
 | --------------------- | ---------------------------------------------------------- |
 | `isOpen`              | Whether the pane (or the sheet) is open                    |
-| `isCompact`           | Whether the pane is a sheet                                |
+| `layout`              | `compact`, `medium` or `expanded`                          |
+| `isCompact`           | Whether it is compact                                      |
+| `isSheet`             | Whether the pane is a sheet: compact or medium             |
 | `content`             | The content's element                                      |
 | `pane`                | The `<aside>`, or the sheet's content; `null` while closed |
 | `label`               | The pane's name                                            |
 | `title`               | The text of the pane's `Title`                             |
 | `trigger`             | The trigger, or `null`                                     |
-| `sheet`               | The `SheetHarness` of a compact inspector                  |
+| `sheet`               | The `SheetHarness` of the sheet                            |
 | `separator`           | The resize handle, or `null`                               |
 | `width`               | The open pane's width in CSS pixels                        |
 | `toggle()`            | Clicks the trigger                                         |

@@ -79,4 +79,24 @@ module('Acceptance | API reference', function (hooks) {
       .hasText("import { CarouselHarness } from '@ember-joinery/carousel/test-support'")
     await a11yAudit()
   })
+
+  test("an open module's import line is highlighted as TypeScript", async function (assert) {
+    await visit('/reference/carousel.md')
+    await waitFor('[data-test-api-module]', { timeout: 20000 })
+    const line = `${moduleOf('test-support')} pre.api-import`
+    assert.dom(line).doesNotExist('a closed module has no import line')
+
+    await open('test-support', `${exportOf('CarouselHarness')} .typedoc__declaration`)
+    assert.dom(line).hasClass('shiki', 'Shiki highlights the line')
+    assert
+      .dom(line)
+      .hasText(
+        "import { CarouselHarness } from '@ember-joinery/carousel/test-support'",
+        'the text of the line does not change',
+      )
+    const tokens = findAll(`${line} .line > span`).map(token => token.textContent)
+    assert.true(tokens.includes('import'), 'the keyword is a token')
+    assert.true(tokens.includes('from'), 'the second keyword is a token')
+    await a11yAudit()
+  })
 })

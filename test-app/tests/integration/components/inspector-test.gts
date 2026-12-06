@@ -7,7 +7,7 @@ import { fn } from '@ember/helper'
 import { on } from '@ember/modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import { Inspector, inspectorStateFromCookie } from '@ember-joinery/ember'
+import { Inspector, inspectorStateFromCookie, type InspectorLayout } from '@ember-joinery/ember'
 import { InspectorHarness, pseudoTranslator, setupTranslator } from '@ember-joinery/test-support'
 
 const box = (element: Element) => element.getBoundingClientRect()
@@ -15,6 +15,27 @@ const style = (element: Element) => getComputedStyle(element)
 const near = (actual: number, expected: number) => Math.abs(actual - expected) <= 2
 
 const clearCookie = (name: string) => (document.cookie = `${name}=; path=/; max-age=0`)
+
+/** Waits for the browser to tell the inspector its new width. */
+const nextFrame = async () => {
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  await settled()
+}
+
+/** The pane is a sheet in the compact and the medium layout. */
+const isSheetLayout = (layout: InspectorLayout) => layout !== 'expanded'
+
+/** Audits the page in the light theme, then in the dark theme: `.dark` on `<html>`, as apps set it. */
+const auditLightAndDark = async () => {
+  await a11yAudit()
+  const html = document.documentElement
+  html.classList.add('dark')
+  try {
+    await a11yAudit()
+  } finally {
+    html.classList.remove('dark')
+  }
+}
 
 /** An inspector: a page object, with its title element and the test's own buttons. */
 class TestInspector extends InspectorHarness {
@@ -31,6 +52,11 @@ class TestInspector extends InspectorHarness {
   /** Clicks the test's Toggle button in the content, which calls `toggle`. */
   async pressToggle(): Promise<void> {
     await click(this.content.querySelector('[data-test-toggle]')!)
+  }
+
+  /** The test's box around the inspector, whose width the test changes. */
+  get box(): HTMLElement {
+    return this.element.closest<HTMLElement>('[data-test-box]')!
   }
 }
 
@@ -409,6 +435,128 @@ module('Integration | components | inspector', function (hooks) {
     await inspector.pressSeparator('ArrowRight')
     assert.strictEqual(inspector.width, 304, 'the right arrow makes the pane wider')
     await a11yAudit()
+  })
+
+  test('two breakpoints: a sheet from the bottom, a sheet from the side, and a pane', async function (assert) {
+    const layouts: InspectorLayout[] = []
+    const changed = (layout: InspectorLayout) => layouts.push(layout)
+    await render(
+      <template>
+        <div data-test-box style="width: 400px; height: 300px">
+          <Inspector
+            @compactBreakpoint={{600}}
+            @expandedBreakpoint={{1024}}
+            @onLayoutChange={{changed}}
+            @cookieName={{false}}
+            as |inspector|
+          >
+            <inspector.Content>
+              <inspector.Trigger @label="Plan" />
+              <span>{{inspector.layout}}</span>
+            </inspector.Content>
+            <inspector.Pane @label="Plan">Links</inspector.Pane>
+          </Inspector>
+        </div>
+      </template>,
+    )
+    const inspector = new TestInspector()
+    const content = inspector.content
+    assert.strictEqual(inspector.layout, 'compact', '400px is less than 600px')
+    assert
+      .dom(inspector.element)
+      .hasAttribute('data-layout', 'compact')
+      .hasAttribute('data-compact')
+    assert.true(inspector.isCompact)
+    assert.true(inspector.isSheet)
+    assert.dom(content).includesText('compact', 'the inspector yields its layout')
+    await inspector.open()
+    assert.strictEqual(inspector.sheet.side, 'bottom')
+    await inspector.close()
+
+    inspector.box.style.width = '800px'
+    await nextFrame()
+    assert.strictEqual(inspector.layout, 'medium', '800px is from 600px and less than 1024px')
+    assert.dom(inspector.element).hasAttribute('data-layout', 'medium')
+    assert.dom(inspector.element).doesNotHaveAttribute('data-compact')
+    assert.false(inspector.isCompact)
+    assert.true(inspector.isSheet, 'the pane is still a sheet')
+    assert.false(inspector.isOpen, 'closed at the start, as a compact sheet')
+    assert.strictEqual(inspector.pane, null)
+    assert
+      .dom(inspector.trigger)
+      .hasAttribute('aria-expanded', 'false')
+      .hasAttribute('aria-haspopup', 'dialog')
+    await inspector.open()
+    assert.strictEqual(inspector.sheet.side, 'right', 'it comes from the inline end')
+    assert.strictEqual(inspector.label, 'Plan')
+    assert.dom(inspector.pane).includesText('Links')
+    await auditLightAndDark()
+    await inspector.close()
+    assert.dom(inspector.trigger).isFocused('focus returns to the trigger')
+
+    inspector.box.style.width = '1200px'
+    await nextFrame()
+    assert.strictEqual(inspector.layout, 'expanded', '1200px is from 1024px')
+    assert.false(inspector.isSheet)
+    assert.true(inspector.isOpen, 'the pane beside the content is open at the start')
+    assert.dom(inspector.pane).hasTagName('aside').hasAttribute('data-jn-inspector-pane', 'inline')
+    assert
+      .dom(inspector.trigger)
+      .hasAttribute('aria-controls', inspector.pane!.id)
+      .doesNotHaveAttribute('aria-haspopup')
+    assert.strictEqual(inspector.content, content, 'the content stays in the page')
+    assert.deepEqual(layouts, ['compact', 'medium', 'expanded'])
+    await auditLightAndDark()
+  })
+
+  test('without @expandedBreakpoint, an inspector has no medium layout', async function (assert) {
+    await render(
+      <template>
+        <div style="width: 700px; height: 300px">
+          <Inspector @compactBreakpoint={{600}} @cookieName={{false}} as |inspector|>
+            <inspector.Content><inspector.Trigger /></inspector.Content>
+            <inspector.Pane>Options</inspector.Pane>
+          </Inspector>
+        </div>
+      </template>,
+    )
+    const inspector = new TestInspector()
+    assert.strictEqual(inspector.layout, 'expanded', 'from 600px, as one breakpoint gives')
+    assert.false(inspector.isSheet)
+    assert.dom(inspector.pane).hasTagName('aside')
+    await a11yAudit()
+  })
+
+  test('the app shows chips in place of a closed sheet, and a chip opens it', async function (assert) {
+    await render(
+      <template>
+        <div style="width: 800px; height: 300px">
+          <Inspector
+            @compactBreakpoint={{600}}
+            @expandedBreakpoint={{1024}}
+            @cookieName={{false}}
+            as |inspector|
+          >
+            <inspector.Content>
+              {{#if (isSheetLayout inspector.layout)}}
+                <button type="button" data-test-chip {{on "click" (fn inspector.setOpen true)}}>
+                  #142
+                </button>
+              {{/if}}
+            </inspector.Content>
+            <inspector.Pane @label="Plan">Issue #142</inspector.Pane>
+          </Inspector>
+        </div>
+      </template>,
+    )
+    const inspector = new TestInspector()
+    await click(inspector.content.querySelector('[data-test-chip]')!)
+    assert.true(inspector.isOpen)
+    assert.strictEqual(inspector.sheet.side, 'right')
+    assert.dom(inspector.pane).includesText('Issue #142')
+    await a11yAudit()
+    await inspector.close()
+    assert.dom('[data-test-chip]').isFocused('focus returns to the chip')
   })
 
   module('with the pseudo-locale', function (hooks) {

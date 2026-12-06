@@ -646,7 +646,8 @@ await dialog.read('isOpen').should.be.true()</code></pre>
               <p class="jn-card-description" data-slot="card-description">
                 Progress announces its value, and a wide Table scrolls from the keyboard. The menus
                 make the page inert, not <code>aria-hidden</code>. Data Table sorts with
-                <code>aria-sort</code>. The pixels stay shadcn's.
+                <code>aria-sort</code>. A destructive Alert's description has the full red, so it
+                meets 4.5:1 contrast. The other pixels stay shadcn's.
               </p>
             </div>
           </article>
@@ -2491,6 +2492,16 @@ export class EditProfile extends DialogHarness {
     <script
       src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-handlebars.min.js"
       integrity="sha384-ztX0VXoOKuZtIC5fdYHz1UPQzBgLQ+IS5Q3mhfHTv2vLoKSRSU0r15sc/9cnlWp5"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"
+      integrity="sha384-9WmlN8ABpoFSSHvBGGjhvB3E/D8UkNB9HpLJjBQFC2VSQsM1odiQDv4NbEo+7l15"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"
+      integrity="sha384-RhrmFFMb0ZCHImjFMpR/UE3VEtIVTCtNrtKQqXCzqXZNJala02N3UbVhi+qzw3CY"
       crossorigin="anonymous"
     ></script>
     <script src="site.js"></script>

@@ -1,0 +1,200 @@
+{
+  "issues": {},
+  "items": {
+    "prd/2026-12-04-template-configuration#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4",
+        "DEC-6"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "NFR-1",
+        "FR-3"
+      ],
+      "title": "Part registry in primitives"
+    },
+    "prd/2026-12-04-template-configuration#WI-10": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-11",
+        "NFR-3"
+      ],
+      "title": "Option blocks of four choice controls"
+    },
+    "prd/2026-12-04-template-configuration#WI-11": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-5",
+        "WI-6",
+        "WI-7",
+        "WI-8",
+        "WI-9",
+        "WI-10"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-12",
+        "NFR-2"
+      ],
+      "title": "Guide, site, llms.txt, READMEs and parity map"
+    },
+    "prd/2026-12-04-template-configuration#WI-2": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-3",
+        "DEC-4",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-3",
+        "NFR-1"
+      ],
+      "title": "Data table declarations"
+    },
+    "prd/2026-12-04-template-configuration#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-3",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "NFR-3"
+      ],
+      "title": "Cell and header blocks"
+    },
+    "prd/2026-12-04-template-configuration#WI-4": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "FR-7"
+      ],
+      "title": "Table options, features and the selection column"
+    },
+    "prd/2026-12-04-template-configuration#WI-5": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-3",
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-5"
+      ],
+      "title": "The blocks around the table"
+    },
+    "prd/2026-12-04-template-configuration#WI-6": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1"
+      ],
+      "depends": [
+        "WI-3",
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-6",
+        "NFR-4",
+        "NFR-5"
+      ],
+      "title": "Equivalence suite, types and size"
+    },
+    "prd/2026-12-04-template-configuration#WI-7": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4",
+        "DEC-5",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "NFR-1",
+        "NFR-2"
+      ],
+      "title": "Chart series in the template"
+    },
+    "prd/2026-12-04-template-configuration#WI-8": {
+      "adrs": [],
+      "decisions": [
+        "DEC-4",
+        "DEC-6"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-9",
+        "NFR-1"
+      ],
+      "title": "Questionnaire items register"
+    },
+    "prd/2026-12-04-template-configuration#WI-9": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-10",
+        "NFR-3"
+      ],
+      "title": "Rich text toolbar parts"
+    }
+  },
+  "pages": {
+    "prd/2026-11-11-joinery-plan": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-11-11-joinery-plan/index.html",
+      "title": "Joinery: shadcn/ui for Ember, as a Formwright sibling",
+      "tracker": null
+    },
+    "prd/2026-11-20-copy-components-cli": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-11-20-copy-components-cli/index.html",
+      "title": "Plan: copy components into your app (npx ember-joinery add)",
+      "tracker": null
+    },
+    "prd/2026-12-04-template-configuration": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-04-template-configuration/index.html",
+      "title": "The template is the configuration",
+      "tracker": null
+    }
+  },
+  "tracker": null,
+  "version": 1
+}

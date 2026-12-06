@@ -22,9 +22,10 @@ abstract class ChoicesFieldHarness extends FieldHarness {
 
   /**
    * Whether the option with this key can't be chosen, read as assistive technology reads it: a
-   * native `disabled` (a button's, or its fieldset's), or `aria-disabled="true"`.
+   * native `disabled` (a button's, or its fieldset's), or `aria-disabled="true"`. Async, as
+   * Formwright's own.
    */
-  isOptionDisabled(key: string): boolean {
+  override async isOptionDisabled(key: string): Promise<boolean> {
     const option = optionElement(this, key)
     return option.matches(':disabled') || option.getAttribute('aria-disabled') === 'true'
   }

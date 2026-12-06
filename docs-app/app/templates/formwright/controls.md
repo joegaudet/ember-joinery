@@ -4,25 +4,25 @@ Joinery's inputs as Formwright controls (all but FileDrop; see [Not here](#not-h
 `setupJoineryForms()` (or `registerJoineryControls()`) registers them, so a field names one
 with `@control`:
 
-| `@control`                                                                                                      | Joinery component                                 | Stores                                       |
-| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------------- |
-| `input` (the default), `text`, `email`, `password`, `search`, `tel`, `url`, `color`, `date`, `datetime`, `time` | [Input](/components/input.md)                     | a string                                     |
-| `number`                                                                                                        | [Input](/components/input.md), `type="number"`    | a number, or `null` while empty              |
-| `currency`                                                                                                      | Formwright's currency control, as Joinery's Input | a number, shown in `@currency` and `@locale` |
-| `textarea`                                                                                                      | [Textarea](/components/textarea.md)               | a string                                     |
-| `select`                                                                                                        | [Select](/components/select.md)                   | the option (or its key, `@storeKey`)         |
-| `native-select`                                                                                                 | [Native Select](/components/native-select.md)     | the option, or `null`                        |
-| `combobox`                                                                                                      | [Combobox](/components/combobox.md)               | the option, or `null`                        |
-| `checkbox`                                                                                                      | [Checkbox](/components/checkbox.md)               | `true` or `false`                            |
-| `checkbox-group`                                                                                                | a [Checkbox](/components/checkbox.md) per option  | the options checked                          |
-| `radio`                                                                                                         | [Radio Group](/components/radio-group.md)         | the option chosen                            |
-| `switch`                                                                                                        | [Switch](/components/switch.md)                   | `true` or `false`                            |
-| `toggle`                                                                                                        | [Toggle](/components/toggle.md)                   | `true` (pressed) or `false`                  |
-| `toggle-group`                                                                                                  | [Toggle Group](/components/toggle-group.md)       | the option pressed, or a list of them        |
-| `slider`, `range`                                                                                               | [Slider](/components/slider.md)                   | a number, or a list for a range              |
-| `rating`                                                                                                        | [Rating](/components/rating.md)                   | the rating, a number, or `null` for none     |
-| `input-otp`                                                                                                     | [Input OTP](/components/input-otp.md)             | the code, a string                           |
-| `date-picker`                                                                                                   | [Date Picker](/components/date-picker.md)         | a `Date`, or `null`                          |
+| `@control`                                                                                                      | Joinery component                                 | Stores                                                              |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------- |
+| `input` (the default), `text`, `email`, `password`, `search`, `tel`, `url`, `color`, `date`, `datetime`, `time` | [Input](/components/input.md)                     | a string                                                            |
+| `number`                                                                                                        | [Input](/components/input.md), `type="number"`    | a number, or `null` while empty                                     |
+| `currency`                                                                                                      | Formwright's currency control, as Joinery's Input | a number, shown in `@currency` and `@locale`, or `null` while empty |
+| `textarea`                                                                                                      | [Textarea](/components/textarea.md)               | a string                                                            |
+| `select`                                                                                                        | [Select](/components/select.md)                   | the option (or its key, `@storeKey`), or `null`                     |
+| `native-select`                                                                                                 | [Native Select](/components/native-select.md)     | the option, or `null`                                               |
+| `combobox`                                                                                                      | [Combobox](/components/combobox.md)               | the option, or `null`                                               |
+| `checkbox`                                                                                                      | [Checkbox](/components/checkbox.md)               | `true` or `false`                                                   |
+| `checkbox-group`                                                                                                | a [Checkbox](/components/checkbox.md) per option  | the options checked                                                 |
+| `radio`                                                                                                         | [Radio Group](/components/radio-group.md)         | the option chosen                                                   |
+| `switch`                                                                                                        | [Switch](/components/switch.md)                   | `true` or `false`                                                   |
+| `toggle`                                                                                                        | [Toggle](/components/toggle.md)                   | `true` (pressed) or `false`                                         |
+| `toggle-group`                                                                                                  | [Toggle Group](/components/toggle-group.md)       | the option pressed (or `null`), or a list of them                   |
+| `slider`, `range`                                                                                               | [Slider](/components/slider.md)                   | a number, or a list for a range                                     |
+| `rating`                                                                                                        | [Rating](/components/rating.md)                   | the rating, a number, or `null` for none                            |
+| `input-otp`                                                                                                     | [Input OTP](/components/input-otp.md)             | the code, a string                                                  |
+| `date-picker`                                                                                                   | [Date Picker](/components/date-picker.md)         | a `Date`, or `null`                                                 |
 
 Formwright's own names render Joinery's component in place of Formwright's. These names are
 `input` and its types, `number`, `textarea`, `currency`, `select`, `checkbox`, `checkbox-group`,
@@ -31,6 +31,27 @@ Formwright's own names render Joinery's component in place of Formwright's. Thes
 ```ts
 setupJoineryForms({ except: ['select'] }) // or registerJoineryControls({ only: [...] })
 ```
+
+## Types
+
+The package declares each name for Glint, in Formwright's `FormwrightControls` and
+`FormwrightChoiceControls`. So Glint checks a field against Joinery's component of that name: its
+path and its arguments. For example, `<field.Control @rows={{6}} />` is correct on a `textarea`
+field, and an error on an `input` field.
+
+A path must hold what its control stores. Some controls store `null`: `number`, `currency`,
+`select`, `native-select`, `combobox`, `rating`, `date-picker` and a `toggle-group` on a path that
+is not a list. Type their paths to hold it:
+
+```ts
+class Settings {
+  @tracked seats: number | null = 2
+  @tracked language: string | null = null
+}
+```
+
+A name that `except` leaves out keeps the type of Joinery's control. A control that the app picks
+at runtime (`@control={{this.type}}`) needs a loose model, such as `Record<string, unknown>`.
 
 The package also exports each control (`SelectControl`, `SwitchControl`…), for
 `@control={{SelectControl}}` or `registerControl('language', SelectControl)`. `joineryControls`

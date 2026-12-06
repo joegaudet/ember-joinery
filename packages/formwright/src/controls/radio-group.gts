@@ -1,6 +1,6 @@
 import Component from '@glimmer/component'
 import { hash } from '@ember/helper'
-import type { ControlSignature } from '@ember-formwright/ember'
+import type { ControlSignature, OptionArgs } from '@ember-formwright/ember'
 import {
   Field,
   FieldContent,
@@ -25,7 +25,7 @@ import { CardTitle, ChoiceLabel, type ChoiceOptionParts } from '../-private/opti
 export type RadioGroupControlVariant = 'list' | 'card'
 
 export interface RadioGroupControlSignature {
-  Args: ControlSignature['Args'] & {
+  Args: ControlSignature<unknown, OptionArgs>['Args'] & {
     /**
      * `list` (the default): each choice a radio and its label. `card`: each choice a card
      * (a `FieldLabel` around a horizontal `Field`) with its title and description, and the radio

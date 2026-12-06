@@ -4,7 +4,7 @@ name: pages
 # with Joinery's own CSS (copied from the build into docs/site/joinery by `pnpm site:css`), plus
 # the demo (built from test-app into docs/site/demo) and the guide (built from docs-app into
 # docs/site/guide, with docs/site/404.html so the guide's deep links load), and the skillsaw
-# knowledge base of the plans (docs/prd and docs/index.html, copied into docs/site/docs).
+# knowledge base of the plans as one bundle in docs/site/docs (`skillsaw publish tree`).
 #
 # It deploys only once the repository's Pages source is set to "GitHub Actions" (Settings,
 # Pages). That's a repository setting, so the maintainer sets it.
@@ -15,6 +15,8 @@ on:
       - 'docs/site/**'
       - 'docs/prd/**'
       - 'docs/index.html'
+      - 'docs/tree.json'
+      - '.skillsaw/config.json'
       - 'test-app/app/**'
       - 'test-app/index.html'
       - 'test-app/public/**'
@@ -53,8 +55,9 @@ jobs:
       - run: pnpm demo:build
       - run: pnpm guide:build
       - run: pnpm stories:build
-      # The skillsaw knowledge base (the plans) at joegaudet.com/ember-joinery/docs/.
-      - run: mkdir -p docs/site/docs && cp -R docs/prd docs/index.html docs/site/docs/
+      # The skillsaw knowledge base (the plans) as one bundle at joegaudet.com/ember-joinery/docs/:
+      # the viewer, each page at its old address and the Markdown map for agents.
+      - run: npx -y @skillsaw/cli@0.6 publish tree --assets files --out docs/site/docs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

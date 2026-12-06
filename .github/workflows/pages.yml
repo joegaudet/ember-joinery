@@ -57,7 +57,7 @@ jobs:
       - run: pnpm stories:build
       # The skillsaw knowledge base (the plans) as one bundle at joegaudet.com/ember-joinery/docs/:
       # the viewer, each page at its old address and the Markdown map for agents.
-      - run: npx -y @skillsaw/cli@0.5 publish tree --assets files --out docs/site/docs
+      - run: npx -y @skillsaw/cli@0.6 publish tree --assets files --out docs/site/docs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

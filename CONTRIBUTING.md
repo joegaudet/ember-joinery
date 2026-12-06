@@ -729,7 +729,7 @@ The plans are skillsaw pages in `docs/prd/`, with the knowledge base `docs/index
 "Plans and decisions" in CLAUDE.md). `pages.yml` writes them as one bundle into `docs/site/docs/`
 (gitignored), with `skillsaw publish tree`. The knowledge base is at
 https://joegaudet.com/ember-joinery/docs/index.html, and an old page address opens the page in its
-viewer. To see the bundle on your computer, run `npx @skillsaw/cli@0.5 publish tree --assets files --out docs/site/docs`.
+viewer. To see the bundle on your computer, run `npx @skillsaw/cli@0.6 publish tree --assets files --out docs/site/docs`.
 
 The live demo is `test-app/app`, built into `docs/site/demo/` by `pnpm demo:build`, and
 `pages.yml` copies Joinery's CSS in and builds the demo and the guide into `docs/site/`, then

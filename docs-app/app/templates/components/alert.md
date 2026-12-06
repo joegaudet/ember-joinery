@@ -167,16 +167,10 @@ is in the tab order as usual.
 - A screen reader reads an alert that renders with the page as part of the page. To announce an
   alert, render it when the event happens.
 - The icon is decorative (an `<Icon>` without `@label`), since the title says what it means.
-- The destructive description has upstream's colour: 90% of `--destructive` on `--card`. Its
-  contrast is 4.49:1 in the default theme, which is less than WCAG AA's 4.5:1 for small text.
-  Joinery keeps shadcn's style as it is. To pass, give the description the full colour. In a
-  Tailwind app, use `class="text-destructive"`, or set the colour in your own CSS:
-
-  ```css
-  [data-slot='alert'][data-variant='destructive'] > [data-slot='alert-description'] {
-    color: var(--destructive);
-  }
-  ```
+- The destructive description has the full `--destructive` colour on `--card`. Its contrast is
+  4.76:1 in the light themes and 5.86:1 or more in the dark themes, in every style. This is
+  different from upstream. Upstream gives the description 90% of `--destructive`, which is
+  4.49:1 in the light themes. That is less than the 4.5:1 that WCAG AA asks of small text.
 
 ## Testing
 
@@ -204,3 +198,6 @@ await alert.find(ButtonHarness).click()
 
 shadcn/ui's [Alert](https://ui.shadcn.com/docs/components/radix/alert), from
 `apps/v4/registry/bases/radix/ui/alert.tsx` at shadcn-ui/ui@8ab2771, in the Nova style.
+
+One colour is different from upstream: the destructive description has the full
+`--destructive`, for WCAG AA (see [Accessibility](#accessibility)).

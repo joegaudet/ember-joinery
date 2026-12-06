@@ -1,5 +1,5 @@
 import Component from '@glimmer/component'
-import type { ControlSignature } from '@ember-formwright/ember'
+import type { ControlSignature, OptionArgs } from '@ember-formwright/ember'
 import { NativeSelect, type NativeSelectSize } from '@ember-joinery/ember'
 import {
   isEmpty,
@@ -11,7 +11,7 @@ import {
 } from '../-private/options.ts'
 
 export interface NativeSelectControlSignature {
-  Args: ControlSignature['Args'] & {
+  Args: ControlSignature<unknown, OptionArgs>['Args'] & {
     /** NativeSelect's `@size`: `default` or `sm`. */
     size?: NativeSelectSize
   }

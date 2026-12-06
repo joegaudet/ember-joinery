@@ -1,6 +1,11 @@
 import { fn } from '@ember/helper'
 import { on } from '@ember/modifier'
-import { SplitView, type SplitViewColumn, type SplitViewVisibility } from '@ember-joinery/ember'
+import {
+  SplitView,
+  type SplitViewColumn,
+  type SplitViewLayout,
+  type SplitViewVisibility,
+} from '@ember-joinery/ember'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 
 const props = createStoryProps({
@@ -26,6 +31,20 @@ const props = createStoryProps({
     max: 1600,
     step: 16,
   },
+  expandedBreakpoint: {
+    type: 'number',
+    label: 'Expanded breakpoint (the same as the compact one: no medium layout)',
+    defaultValue: 768,
+    min: 0,
+    max: 1600,
+    step: 16,
+  },
+  compactMode: {
+    type: 'select',
+    label: 'Compact mode',
+    defaultValue: 'stack',
+    options: ['stack', 'overlay'],
+  },
 })
 
 export const story = {
@@ -37,6 +56,7 @@ export const story = {
       return `visibility: ${visibility}`
     },
     onCompactColumnChange: (column: SplitViewColumn) => `compact column: ${column}`,
+    onLayoutChange: (layout: SplitViewLayout) => `layout: ${layout}`,
   }),
 }
 
@@ -52,6 +72,9 @@ export const template = <template>
     @mode={{story.props.mode}}
     @resizable={{story.props.resizable}}
     @compactBreakpoint={{story.props.compactBreakpoint}}
+    @expandedBreakpoint={{story.props.expandedBreakpoint}}
+    @compactMode={{story.props.compactMode}}
+    @onLayoutChange={{story.actions.onLayoutChange}}
     @cookieName={{false}}
     style="height: 24rem; border: 1px solid var(--border); border-radius: var(--radius);"
     as |view|

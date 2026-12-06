@@ -1,5 +1,5 @@
 import Component from '@glimmer/component'
-import type { ControlSignature } from '@ember-formwright/ember'
+import type { ControlSignature, OptionArgs } from '@ember-formwright/ember'
 import { Combobox } from '@ember-joinery/ember'
 import {
   isEmpty,
@@ -13,7 +13,7 @@ import { translate } from '@ember-joinery/primitives/i18n'
 import { messages } from '../messages.ts'
 
 export interface ComboboxControlSignature {
-  Args: ControlSignature['Args'] & {
+  Args: ControlSignature<unknown, OptionArgs>['Args'] & {
     /** What the list says when no option matches what was typed. Default `No items found.` */
     emptyText?: string
     /** Shows a button that clears the choice, as Combobox's input's `@showClear`. */

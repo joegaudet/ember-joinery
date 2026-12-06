@@ -3,25 +3,32 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { rendering } from 'test-app/tests/helpers/rendering'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { CircleCheck, Info } from 'lucide'
+import { run } from 'axe-core'
+import { CircleAlert, CircleCheck, Info } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Alert, Button, Icon, type AlertVariant } from '@ember-joinery/ember'
 import { AlertHarness, ButtonHarness } from '@ember-joinery/test-support'
 
 const VARIANTS: AlertVariant[] = ['default', 'destructive']
 
-/**
- * The audit, but for a destructive alert's description: upstream's colour for it, 90% of
- * `--destructive` on `--card`, measures 4.49:1 in the default theme, a hair under WCAG AA's 4.5:1
- * for small text. Joinery keeps upstream's style sheets as they are, so the guide's Accessibility
- * section says how to give it the full colour; every other element is audited.
- */
-const DESTRUCTIVE_DESCRIPTION = '[data-variant="destructive"] > [data-slot="alert-description"]'
-const auditButDestructiveDescription = () =>
-  a11yAudit({ include: [['#ember-testing-container']], exclude: [[DESTRUCTIVE_DESCRIPTION]] })
-
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
+
+/** The colour schemes: the theme's `:root` tokens, and its `.dark` ones. */
+const SCHEMES = ['light', 'dark'] as const
+
+/** WCAG AA's contrast for text under 18pt (24px), or under 14pt (18.66px) when bold. */
+const AA = 4.5
+
+/** What `var(--destructive)` computes to inside an element, to compare with a rendered colour. */
+function destructiveColor(element: Element): string {
+  const probe = document.createElement('span')
+  probe.style.color = 'var(--destructive)'
+  element.append(probe)
+  const color = getComputedStyle(probe).color
+  probe.remove()
+  return color
+}
 
 module('Integration | components | alert', function (hooks) {
   setupRenderingTest(hooks)
@@ -161,7 +168,44 @@ module('Integration | components | alert', function (hooks) {
     assert.strictEqual(box.position, 'absolute')
     assert.strictEqual(box.top, '8px', 'top-2')
     assert.strictEqual(box.right, '8px', 'end-2')
-    await auditButDestructiveDescription()
+    await a11yAudit()
+  })
+
+  test("a destructive alert's description meets WCAG AA's 4.5:1, light and dark", async function (assert) {
+    // Upstream gives the description 90% of --destructive: 4.49:1 on --card in the light themes.
+    // Joinery gives it the full colour. axe measures each description alone, and must measure
+    // it: an audit lets a colour that axe cannot compute pass as `incomplete`.
+    await render(
+      <template>
+        {{#each SCHEMES as |scheme|}}
+          <div class={{scheme}}>
+            <Alert @variant="destructive" @name={{scheme}} as |a|>
+              <Icon @icon={{CircleAlert}} />
+              <a.Title>Payment failed</a.Title>
+              <a.Description>
+                Your payment could not be processed. Please check your payment method and try again.
+              </a.Description>
+            </Alert>
+          </div>
+        {{/each}}
+      </template>,
+    )
+    for (const scheme of SCHEMES) {
+      const alert = new AlertHarness(scheme)
+      const description = alert.part('description')
+      const results = await run(description, { runOnly: ['color-contrast'] })
+      assert.strictEqual(results.incomplete.length, 0, `${scheme}: axe measured its colours`)
+      const measured = [...results.passes, ...results.violations].flatMap(rule => rule.nodes)
+      assert.strictEqual(measured.length, 1, `${scheme}: axe checked the description`)
+      const ratio = Number(measured[0]?.any[0]?.data?.contrastRatio)
+      assert.ok(ratio >= AA, `${scheme}: ${ratio}:1, at least ${AA}:1`)
+      assert.strictEqual(
+        getComputedStyle(description).color,
+        destructiveColor(alert.element),
+        `${scheme}: the description is the full --destructive`,
+      )
+    }
+    await a11yAudit()
   })
 
   test('it takes attributes, a class and @as on every part', async function (assert) {

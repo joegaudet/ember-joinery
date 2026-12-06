@@ -1,7 +1,7 @@
 # Split View
 
 Two or three columns side by side: a sidebar, an optional content list, and a detail. A narrow
-view shows one column at a time.
+view shows one column at a time. Two breakpoints give three layouts.
 
 shadcn/ui has no Split View. This is Joinery's own, modelled on SwiftUI's `NavigationSplitView` and
 UIKit's `UISplitViewController`. For the narrow layout, it follows Saas UI's `SplitPage`. It uses
@@ -91,9 +91,38 @@ and `@onCompactColumnChange` say which column. The default is `sidebar`.
 
 When the user picks an item, call `view.showColumn`. Put a `BackButton` in the column that shows the
 item. `BackButton` renders only in a narrow view that is past its first column. `SidebarToggle`
-renders only in a wide view. So one template is correct for the two layouts.
+renders only in a wide view, or with `@compactMode="overlay"`. So one template is correct for the
+two layouts.
 
 <Example @name="split-view-compact" @title="Compact" />
+
+## Breakpoints
+
+A view has a layout from two breakpoints, as Material's window size classes:
+
+- `compact`: narrower than `@compactBreakpoint`. The view shows one column at a time.
+- `medium`: from `@compactBreakpoint` to `@expandedBreakpoint`. The view is too narrow for its
+  columns side by side, so the sidebar shows as `@mode` says. With `tile`, the columns share the
+  width.
+- `expanded`: from `@expandedBreakpoint`.
+
+By default, `@expandedBreakpoint` is `@compactBreakpoint`, so a view has no medium layout. The
+view yields its `layout`. It calls `@onLayoutChange` with its first layout, then with each new
+layout. Use the layout to change a column, or its `@defaultWidth`. Each new layout starts the
+columns at their default widths. A new layout keeps the detail in the page, so the detail keeps its
+scroll position and its focus.
+
+`@compactMode="overlay"` keeps the sidebar out of the stack of a compact view. Then the compact view
+shows the detail, or `@defaultCompactColumn`. `SidebarToggle` shows the sidebar over it, as
+`@mode="overlay"` does. Use it for a sidebar that is a menu. `view.showColumn` closes the sidebar.
+
+In the example, the frame's 375, 768 and 1440 pixel viewports show the three layouts.
+
+<Example @name="split-view-breakpoints" @title="Breakpoints" />
+
+shadcn/ui has one breakpoint: its Sidebar is a sheet below 768 pixels (`useIsMobile`). It has no
+second breakpoint, and no compact mode. ember-primitives has no breakpoints. So the breakpoints use
+the arguments of the Compact section.
 
 ## Persistence
 
@@ -123,19 +152,22 @@ the right. The arrow keys on a separator swap. The icons of the toggle and the b
 
 ## API Reference
 
-| Argument                 | Type                                        | Default            | What it does                                      |
-| ------------------------ | ------------------------------------------- | ------------------ | ------------------------------------------------- |
-| `@visibility`            | `"all" \| "double-column" \| "detail-only"` |                    | The columns a wide view shows, controlled         |
-| `@defaultVisibility`     | the same                                    | `all`              | The first visibility, uncontrolled                |
-| `@onVisibilityChange`    | `(visibility) => void`                      |                    | Called with each new visibility                   |
-| `@mode`                  | `"tile" \| "overlay" \| "displace"`         | `tile`             | How the sidebar shows in a view too narrow for it |
-| `@resizable`             | `boolean`                                   | `true`             | Whether the separators move                       |
-| `@compactBreakpoint`     | `number`                                    | `768`              | The width in pixels below which it is compact     |
-| `@compactColumn`         | `"sidebar" \| "content" \| "detail"`        |                    | The column a compact view shows, controlled       |
-| `@defaultCompactColumn`  | the same                                    | `sidebar`          | The first compact column, uncontrolled            |
-| `@onCompactColumnChange` | `(column) => void`                          |                    | Called with each new compact column               |
-| `@cookieName`            | `string \| false`                           | `split_view_state` | The cookie for the visibility and the widths      |
-| `@name`                  | `string`                                    |                    | Its name, for `SplitViewHarness`                  |
+| Argument                 | Type                                        | Default                                | What it does                                      |
+| ------------------------ | ------------------------------------------- | -------------------------------------- | ------------------------------------------------- |
+| `@visibility`            | `"all" \| "double-column" \| "detail-only"` |                                        | The columns a wide view shows, controlled         |
+| `@defaultVisibility`     | the same                                    | `all`                                  | The first visibility, uncontrolled                |
+| `@onVisibilityChange`    | `(visibility) => void`                      |                                        | Called with each new visibility                   |
+| `@mode`                  | `"tile" \| "overlay" \| "displace"`         | `tile`                                 | How the sidebar shows in a view too narrow for it |
+| `@resizable`             | `boolean`                                   | `true`                                 | Whether the separators move                       |
+| `@compactBreakpoint`     | `number`                                    | `768`                                  | The width in pixels below which it is compact     |
+| `@expandedBreakpoint`    | `number`                                    | `@compactBreakpoint`                   | The width in pixels from which it is expanded     |
+| `@onLayoutChange`        | `(layout) => void`                          |                                        | Called with the first and each new layout         |
+| `@compactMode`           | `"stack" \| "overlay"`                      | `stack`                                | How a compact view shows the sidebar              |
+| `@compactColumn`         | `"sidebar" \| "content" \| "detail"`        |                                        | The column a compact view shows, controlled       |
+| `@defaultCompactColumn`  | the same                                    | `sidebar`, or `detail` with an overlay | The first compact column, uncontrolled            |
+| `@onCompactColumnChange` | `(column) => void`                          |                                        | Called with each new compact column               |
+| `@cookieName`            | `string \| false`                           | `split_view_state`                     | The cookie for the visibility and the widths      |
+| `@name`                  | `string`                                    |                                        | Its name, for `SplitViewHarness`                  |
 
 It yields:
 
@@ -148,7 +180,8 @@ It yields:
 | `BackButton`    | A ghost icon Button that goes to the column before (`@label`, `@icon`)   |
 | `visibility`    | The visibility now                                                       |
 | `setVisibility` | `(visibility) => void`                                                   |
-| `toggleSidebar` | Hides or shows the sidebar; in a compact view, shows the sidebar column  |
+| `toggleSidebar` | Hides or shows the sidebar; in a compact stack, shows the sidebar column |
+| `layout`        | `compact`, `medium` or `expanded`                                        |
 | `isCompact`     | Whether the view is compact                                              |
 | `compactColumn` | The column a compact view shows                                          |
 | `showColumn`    | `(column) => void`: sets the compact column                              |
@@ -168,22 +201,24 @@ It yields:
 
 ### Data attributes
 
-| Part      | Attribute                      | Value                                                      |
-| --------- | ------------------------------ | ---------------------------------------------------------- |
-| root      | `data-jn-split-view`           | present                                                    |
-| root      | `data-visibility`              | the visibility                                             |
-| root      | `data-mode`                    | its `@mode`                                                |
-| root      | `data-sidebar`                 | `tiled`, `overlaid`, `displaced` or `hidden`; none compact |
-| root      | `data-compact`                 | present while it is compact                                |
-| root      | `data-compact-column`          | the compact column                                         |
-| root      | `data-test-jn`                 | `split-view`                                               |
-| group     | `data-jn-split-view-group`     | present on the element that holds the columns              |
-| column    | `data-jn-split-view-column`    | `sidebar`, `content` or `detail`                           |
-| column    | `data-floating`                | present on an overlaid sidebar                             |
-| separator | `data-jn-split-view-separator` | present                                                    |
-| backdrop  | `data-jn-split-view-backdrop`  | present                                                    |
-| toggle    | `data-jn-split-view-toggle`    | present                                                    |
-| back      | `data-jn-split-view-back`      | present                                                    |
+| Part      | Attribute                      | Value                                                                 |
+| --------- | ------------------------------ | --------------------------------------------------------------------- |
+| root      | `data-jn-split-view`           | present                                                               |
+| root      | `data-visibility`              | the visibility                                                        |
+| root      | `data-mode`                    | its `@mode`                                                           |
+| root      | `data-sidebar`                 | `tiled`, `overlaid`, `displaced` or `hidden`; none in a compact stack |
+| root      | `data-layout`                  | `compact`, `medium` or `expanded`                                     |
+| root      | `data-compact`                 | present while it is compact                                           |
+| root      | `data-compact-mode`            | its `@compactMode`                                                    |
+| root      | `data-compact-column`          | the compact column                                                    |
+| root      | `data-test-jn`                 | `split-view`                                                          |
+| group     | `data-jn-split-view-group`     | present on the element that holds the columns                         |
+| column    | `data-jn-split-view-column`    | `sidebar`, `content` or `detail`                                      |
+| column    | `data-floating`                | present on an overlaid sidebar                                        |
+| separator | `data-jn-split-view-separator` | present                                                               |
+| backdrop  | `data-jn-split-view-backdrop`  | present                                                               |
+| toggle    | `data-jn-split-view-toggle`    | present                                                               |
+| back      | `data-jn-split-view-back`      | present                                                               |
 
 The Resizable primitive also sets `data-test-jn-part="panel"` on each column and
 `data-test-jn-part="handle"` on each separator.
@@ -211,6 +246,8 @@ Right to left, the left and right arrows swap.
 - A narrow view hides the column that had focus when it shows a different column. Focus then
   moves to the column that shows (it has `tabindex="-1"`, and no focus ring).
 - A compact view hides the columns it does not show from assistive technology.
+- With `@compactMode="overlay"`, the toggle of a compact view has `aria-expanded`. Focus moves into
+  the sidebar when it opens, and back to the toggle when it closes.
 - The overlaid sidebar slides in only when the user did not ask for reduced motion.
 
 ## Testing
@@ -226,23 +263,25 @@ await view.read('visibility').should.equal('double-column')
 await view.read('columnNames').should.eql(['content', 'detail'])
 ```
 
-| Member                         | What it is                                                             |
-| ------------------------------ | ---------------------------------------------------------------------- |
-| `columns`, `columnNames`       | The columns it shows now, and their names                              |
-| `has(column)`                  | Whether it shows the column                                            |
-| `column(name)`                 | A shown column's element                                               |
-| `sidebar`, `content`, `detail` | The same, by name                                                      |
-| `widthOf(column)`              | A shown column's width in CSS pixels                                   |
-| `visibility`                   | `all`, `double-column` or `detail-only`                                |
-| `mode`                         | Its `@mode`                                                            |
-| `sidebarLayout`                | `tiled`, `overlaid`, `displaced` or `hidden`; `null` in a compact view |
-| `isCompact`                    | Whether it is compact                                                  |
-| `compactColumn`                | The compact column                                                     |
-| `separators`                   | The separators between the shown columns                               |
-| `backdrop`                     | The backdrop of an overlaid sidebar, or `null`                         |
-| `sidebarToggle`, `backButton`  | The buttons, or `null`                                                 |
-| `toggleSidebar()`              | Clicks the sidebar toggle                                              |
-| `back()`                       | Clicks the back button                                                 |
-| `showColumn(column)`           | Shows a compact column, as the app's `showColumn` does                 |
-| `pressBackdrop()`              | Clicks the backdrop                                                    |
-| `pressSeparator(index, key)`   | Focuses a separator and presses a key on it                            |
+| Member                         | What it is                                                              |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `columns`, `columnNames`       | The columns it shows now, and their names                               |
+| `has(column)`                  | Whether it shows the column                                             |
+| `column(name)`                 | A shown column's element                                                |
+| `sidebar`, `content`, `detail` | The same, by name                                                       |
+| `widthOf(column)`              | A shown column's width in CSS pixels                                    |
+| `visibility`                   | `all`, `double-column` or `detail-only`                                 |
+| `mode`                         | Its `@mode`                                                             |
+| `sidebarLayout`                | `tiled`, `overlaid`, `displaced` or `hidden`; `null` in a compact stack |
+| `layout`                       | `compact`, `medium` or `expanded`                                       |
+| `isCompact`                    | Whether it is compact                                                   |
+| `compactMode`                  | Its `@compactMode`                                                      |
+| `compactColumn`                | The compact column                                                      |
+| `separators`                   | The separators between the shown columns                                |
+| `backdrop`                     | The backdrop of an overlaid sidebar, or `null`                          |
+| `sidebarToggle`, `backButton`  | The buttons, or `null`                                                  |
+| `toggleSidebar()`              | Clicks the sidebar toggle                                               |
+| `back()`                       | Clicks the back button                                                  |
+| `showColumn(column)`           | Shows a compact column, as the app's `showColumn` does                  |
+| `pressBackdrop()`              | Clicks the backdrop                                                     |
+| `pressSeparator(index, key)`   | Focuses a separator and presses a key on it                             |

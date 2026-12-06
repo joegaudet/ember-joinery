@@ -1,6 +1,6 @@
 import Component from '@glimmer/component'
 import { fn, hash } from '@ember/helper'
-import type { ControlSignature } from '@ember-formwright/ember'
+import type { ControlSignature, OptionArgs, MaxArgs } from '@ember-formwright/ember'
 import {
   Checkbox,
   Field,
@@ -22,7 +22,7 @@ import {
 import { ChoiceLabel, type ChoiceOptionParts } from '../-private/option-parts.gts'
 
 export interface CheckboxGroupControlSignature {
-  Args: ControlSignature<unknown[]>['Args'] & {
+  Args: ControlSignature<unknown[], OptionArgs & MaxArgs>['Args'] & {
     /**
      * Each option's description, shown under its label: a property name or a function. Default:
      * the option's `description`, if it has one.

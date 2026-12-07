@@ -28,5 +28,5 @@ the `<meta>` changes with it.
 
 ## Testing
 
-What `InHead` renders is in `document.head`, not in the test's root element. Look for it there:
-`document.head.querySelector('meta[name="description"]')`.
+What `InHead` renders is in `document.head`. It is not in the test's root element. Look for it
+there: `document.head.querySelector('meta[name="description"]')`.

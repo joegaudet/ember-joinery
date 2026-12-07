@@ -35,7 +35,7 @@ import { Avatar, AvatarGroup } from '@ember-joinery/ember'
 
 The image renders once it has loaded. Until then, and in its place if it fails, the fallback
 shows. It uses the headless [Avatar](/primitives/avatar.md) in `@ember-joinery/primitives`,
-ember-primitives' and Radix's. Thus you can also give the URL to the avatar, as ember-primitives
+ember-primitives' and Radix's. So you can also give the URL to the avatar, as ember-primitives
 does (`<Avatar @src="…">`). You can also read the loading state of the image from what it yields
 (`a.isLoading`, `a.isError`).
 

@@ -68,7 +68,7 @@ of yours with no `type` gets `type="button"`:
 
 The dialog owns its state, which starts from `@defaultOpen`. Or you own it, with `@open` and
 `@onOpenChange` ([controllable state](/primitives/controllable-state.md)). It yields `isOpen`,
-and `open`, `toggle` and `setOpen` for your own code. Thus a dialog with no trigger works too,
+and `open`, `toggle` and `setOpen` for your own code. So a dialog with no trigger works too,
 for example one that a keyboard shortcut opens.
 
 ### ember-primitives' Dialog and Modal

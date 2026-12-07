@@ -27,7 +27,7 @@ import { Calendar } from '@ember-joinery/primitives/calendar'
 - **No date library.** Days go in and out as `Date`s at local midnight, and a range as
   `{ from, to }`. Day arithmetic is native. Names, numbers and week starts come from `Intl` in
   `@locale` (the app's [translator](/internationalization/index.md)'s, else `en-US`, as in
-  DayPicker). Thus `@locale="es"` starts the week on a Monday and names it `lunes`. `@calendar`
+  DayPicker). So `@locale="es"` starts the week on a Monday and names it `lunes`. `@calendar`
   takes any calendar that `Intl` knows (`persian`, `islamic-umalqura`, `hebrew`…). Its months
   come from `Intl`'s own reading of each day. `@numerals` sets the digits (`arabext`).
 - **Selection.** `@mode` is `single`, `multiple` or `range`. `@value` with `@onValueChange`

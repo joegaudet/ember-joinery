@@ -26,7 +26,7 @@ class Reply extends Component {
 }
 ```
 
-Joinery constructs the class with the context's owner, and sets that owner on the instance. Thus
+Joinery constructs the class with the context's owner, and sets that owner on the instance. So
 `@service` injections work in it (after its constructor). A context with no owner (a plain class
 of your own) also gets an instance, constructed with nothing. For cleanup, call
 `registerDestructor(this, …)` in the constructor: it runs when the context is destroyed. A

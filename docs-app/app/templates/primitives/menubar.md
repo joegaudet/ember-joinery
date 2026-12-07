@@ -41,11 +41,11 @@ import { Menubar } from '@ember-joinery/primitives/menubar'
   share one tab stop. The arrow keys, Home and End move between them. The arrows go round,
   unless `@loop` is `false`, and flip right to left. A press, Enter, Space or ArrowDown opens a
   menu.
-- **Menus.** Each content is a Dropdown Menu's, not modal. It has its items, checkbox and radio
-  items, groups, labels, separators and submenus, with the same arguments and modifiers. While
-  one is open, ArrowLeft and ArrowRight open the menu beside it. On a submenu's trigger, the
-  arrow that points into the submenu opens the submenu instead. While a menu is open, the
-  pointer on another trigger opens that menu.
+- **Menus.** Each content is a Dropdown Menu's, and it is not modal. It has its items, checkbox and
+  radio items, groups, labels, separators and submenus, with the same arguments and modifiers. While
+  one is open, ArrowLeft and ArrowRight open the menu beside it. On a submenu's trigger, the arrow
+  that points into the submenu opens the submenu instead. While a menu is open, the pointer on
+  another trigger opens that menu.
 - **Focus.** When the keys of its trigger open a menu, focus moves to its first item. When the
   pointer or the arrows open it, focus stays on the menu itself, as in Radix. Escape closes it
   and brings focus back to its trigger. A press or focus outside closes it and leaves focus

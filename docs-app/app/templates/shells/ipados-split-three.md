@@ -46,7 +46,7 @@ state. Remove it in your app.
 ## The three modes
 
 The mode has an effect only when the view is too narrow for its columns side by side. The
-sidebar needs 256px and the list needs 320px. The detail asks for 720px (`@minWidth`). Thus
+sidebar needs 256px and the list needs 320px. The detail asks for 720px (`@minWidth`). So
 the mode has an effect in a view that is narrower than 1296px and not compact. A wider view
 always tiles its columns.
 

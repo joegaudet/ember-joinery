@@ -48,8 +48,8 @@ This shell uses the **stack** of the Split View. A view narrower than 768px show
 time. The sidebar is the first screen. A link shows the detail. The bar of the detail then has a
 back button in the place of the sidebar toggle.
 
-The view measures its own width, not the width of the window. The links and the buttons in the bars
-are 44px high.
+The view measures its own width. It does not measure the window. The links and the buttons in the
+bars are 44px high.
 
 ## Glass
 

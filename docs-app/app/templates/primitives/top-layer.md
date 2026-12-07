@@ -61,5 +61,5 @@ supported browser does).
 ## Testing
 
 `isInTopLayer(element)` from `@ember-joinery/test-support` reads the same thing in a test.
-Layers show after the render, and `settled()` waits for that. Thus after `await click(trigger)`,
+Layers show after the render, and `settled()` waits for that. So after `await click(trigger)`,
 the content is already in the top layer.

@@ -33,7 +33,7 @@ import { Switch } from '@ember-joinery/primitives/switch'
   leave it out.
 - **Forms.** In a form, it renders a hidden native checkbox beside it, as Radix's does. The
   checkbox repeats the `name`, `value` (default `on`) and `form` attributes that you give the
-  switch. Thus the form submits it, checks `@required`, and gets `input` and `change`.
+  switch. So the form submits it, checks `@required`, and gets `input` and `change`.
 
 ## From ember-primitives
 

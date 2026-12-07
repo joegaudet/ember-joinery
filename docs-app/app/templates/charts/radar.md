@@ -39,7 +39,7 @@ does. It also gets the label's `@index`, its `@payload` and its text (`@value`).
 ## Radar Chart - Grid Filled
 
 A `PolarGrid`'s `@class` goes on each of its rings and spokes. Recharts does the same with a grid's
-`className`. Thus, `fill-(--color-desktop) opacity-20` fills every ring, deepest at the centre.
+`className`. So, `fill-(--color-desktop) opacity-20` fills every ring, deepest at the centre.
 
 <Example @name="chart-radar-grid-fill" @title="Radar Chart - Grid Filled" />
 

@@ -48,7 +48,7 @@ new.
 ### From ember-primitives
 
 It is the same, with two differences. Joinery's `ignoreROError` also catches the message as an
-`error` event on `window`, not only through `window.onerror`. Also, a new callback for an
+`error` event on `window`, in addition to `window.onerror`. Also, a new callback for an
 element that is already observed gets its current size. ember-primitives' waits for the next
 change.
 

@@ -40,7 +40,7 @@ import { StickyFooter } from '@ember-joinery/primitives/sticky-footer'
 </template>
 ```
 
-The wrapper, which has the attributes, scrolls and fills its parent (`height: 100%`). Thus the
+The wrapper, which has the attributes, scrolls and fills its parent (`height: 100%`). So the
 parent needs a height or a max-height. Inside it, a grid at least as tall gives the content the
 space that the footer does not take. Each element has an attribute for your CSS:
 

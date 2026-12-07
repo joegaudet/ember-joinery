@@ -75,8 +75,8 @@ document is a `LinkTo`:
   from the start, and only its text changes, so assistive technology announces `Saved`.
 - The text area has the name `Text of the document`. The Save button and the encoding control
   have an `aria-label`.
-- The encoding control uses the main text colour, not the muted colour of the status bar. This shows
-  that it is a control.
+- The encoding control uses the main text colour. It does not use the muted colour of the status
+  bar. This shows that it is a control.
 - `Tab` moves from the Save button to the editor and to the encoding control. A text area
   keeps `Tab` for focus, so it is not a keyboard trap.
 

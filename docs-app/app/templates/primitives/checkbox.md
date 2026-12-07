@@ -37,7 +37,7 @@ import { Checkbox } from '@ember-joinery/primitives/checkbox'
   Radix's `Presence` does. `@forceMount` keeps it rendered, so you can animate it yourself.
 - **Forms.** In a form, it renders a hidden native checkbox beside it, as Radix's does. That
   input repeats the `name`, `value` (default `on`) and `form` attributes that you give the
-  checkbox. Thus the form submits it and checks `@required`. The form also gets `input` and
+  checkbox. So the form submits it and checks `@required`. The form also gets `input` and
   `change` events when it changes. A form reset puts the checkbox back to its first state.
 - A listener of your own that calls `event.preventDefault()` on `click` keeps the state as it
   is.

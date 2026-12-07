@@ -26,8 +26,8 @@ with a [block](/blocks/index.md). Each shell uses Joinery's components:
 - **Tests.** Each shell has a test with harnesses and an axe audit. Copy the test with the
   shell (its Test tab).
 - **Your theme.** A shell uses the theme's tokens only. The macOS, iPadOS and iOS shells have
-  the structure of those platforms' apps, not their look. They have no platform fonts, icons or
-  colours.
+  the structure of those platforms' apps. They do not have their look. They have no platform fonts,
+  icons or colours.
 
 ## Choose a shell
 

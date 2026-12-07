@@ -116,7 +116,8 @@ the Input Group. The button is an outline Button with `data-slot="date-picker"`,
   then the date: "Check-in November 12, 2026". The button's `aria-labelledby` sets this name. If
   the label has no id, the button gives it one. With no label, its text names it.
 - The popover is a non-modal `dialog`, as upstream's is, and its trigger names it. Focus moves to
-  the calendar's chosen day (or today), not its first button, as in WAI-ARIA's date picker dialog.
+  the calendar's chosen day (or today) in place of its first button, as in WAI-ARIA's date picker
+  dialog.
 - With an input, `@triggerLabel` names the calendar button, and the input's label names the
   input.
 

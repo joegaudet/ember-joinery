@@ -43,7 +43,7 @@ The shell uses Tailwind utilities for its layout. See
 The page keeps the panes that the user saw in `history`. It keeps the place of the current pane in
 `index`. A link adds its pane after the current one. Back and Forward change `index`.
 
-The page keeps each value that the user changes in `values`. Thus a pane shows the same values when
+The page keeps each value that the user changes in `values`. So a pane shows the same values when
 the user comes back to it. In your app, read and write your settings there.
 
 The colours of the icon tiles are decoration. They are the only colours in the shell that are

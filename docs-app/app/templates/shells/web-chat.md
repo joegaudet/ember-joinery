@@ -56,7 +56,7 @@ with two levels. The first level is the list of conversations under a
 The bar of the conversation holds the back button of the `NavigationStack`. The Mentions tab has a
 badge with the number of mentions. The inspector is narrower than 640px there, so its pane is a
 sheet from the bottom. The page reads the width with `matchMedia` on the window that it renders in.
-Thus the page also works in a frame. The rows, the back button and the triggers are 44px high.
+So the page also works in a frame. The rows, the back button and the triggers are 44px high.
 
 The stack uses `@depth` and `@onBack`, and `@edgeSwipe={{false}}`. An app with routes removes
 these three arguments and gives `@root`.

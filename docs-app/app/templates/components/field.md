@@ -485,14 +485,14 @@ A `FieldLabel` is a Label, so `LabelHarness` drives it.
 
 ### FieldSetHarness
 
-| Member          | What it is                                                 |
-| --------------- | ---------------------------------------------------------- |
-| `legend`        | Its legend's text, or `''`                                 |
-| `legendVariant` | `legend` or `label`, or `null` without a legend            |
-| `description`   | Its own descriptions' text, joined (not its fields')       |
-| `fields`        | A `FieldHarness` for each field in it                      |
-| `isDisabled`    | Whether it is disabled, which disables every control in it |
-| `text`          | All the text it shows                                      |
+| Member          | What it is                                                        |
+| --------------- | ----------------------------------------------------------------- |
+| `legend`        | Its legend's text, or `''`                                        |
+| `legendVariant` | `legend` or `label`, or `null` without a legend                   |
+| `description`   | Its own descriptions' text, joined. Its fields' text is not in it |
+| `fields`        | A `FieldHarness` for each field in it                             |
+| `isDisabled`    | Whether it is disabled, which disables every control in it        |
+| `text`          | All the text it shows                                             |
 
 ### FieldGroupHarness
 

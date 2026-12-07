@@ -31,7 +31,7 @@ spreads its props there.
 
 - Each [Input](/components/input.md) gets its name from its `FieldLabel` (`for` and `id`). Both
   inputs are `required`, so the browser asks for them before the form submits.
-- The password's "Forgot your password?" link is in the label's row, after the label. Thus, it
+- The password's "Forgot your password?" link is in the label's row, after the label. So, it
   comes after the label and before the input in the tab order, as upstream's link does.
 
 ## Testing

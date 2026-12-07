@@ -27,7 +27,7 @@ import { ScrollArea } from '@ember-joinery/primitives/scroll-area'
 ```
 
 The parts are also components of their own (`ScrollAreaViewport`, `ScrollAreaScrollbar`,
-`ScrollAreaThumb`, `ScrollAreaCorner`). They find their area through the DOM. Thus a scrollbar
+`ScrollAreaThumb`, `ScrollAreaCorner`). They find their area through the DOM. So a scrollbar
 can go anywhere inside it, even inside the viewport, and still sits against the area.
 
 The primitive has no styles but the ones that Radix sets. The area is `position: relative`. The

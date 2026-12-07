@@ -47,7 +47,7 @@ state. Remove it in your app. The inspector then keeps its open state in a cooki
 This shell has no navigation, so it needs no drawer and no tab bar. Its phone mode is the **sheet**
 of the Inspector. An inspector narrower than 768px shows the pane in a sheet that comes from the
 bottom. The sheet is closed at the start. The trigger in the bar opens it. The inspector measures
-its own width, not the width of the window.
+its own width. It does not measure the window.
 
 The grid has two columns. The trigger and the controls in the sheet are 44px high.
 

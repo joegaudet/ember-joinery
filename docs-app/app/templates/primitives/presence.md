@@ -52,5 +52,5 @@ content keeps its element, and is `hidden` only after its exit animation ends.
 
 ## Testing
 
-Presence holds `settled()` until the content is gone. Thus a test that closes something and then
+Presence holds `settled()` until the content is gone. So a test that closes something and then
 checks that it is gone needs no timers. `await click(close)` returns after the exit animation.

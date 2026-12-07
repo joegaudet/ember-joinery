@@ -82,8 +82,9 @@ How a part meets the element's own attributes:
   it). As in Radix, they can stop the part's listener with `event.preventDefault()`.
 - A part can take arguments, such as an item's value: `part((named) => …)` for
   `<a {{m.item value="profile"}}>`.
-- The function's `this` is the modifier, which has the app's owner. A `function` (not an arrow)
-  can pass it to `translate(this, message)` for a built-in string in the app's language.
+- The function's `this` is the modifier, which has the app's owner. A `function` can pass
+  it to `translate(this, message)` for a built-in string in the app's language. An arrow function
+  cannot.
 - The part calls `element: (element) => cleanup` in the spec once with the element. Use it to
   keep the element for focus or positioning.
 

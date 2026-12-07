@@ -41,7 +41,7 @@ The shell uses Tailwind utilities for its layout. See
 The page keeps the current screen, the selected order and the changed statuses in tracked
 properties. `select` sets the order and opens the inspector with its `setOpen`.
 
-The example has `@cookieName={{false}}` on the `SidebarProvider` and on the `Inspector`. Thus the
+The example has `@cookieName={{false}}` on the `SidebarProvider` and on the `Inspector`. So the
 previews in the guide do not share their state. Remove it in an app. The sidebar and the
 inspector then keep their state in a cookie.
 

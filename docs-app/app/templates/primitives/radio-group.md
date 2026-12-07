@@ -37,7 +37,7 @@ import { RadioGroup } from '@ember-joinery/primitives/radio-group'
 - **The mark.** `item.Indicator` renders a `<span>` while its item is chosen. It stays through
   an exit animation keyed on its `data-state`.
 - **Forms.** In a form, each item renders a hidden native radio beside it, as Radix's does. The
-  radios have the group's `@formName` as their name. Thus the form submits the choice, checks
+  radios have the group's `@formName` as their name. So the form submits the choice, checks
   `@required`, and gets `input` and `change` from the chosen radio.
 
 ## API

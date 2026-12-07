@@ -27,7 +27,7 @@ leaves out any with `aria-disabled="true"` or `data-disabled`. It goes well with
 group, as in the example above.
 
 While a search is under way, Space is part of it. The modifier gets keys before the items do,
-and prevents that Space. Thus Space does not press a button, and an item's own handler sees
+and prevents that Space. So Space does not press a button, and an item's own handler sees
 `event.defaultPrevented`. A part's listeners skip a prevented event by themselves, as Radix's
 do. A Space with no search under way presses the item as usual. The search clears a second after
 the last key, and when focus leaves the container.

@@ -16,16 +16,10 @@ import {
   the,
 } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { HandleDrawerHarness } from 'test-app/tests/helpers/harnesses/primitives/drawer'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** A drawer, with the hit area vaul puts in its handle. */
-class HandleDrawerHarness extends DrawerHarness {
-  get hitArea(): HTMLElement | null {
-    return this.handle?.querySelector<HTMLElement>('[data-vaul-handle-hitarea]') ?? null
-  }
-}
 
 /** Lays a headless drawer out against its edge, as an app's own CSS would. */
 const PanelStyles = <template>

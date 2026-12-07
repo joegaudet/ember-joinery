@@ -1,21 +1,15 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, triggerEvent } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Label, preventLabelSelection } from '@ember-joinery/primitives/label'
-import { Harness, LabelHarness, the } from '@ember-joinery/test-support'
+import { LabelHarness, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { Presser } from 'test-app/tests/helpers/harnesses/primitives/label'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** Fires a `mousedown` on `element` with `detail` set to the click count. */
-class Presser extends Harness {
-  async press(element: Element, detail: number): Promise<void> {
-    await triggerEvent(element, 'mousedown', { detail })
-  }
-}
 
 /** Presses `element` with a click count of `detail`. */
 const press = (element: Element, detail: number) => new Presser().press(element, detail)

@@ -5,7 +5,7 @@ import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { the } from '@ember-joinery/test-support'
-import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { PortalFixture } from 'test-app/tests/helpers/harnesses/primitives/portal'
 import {
   PORTALS,
   Portal,
@@ -21,25 +21,7 @@ class State {
   increment = () => (this.count += 1)
 }
 
-/** The test's own element with `data-test-<id>`, wherever a portal put it. */
-class Fixture extends FixtureHarness {
-  /** Whether it is inside the element that `selector` finds. */
-  isIn(selector: string): boolean {
-    return Boolean(this.exists && this.element.parentElement?.closest(selector))
-  }
-
-  /** Whether it is inside the portal target named `name`. */
-  isInTarget(name: string): boolean {
-    return this.isIn(`[data-portal-name="${name}"]`)
-  }
-
-  /** Whether it is inside the element with `data-test-<id>`. */
-  isInFixture(id: string): boolean {
-    return this.isIn(`[data-test-${id}]`)
-  }
-}
-
-const fixture = (id: string) => new Fixture(id)
+const fixture = (id: string) => new PortalFixture(id)
 
 module('Integration | primitives | portal', function (hooks) {
   setupRenderingTest(hooks)
@@ -121,7 +103,7 @@ module('Integration | primitives | portal', function (hooks) {
     state.shown = false
     await settled()
     // it goes with its component
-    await fixture('count').read('exists').should.be.false()
+    await fixture('count').locate().should.be.absent()
     await a11yAudit()
   })
 

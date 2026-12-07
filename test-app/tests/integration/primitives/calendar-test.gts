@@ -17,25 +17,8 @@ import {
   parseIsoDate,
   weekInfo,
 } from '@ember-joinery/primitives/calendar'
-import { CalendarHarness, the } from '@ember-joinery/test-support'
-
-/** The calendar harness, with the inner elements that these tests read. */
-class CalendarView extends CalendarHarness {
-  /** The chevron icon in the previous-month button. */
-  get previousChevron(): SVGElement | null {
-    return this.previousButton.querySelector('svg')
-  }
-
-  /** The button in the cell of `date`, or `null` when the cell has none. */
-  buttonIn(date: string): HTMLButtonElement | null {
-    return this.cell(date).querySelector('button')
-  }
-
-  /** The elements that match `selector` in the part `within`. */
-  within(selector: string, within: 'previousButton' | 'nextButton' | 'element'): Element[] {
-    return [...this[within].querySelectorAll(selector)]
-  }
-}
+import { the } from '@ember-joinery/test-support'
+import { CalendarView } from 'test-app/tests/helpers/harnesses/primitives/calendar'
 
 const day = parseIsoDate
 
@@ -247,15 +230,9 @@ module('Integration | primitives | calendar', function (hooks) {
       </template>,
     )
     const calendar = new CalendarView()
-    await calendar
-      .read('within', '[data-orientation="left"]', 'previousButton')
-      .should.not.have.length(0)
-    await calendar
-      .read('within', '[data-orientation="right"]', 'nextButton')
-      .should.not.have.length(0)
-    await calendar
-      .read('within', '[data-orientation="down"].rdp-chevron', 'element')
-      .should.have.length(2)
+    await calendar.read('previousChevronsPointing', 'left').should.not.have.length(0)
+    await calendar.read('nextChevronsPointing', 'right').should.not.have.length(0)
+    await calendar.read('dropdownChevrons').should.have.length(2)
     await a11yAudit()
   })
 })

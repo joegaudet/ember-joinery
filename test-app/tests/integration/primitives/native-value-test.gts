@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, rerender, settled, triggerEvent } from '@ember/test-helpers'
+import { render, rerender, settled } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -12,30 +12,15 @@ import {
   the,
 } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import {
+  ComposingInputHarness,
+  FormHarness,
+} from 'test-app/tests/helpers/harnesses/primitives/native-value'
 
 /** The values a callback heard, in order. */
 function recorder(): { values: string[]; record: (value: string) => void } {
   const values: string[] = []
   return { values, record: (value: string) => void values.push(value) }
-}
-
-/** An input that can end an input method's composition. */
-class ComposingInput extends InputHarness {
-  async endComposition(): Promise<void> {
-    await triggerEvent(this.control, 'compositionend')
-  }
-}
-
-/** The test's own form, with `data-test-form`. */
-class Form extends FixtureHarness {
-  constructor() {
-    super('form')
-  }
-
-  /** Sends a `reset` event, as a reset the page asks for. */
-  async sendReset(): Promise<void> {
-    await triggerEvent(this.element, 'reset')
-  }
 }
 
 class State {
@@ -190,7 +175,7 @@ module('Integration | primitives | native-value', function (hooks) {
         />
       </template>,
     )
-    const field = new ComposingInput()
+    const field = new ComposingInputHarness()
     field.control.value = 'に'
     field.control.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }))
     await settled()
@@ -264,7 +249,7 @@ module('Integration | primitives | native-value', function (hooks) {
     )
     const name = new InputHarness()
     await name.fillIn('Grace')
-    await new Form().sendReset()
+    await new FormHarness().sendReset()
     await name.read('value').should.equal('Grace')
     await the(heard.values).should.eql(['Grace'])
     await a11yAudit()

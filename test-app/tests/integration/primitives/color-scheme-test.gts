@@ -16,22 +16,11 @@ import {
   setColorScheme,
 } from '@ember-joinery/primitives/color-scheme'
 import { service } from '@ember-joinery/primitives/service'
-import { Harness, setupColorScheme, the } from '@ember-joinery/test-support'
+import { setupColorScheme, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { PageHarness } from 'test-app/tests/helpers/harnesses/primitives/color-scheme'
 
 const html = document.documentElement
-
-/** The document that the scheme changes: `<html>` and the styles in `<head>`. */
-class PageHarness extends Harness {
-  get html(): HTMLElement {
-    return document.documentElement
-  }
-
-  /** Each `<style>` in `<head>`, in order. */
-  get styles(): HTMLStyleElement[] {
-    return [...document.head.querySelectorAll('style')]
-  }
-}
 
 /** The page, to read `<html>` and any element the test made. */
 const page = () => new PageHarness()

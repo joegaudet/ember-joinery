@@ -1,34 +1,12 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { getRootElement, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 import { InHead } from '@ember-joinery/primitives/head'
-
-/** The document's `<head>`, and where the test renders. */
-class HeadHarness extends Harness {
-  /** The `<meta name="test-in-head">` in `<head>`, or `null`. */
-  get meta(): HTMLMetaElement | null {
-    return document.head.querySelector('meta[name="test-in-head"]')
-  }
-
-  /** The last element in `<head>` now. */
-  get lastInHead(): Element | null {
-    return document.head.lastElementChild
-  }
-
-  /** How many `<meta>` elements the test renders in its own place. */
-  get renderedMetas(): number {
-    return this.element.querySelectorAll('meta').length
-  }
-
-  // The test's root element: InHead renders nothing there.
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-}
+import { HeadHarness } from 'test-app/tests/helpers/harnesses/primitives/head'
 
 class State {
   @tracked shown = false

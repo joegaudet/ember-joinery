@@ -4,7 +4,8 @@ import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Heading, getSectionHeadingLevel } from '@ember-joinery/primitives/heading'
 import { Shadowed } from '@ember-joinery/primitives/shadowed'
-import { Harness, HeadingHarness, ShadowedHarness, the } from '@ember-joinery/test-support'
+import { HeadingHarness, ShadowedHarness, the } from '@ember-joinery/test-support'
+import { CardHarness, MarkupHarness } from 'test-app/tests/helpers/harnesses/primitives/heading'
 
 /** Each `<Heading @name>` in the test, by name, with the level it chose. */
 function levels(): Record<string, number> {
@@ -22,33 +23,8 @@ function levelInShadow(name: string): number {
   return Number(heading!.tagName.slice(1))
 }
 
-/** Markup outside the document, as Heading sees it. */
-class MarkupHarness extends Harness {
-  readonly #root = document.createElement('div')
-
-  constructor(html: string) {
-    super()
-    this.#root.innerHTML = html
-  }
-
-  override get element(): HTMLElement {
-    return this.#root
-  }
-
-  /** A text node at the end of what matches `selector`, as Heading renders one. */
-  markerIn(selector: string): Text {
-    const marker = document.createTextNode('')
-    this.#root.querySelector(selector)!.append(marker)
-    return marker
-  }
-}
-
-/** A text node at the end of what matches `selector` in `html`, as Heading renders one. */
-const markerIn = (html: string, selector: string) => new MarkupHarness(html).markerIn(selector)
-
-class CardHarness extends Harness {
-  static override component = 'card'
-}
+/** A text node at the end of the last `<section>` in `html`, as Heading renders one. */
+const markerIn = (html: string) => new MarkupHarness(html).markerInLastSection()
 
 module('Integration | primitives | heading', function (hooks) {
   setupRenderingTest(hooks)
@@ -264,16 +240,13 @@ module('Integration | primitives | heading', function (hooks) {
   // test ends in an audit all the same.
   module('getSectionHeadingLevel', function () {
     test('one below the nearest heading', async function () {
-      const marker = markerIn('<h3>hello</h3><section></section>', 'section')
+      const marker = markerIn('<h3>hello</h3><section></section>')
       await the(getSectionHeadingLevel(marker)).should.equal(4)
       await a11yAudit()
     })
 
     test('sections without headings are transparent', async function () {
-      const marker = markerIn(
-        '<h2>hello</h2><section><section></section></section>',
-        'section section',
-      )
+      const marker = markerIn('<h2>hello</h2><section><section></section></section>')
       await the(getSectionHeadingLevel(marker)).should.equal(3)
       await a11yAudit()
     })
@@ -281,22 +254,21 @@ module('Integration | primitives | heading', function (hooks) {
     test('headings in sibling sections are not context', async function () {
       const marker = markerIn(
         '<h2>hello</h2><section><h3>a sibling’s</h3></section><section></section>',
-        'section + section',
       )
       await the(getSectionHeadingLevel(marker)).should.equal(3)
       await a11yAudit()
     })
 
     test('no heading: 1, or startAt', async function () {
-      await the(getSectionHeadingLevel(markerIn('<section></section>', 'section'))).should.equal(1)
+      await the(getSectionHeadingLevel(markerIn('<section></section>'))).should.equal(1)
       await the(
-        getSectionHeadingLevel(markerIn('<section></section>', 'section'), { startAt: 2 }),
+        getSectionHeadingLevel(markerIn('<section></section>'), { startAt: 2 }),
       ).should.equal(2)
       await a11yAudit()
     })
 
     test('startAt doesn’t change a level the document sets', async function () {
-      const marker = markerIn('<h3>hello</h3><section></section>', 'section')
+      const marker = markerIn('<h3>hello</h3><section></section>')
       await the(getSectionHeadingLevel(marker, { startAt: 2 })).should.equal(4)
       await the(getSectionHeadingLevel(marker, { startAt: 5 })).should.equal(4)
       await a11yAudit()

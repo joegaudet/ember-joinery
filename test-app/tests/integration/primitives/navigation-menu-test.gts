@@ -15,6 +15,7 @@ import {
   the,
   unhover,
 } from '@ember-joinery/test-support'
+import { Nav } from 'test-app/tests/helpers/harnesses/primitives/navigation-menu'
 
 /** Fixed sizes, so the viewport's size and the indicator's place can be checked. */
 const Styles = <template>
@@ -52,19 +53,6 @@ const Styles = <template>
     }
   </style>
 </template>
-
-/** The menu, with a way to reach the elements inside its parts. */
-class Nav extends NavigationMenuHarness {
-  /** The first element in `scope` that matches `selector`, or `null`. */
-  inside(scope: Element | null | undefined, selector: string): Element | null {
-    return scope?.querySelector(selector) ?? null
-  }
-
-  /** How many elements in `scope` match `selector`. */
-  countInside(scope: Element, selector: string): number {
-    return scope.querySelectorAll(selector).length
-  }
-}
 
 class State {
   @tracked value = ''
@@ -126,7 +114,7 @@ module('Integration | primitives | navigation-menu', function (hooks) {
     await nav.attributeOf('list', 'data-orientation').should.equal('horizontal')
     // in the indicator’s track
     await the(nav.list.parentElement!.style.position).should.equal('relative')
-    await nav.read('countInside', nav.list, 'li').should.equal(3)
+    await nav.read('listItemCount').should.equal(3)
     await nav.read('triggerLabels').should.eql(['Getting started', 'Components'])
     await nav.read('listLinks').should.eql(['Docs'])
     const start = nav.item('Getting started')
@@ -168,9 +156,7 @@ module('Integration | primitives | navigation-menu', function (hooks) {
     await nav.read('viewportSize').should.eql({ width: 200, height: 40 })
     await the(start.label).should.equal('Getting started')
     // the content is owned after its trigger, for assistive technology
-    await nav
-      .locate(nav.inside(nav.element, `[aria-owns="${start.content!.id}"]`))
-      .should.not.be.absent()
+    await nav.locate(nav.ownerOf(start.content!.id)).should.not.be.absent()
     await a11yAudit()
 
     await start.toggle()
@@ -331,11 +317,10 @@ module('Integration | primitives | navigation-menu', function (hooks) {
     await start.openWithKeyboard()
     await settled()
     await the(start.isOpen).should.be.true()
-    const item = start.trigger.closest('li')!
     // the item renders the proxy, after the trigger
-    await nav.read('countInside', item, '[data-test-jn-part="focus-proxy"]').should.equal(1)
+    await nav.read('focusProxyCount', 'Getting started').should.equal(1)
     // and owns the content after it, for assistive technology
-    await nav.locate(nav.inside(item, `[aria-owns="${start.content!.id}"]`)).should.not.be.absent()
+    await nav.locate(nav.ownerOf(start.content!.id, 'Getting started')).should.not.be.absent()
     await tab()
     // Tab goes into the content
     await nav.read('focused').should.equal('Introduction')
@@ -350,7 +335,7 @@ module('Integration | primitives | navigation-menu', function (hooks) {
 
     await nav.item('Components').open()
     // only the open trigger’s, which its Trigger renders
-    await nav.read('countInside', nav.element, '[data-test-jn-part="focus-proxy"]').should.equal(1)
+    await nav.read('focusProxyCount').should.equal(1)
     // right after it
     await the(
       nav.trigger('Components').nextElementSibling?.getAttribute('data-test-jn-part'),
@@ -382,7 +367,7 @@ module('Integration | primitives | navigation-menu', function (hooks) {
       await learn.openWithKeyboard()
       await settled()
       // nothing to re-parent
-      await nav.locate(nav.inside(nav.element, '[aria-owns]')).should.be.absent()
+      await nav.locate('anyOwner').should.be.absent()
       await tab()
       // each time: Tab goes into the content
       await nav.read('focused').should.equal('A')
@@ -511,7 +496,7 @@ module('Integration | primitives | navigation-menu', function (hooks) {
     await the(learn.trigger.closest('li')!.contains(learn.content)).should.be.true()
     await nav.attributeOf(learn.content, 'data-state').should.equal('open')
     // nothing to re-parent
-    await nav.locate(nav.inside(nav.element, '[aria-owns]')).should.be.absent()
+    await nav.locate('anyOwner').should.be.absent()
     await a11yAudit()
   })
 

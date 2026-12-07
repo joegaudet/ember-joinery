@@ -8,28 +8,12 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { RadioGroup } from '@ember-joinery/primitives/radio-group'
 import { RadioGroupHarness, tab, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { TestForm } from 'test-app/tests/helpers/harnesses/primitives/radio-group'
 
 const SPACINGS = ['default', 'comfortable', 'compact']
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** The form that the test renders, with `data-test-<id>`. */
-class TestForm extends FixtureHarness {
-  get form(): HTMLFormElement {
-    return this.element as HTMLFormElement
-  }
-
-  /** Whether the form can submit: `checkValidity()`. */
-  get isValid(): boolean {
-    return this.form.checkValidity()
-  }
-
-  /** What the form submits, as name and value pairs. */
-  get entries(): [string, string | File][] {
-    return [...new FormData(this.form).entries()]
-  }
-}
 
 module('Integration | primitives | radio-group', function (hooks) {
   setupRenderingTest(hooks)

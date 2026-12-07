@@ -2,35 +2,18 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { rendering } from 'test-app/tests/helpers/rendering'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { HeadlessQuestionnaire } from 'test-app/tests/helpers/harnesses/primitives/questionnaire'
 import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Questionnaire } from '@ember-joinery/primitives/questionnaire'
-import { QuestionnaireHarness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 
 const ITEMS = [
   { name: 'prototype', required: true, choices: [{ value: 'delegation' }, { value: 'questions' }] },
   { name: 'detail', required: false, choices: [{ value: 'focused' }, { value: 'complete' }] },
 ]
-
-/** The headless questionnaire, with the parts of the active item that its harness does not give. */
-class HeadlessQuestionnaire extends QuestionnaireHarness {
-  /** The active item's `<legend>`. */
-  get legend() {
-    return this.item().querySelector('legend')
-  }
-
-  /** The first part named `part` in the active item, or `null`. */
-  partOf(part: string): HTMLElement | null {
-    return this.own(part).find(element => this.item().contains(element)) ?? null
-  }
-
-  /** A fixed answer's label part. */
-  choiceLabelPart(value: string): HTMLElement | null {
-    return this.choice(value).querySelector('[data-test-jn-part="choice-label"]')
-  }
-}
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)

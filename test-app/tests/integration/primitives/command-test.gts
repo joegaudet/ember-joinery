@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { click, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { array, fn } from '@ember/helper'
 import { tracked } from '@glimmer/tracking'
@@ -12,43 +12,15 @@ import {
   defaultFilter,
   matchesHotkey,
 } from '@ember-joinery/primitives/command'
-import {
-  CommandDialogHarness,
-  CommandHarness,
-  pressEscape,
-  pressKey,
-  the,
-} from '@ember-joinery/test-support'
+import { CommandDialogHarness, pressEscape, pressKey, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { CommandParts } from 'test-app/tests/helpers/harnesses/primitives/command'
 
 const SUGGESTIONS = ['Calendar', 'Search Emoji', 'Calculator']
 const SETTINGS = ['Profile', 'Billing', 'Settings']
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** A command, with the cmdk parts that the command harness does not name. */
-class CommandParts extends CommandHarness {
-  /** The sizer inside the list, or `null`. */
-  get sizer(): Element | null {
-    return this.list.querySelector('[cmdk-list-sizer]')
-  }
-
-  /** The heading of a group. */
-  headingOf(group: Element): HTMLElement {
-    return group.querySelector<HTMLElement>('[cmdk-group-heading]')!
-  }
-
-  /** The element that holds the items of a group. */
-  groupItemsOf(group: Element): HTMLElement {
-    return group.querySelector<HTMLElement>('[cmdk-group-items]')!
-  }
-
-  /** Clicks the item with this value with ⌘ held, as to open a link elsewhere. */
-  async metaClick(value: string): Promise<void> {
-    await click(this.item(value), { metaKey: true })
-  }
-}
 
 class Choices {
   values: string[] = []

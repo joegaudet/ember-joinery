@@ -5,25 +5,7 @@ import { renderSettled } from '@ember/renderer'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { IncrementalEach } from '@ember-joinery/primitives/incremental-each'
-import { Harness } from '@ember-joinery/test-support'
-
-/** The list the tests render into: a `<ul>` whose rows are its `row` parts. */
-class ListHarness extends Harness {
-  static override component = 'list'
-
-  get rows(): string[] {
-    return this.parts('row').map(row => row.textContent!.trim())
-  }
-
-  get count(): number {
-    return this.parts('row').length
-  }
-
-  /** How many elements the list holds right inside it, rows or not. */
-  get childCount(): number {
-    return this.element.children.length
-  }
-}
+import { ListHarness } from 'test-app/tests/helpers/harnesses/primitives/incremental-each'
 
 const range = (count: number, prefix = 'item') =>
   Array.from({ length: count }, (_, i) => `${prefix}-${i}`)

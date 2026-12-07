@@ -10,8 +10,9 @@ import type RouterService from '@ember/routing/router-service'
 import Service from '@ember/service'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { asyncService, service } from '@ember-joinery/primitives/service'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 import { ReadoutHarness } from 'test-app/tests/fixtures/primitives/readout'
+import { IncrementHarness } from 'test-app/tests/helpers/harnesses/primitives/service'
 
 /** State a whole app shares, like a toaster's queue. */
 class Counter {
@@ -40,19 +41,6 @@ class Increment extends Component {
       Add one
     </button>
   </template>
-}
-
-/** A button that adds one, and says what the count is when it shows it. */
-class IncrementHarness extends Harness {
-  static override component = 'increment'
-
-  get label(): string {
-    return this.element.textContent!.replace(/\s+/g, ' ').trim()
-  }
-
-  async add(): Promise<void> {
-    await this.locate().click()
-  }
 }
 
 /** A service registered by name, typed through the registry as an app's own would be. */

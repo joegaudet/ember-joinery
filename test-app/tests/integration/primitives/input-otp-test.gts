@@ -561,11 +561,11 @@ module('Integration | primitives | input-otp', function (hooks) {
     await otp.read('value').should.equal('12')
     await otp.read('chars').should.eql(['1', '2', '', ''])
 
-    await fillOTP('', '[data-test-form]')
     const verify = fixture('form').element as HTMLFormElement
+    await fillOTP('', verify)
     // required: an empty code is invalid
     await the(verify.checkValidity()).should.be.false()
-    await fillOTP('5678', '[data-test-form]')
+    await fillOTP('5678', verify)
     // fillOTP, as in ember-primitives
     await otp.read('value').should.equal('5678')
     await a11yAudit()

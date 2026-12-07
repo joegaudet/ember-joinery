@@ -10,7 +10,8 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Scroller, type ScrollerControls } from '@ember-joinery/primitives/scroller'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
-import { Harness, ScrollerHarness, the } from '@ember-joinery/test-support'
+import { ScrollerHarness, the } from '@ember-joinery/test-support'
+import { PanelHarness } from 'test-app/tests/helpers/harnesses/primitives/scroller'
 
 /** A box of content twice as wide and several times as tall as the Scroller around it. */
 const BigContent = <template>
@@ -74,10 +75,6 @@ class Demo extends Component {
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-class PanelHarness extends Harness {
-  static override component = 'panel'
-}
 
 /**
  * Holds each `scrollTo` on `element` for `count` animation frames before it sets off, as a

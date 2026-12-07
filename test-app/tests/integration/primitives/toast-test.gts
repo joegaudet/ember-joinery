@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { getRootElement, render, settled, triggerEvent, waitUntil } from '@ember/test-helpers'
+import { getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import Component from '@glimmer/component'
@@ -29,37 +29,10 @@ import {
   the,
 } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { ToastPartsHarness } from 'test-app/tests/helpers/harnesses/primitives/toast'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** A toast, with what sonner and the test put inside its parts. */
-class ToastPartsHarness extends ToastHarness {
-  /** The element with `data-test-<id>` inside `within` (by default the toast), or `null`. */
-  testElement(id: string, within: Element | null = this.element): Element | null {
-    return within?.querySelector(`[data-test-${id}]`) ?? null
-  }
-
-  /** The `<svg>` in its icon, or `null`. */
-  get iconSvg(): SVGElement | null {
-    return this.icon?.querySelector('svg') ?? null
-  }
-
-  /** The spinner sonner shows in a loading toast's icon, or `null`. */
-  get loadingWrapper(): HTMLElement | null {
-    return this.icon?.querySelector<HTMLElement>('.sonner-loading-wrapper') ?? null
-  }
-
-  /** The bars of that spinner. */
-  get loadingBars(): Element[] {
-    return [...(this.icon?.querySelectorAll('.sonner-loading-bar') ?? [])]
-  }
-
-  /** Sends a pointer event to it, one step of a drag the test moves itself. */
-  async sendPointer(type: string, init: Parameters<typeof triggerEvent>[2]): Promise<void> {
-    await triggerEvent(this.element, type, init)
-  }
-}
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -773,16 +746,16 @@ module('Integration | primitives | toast', function (hooks) {
     const custom = new ToastPartsHarness('custom')
     // a custom toast is unstyled
     await custom.read('isStyled').should.be.false()
-    await custom.textOf(custom.testElement('custom')).should.equal('Custom custom Dismiss')
+    await custom.textOf('customBody').should.equal('Custom custom Dismiss')
 
     const item = toaster.find(ToastPartsHarness, { index: 1 })
-    await item.locate(item.testElement('title', item.part('title'))).should.not.be.absent()
-    await item.locate(item.testElement('title', item.part('description'))).should.not.be.absent()
-    await item.locate(item.testElement('icon', item.icon)).should.not.be.absent()
-    await item.locate(item.testElement('action')).should.not.be.absent()
+    await item.locate('titleComponent').should.not.be.absent()
+    await item.locate('descriptionComponent').should.not.be.absent()
+    await item.locate('iconComponent').should.not.be.absent()
+    await item.locate('actionComponent').should.not.be.absent()
     await a11yAudit()
 
-    await custom.locate(custom.testElement('dismiss')).click()
+    await custom.locate('dismissButton').click()
     // @dismiss closes it
     await custom.read('exists').should.be.false()
   })
@@ -797,7 +770,7 @@ module('Integration | primitives | toast', function (hooks) {
     toast.error('None')
     await settled()
     const [none, mine] = new ToasterHarness().findAll(ToastPartsHarness)
-    await mine!.locate(mine!.testElement('mine', mine!.icon)).should.not.be.absent()
+    await mine!.locate('customIcon').should.not.be.absent()
     await the(none!.icon).should.be.null()
     await a11yAudit()
   })

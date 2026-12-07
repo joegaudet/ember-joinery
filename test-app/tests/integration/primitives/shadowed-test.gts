@@ -7,7 +7,6 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Shadowed } from '@ember-joinery/primitives/shadowed'
 import { Zoetrope } from '@ember-joinery/primitives/zoetrope'
 import {
-  ShadowedHarness,
   findInFirstShadow,
   findInShadow,
   findShadow,
@@ -15,6 +14,7 @@ import {
   the,
 } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { Preview } from 'test-app/tests/helpers/harnesses/primitives/shadowed'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
@@ -42,7 +42,7 @@ module('Integration | primitives | shadowed', function (hooks) {
         </div>
       </template>,
     )
-    const preview = new ShadowedHarness('preview')
+    const preview = new Preview('preview')
     await fixture('page').textOf('element').should.equal('out of shadow')
     // the light DOM doesn’t have it
     await fixture('page').textOf('element').should.not.include('in shadow')
@@ -50,8 +50,8 @@ module('Integration | primitives | shadowed', function (hooks) {
     await preview.classesOf('element').should.include('preview')
     await the(preview.shadowRoot.mode).should.equal('open')
     await preview.read('text').should.equal('in shadow')
-    await preview.textOf(preview.query('p.note')).should.equal('in shadow')
-    await the(preview.queryAll('p')).should.have.length(1)
+    await preview.textOf('note').should.equal('in shadow')
+    await preview.read('paragraphs').should.have.length(1)
     await a11yAudit()
   })
 
@@ -69,9 +69,9 @@ module('Integration | primitives | shadowed', function (hooks) {
         </Shadowed>
       </template>,
     )
-    const preview = new ShadowedHarness()
+    const preview = new Preview()
     await fixture('outside').styleOf('element', 'transform').should.not.equal('none')
-    await preview.styleOf(preview.query('p'), 'transform').should.equal('none')
+    await preview.styleOf('paragraph', 'transform').should.equal('none')
     await a11yAudit()
   })
 
@@ -90,13 +90,13 @@ module('Integration | primitives | shadowed', function (hooks) {
           </Shadowed>
         </template>,
       )
-      const withStyles = new ShadowedHarness('with')
-      const without = new ShadowedHarness('without')
-      await withStyles.styleOf(withStyles.query('p'), 'color').should.equal('rgb(255, 0, 0)')
-      await without.styleOf(without.query('p'), 'color').should.not.equal('rgb(255, 0, 0)')
+      const withStyles = new Preview('with')
+      const without = new Preview('without')
+      await withStyles.styleOf('paragraph', 'color').should.equal('rgb(255, 0, 0)')
+      await without.styleOf('paragraph', 'color').should.not.equal('rgb(255, 0, 0)')
       await the(withStyles.styleSheetCount > without.styleSheetCount).should.be.true()
       // the copies are in the content’s element
-      await withStyles.locate(withStyles.query('style')).should.not.be.absent()
+      await withStyles.locate('styleCopy').should.not.be.absent()
       // their CSS isn’t text
       await withStyles.read('text').should.equal('styled')
       await a11yAudit()
@@ -121,9 +121,8 @@ module('Integration | primitives | shadowed', function (hooks) {
           </Shadowed>
         </template>,
       )
-      const preview = new ShadowedHarness()
-      const color = () => preview.styleOf(preview.query('p'), 'color')
-      const track = preview.query('[data-jn-zoetrope-scroller]')
+      const preview = new Preview()
+      const color = () => preview.styleOf('paragraph', 'color')
       // the page’s adopted sheet applies
       await color().should.equal('rgb(0, 128, 0)')
       await the(preview.shadowRoot.adoptedStyleSheets.includes(sheet)).should.be.true()
@@ -134,9 +133,9 @@ module('Integration | primitives | shadowed', function (hooks) {
       await color().should.not.equal('rgb(0, 128, 0)')
       await the(preview.shadowRoot.adoptedStyleSheets.includes(sheet)).should.be.false()
       // nor the copies
-      await the(preview.query('style')).should.be.null()
+      await preview.read('styleCopy').should.be.null()
       // the Zoetrope’s own rules stay
-      await preview.styleOf(track, 'display').should.equal('flex')
+      await preview.styleOf('zoetropeTrack', 'display').should.equal('flex')
 
       state.on = true
       await settled()
@@ -157,8 +156,8 @@ module('Integration | primitives | shadowed', function (hooks) {
         </Shadowed>
       </template>,
     )
-    const preview = new ShadowedHarness()
-    await preview.locate(preview.query('button')).click()
+    const preview = new Preview()
+    await preview.locate('button').click()
     await preview.read('text').should.equal('Clicked 1')
     counter.count = 5
     await settled()
@@ -176,11 +175,9 @@ module('Integration | primitives | shadowed', function (hooks) {
         </Shadowed>
       </template>,
     )
-    const preview = new ShadowedHarness()
+    const preview = new Preview()
     // adopted by the shadow root
-    await preview
-      .styleOf(preview.query('[data-jn-zoetrope-scroller]'), 'display')
-      .should.equal('flex')
+    await preview.styleOf('zoetropeTrack', 'display').should.equal('flex')
     await a11yAudit()
   })
 
@@ -193,7 +190,7 @@ module('Integration | primitives | shadowed', function (hooks) {
       </template>,
     )
     const host = findShadow()!
-    const first = new ShadowedHarness()
+    const first = new Preview()
     await the(hasShadowRoot(host)).should.be.true()
     await the(hasShadowRoot(fixture('plain').element)).should.be.false()
     await first.textOf(findInFirstShadow('h2')).should.equal('First')

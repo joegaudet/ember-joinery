@@ -1,35 +1,20 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, settled, triggerEvent } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { dismissableBranch, dismissableLayers } from '@ember-joinery/primitives/dismiss'
 import type { DismissReason } from '@ember-joinery/primitives/dismiss'
 import { Portal } from '@ember-joinery/primitives/portal'
-import { Harness, press, pressEscape, pressOutside, the } from '@ember-joinery/test-support'
+import { press, pressEscape, pressOutside, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 import {
   FxLayeredPopover,
   FxLayeredPopoverHarness,
 } from 'test-app/tests/fixtures/primitives/layered-popover'
+import { Page, Outer, Inner } from 'test-app/tests/helpers/harnesses/primitives/dismiss'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** The page around the layers. */
-class Page extends Harness {
-  /** A finger goes down on the page, as at the start of a scroll. */
-  async touchDown(): Promise<void> {
-    await triggerEvent(document.body, 'pointerdown', { pointerType: 'touch' })
-  }
-}
-
-class Outer extends FxLayeredPopoverHarness {
-  static override named = 'outer'
-}
-
-class Inner extends FxLayeredPopoverHarness {
-  static override named = 'inner'
-}
 
 /** Two popovers, the inner one opened from inside the outer one's content. */
 const Nested = <template>

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { blur, focus, render } from '@ember/test-helpers'
+import { blur, render } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
@@ -102,7 +102,7 @@ module('Integration | primitives | typeahead', function (hooks) {
     await render(
       <template>
         <div id="list" role="listbox" aria-label="Fruit" {{typeahead}}>
-          <div role="option" aria-selected="false" tabindex="-1">Apple</div>
+          <div role="option" aria-selected="false" tabindex="-1" data-test-first>Apple</div>
           <div role="option" aria-selected="false" tabindex="-1">Banana</div>
           <div
             role="option"
@@ -115,7 +115,7 @@ module('Integration | primitives | typeahead', function (hooks) {
         </div>
       </template>,
     )
-    await focus('[role="option"]')
+    await fixture('first').locate().focus()
     await typeKeys('b')
     await the(focusedText()).should.equal('Banana')
     await typeKeys('l')
@@ -126,7 +126,7 @@ module('Integration | primitives | typeahead', function (hooks) {
     await the(focusedText()).should.equal('Blueberry')
 
     await blur()
-    await focus('[role="option"]')
+    await fixture('first').locate().focus()
     await typeKeys('ch')
     // focus leaving cleared the search; text is trimmed
     await the(focusedText()).should.equal('Cherry')
@@ -137,13 +137,13 @@ module('Integration | primitives | typeahead', function (hooks) {
     await render(
       <template>
         <div role="listbox" aria-label="Fruit" {{typeahead timeout=30}}>
-          <div role="option" aria-selected="false" tabindex="-1">Apple</div>
+          <div role="option" aria-selected="false" tabindex="-1" data-test-first>Apple</div>
           <div role="option" aria-selected="false" tabindex="-1">Banana</div>
           <div role="option" aria-selected="false" tabindex="-1">Avocado</div>
         </div>
       </template>,
     )
-    await focus('[role="option"]')
+    await fixture('first').locate().focus()
     await typeKeys('b')
     await the(focusedText()).should.equal('Banana')
     await wait(60)
@@ -157,13 +157,13 @@ module('Integration | primitives | typeahead', function (hooks) {
     await render(
       <template>
         <div role="menu" aria-label="Actions" {{typeahead}}>
-          <button type="button" role="menuitem">New tab</button>
+          <button type="button" role="menuitem" data-test-first>New tab</button>
           <button type="button" role="menuitem">New window</button>
           <button type="button" role="menuitem">Print</button>
         </div>
       </template>,
     )
-    await focus('[role="menuitem"]')
+    await fixture('first').locate().focus()
     // a Space on its own presses the item
     await the(await pressKey(' ')).should.be.false()
     await typeKeys('new')
@@ -183,7 +183,13 @@ module('Integration | primitives | typeahead', function (hooks) {
     await render(
       <template>
         <div role="listbox" aria-label="Fruit" {{typeahead}}>
-          <div role="option" aria-selected="false" tabindex="-1" {{on "keydown" onKeyDown}}>
+          <div
+            role="option"
+            aria-selected="false"
+            tabindex="-1"
+            data-test-first
+            {{on "keydown" onKeyDown}}
+          >
             Passion fruit
           </div>
           <div role="option" aria-selected="false" tabindex="-1" {{on "keydown" onKeyDown}}>
@@ -192,7 +198,7 @@ module('Integration | primitives | typeahead', function (hooks) {
         </div>
       </template>,
     )
-    await focus('[role="option"]')
+    await fixture('first').locate().focus()
     await pressKey(' ')
     await typeKeys('pa')
     await pressKey(' ')
@@ -224,14 +230,14 @@ module('Integration | primitives | typeahead', function (hooks) {
         </div>
       </template>,
     )
-    await focus('#first')
+    await fixture('first').locate().focus()
     await typeKeys('y')
     // onMatch hears the match, by its textValue
     await the(matches).should.eql(['y'])
     // and focus is left to it
     await fixture('first').isFocusedAt().should.be.true()
 
-    await focus('#off-a')
+    await fixture('off-a').locate().focus()
     await typeKeys('b')
     // disabled: nothing happens
     await fixture('off-a').isFocusedAt().should.be.true()

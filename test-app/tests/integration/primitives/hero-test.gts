@@ -3,26 +3,8 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Hero } from '@ember-joinery/primitives/hero'
-import { Harness, HeroHarness, the } from '@ember-joinery/test-support'
-
-class PageHarness extends Harness {
-  static override component = 'page'
-}
-
-/** The Hero in an element that is not in the document, where a harness does not look. */
-class DetachedHero extends HeroHarness {
-  readonly #container: Element
-
-  constructor(container: Element) {
-    super()
-    this.#container = container
-  }
-
-  /** The Hero is the one element in its container. */
-  override get element(): HTMLElement {
-    return this.#container.firstElementChild as HTMLElement
-  }
-}
+import { HeroHarness, the } from '@ember-joinery/test-support'
+import { DetachedHero, PageHarness } from 'test-app/tests/helpers/harnesses/primitives/hero'
 
 module('Integration | primitives | hero', function (hooks) {
   setupRenderingTest(hooks)

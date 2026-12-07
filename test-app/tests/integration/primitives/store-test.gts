@@ -12,7 +12,8 @@ import type RouterService from '@ember/routing/router-service'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { createStore, findOwner, isOwner } from '@ember-joinery/primitives/store'
 import { service } from '@ember-joinery/primitives/service'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
+import { CounterHarness } from 'test-app/tests/helpers/harnesses/primitives/store'
 
 /** A counter's own state: one per Counter component. */
 class Tally {
@@ -43,18 +44,6 @@ class Counter extends Component<{ Args: { name: string } }> {
       <output data-test-jn-part="count">{{this.tally.count}}</output>
     </div>
   </template>
-}
-
-class CounterHarness extends Harness {
-  static override component = 'counter'
-
-  get count() {
-    return Number(this.part('count').textContent)
-  }
-
-  async add() {
-    await this.locate(this.part('add')).click()
-  }
 }
 
 class Visibility {

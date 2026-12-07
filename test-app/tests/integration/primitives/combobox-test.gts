@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { focus, render, rerender, settled, triggerEvent } from '@ember/test-helpers'
+import { render, rerender, settled } from '@ember/test-helpers'
 import { array, get } from '@ember/helper'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -8,30 +8,7 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Combobox } from '@ember-joinery/primitives/combobox'
 import { ComboboxHarness, hover, pressKey, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
-
-/** The combobox, with the elements that the tests read and the one press they make by hand. */
-class Combo extends ComboboxHarness {
-  /** The indicator in the item with this label, or `null`. */
-  indicatorOf(label: string): HTMLElement | null {
-    return this.item(label).querySelector('[data-test-jn-part="item-indicator"]')
-  }
-
-  /** The first `chips` part in the page, or `null`. */
-  get chipsElement(): HTMLElement | null {
-    return document.querySelector('[data-test-jn-part="chips"]')
-  }
-
-  /** The first `separator` part in the page, or `null`. */
-  get separator(): HTMLElement | null {
-    return document.querySelector('[data-test-jn-part="separator"]')
-  }
-
-  /** A `mousedown` on the input, and then focus on it: the reverse of `open()`. */
-  async pressThenFocusInput(): Promise<void> {
-    await triggerEvent(this.input!, 'mousedown', { button: 0 })
-    await focus(this.input!)
-  }
-}
+import { Combo } from 'test-app/tests/helpers/harnesses/primitives/combobox'
 
 const frameworks = ['Next.js', 'SvelteKit', 'Nuxt.js', 'Remix', 'Astro']
 

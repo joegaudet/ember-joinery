@@ -1,13 +1,14 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
-import { render, rerender, settled, triggerEvent, waitUntil } from '@ember/test-helpers'
+import { render, rerender, settled, waitUntil } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Select } from '@ember-joinery/primitives/select'
 import { SelectHarness, pressKey, setupAnchorFallback, tab, the } from '@ember-joinery/test-support'
+import { SelectParts } from 'test-app/tests/helpers/harnesses/primitives/select'
 
 /** Fixed sizes, so where the content goes can be measured. */
 const Styles = <template>
@@ -74,19 +75,6 @@ async function near(actual: number, expected: number): Promise<void> {
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** The select, with a way to reach the elements inside its parts, and the pointer on them. */
-class SelectParts extends SelectHarness {
-  /** The first element in `scope` that matches `selector`, or `null`. */
-  inside(scope: Element | null | undefined, selector: string): Element | null {
-    return scope?.querySelector(selector) ?? null
-  }
-
-  /** Sends a mouse pointer event of `type` to `element`. */
-  async pointer(element: Element, type: 'pointermove' | 'pointerleave'): Promise<void> {
-    await triggerEvent(element, type, { pointerType: 'mouse' })
-  }
-}
 
 module('Integration | primitives | select', function (hooks) {
   setupRenderingTest(hooks)
@@ -172,12 +160,11 @@ module('Integration | primitives | select', function (hooks) {
     await select.isFocusedAt(select.option('banana')).should.be.true()
     await select.read('highlighted').should.equal('banana')
     await select.attributeOf(select.option('banana'), 'aria-selected').should.equal('true')
-    const indicator = '[data-test-jn-part="option-indicator"]'
-    await select.textOf(select.inside(select.option('banana'), indicator)).should.equal('✓')
-    await select.locate(select.inside(select.option('apple'), indicator)).should.be.absent()
+    await select.textOf(select.indicatorOf('banana')).should.equal('✓')
+    await select.locate(select.indicatorOf('apple')).should.be.absent()
     await select
       .attributeOf(select.option('apple'), 'aria-labelledby')
-      .should.equal(select.inside(select.option('apple'), 'span')!.id)
+      .should.equal(select.optionTextOf('apple')!.id)
     await a11yAudit()
 
     await select.pressOption('grapes')
@@ -437,7 +424,7 @@ module('Integration | primitives | select', function (hooks) {
     await select.open()
     await select.read('position').should.equal('item-aligned')
     const value = rect(select.queryPart('value')!)
-    const text = await select.boxOf(select.inside(select.option('blueberry'), 'span'))
+    const text = await select.boxOf(select.optionTextOf('blueberry'))
     // the option’s text starts where the value does
     await near(text.left, value.left)
     // and sits on the same line
@@ -473,7 +460,7 @@ module('Integration | primitives | select', function (hooks) {
     const select = new SelectParts()
     await select.open()
     const value = rect(select.queryPart('value')!)
-    const text = await select.boxOf(select.inside(select.option('banana'), 'span'))
+    const text = await select.boxOf(select.optionTextOf('banana'))
     // the option’s text ends where the value does
     await near(text.right, value.right)
     await pressKey('ArrowUp')
@@ -516,9 +503,9 @@ module('Integration | primitives | select', function (hooks) {
     await select.attributeOf(down, 'aria-hidden').should.equal('true')
     await select.textOf(down).should.equal('▼')
     const viewport = select.part('viewport')
-    await select.pointer(down, 'pointermove')
+    await select.pointerOnScrollDown(true)
     await waitUntil(() => viewport.scrollTop > 0, { timeout: 2000 })
-    await select.pointer(down, 'pointerleave')
+    await select.pointerOnScrollDown(false)
     // it scrolled
     await the(viewport.scrollTop).should.be.above(0)
     // The viewport's scroll event comes a frame later, which `settled()` doesn't wait for: the

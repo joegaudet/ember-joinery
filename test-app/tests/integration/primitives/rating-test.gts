@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { click, render, rerender } from '@ember/test-helpers'
+import { render, rerender } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import type { TOC } from '@ember/component/template-only'
@@ -14,34 +14,7 @@ import {
 } from '@ember-joinery/primitives/rating'
 import { RatingHarness, tab, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
-
-/** The rating, with the elements inside its items that the tests read. */
-class RatingParts extends RatingHarness {
-  /** The icon of the item worth `value`: the part hidden from assistive technology. */
-  iconOf(value: number): HTMLElement | null {
-    return this.item(value).querySelector('[aria-hidden="true"]')
-  }
-
-  /** The `[data-face]` element of the item worth `value`, or `null`. */
-  faceOf(value: number): HTMLElement | null {
-    return this.item(value).querySelector('[data-face]')
-  }
-
-  /** The checked radio, or `null` when no radio is checked. */
-  get checked(): HTMLInputElement | null {
-    return this.element.querySelector('input:checked')
-  }
-
-  /** The `<legend>`. */
-  get legend(): HTMLLegendElement | null {
-    return this.element.querySelector('legend')
-  }
-
-  /** Clicks the radio of the item worth `value` itself, as a person does. */
-  async clickInput(value: number): Promise<void> {
-    await click(this.input(value))
-  }
-}
+import { RatingParts } from 'test-app/tests/helpers/harnesses/primitives/rating'
 
 module('Integration | primitives | rating', function (hooks) {
   setupRenderingTest(hooks)

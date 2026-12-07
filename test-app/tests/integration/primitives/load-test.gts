@@ -3,9 +3,10 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { getRootElement, render } from '@ember/test-helpers'
 import Component from '@glimmer/component'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 import { load } from '@ember-joinery/primitives/load'
 import { ReadoutHarness } from 'test-app/tests/fixtures/primitives/readout'
+import { RootHarness } from 'test-app/tests/helpers/fixture'
 
 const Hi = <template>hi</template>
 
@@ -19,13 +20,6 @@ class Named extends Component<{ Args: { name: string } }> {
 
 function rootHTML(): string {
   return (getRootElement() as Element).innerHTML.trim()
-}
-
-/** The test's root element, for its text. */
-class RootHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
 }
 
 module('Integration | primitives | load', function (hooks) {

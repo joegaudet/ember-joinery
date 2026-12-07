@@ -9,19 +9,7 @@ import {
   breadcrumbSeparatorAria,
 } from '@ember-joinery/primitives/breadcrumb'
 import { BreadcrumbHarness, the } from '@ember-joinery/test-support'
-
-/** The breadcrumb, with the lists and list items that its markup has. */
-class Breadcrumbs extends BreadcrumbHarness {
-  /** The lists right inside the `nav`. */
-  get lists(): Element[] {
-    return [...this.element.children].filter(element => element.localName === 'ol')
-  }
-
-  /** Each `li` right inside the list, the separators too. */
-  get listItems(): Element[] {
-    return [...this.list.children].filter(element => element.localName === 'li')
-  }
-}
+import { Breadcrumbs } from 'test-app/tests/helpers/harnesses/primitives/breadcrumb'
 
 module('Integration | primitives | breadcrumb', function (hooks) {
   setupRenderingTest(hooks)

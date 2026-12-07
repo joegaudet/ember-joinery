@@ -13,7 +13,6 @@ import {
 import { Popover } from '@ember-joinery/primitives/popover'
 import { isScrollLocked } from '@ember-joinery/primitives/scroll-lock'
 import {
-  PopoverHarness,
   placementOf,
   pressOutside,
   setupAnchorFallback,
@@ -21,6 +20,8 @@ import {
   the,
   type TestHooks,
 } from '@ember-joinery/test-support'
+import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { PopoverWith } from 'test-app/tests/helpers/harnesses/primitives/popover'
 
 /** Fixed sizes, and none of the browser's popover border or padding, so edges line up. */
 const Styles = <template>
@@ -59,24 +60,6 @@ const rect = (element: Element) => element.getBoundingClientRect()
 
 /** How far apart two lengths are: `await offBy(a, b).should.not.be.above(1)` for “about equal”. */
 const offBy = (actual: number, expected: number) => the(Math.abs(actual - expected))
-
-/** A popover, with the elements that these tests put in it or beside it. */
-class PopoverWith extends PopoverHarness {
-  /** The test's own element with this id, wherever it is. */
-  byId(id: string): HTMLElement | null {
-    return document.getElementById(id)
-  }
-
-  /** The first element in the content that matches `selector`. */
-  inContent(selector: string): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>(selector) ?? null
-  }
-
-  /** The first element in the arrow that matches `selector`. */
-  inArrow(selector: string): Element | null {
-    return this.arrow?.querySelector(selector) ?? null
-  }
-}
 
 /** Placement, in both ways of anchoring: each module runs these. */
 function placementTests(hooks: TestHooks) {
@@ -141,7 +124,7 @@ function placementTests(hooks: TestHooks) {
         `var(--jn-anchor-${name})`,
       )
     }
-    const probe = popover.inContent('.po-probe')!
+    const probe = popover.probe!
     const t = await popover.boxOf('trigger')
     const box = await popover.boxOf(probe)
     // w-(--radix-popper-anchor-width): as wide as the trigger
@@ -238,7 +221,7 @@ function placementTests(hooks: TestHooks) {
       </template>,
     )
     const popover = new PopoverWith()
-    const anchor = popover.byId('anchor')!
+    const anchor = FixtureHarness.byId('anchor').element
     // below the anchor
     await offBy(rect(popover.content!).top, rect(anchor).bottom).should.not.be.above(1)
     // at its end
@@ -263,9 +246,9 @@ function placementTests(hooks: TestHooks) {
     )
     const popover = new PopoverWith()
     const arrow = popover.arrow!
-    await popover.attributeOf(popover.inArrow('svg'), 'aria-hidden').should.equal('true')
+    await popover.attributeOf(popover.arrowSvg, 'aria-hidden').should.equal('true')
     // Radix’s triangle
-    await popover.locate(popover.inArrow('polygon')).should.not.be.absent()
+    await popover.locate(popover.arrowTriangle).should.not.be.absent()
     // 2px + 5px
     await offBy(
       rect(popover.content!).top,
@@ -320,7 +303,7 @@ module('Integration | primitives | popover', function (hooks) {
     // with no Title, its trigger names it
     await popover.read('label').should.equal('Open popover')
     // focus moves to its first focusable that isn’t a link
-    await popover.isFocusedAt(popover.inContent('input')).should.be.true()
+    await popover.isFocusedAt(popover.input).should.be.true()
     // Radix’s custom properties, for upstream’s classes
     await the(
       Boolean(content.style.getPropertyValue('--radix-popover-content-transform-origin')),
@@ -354,7 +337,7 @@ module('Integration | primitives | popover', function (hooks) {
     await popover.isFocusedAt('trigger').should.be.true()
 
     await popover.open()
-    await pressOutside(popover.byId('elsewhere')!)
+    await pressOutside(FixtureHarness.byId('elsewhere').element)
     // a press outside closes it
     await popover.read('isOpen').should.be.false()
     // focus stays where the user pressed
@@ -475,15 +458,15 @@ module('Integration | primitives | popover', function (hooks) {
     )
     const popover = new PopoverWith()
     await popover.open()
-    await popover.isFocusedAt(popover.byId('first')).should.be.true()
+    await FixtureHarness.byId('first').isFocusedAt().should.be.true()
     await tab()
-    await popover.isFocusedAt(popover.byId('last')).should.be.true()
+    await FixtureHarness.byId('last').isFocusedAt().should.be.true()
     await tab()
     // from the last, back to the first
-    await popover.isFocusedAt(popover.byId('first')).should.be.true()
+    await FixtureHarness.byId('first').isFocusedAt().should.be.true()
     await tab({ shift: true })
     // and back the other way
-    await popover.isFocusedAt(popover.byId('last')).should.be.true()
+    await FixtureHarness.byId('last').isFocusedAt().should.be.true()
     await a11yAudit()
   })
 
@@ -499,13 +482,13 @@ module('Integration | primitives | popover', function (hooks) {
     )
     const popover = new PopoverWith()
     await popover.open()
-    await popover.isFocusedAt(popover.byId('inside')).should.be.true()
+    await FixtureHarness.byId('inside').isFocusedAt().should.be.true()
     // the page ignores the pointer
     await the(document.body.style.pointerEvents).should.equal('none')
     // but the content takes it
     await the(popover.content!.style.pointerEvents).should.equal('auto')
     // the page is hidden, as Radix’s
-    await popover.attributeOf(popover.byId('outside'), 'aria-hidden').should.equal('true')
+    await FixtureHarness.byId('outside').attributeOf('element', 'aria-hidden').should.equal('true')
     // the trigger too
     await popover.attributeOf('trigger', 'aria-hidden').should.equal('true')
     // but not the content
@@ -513,9 +496,9 @@ module('Integration | primitives | popover', function (hooks) {
     // and the page doesn’t scroll
     await the(isScrollLocked()).should.be.true()
 
-    await popover.locate(popover.byId('outside')).focus()
+    await FixtureHarness.byId('outside').locate().focus()
     // focus that leaves is brought back
-    await popover.isFocusedAt(popover.byId('inside')).should.be.true()
+    await FixtureHarness.byId('inside').isFocusedAt().should.be.true()
     // and doesn’t close it
     await popover.read('isOpen').should.be.true()
 
@@ -524,7 +507,7 @@ module('Integration | primitives | popover', function (hooks) {
     // the pointer is back
     await the(document.body.style.pointerEvents).should.equal('')
     // the page is heard again
-    await popover.attributeOf(popover.byId('outside'), 'aria-hidden').should.be.null()
+    await FixtureHarness.byId('outside').attributeOf('element', 'aria-hidden').should.be.null()
     // and scrolls again
     await the(isScrollLocked()).should.be.false()
     await popover.isFocusedAt('trigger').should.be.true()
@@ -544,13 +527,13 @@ module('Integration | primitives | popover', function (hooks) {
     const popover = new PopoverWith()
     await popover.open()
     // the page is still heard
-    await popover.attributeOf(popover.byId('outside'), 'aria-hidden').should.be.null()
+    await FixtureHarness.byId('outside').attributeOf('element', 'aria-hidden').should.be.null()
     // and still scrolls
     await the(isScrollLocked()).should.be.false()
-    await popover.locate(popover.byId('outside')).focus()
+    await FixtureHarness.byId('outside').locate().focus()
     await popover.read('isOpen').should.be.false()
     // focus stays where it went
-    await popover.isFocusedAt(popover.byId('outside')).should.be.true()
+    await FixtureHarness.byId('outside').isFocusedAt().should.be.true()
     await a11yAudit()
   })
 
@@ -573,7 +556,7 @@ module('Integration | primitives | popover', function (hooks) {
     await outer.open()
     await inner.open()
     await inner.read('isShown').should.be.true()
-    await inner.locate(inner.inContent('button')).click()
+    await inner.locate(inner.button).click()
     // a press in the inner one is inside the outer one
     await outer.read('isOpen').should.be.true()
 
@@ -645,7 +628,7 @@ module('Integration | primitives | popover', function (hooks) {
       </template>,
     )
     const popover = new PopoverWith()
-    const reference = popover.byId('reference')!
+    const reference = FixtureHarness.byId('reference').element
     // above, 8px off, and the arrow’s height
     await offBy(rect(popover.content!).bottom, rect(reference).top - 8 - 6).should.not.be.above(1)
     // at the start
@@ -653,7 +636,7 @@ module('Integration | primitives | popover', function (hooks) {
     // data is yielded
     await popover.attributeOf('content', 'data-test-placement').should.equal('top-start')
     // your own element can be the arrow
-    await the(popover.byId('own-arrow')!.style.position).should.equal('absolute')
+    await the(FixtureHarness.byId('own-arrow').element.style.position).should.equal('absolute')
     await a11yAudit()
   })
 

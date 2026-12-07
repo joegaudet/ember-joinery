@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { focus, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -10,8 +10,9 @@ import {
   createFocusScope,
   focusScope,
 } from '@ember-joinery/primitives/focus-scope'
-import { Harness, tab, the } from '@ember-joinery/test-support'
+import { tab, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { FocusGuardsHarness } from 'test-app/tests/helpers/harnesses/primitives/focus-scope'
 
 class Toggle {
   @tracked open = false
@@ -22,13 +23,6 @@ class Toggle {
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** The focus guards in the page: at the ends of <body>, outside the test's root. */
-class FocusGuardsHarness extends Harness {
-  get guards(): HTMLElement[] {
-    return [...document.querySelectorAll<HTMLElement>('[data-jn-focus-guard]')]
-  }
-}
 
 /** How many focus guards the page has. */
 function guards(): number {
@@ -154,7 +148,7 @@ module('Integration | primitives | focus-scope', function (hooks) {
     // Shift+Tab from the first goes to the last
     await fixture('last').isFocusedAt().should.be.true()
 
-    await focus('#after')
+    await fixture('after').locate().focus()
     // not trapped: focus can still leave
     await fixture('after').isFocusedAt().should.be.true()
     await a11yAudit()
@@ -177,13 +171,13 @@ module('Integration | primitives | focus-scope', function (hooks) {
     await tab()
     // without @loop, Tab stops at the last
     await fixture('last').isFocusedAt().should.be.true()
-    await focus('#first')
+    await fixture('first').locate().focus()
     await tab({ shift: true })
     // and Shift+Tab at the first
     await fixture('first').isFocusedAt().should.be.true()
 
-    await focus('#last')
-    await focus('#after')
+    await fixture('last').locate().focus()
+    await fixture('after').locate().focus()
     // focus moved outside comes back to the last focused inside
     await fixture('last').isFocusedAt().should.be.true()
     await fixture('before').locate().click()
@@ -218,7 +212,7 @@ module('Integration | primitives | focus-scope', function (hooks) {
         </FocusScope>
       </template>,
     )
-    await focus('#two')
+    await FixtureHarness.byId('two').locate().focus()
     state.items = ['one']
     await settled()
     await fixture('scope').isFocusedAt().should.be.true()
@@ -291,7 +285,7 @@ module('Integration | primitives | focus-scope', function (hooks) {
     await fixture('inner').locate().click()
     // focus returns to the outer scope
     await fixture('outer').isFocusedAt().should.be.true()
-    await focus('#outer')
+    await fixture('outer').locate().focus()
     await tab()
     // which traps again
     await fixture('outer').isFocusedAt().should.be.true()
@@ -328,15 +322,15 @@ module('Integration | primitives | focus-scope', function (hooks) {
     // and one without gets tabindex="-1"
     await fixture('plain').attributeOf('element', 'tabindex').should.equal('-1')
 
-    await focus('#inside')
-    await focus('#outside')
+    await fixture('inside').locate().focus()
+    await fixture('outside').locate().focus()
     // not trapped yet
     await fixture('outside').isFocusedAt().should.be.true()
 
     state.trapped = true
     await settled()
-    await focus('#inside')
-    await focus('#outside')
+    await fixture('inside').locate().focus()
+    await fixture('outside').locate().focus()
     // trapped once the argument changes
     await fixture('inside').isFocusedAt().should.be.true()
     await a11yAudit()
@@ -351,18 +345,18 @@ module('Integration | primitives | focus-scope', function (hooks) {
         </div>
       </template>,
     )
-    await focus('#start')
+    await fixture('start').locate().focus()
     const scope = createFocusScope(fixture('panel').element, { trapped: true })
     await settled()
     await fixture('panel-button').isFocusedAt().should.be.true()
     await the(scope.paused).should.be.false()
 
     scope.update({ trapped: false })
-    await focus('#start')
+    await fixture('start').locate().focus()
     // update() stops the trap
     await fixture('start').isFocusedAt().should.be.true()
 
-    await focus('#panel-button')
+    await fixture('panel-button').locate().focus()
     scope.destroy()
     await settled()
     await fixture('start').isFocusedAt().should.be.true()

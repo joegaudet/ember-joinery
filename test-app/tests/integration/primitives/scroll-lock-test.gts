@@ -10,18 +10,12 @@ import {
   lockScroll,
   scrollLock,
 } from '@ember-joinery/primitives/scroll-lock'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { BodyHarness } from 'test-app/tests/helpers/harnesses/primitives/scroll-lock'
 
 /** The test's own element with `data-test-<id>`. */
 const element = (id: string) => new FixtureHarness(id).element
-
-/** The page's `<body>`, which a lock marks. */
-class BodyHarness extends Harness {
-  override get element(): HTMLElement {
-    return document.body
-  }
-}
 
 /** A wheel turned over an element; returns whether the page cancelled it. */
 function wheel(element: Element, deltaY: number, init: { ctrlKey?: boolean } = {}): boolean {

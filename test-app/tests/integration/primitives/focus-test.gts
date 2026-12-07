@@ -6,39 +6,15 @@ import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { focusElement, focusFirst, focusable, restoreFocus } from '@ember-joinery/primitives/focus'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
+import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 
 function ids(elements: Element[]): string[] {
   return elements.map(element => element.id)
 }
 
-/** An element of the test's own template, found by its `id`. */
-class ById extends Harness {
-  readonly #id: string
-
-  constructor(id: string) {
-    super()
-    this.#id = id
-  }
-
-  /** The element, or `null` when it is not there. */
-  get found(): HTMLElement | null {
-    return document.getElementById(this.#id)
-  }
-
-  override get element(): HTMLElement {
-    const element = this.found
-    if (!element) throw new Error(`no #${this.#id} found`)
-    return element
-  }
-
-  override get exists(): boolean {
-    return this.found !== null
-  }
-}
-
 /** The test's own element with this `id`, as a harness. */
-const fixture = (id: string) => new ById(id)
+const fixture = (id: string) => FixtureHarness.byId(id)
 
 /** The test's own element with this `id`. */
 function byId(id: string): HTMLElement {
@@ -228,7 +204,7 @@ module('Integration | primitives | focus', function (hooks) {
     await fixture('Cherry').locate().focus()
     await fixture('Banana').locate().focus()
     await fixture('Banana').locate().click()
-    await fixture('Banana').locate('found').should.be.absent()
+    await fixture('Banana').locate().should.be.absent()
     // to the element focused before it, which is still there
     await fixture('Cherry').isFocusedAt().should.be.true()
 
@@ -341,7 +317,7 @@ module('Integration | primitives | focus', function (hooks) {
     await fixture('trigger').locate().click()
     await fixture('item').locate().focus()
     await fixture('item').locate().click()
-    await fixture('item').locate('found').should.be.absent()
+    await fixture('item').locate().should.be.absent()
     // back to what was focused before it
     await fixture('trigger').isFocusedAt().should.be.true()
 

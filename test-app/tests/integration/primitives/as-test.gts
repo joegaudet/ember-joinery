@@ -7,16 +7,10 @@ import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { the } from '@ember-joinery/test-support'
 import { As, type TagName } from '@ember-joinery/primitives/as'
+import { Stage } from 'test-app/tests/helpers/harnesses/primitives/as'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** The test's own wrapper element, with the first `<button>` in it. */
-class Stage extends FixtureHarness {
-  get button(): HTMLButtonElement | null {
-    return this.element.querySelector('button')
-  }
-}
 
 module('Integration | primitives | as', function (hooks) {
   setupRenderingTest(hooks)

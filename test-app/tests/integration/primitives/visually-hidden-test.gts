@@ -4,8 +4,9 @@ import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { VisuallyHidden, visuallyHidden } from '@ember-joinery/primitives/visually-hidden'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { CloseButton } from 'test-app/tests/helpers/harnesses/primitives/visually-hidden'
 
 /** Whether an element is hidden from sight: clipped to a 1px box taken out of the flow. */
 function isVisuallyHidden(element: Element): boolean {
@@ -22,10 +23,6 @@ function isVisuallyHidden(element: Element): boolean {
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-class CloseButton extends Harness {
-  static override component = 'close-button'
-}
 
 module('Integration | primitives | visually-hidden', function (hooks) {
   setupRenderingTest(hooks)

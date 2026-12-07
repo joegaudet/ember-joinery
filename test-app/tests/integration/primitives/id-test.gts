@@ -1,9 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { getRootElement, render } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import Component from '@glimmer/component'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
+import { FieldsHarness } from 'test-app/tests/helpers/harnesses/primitives/id'
 import { idFor } from '@ember-joinery/primitives/id'
 
 /** A field that names its parts from its own id, as Joinery's components do. */
@@ -18,27 +19,6 @@ class Field extends Component<{ Args: { label: string; hint: string } }> {
     <input id={{this.inputId}} type="email" aria-describedby={{idFor this "hint"}} />
     <p id={{idFor this "hint"}}>{{@hint}}</p>
   </template>
-}
-
-/** The fields that the test renders: their labels, inputs and hints. */
-class FieldsHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-
-  get label(): HTMLLabelElement {
-    return this.element.getElementsByTagName('label')[0]!
-  }
-
-  get inputs(): HTMLInputElement[] {
-    return [...this.element.getElementsByTagName('input')]
-  }
-
-  /** The element that the first input names with `aria-describedby`. */
-  get hint(): HTMLElement | null {
-    const id = this.inputs[0]?.getAttribute('aria-describedby')
-    return id ? document.getElementById(id) : null
-  }
 }
 
 module('Integration | primitives | id', function (hooks) {

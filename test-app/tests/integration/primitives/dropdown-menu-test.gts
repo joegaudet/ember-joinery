@@ -1,7 +1,8 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
-import { click, render, settled, triggerEvent } from '@ember/test-helpers'
+import { MenuHarness, menuOf } from 'test-app/tests/helpers/harnesses/primitives/dropdown-menu'
+import { render, settled } from '@ember/test-helpers'
 import { fn } from '@ember/helper'
 import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
@@ -10,7 +11,6 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { DropdownMenu, Menu } from '@ember-joinery/primitives/dropdown-menu'
 import { isScrollLocked } from '@ember-joinery/primitives/scroll-lock'
 import {
-  DropdownMenuHarness,
   hover,
   pressKey,
   pressOutside,
@@ -47,29 +47,6 @@ const Styles = <template>
     }
   </style>
 </template>
-
-/** The menu, with the elements inside its content and items that the tests read. */
-class MenuHarness extends DropdownMenuHarness {
-  /** The elements in the content that match `selector`. */
-  inContent(selector: string): HTMLElement[] {
-    return [...(this.content?.querySelectorAll<HTMLElement>(selector) ?? [])]
-  }
-
-  /** The first element inside the item `label` that matches `selector`. */
-  inItem(label: string, selector: string): HTMLElement | null {
-    return this.item(label).querySelector<HTMLElement>(selector)
-  }
-
-  /** Clicks the item `label`, as a user does, also when it is disabled. */
-  async clickItem(label: string): Promise<void> {
-    await click(this.item(label))
-  }
-
-  /** Sends a mouse `pointerdown` or `pointerup` with the main button to `target`, or the trigger. */
-  async pointer(type: 'pointerdown' | 'pointerup', target: Element = this.trigger): Promise<void> {
-    await triggerEvent(target, type, { button: 0, pointerType: 'mouse' })
-  }
-}
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
@@ -162,7 +139,7 @@ function placementTests(hooks: TestHooks) {
     const trigger = rect(ltr.trigger)
     const content = rect(ltr.content!)
     // on the right
-    await gap(content.left, rect(ltr.trigger.closest('[role=menu]')!).right).should.not.be.above(1)
+    await gap(content.left, rect(menuOf(ltr.trigger)).right).should.not.be.above(1)
     // level with the trigger
     await gap(content.top, trigger.top).should.not.be.above(1)
     await the(ltr.side).should.equal('right')
@@ -171,9 +148,7 @@ function placementTests(hooks: TestHooks) {
     await rtl.open()
     const rtlContent = rect(rtl.content!)
     // on the left
-    await gap(rtlContent.right, rect(rtl.trigger.closest('[role=menu]')!).left).should.not.be.above(
-      1,
-    )
+    await gap(rtlContent.right, rect(menuOf(rtl.trigger)).left).should.not.be.above(1)
     await the(rtl.side).should.equal('left')
     await a11yAudit()
   })
@@ -243,10 +218,8 @@ module('Integration | primitives | dropdown-menu', function (hooks) {
     await menu.read('items').should.eql(['Profile', 'Billing', 'Log out'])
     await menu.read('labels').should.eql(['My Account'])
     await menu.read('separators').should.equal(1)
-    await the(menu.inContent('[role=group]')).should.not.have.length(0)
-    await menu
-      .attributeOf(menu.inContent('[role=separator]')[0] ?? null, 'aria-orientation')
-      .should.equal('horizontal')
+    await the(menu.groups).should.not.have.length(0)
+    await menu.attributeOf(menu.firstSeparator, 'aria-orientation').should.equal('horizontal')
     for (const item of menu.itemElements) {
       await menu.attributeOf(item, 'role').should.equal('menuitem')
       await menu.attributeOf(item, 'tabindex').should.equal('-1')
@@ -610,11 +583,11 @@ module('Integration | primitives | dropdown-menu', function (hooks) {
     await menu.read('isChecked', 'Panel').should.be.false()
     await menu.attributeOf(menu.item('Panel'), 'data-state').should.equal('unchecked')
     // no indicator while unchecked
-    await menu.locate(menu.inItem('Panel', '.check')).should.be.absent()
+    await menu.locate(menu.checkOf('Panel')).should.be.absent()
     await menu.read('isChecked', 'Fixed').should.be.true()
     await menu.attributeOf(menu.item('Fixed'), 'data-state').should.equal('checked')
-    await menu.locate(menu.inItem('Fixed', '.check')).should.not.be.absent()
-    await menu.attributeOf(menu.inItem('Fixed', '.check'), 'data-state').should.equal('checked')
+    await menu.locate(menu.checkOf('Fixed')).should.not.be.absent()
+    await menu.attributeOf(menu.checkOf('Fixed'), 'data-state').should.equal('checked')
     // unchecked without @checked
     await menu.read('checked', 'Off').should.equal('false')
     await a11yAudit()
@@ -635,7 +608,7 @@ module('Integration | primitives | dropdown-menu', function (hooks) {
     await menu.read('checked', 'Panel').should.equal('mixed')
     await menu.attributeOf(menu.item('Panel'), 'data-state').should.equal('indeterminate')
     // shown while indeterminate
-    await menu.locate(menu.inItem('Panel', '.check')).should.not.be.absent()
+    await menu.locate(menu.checkOf('Panel')).should.not.be.absent()
     await menu.select('Panel')
     // indeterminate asks for checked
     await the(state.changes).should.eql([true, true])
@@ -669,10 +642,9 @@ module('Integration | primitives | dropdown-menu', function (hooks) {
     await menu.read('isChecked', 'Bottom').should.be.true()
     await menu.attributeOf(menu.item('Bottom'), 'data-state').should.equal('checked')
     await menu.attributeOf(menu.item('Bottom'), 'data-test-jn-value').should.equal('bottom')
-    const indicator = '[data-test-jn-part=item-indicator]'
-    await menu.textOf(menu.inItem('Bottom', indicator)).should.equal('●')
-    await menu.locate(menu.inItem('Top', indicator)).should.be.absent()
-    const groups = menu.inContent('[data-test-jn-part=radio-group]')
+    await menu.textOf(menu.indicatorOf('Bottom')).should.equal('●')
+    await menu.locate(menu.indicatorOf('Top')).should.be.absent()
+    const groups = menu.radioGroups
     await the(groups).should.have.length(2)
     await menu.attributeOf(groups[0] ?? null, 'role').should.equal('group')
     await menu.read('isChecked', 'Light').should.be.true()
@@ -1101,7 +1073,7 @@ module('Integration | primitives | dropdown-menu', function (hooks) {
       </template>,
     )
     const menu = new MenuHarness()
-    await the(menu.trigger.matches(':disabled')).should.be.true()
+    await menu.read('isTriggerDisabled').should.be.true()
     await menu.attributeOf('trigger', 'data-disabled').should.not.be.null()
     // A disabled button hears nothing from a user; sent anyway, the events open nothing.
     const init = { bubbles: true, cancelable: true, button: 0, pointerType: 'mouse' }
@@ -1135,7 +1107,7 @@ module('Integration | primitives | dropdown-menu', function (hooks) {
     const menu = new MenuHarness()
     await fixture('open').locate().click()
     await fixture('state').textOf().should.equal('open')
-    await the(menu.inContent('svg.arrow')).should.not.have.length(0)
+    await the(menu.arrows).should.not.have.length(0)
     await fixture('close').locate().click()
     await fixture('state').textOf().should.equal('closed')
     await menu.read('isOpen').should.be.false()

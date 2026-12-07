@@ -1,11 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
+import { render, settled, waitUntil } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Tooltip, TooltipProvider } from '@ember-joinery/primitives/tooltip'
 import {
-  Harness,
   TooltipHarness,
   hover,
   placementOf,
@@ -16,6 +15,7 @@ import {
   unhover,
   type TestHooks,
 } from '@ember-joinery/test-support'
+import { ProviderPageHarness } from 'test-app/tests/helpers/harnesses/primitives/tooltip'
 
 /** Fixed sizes, and none of the browser's popover border or padding, so edges line up. */
 const Styles = <template>
@@ -42,13 +42,6 @@ const Styles = <template>
     }
   </style>
 </template>
-
-/** The element a `TooltipProvider` renders, found by its `data-jn-tooltip-provider` attribute. */
-class ProviderHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement().querySelector<HTMLElement>('[data-jn-tooltip-provider]')!
-  }
-}
 
 class State {
   @tracked open = false
@@ -328,7 +321,7 @@ module('Integration | primitives | tooltip', function (hooks) {
     )
     const bold = new TooltipHarness('bold')
     const italic = new TooltipHarness('italic')
-    await new ProviderHarness().locate().should.not.be.absent()
+    await new ProviderPageHarness().locate('provider').should.not.be.absent()
 
     const started = performance.now()
     await bold.hover()

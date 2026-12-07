@@ -4,24 +4,17 @@ import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { StickyFooter } from '@ember-joinery/primitives/sticky-footer'
-import { Harness, StickyFooterHarness, the } from '@ember-joinery/test-support'
+import { StickyFooterHarness, the } from '@ember-joinery/test-support'
+import {
+  AppHarness,
+  LayoutHarness,
+} from 'test-app/tests/helpers/harnesses/primitives/sticky-footer'
 
 class Content {
   @tracked paragraphs = 1
 }
 
 const range = (count: number) => Array.from({ length: count }, (_, i) => i + 1)
-
-class AppHarness extends Harness {
-  static override component = 'app'
-}
-
-/** The layout, with the grid that holds its content and its footer. */
-class Layout extends StickyFooterHarness {
-  get container(): HTMLElement {
-    return this.content.parentElement!
-  }
-}
 
 module('Integration | primitives | sticky-footer', function (hooks) {
   setupRenderingTest(hooks)
@@ -35,7 +28,7 @@ module('Integration | primitives | sticky-footer', function (hooks) {
         </StickyFooter>
       </template>,
     )
-    const layout = new Layout('page')
+    const layout = new LayoutHarness('page')
     await layout.attributeOf('element', 'data-jn-sticky-footer').should.not.be.null()
     await layout.textOf('content').should.equal('the content')
     await layout.attributeOf('content', 'data-jn-sticky-footer-content').should.not.be.null()
@@ -64,7 +57,7 @@ module('Integration | primitives | sticky-footer', function (hooks) {
         </div>
       </template>,
     )
-    const layout = new Layout()
+    const layout = new LayoutHarness()
     // the wrapper scrolls
     await layout.styleOf('element', 'overflow-y').should.equal('auto')
     // and fills its parent

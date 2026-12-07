@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, settled, triggerEvent, waitUntil } from '@ember/test-helpers'
+import { render, settled, waitUntil } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import { tracked } from '@glimmer/tracking'
@@ -18,6 +18,7 @@ import {
   tab,
   the,
 } from '@ember-joinery/test-support'
+import { DialogParts } from 'test-app/tests/helpers/harnesses/primitives/dialog'
 
 /** A wheel turned over an element, as a user scrolling would; returns whether it was cancelled. */
 function wheel(element: Element, deltaY: number): boolean {
@@ -28,19 +29,6 @@ function wheel(element: Element, deltaY: number): boolean {
 
 /** The test's own element with `data-test-<id>`, wherever it is rendered. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** A dialog, with the elements of its content that the harness does not give. */
-class Parts extends DialogHarness {
-  /** The first element in the content that matches `selector`. */
-  inside(selector: string): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>(selector) ?? null
-  }
-
-  /** A press of a pointer on the overlay, with these event options. */
-  async pressOverlay(options: { button: number; pointerType: string }): Promise<void> {
-    await triggerEvent(this.overlay!, 'pointerdown', options)
-  }
-}
 
 module('Integration | primitives | dialog', function (hooks) {
   setupRenderingTest(hooks)
@@ -57,7 +45,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts('profile')
+    const dialog = new DialogParts('profile')
 
     // no box
     await dialog.styleOf('element', 'display').should.equal('contents')
@@ -91,7 +79,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts('profile')
+    const dialog = new DialogParts('profile')
     await dialog.open()
 
     await dialog.read('isOpen').should.be.true()
@@ -112,13 +100,13 @@ module('Integration | primitives | dialog', function (hooks) {
     await dialog.read('isInTopLayer').should.be.true()
     await dialog.attributeOf('overlay', 'data-state').should.equal('open')
     // so is the overlay
-    await the(dialog.overlay!.matches(':popover-open')).should.be.true()
+    await dialog.read('isOverlayOpen').should.be.true()
     // the overlay comes first, so the content shows above it
     await the(
       dialog.overlay!.compareDocumentPosition(dialog.content!) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).should.equal(Node.DOCUMENT_POSITION_FOLLOWING)
     // focus moves to the first focusable element that is not a link
-    await dialog.isFocusedAt(dialog.inside('input')).should.be.true()
+    await dialog.isFocusedAt('input').should.be.true()
     await dialog.read('hasFocus').should.be.true()
     await a11yAudit()
   })
@@ -136,7 +124,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
     await dialog.read('hasFocus').should.be.true()
 
@@ -163,7 +151,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
 
     await press(fixture('inside').element)
@@ -197,7 +185,7 @@ module('Integration | primitives | dialog', function (hooks) {
         <button type="button">After</button>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
     const first = fixture('first').element
     const last = fixture('last').element
@@ -234,7 +222,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     const outside = fixture('outside').element
     await dialog.open()
 
@@ -272,7 +260,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     const body = document.body
     await dialog.open()
 
@@ -307,7 +295,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.read('isOpen').should.be.true()
     await dialog.read('isInTopLayer').should.be.true()
     await dialog.pressEscape()
@@ -338,14 +326,14 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const ignored = new Parts('ignored')
+    const ignored = new DialogParts('ignored')
     await ignored.locate('trigger').click()
     // it asked to open
     await the(state.changes).should.eql([true])
     // but stays as its caller says
     await ignored.read('isOpen').should.be.false()
 
-    const followed = new Parts('followed')
+    const followed = new DialogParts('followed')
     await followed.open()
     await followed.read('isOpen').should.be.true()
     await followed.pressEscape()
@@ -378,7 +366,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts('settings')
+    const dialog = new DialogParts('settings')
     await fixture('state').textOf().should.equal('closed')
     await fixture('open').locate().click()
     // open() opened it, with no trigger
@@ -405,7 +393,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.classesOf('trigger').should.include('mine')
     // a button of your own gets type="button", as in Radix
     await dialog.attributeOf('trigger', 'type').should.equal('button')
@@ -422,7 +410,7 @@ module('Integration | primitives | dialog', function (hooks) {
     await dialog.read('isOpen').should.be.false()
 
     await dialog.open()
-    await dialog.locate(dialog.inside('a')).click()
+    await dialog.locate('link').click()
     // so did the Close part as a link
     await dialog.read('isOpen').should.be.false()
     await a11yAudit()
@@ -442,7 +430,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     const outside = fixture('outside').element
     await dialog.open()
 
@@ -484,7 +472,7 @@ module('Integration | primitives | dialog', function (hooks) {
         <button type="button" data-test-after>After</button>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
     await pressKey('Escape')
     // Escape closes a non-modal one too
@@ -512,7 +500,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
     await dialog.pressEscape()
     // Escape was cancelled
@@ -520,7 +508,7 @@ module('Integration | primitives | dialog', function (hooks) {
     await dialog.pressOutside()
     // the press outside was cancelled
     await dialog.read('isOpen').should.be.true()
-    await dialog.locate(dialog.inside('button')).click()
+    await dialog.locate('button').click()
     // its Close still closes it
     await dialog.read('isOpen').should.be.false()
     await a11yAudit()
@@ -550,7 +538,7 @@ module('Integration | primitives | dialog', function (hooks) {
         <button type="button" data-test-after>After</button>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
     await the(focusedOnOpen).should.be.true()
     await fixture('name').isFocusedAt().should.be.true()
@@ -581,7 +569,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
     const content = dialog.content!
 
@@ -621,8 +609,8 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const outer = new Parts('outer')
-    const inner = new Parts({ name: 'inner', within: outer })
+    const outer = new DialogParts('outer')
+    const inner = new DialogParts({ name: 'inner', within: outer })
     await outer.open()
     await inner.open()
     await inner.read('hasFocus').should.be.true()
@@ -663,9 +651,9 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
-    await dialog.locate(dialog.inside('[value="pro"]')).click()
+    await dialog.locate(dialog.submitter('pro')).click()
     // submitting the form closed it
     await dialog.read('isOpen').should.be.false()
     await the(closes).should.eql(['pro'])
@@ -706,7 +694,7 @@ module('Integration | primitives | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.pressEscape()
     // the caller kept it open
     await dialog.read('isOpen').should.be.true()
@@ -714,7 +702,7 @@ module('Integration | primitives | dialog', function (hooks) {
     await the(closes).should.eql([])
 
     state.allow = true
-    await dialog.locate(dialog.inside('[value="pro"]')).click()
+    await dialog.locate(dialog.submitter('pro')).click()
     await dialog.read('isOpen').should.be.false()
     await the(closes).should.eql(['pro'])
 

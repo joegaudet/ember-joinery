@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, settled, triggerEvent } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { HoverCard } from '@ember-joinery/primitives/hover-card'
@@ -11,24 +11,7 @@ import {
   the,
   type TestHooks,
 } from '@ember-joinery/test-support'
-
-/** The hover card, with the link in its content and a held press. */
-class Card extends HoverCardHarness {
-  /** The first link in the card, or `null`. */
-  get link(): HTMLAnchorElement | null {
-    return this.content?.querySelector('a') ?? null
-  }
-
-  /** Starts a press inside the card, and holds it. */
-  async pressContent(): Promise<void> {
-    await triggerEvent(this.content!, 'pointerdown')
-  }
-
-  /** Releases the press, wherever the pointer is. */
-  async release(): Promise<void> {
-    await triggerEvent(document, 'pointerup')
-  }
-}
+import { Card } from 'test-app/tests/helpers/harnesses/primitives/hover-card'
 
 /** Fixed sizes, and none of the browser's popover border or padding, so edges line up. */
 const Styles = <template>

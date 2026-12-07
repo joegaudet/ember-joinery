@@ -4,7 +4,7 @@ import { render } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Form } from '@ember-formwright/ember'
-import { FormHarness, field, type FieldHarness } from '@ember-formwright/test-support'
+import { FormHarness, field } from '@ember-formwright/test-support'
 import { Badge } from '@ember-joinery/ember'
 import { setupJoineryForms } from '@ember-joinery/formwright'
 import {
@@ -13,7 +13,8 @@ import {
   NativeSelectFieldHarness,
   RadioGroupFieldHarness,
 } from '@ember-joinery/formwright/test-support'
-import { BadgeHarness, Harness, the } from '@ember-joinery/test-support'
+import { BadgeHarness, the } from '@ember-joinery/test-support'
+import { FieldControl } from 'test-app/tests/helpers/harnesses/formwright/option-blocks'
 
 const plans = [
   { id: 'starter', title: 'Starter', description: 'For everyday use.' },
@@ -46,43 +47,6 @@ class OptionsForm extends FormHarness {
   @field(CheckboxGroupFieldHarness) declare tasks: CheckboxGroupFieldHarness
   @field(ComboboxFieldHarness) declare language: ComboboxFieldHarness
   @field(NativeSelectFieldHarness) declare given_language: NativeSelectFieldHarness
-}
-
-/** A Formwright field, read with Joinery's harness readers. */
-class FieldControl extends Harness {
-  readonly #field: FieldHarness
-
-  constructor(field: FieldHarness) {
-    super()
-    this.#field = field
-  }
-
-  /** The field's wrapper element. */
-  override get element(): HTMLElement {
-    return this.#field.element as HTMLElement
-  }
-
-  /** The first element in the field that `selector` finds, or `null`. */
-  inside(selector: string): HTMLElement | null {
-    return this.element.querySelector<HTMLElement>(selector)
-  }
-
-  /** The DOM of the field's control, without the ids and names that differ from field to field. */
-  markup(selector: string): string {
-    return markup(this.inside(selector)!)
-  }
-}
-
-/** The DOM of `element`, without the ids and names that differ from field to field. */
-function markup(element: Element): string {
-  return element.outerHTML
-    .replace(
-      /\s(id|for|name|aria-labelledby|aria-describedby|data-test-fw-control|data-test-jn-owner)="[^"]*"/g,
-      '',
-    )
-    .replace(/<!---->/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/> </g, '><')
 }
 
 module('Integration | formwright | option blocks', function (hooks) {
@@ -172,8 +136,8 @@ module('Integration | formwright | option blocks', function (hooks) {
       </template>,
     )
     const form = new OptionsForm()
-    const given = new FieldControl(form.given).markup('[role="radiogroup"]')
-    await new FieldControl(form.plan).read('markup', '[role="radiogroup"]').should.equal(given)
+    const given = new FieldControl(form.given).radioGroupMarkup
+    await new FieldControl(form.plan).read('radioGroupMarkup').should.equal(given)
     // the harness reads both forms
     await the(form.given.optionLabel('pro')).should.equal('Pro')
     await the(form.given.optionDescription('pro')).should.equal('For advanced use.')
@@ -205,7 +169,7 @@ module('Integration | formwright | option blocks', function (hooks) {
     await the(form.plan.optionDescription('starter')).should.equal(null)
     const plan = new FieldControl(form.plan)
     // a label alone is font-normal
-    await plan.styleOf(plan.inside('[role="radiogroup"] label'), 'font-weight').should.equal('400')
+    await plan.styleOf('radioLabel', 'font-weight').should.equal('400')
     await form.plan.select('starter')
     await the(model.plan).should.equal('starter')
     await a11yAudit()
@@ -237,9 +201,8 @@ module('Integration | formwright | option blocks', function (hooks) {
     await the(form.tasks.optionLabel('email')).should.equal('Email notifications')
     await the(form.tasks.optionDescription('email')).should.equal('In your inbox.')
     const taskList = new FieldControl(form.tasks)
-    const label = taskList.inside('[data-slot="checkbox-group"] label')
     // a label with a description is font-medium, as upstream writes it
-    await taskList.styleOf(label, 'font-weight').should.equal('500')
+    await taskList.styleOf('checkboxLabel', 'font-weight').should.equal('500')
     await form.tasks.toggle('email')
     await the(model.tasks).should.eql(['email'])
     await the(form.tasks.value).should.eql(['email'])

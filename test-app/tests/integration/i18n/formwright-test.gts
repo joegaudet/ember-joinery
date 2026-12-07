@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { getRootElement, render } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Form } from '@ember-formwright/ember'
@@ -9,42 +9,15 @@ import { setupJoineryForms } from '@ember-joinery/formwright'
 import { messages } from '@ember-joinery/formwright/messages'
 import {
   ComboboxHarness,
-  Harness,
   pseudoTranslator,
   setupTranslator,
   the,
 } from '@ember-joinery/test-support'
+import { FormPageHarness } from 'test-app/tests/helpers/harnesses/i18n/formwright'
 
 // What a test passes in itself is written pseudo-localized, so only Joinery's own strings can
 // show up unwrapped.
-/** All that the test renders, and the form's controls in it. */
-class PageHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-
-  /** The date picker's trigger. */
-  get pickerTrigger(): HTMLElement | null {
-    return this.element.querySelector('[data-slot="popover-trigger"], button[aria-haspopup]')
-  }
-
-  /** The first text input. */
-  get input(): HTMLInputElement | null {
-    return this.element.querySelector('input[data-slot="input"]')
-  }
-
-  /** The value of the first text input. */
-  get inputValue(): string | undefined {
-    return this.input?.value
-  }
-
-  /** The calendar's month grid, wherever its popover is. */
-  get grid(): HTMLElement | null {
-    return document.querySelector('[role="grid"]')
-  }
-}
-
-const page = () => new PageHarness()
+const page = () => new FormPageHarness()
 const OPTIONS = [{ value: 'a', label: '⟦a⟧' }]
 
 class Model {

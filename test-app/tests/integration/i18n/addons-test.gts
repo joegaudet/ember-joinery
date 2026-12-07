@@ -1,9 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { LiveTranslator, unlocalized } from 'test-app/tests/helpers/pseudo'
-import { getRootElement, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, pseudoTranslator, setupTranslator, the } from '@ember-joinery/test-support'
+import { pseudoTranslator, setupTranslator, the } from '@ember-joinery/test-support'
+import { AddonsPageHarness } from 'test-app/tests/helpers/harnesses/i18n/addons'
 import { Carousel } from '@ember-joinery/carousel'
 import { messages as carouselMessages } from '@ember-joinery/carousel/messages'
 import { CodeBlock } from '@ember-joinery/code-block'
@@ -43,29 +44,7 @@ const INTL = [
   /^\.txt$/,
 ]
 
-/** All that the test renders, and the add-ons' parts in it. */
-class PageHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-
-  /** The carousel's root. */
-  get carousel(): HTMLElement | null {
-    return this.element.querySelector('[data-slot="carousel"]')
-  }
-
-  /** The calendar's root. */
-  get calendar(): HTMLElement | null {
-    return this.element.querySelector('[data-slot="calendar"]')
-  }
-
-  /** The control named "Back". */
-  get back(): HTMLElement | null {
-    return this.element.querySelector('[aria-label="Back"]')
-  }
-}
-
-const page = () => new PageHarness()
+const page = () => new AddonsPageHarness()
 const file = (name: string) => new File(['x'], name, { type: 'text/plain' })
 const never = (_upload: UploadFile): Promise<unknown> => new Promise(() => {})
 const fail = (_upload: UploadFile): Promise<unknown> => Promise.reject(new Error(''))

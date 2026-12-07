@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { LiveTranslator, unlocalized } from 'test-app/tests/helpers/pseudo'
-import { getRootElement, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { array } from '@ember/helper'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Breadcrumb } from '@ember-joinery/primitives/breadcrumb'
@@ -18,15 +18,14 @@ import { Zoetrope } from '@ember-joinery/primitives/zoetrope'
 import { messages } from '@ember-joinery/primitives/messages'
 import {
   BreadcrumbHarness,
-  CalendarHarness,
-  Harness,
   QuestionnaireHarness,
   pseudoTranslator,
   setupToaster,
   setupTranslator,
   the,
 } from '@ember-joinery/test-support'
-import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { FixtureHarness, RootHarness } from 'test-app/tests/helpers/fixture'
+import { FirstMonthHarness } from 'test-app/tests/helpers/harnesses/i18n/primitives'
 
 // What a test passes in itself is written pseudo-localized, so only Joinery's own strings can
 // show up unwrapped.
@@ -38,20 +37,6 @@ const DATES = [
   /^(Su|Mo|Tu|We|Th|Fr|Sa)$/,
   /^(January|February|March|April|May|June|July|August|September|October|November|December)( 2026)?$/,
 ]
-
-/** All that the test renders. */
-class PageHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-}
-
-class FirstMonthHarness extends CalendarHarness {
-  /** The first month's grid. */
-  get grid(): HTMLTableElement | undefined {
-    return this.grids[0]
-  }
-}
 
 module('Integration | i18n | primitives', function (hooks) {
   setupRenderingTest(hooks)
@@ -134,7 +119,7 @@ module('Integration | i18n | primitives', function (hooks) {
       await new QuestionnaireHarness().next()
       // with the error shown, and the dialog open
       await the(unlocalized()).should.eql([])
-      const page = new PageHarness()
+      const page = new RootHarness()
       // the dialog
       await page.textOf().should.include(pseudoTranslator.t(messages.commandDialogTitle))
       // the error

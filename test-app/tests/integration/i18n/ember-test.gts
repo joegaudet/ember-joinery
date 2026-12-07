@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { getRootElement, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { array } from '@ember/helper'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
@@ -24,9 +24,7 @@ import {
 } from '@ember-joinery/ember'
 import { toast } from '@ember-joinery/primitives/toast'
 import {
-  CalendarHarness,
   DocumentFileDropHarness,
-  Harness,
   PaginationHarness,
   QuestionnaireHarness,
   SidebarHarness,
@@ -36,6 +34,8 @@ import {
   setupTranslator,
   the,
 } from '@ember-joinery/test-support'
+import { RootHarness } from 'test-app/tests/helpers/fixture'
+import { FirstMonthHarness } from 'test-app/tests/helpers/harnesses/i18n/ember'
 import { messages } from '@ember-joinery/ember/messages'
 import { messages as primitiveMessages } from '@ember-joinery/primitives/messages'
 
@@ -54,22 +54,8 @@ const DATES = [
 const photo = new File(['photo'], 'photo.png', { type: 'image/png' })
 const noop = () => {}
 
-/** All that the test renders. */
-class PageHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-}
-
 /** The page's text, to look for a message in. */
-const shown = () => new PageHarness().textOf()
-
-class FirstMonthHarness extends CalendarHarness {
-  /** The first month's grid. */
-  get grid(): HTMLTableElement | undefined {
-    return this.grids[0]
-  }
-}
+const shown = () => new RootHarness().textOf()
 
 module('Integration | i18n | ember', function (hooks) {
   setupRenderingTest(hooks)

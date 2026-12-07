@@ -1,14 +1,14 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { rendering } from 'test-app/tests/helpers/rendering'
-import { getRootElement, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { array } from '@ember/helper'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Form, type ErrorMap } from '@ember-formwright/ember'
 import { CurrencyHarness, FormHarness, field } from '@ember-formwright/test-support'
 import { FieldGroup, InputGroup, Rating, Slider } from '@ember-joinery/ember'
-import { Harness, RatingHarness, SliderHarness, the } from '@ember-joinery/test-support'
+import { RatingHarness, SliderHarness, the } from '@ember-joinery/test-support'
 import { JoineryFieldLayout, setupJoineryForms } from '@ember-joinery/formwright'
 import {
   CheckboxFieldHarness,
@@ -27,30 +27,7 @@ import {
   ToggleFieldHarness,
   ToggleGroupFieldHarness,
 } from '@ember-joinery/formwright/test-support'
-
-/**
- * The test's root element. Its readers read any element, and it finds the parts of the
- * Formwright fields that their harnesses do not name.
- */
-class PageHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-
-  override get exists(): boolean {
-    return true
-  }
-
-  /** The first element that `selector` finds in `within` (by default, the test's root). */
-  inside(selector: string, within: Element = this.element): HTMLElement | null {
-    return within.querySelector<HTMLElement>(selector)
-  }
-
-  /** Every element that `selector` finds in `within` (by default, the test's root). */
-  insideAll(selector: string, within: Element = this.element): HTMLElement[] {
-    return [...within.querySelectorAll<HTMLElement>(selector)]
-  }
-}
+import { ControlsPageHarness } from 'test-app/tests/helpers/harnesses/formwright/controls'
 
 const languages = [
   { value: 'en', label: 'English' },
@@ -135,9 +112,9 @@ module('Integration | formwright | controls', function (hooks) {
   setupRenderingTest(hooks)
 
   // A harness made when the test starts, so that `should` can wrap its readers.
-  let page: PageHarness
+  let page: ControlsPageHarness
   hooks.beforeEach(function () {
-    page = new PageHarness()
+    page = new ControlsPageHarness()
   })
 
   hooks.before(function () {
@@ -171,7 +148,7 @@ module('Integration | formwright | controls', function (hooks) {
     await the(form.language.value).should.equal(null)
     // a vertical field stretches the trigger, as upstream does
     await the(trigger.getBoundingClientRect().width).should.equal(
-      page.inside('[data-slot="field"]', form.language.element)!.getBoundingClientRect().width,
+      page.slot('field', form.language.element)!.getBoundingClientRect().width,
     )
 
     await form.submit()
@@ -269,16 +246,16 @@ module('Integration | formwright | controls', function (hooks) {
       </template>,
     )
     const form = new SettingsForm()
-    const set = page.inside('fieldset', form.plan.element)!
+    const set = page.fieldsetOf(form.plan.element)!
     await page.attributeOf(set, 'data-slot').should.equal('field-set')
     await page.attributeOf(set.firstElementChild, 'data-slot').should.equal('field-legend')
     await page.attributeOf(set.firstElementChild, 'data-variant').should.equal('legend')
     await page.textOf(set.firstElementChild).should.equal('Plan')
-    await page.locate(page.inside('[role="radiogroup"]')).should.not.be.absent()
+    await page.locate(page.radioGroup).should.not.be.absent()
     // a set of radios sits closer, gap-3
     await the(getComputedStyle(set).rowGap).should.equal('12px')
     await the(form.plan.options).should.eql(['starter', 'pro'])
-    await the(page.insideAll('[data-slot="field-description"]', set)).should.have.length(3)
+    await the(page.slots('field-description', set)).should.have.length(3)
 
     await form.plan.select('pro')
     await the(model.plan).should.equal('pro')
@@ -310,16 +287,14 @@ module('Integration | formwright | controls', function (hooks) {
       </template>,
     )
     const form = new SettingsForm()
-    await page.attributeOf(page.inside('legend'), 'data-variant').should.equal('label')
-    await the(
-      page.insideAll('label[data-slot="field-label"] > [data-slot="field"]'),
-    ).should.have.length(2)
-    await page.locate(page.inside('[data-slot="field-title"]')).should.be.absent()
-    const pro = page.inside('[data-test-fw-option="pro"]', form.element)!
+    await page.attributeOf(page.legendOf(), 'data-variant').should.equal('label')
+    await the(page.cardFields).should.have.length(2)
+    await page.locate(page.slot('field-title')).should.be.absent()
+    const pro = page.optionOf('pro', form.element)!
     await page.attributeOf(pro, 'aria-labelledby').should.not.be.null()
     await form.plan.select('pro')
     await the(model.plan).should.equal('pro')
-    const card = pro.closest('label')!
+    const card = page.cardOf(pro)!
     // a choice card has a border
     await the(getComputedStyle(card).borderTopWidth).should.not.equal('0px')
     // A chosen card's description is upstream's muted text on the card's tint, under AA's
@@ -355,20 +330,16 @@ module('Integration | formwright | controls', function (hooks) {
       </template>,
     )
     const form = new SettingsForm()
-    await page
-      .classesOf(page.inside('[data-slot="checkbox-group"]'))
-      .should.include('jn-field-group')
-    const set = page.inside('fieldset', form.tasks.element)!
+    await page.classesOf(page.slot('checkbox-group')).should.include('jn-field-group')
+    const set = page.fieldsetOf(form.tasks.element)!
     await the(getComputedStyle(set).rowGap).should.equal('12px')
-    const label = page.inside('[data-slot="checkbox-group"] label', form.element)!
+    const label = page.checkboxGroupLabelOf(form.element)!
     // a choice's label is font-normal
     await the(getComputedStyle(label).fontWeight).should.equal('400')
 
     await form.submit()
     await the(form.tasks.errors).should.eql(['Choose at least one.'])
-    await the(
-      page.insideAll('[data-slot="checkbox-group"] [data-slot="field"][data-invalid="true"]'),
-    ).should.have.length(3)
+    await the(page.invalidChoiceFields).should.have.length(3)
 
     await form.tasks.toggle('email')
     await the(model.tasks).should.eql(['email'])
@@ -397,14 +368,10 @@ module('Integration | formwright | controls', function (hooks) {
       </template>,
     )
     const form = new SettingsForm()
-    await page.textOf(page.inside('fieldset legend', form.size.element)).should.equal('Size')
+    await page.textOf(page.legendOf(form.size.element)).should.equal('Size')
     // with a block, each item is named by its option's label
-    await page
-      .attributeOf(page.inside('[data-test-fw-option="m"]', form.size.element), 'aria-label')
-      .should.equal('m')
-    await page
-      .attributeOf(page.inside('[data-test-fw-option="m"]', form.marks.element), 'aria-label')
-      .should.be.null()
+    await page.attributeOf(page.optionOf('m', form.size.element), 'aria-label').should.equal('m')
+    await page.attributeOf(page.optionOf('m', form.marks.element), 'aria-label').should.be.null()
     await form.size.toggle('m')
     await the(model.size).should.equal('m')
     await the(form.size.value).should.eql(['m'])
@@ -471,10 +438,8 @@ module('Integration | formwright | controls', function (hooks) {
       </template>,
     )
     const form = new SettingsForm()
-    const hintOf = (field: SliderFieldHarness): string =>
-      page.inside('[data-test-fw-hint]', field.element)!.id
-    const errorsOf = (field: SliderFieldHarness): string =>
-      page.inside('[data-test-fw-errors]', field.element)!.id
+    const hintOf = (field: SliderFieldHarness): string => page.hintOf(field.element)!.id
+    const errorsOf = (field: SliderFieldHarness): string => page.errorsOf(field.element)!.id
     const volumeThumb = form.volume.slider.thumbs[0]!
     // the field's id is on its first thumb
     await the(form.volume.control).should.equal(volumeThumb)
@@ -522,7 +487,7 @@ module('Integration | formwright | controls', function (hooks) {
     )
     const form = new SettingsForm()
     const markup = (root: HTMLElement): string[] =>
-      [root, ...page.insideAll('[data-slot]', root)].map(
+      [root, ...page.slotted(root)].map(
         element => `${element.dataset['slot']}: ${rendering(element).classes.join(' ')}`,
       )
     const plain = new SliderHarness('plain')
@@ -554,7 +519,7 @@ module('Integration | formwright | controls', function (hooks) {
     // the field's label names its group
     await the(rating.label).should.equal('Stars')
     // which is the only group: the field is a Field, not a FieldSet around it
-    await page.locate(page.inside('[data-slot="field-set"]', form.stars.element)).should.be.absent()
+    await page.locate(page.slot('field-set', form.stars.element)).should.be.absent()
     await the(form.stars.options).should.eql([1, 2, 3, 4, 5])
     // no rating to start with
     await the(form.stars.value).should.equal(null)
@@ -615,8 +580,8 @@ module('Integration | formwright | controls', function (hooks) {
       </template>,
     )
     const form = new SettingsForm()
-    const hint = page.inside('[data-test-fw-hint]', form.stars.element)!.id
-    const errors = (): string => page.inside('[data-test-fw-errors]', form.stars.element)!.id
+    const hint = page.hintOf(form.stars.element)!.id
+    const errors = (): string => page.errorsOf(form.stars.element)!.id
     const radios = form.stars.rating.options.map(value => form.stars.rating.input(value))
     for (const radio of radios) {
       // its hint describes each radio
@@ -659,7 +624,7 @@ module('Integration | formwright | controls', function (hooks) {
     const form = new SettingsForm()
     const plain = new RatingHarness('plain')
     const markup = (root: HTMLElement): string[] =>
-      [root, ...page.insideAll('[data-slot]', root)].map(
+      [root, ...page.slotted(root)].map(
         element => `${element.dataset['slot']}: ${rendering(element).classes.join(' ')}`,
       )
     await the(markup(form.stars.rating.element)).should.eql(markup(plain.element))
@@ -685,9 +650,9 @@ module('Integration | formwright | controls', function (hooks) {
     const shape = (harness: RatingHarness): string[] =>
       harness.items.flatMap(item => [
         attributesOf(item),
-        attributesOf(page.inside('input', item)!),
+        attributesOf(page.inputOf(item)!),
         page
-          .inside('label', item)!
+          .labelOf(item)!
           // Before Ember 7.1 `As` renders through a classic component, whose id is Ember's own.
           .innerHTML.replace(/ id="ember\d+"/g, '')
           .replace(/<!---->/g, '')
@@ -735,10 +700,10 @@ module('Integration | formwright | controls', function (hooks) {
     )
     const form = new SettingsForm()
     const width = (element: Element): number => element.getBoundingClientRect().width
-    const fieldWidth = (): number => width(page.inside('[data-slot="field"]', form.bio.element)!)
+    const fieldWidth = (): number => width(page.slot('field', form.bio.element)!)
     const controls = (): [string, Element][] => [
       ['select', form.language.selectHarness.trigger],
-      ['combobox', page.inside('.jn-combobox-input', form.framework.element)!],
+      ['combobox', page.comboboxInputOf(form.framework.element)!],
       ['date picker', form.dob.control],
     ]
     // an input is the field wide
@@ -870,7 +835,7 @@ module('Integration | formwright | controls', function (hooks) {
     await page.attributeOf(form.bio.control, 'rows').should.equal('4')
     await form.bio.fillIn('Hello')
     await the(model.bio).should.equal('Hello')
-    await page.textOf(page.inside('[data-slot="input-group"]')).should.equal('5/100')
+    await page.textOf(page.slot('input-group')).should.equal('5/100')
     await a11yAudit()
   })
 
@@ -925,12 +890,12 @@ module('Integration | formwright | controls', function (hooks) {
       </template>,
     )
     const form = new SettingsForm()
-    const group = page.inside('[data-slot="input-group"]', form.bio.element)!
+    const group = page.slot('input-group', form.bio.element)!
     await page.classesOf(form.bio.control).should.include('jn-input-group-textarea')
     await page.attributeOf(form.bio.control, 'data-slot').should.equal('input-group-control')
     // the textarea is in the group
     await the(group.contains(form.bio.control)).should.be.true()
-    const count = page.inside('[data-test-fw-count]', group)!
+    const count = page.characterCountOf(group)!
     await page.textOf(count).should.equal('0 / 100')
     await page.attributeOf(count, 'aria-live').should.equal('polite')
     await form.bio.fillIn('Hello')
@@ -939,7 +904,7 @@ module('Integration | formwright | controls', function (hooks) {
     await page.textOf(count).should.equal('5 / 100')
     await form.about.fillIn('Hi')
     // with no @maxLength, the length
-    await page.textOf(page.inside('[data-test-fw-count]', form.about.element)).should.equal('2')
+    await page.textOf(page.characterCountOf(form.about.element)).should.equal('2')
     await a11yAudit()
   })
 
@@ -967,10 +932,7 @@ module('Integration | formwright | controls', function (hooks) {
       </template>,
     )
     const form = new SettingsForm()
-    const calloutOf = (harness: { element: Element }): Element | null =>
-      page.inside('.fw-callout', harness.element)
-    const isOpen = (harness: { element: Element }): boolean =>
-      calloutOf(harness)?.matches(':popover-open') ?? false
+    const isOpen = (harness: { element: Element }): boolean => page.isCalloutOpen(harness.element)
 
     await form.language.edit()
     // the select's callout opens
@@ -1075,9 +1037,7 @@ module('Integration | formwright | controls', function (hooks) {
       form.code,
       form.dob,
     ] as const
-    const options = (harness: { element: Element }) => [
-      ...page.insideAll('[data-test-fw-option]', harness.element),
-    ]
+    const options = (harness: { element: Element }) => [...page.optionsOf(harness.element)]
 
     mode.readonly = true
     await settled()
@@ -1111,7 +1071,7 @@ module('Integration | formwright | controls', function (hooks) {
     // but picking one changes nothing
     await the(model.stars).should.equal(null)
     // no field looks disabled
-    await page.locate(page.inside('[data-slot="field"][data-disabled="true"]')).should.be.absent()
+    await page.locate(page.disabledField).should.be.absent()
     await a11yAudit()
 
     mode.readonly = false
@@ -1131,13 +1091,13 @@ module('Integration | formwright | controls', function (hooks) {
     for (const harness of [...textual, form.framework, ...pressable, form.volume, form.stars]) {
       // the field's Field looks disabled
       await page
-        .attributeOf(page.inside('[data-slot="field"]', harness.element), 'data-disabled')
+        .attributeOf(page.slot('field', harness.element), 'data-disabled')
         .should.equal('true')
     }
     for (const harness of [form.plan, form.tasks, form.size]) {
       // and the field's FieldSet
       await page
-        .attributeOf(page.inside('[data-slot="field-set"]', harness.element), 'data-disabled')
+        .attributeOf(page.slot('field-set', harness.element), 'data-disabled')
         .should.equal('true')
     }
     await a11yAudit()

@@ -2,18 +2,15 @@ import { module, test } from 'qunit'
 import { setupApplicationTest } from 'test-app/tests/helpers'
 import { currentURL, getRootElement, visit } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import {
-  BreadcrumbHarness,
-  CardHarness,
-  DialogHarness,
-  DropdownMenuHarness,
-  Harness,
-  SidebarHarness,
-  the,
-} from '@ember-joinery/test-support'
+import { CardHarness, DropdownMenuHarness, SidebarHarness, the } from '@ember-joinery/test-support'
 import { SHELLS, demo, shellGroups } from 'test-app/components/demo/shells'
 import { ChartHarness } from '@ember-joinery/chart/test-support'
 import { DataTableHarness } from '@ember-joinery/data-table/test-support'
+import {
+  SettingsDialog,
+  DemoSidebar,
+  Demo,
+} from 'test-app/tests/helpers/harnesses/application/demo'
 
 /**
  * Upstream draws the avatar's initials `--muted-foreground` on `--muted`, under the 4.5:1 WCAG
@@ -26,67 +23,6 @@ const BUT_THE_INITIALS = {
   include: [['#ember-testing-container']],
   exclude: [['[data-slot="avatar-fallback"]']],
   runOnly: ['color-contrast'],
-}
-
-/** The settings dialog the demo opens at /settings, as a page object. */
-class SettingsDialog extends DialogHarness {
-  static override named = 'settings'
-
-  get sections(): SidebarHarness {
-    return new SidebarHarness({ within: this.content! })
-  }
-
-  get breadcrumb(): BreadcrumbHarness {
-    return new BreadcrumbHarness({ within: this.content! })
-  }
-
-  /** The panel beside the sections, which scrolls. */
-  get panel(): HTMLElement {
-    return this.content!.querySelector<HTMLElement>('.overflow-y-auto[tabindex="0"]')!
-  }
-
-  /** The section the dialog shows: its active link, and the breadcrumb's page. */
-  get section(): string | undefined {
-    return this.sections.menuButtons.find(button => button.isActive)?.label
-  }
-}
-
-/** The demo's sidebar, with the header of its inset. */
-class DemoSidebar extends SidebarHarness {
-  static override named = 'demo'
-
-  /** The header at the top of the inset. */
-  get header(): HTMLElement | null {
-    return this.inset?.querySelector('header') ?? null
-  }
-}
-
-/** The demo's root, `[data-jn-demo]`, which holds the dashboard or a shell. */
-class Demo extends Harness {
-  get root(): HTMLElement {
-    return getRootElement().querySelector<HTMLElement>('[data-jn-demo]')!
-  }
-
-  /** The `<main>` elements in the demo. */
-  get mains(): HTMLElement[] {
-    return [...this.root.querySelectorAll('main')]
-  }
-
-  /** The first heading of the demo. */
-  get heading(): HTMLElement | null {
-    return this.root.querySelector('h1')
-  }
-
-  /** The first element with a material, as a shell's bar has. */
-  get bar(): HTMLElement | null {
-    return this.root.querySelector('.jn-material')
-  }
-
-  /** The message that says no shell has this name, or any name. */
-  missingShell(name?: string): HTMLElement | null {
-    const value = name === undefined ? '' : `="${name}"`
-    return getRootElement().querySelector(`[data-demo-shell-missing${value}]`)
-  }
 }
 
 module('Application | the live demo', function (hooks) {

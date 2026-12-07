@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupApplicationTest } from 'test-app/tests/helpers'
-import { click, currentURL, settled, visit, waitUntil } from '@ember/test-helpers'
+import { currentURL, settled, visit, waitUntil } from '@ember/test-helpers'
 import { setTesting } from '@ember/debug'
 import { LinkTo } from '@ember/routing'
 import Route from '@ember/routing/route'
@@ -9,6 +9,7 @@ import type Owner from '@ember/owner'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { NavigationStack } from '@ember-joinery/ember'
 import { NavigationStackHarness, setupRouting, the } from '@ember-joinery/test-support'
+import { Contacts } from 'test-app/tests/helpers/harnesses/application/navigation-stack'
 
 /** The routes of a contacts app: a list, a contact, and a screen to edit the contact. */
 function contacts(owner: Owner): RouterService {
@@ -57,25 +58,6 @@ function contacts(owner: Owner): RouterService {
     </template>,
   )
   return router
-}
-
-/** The contacts stack: a page object, with the screen's heading and its links. */
-class Contacts extends NavigationStackHarness {
-  static override named = 'contacts'
-
-  /** The heading of the screen on show. */
-  get heading(): HTMLElement | null {
-    return this.element.querySelector('h1')
-  }
-
-  /** Follows the link with this text on the screen on show. */
-  async follow(text: string): Promise<void> {
-    const link = [...this.element.querySelectorAll('a')].find(
-      candidate => candidate.textContent?.trim() === text,
-    )
-    if (!link) throw new Error(`no link "${text}" in ${this}`)
-    await click(link)
-  }
 }
 
 module('Application | components | navigation-stack', function (hooks) {
@@ -156,7 +138,7 @@ module('Application | components | navigation-stack', function (hooks) {
   module('as in an app, with view transitions', function (hooks) {
     /** No view transition runs: the stack animates one at a time, and the next can start. */
     const idle = () =>
-      waitUntil(() => !document.documentElement.matches(':active-view-transition'), {
+      waitUntil(() => !new Contacts().inViewTransition, {
         timeout: 5000,
       })
 

@@ -9,7 +9,7 @@ with its trigger. It also has four section cards, an interactive area [Chart](/c
 and a [Data Table](/components/data-table.md) of a document's sections. You can select the rows,
 page through them, hide columns and drag rows into a new order. Each row opens a
 [Drawer](/components/drawer.md) with its chart and form. Pick 375 to see the block on a phone, with
-the sidebar in a sheet. The [live demo](https://joegaudet.com/ember-joinery/demo/) is this block, as
+the sidebar in a sheet. The [live demo](https://ember-workbench.dev/joinery/demo/) is this block, as
 an app copies it in.
 
 ## Installation

@@ -56,7 +56,7 @@ named "more" is a "menu"; this harness drives "disclosure"`.
 
 ## Assertions with `should`
 
-Every Joinery harness is a [Harnessed](https://joegaudet.com/harnessed/guide/) `ComponentHarness`
+Every Joinery harness is a [Harnessed](https://ember-workbench.dev/harnessed/guide/) `ComponentHarness`
 from `@harnessed-ts/core`, so a test asserts with `@harnessed-ts/should`. Await every assertion:
 
 ```ts
@@ -305,4 +305,4 @@ import an add-on:
 ## Beyond Ember's test runner
 
 Joinery's harnesses run under `@ember/test-helpers`. To drive the same pages from Playwright,
-Cypress or jsdom with one harness class, see [harnessed](https://joegaudet.com/harnessed/).
+Cypress or jsdom with one harness class, see [harnessed](https://ember-workbench.dev/harnessed/).

@@ -1,6 +1,6 @@
 name: pages
 
-# Publishes docs/site to GitHub Pages at joegaudet.com/ember-joinery/: the marketing page, styled
+# Publishes docs/site to GitHub Pages at ember-workbench.dev/joinery/: the marketing page, styled
 # with Joinery's own CSS (copied from the build into docs/site/joinery by `pnpm site:css`), plus
 # the demo (built from test-app into docs/site/demo) and the guide (built from docs-app into
 # docs/site/guide, with docs/site/404.html so the guide's deep links load), and the skillsaw
@@ -55,7 +55,7 @@ jobs:
       - run: pnpm demo:build
       - run: pnpm guide:build
       - run: pnpm stories:build
-      # The skillsaw knowledge base (the plans) as one bundle at joegaudet.com/ember-joinery/docs/:
+      # The skillsaw knowledge base (the plans) as one bundle at ember-workbench.dev/joinery/docs/:
       # the viewer, each page at its old address and the Markdown map for agents.
       - run: npx -y @skillsaw/cli@0.6 publish tree --assets files --out docs/site/docs
       - uses: actions/configure-pages@v6

@@ -1,6 +1,6 @@
 # Contributing
 
-> **1.0.0, in review.** Everything in [docs/prd/2026-11-11-joinery-plan/index.html](https://joegaudet.com/ember-joinery/docs/prd/2026-11-11-joinery-plan/index.html) is built, and nothing is
+> **1.0.0, in review.** Everything in [docs/prd/2026-11-11-joinery-plan/index.html](https://ember-workbench.dev/joinery/docs/prd/2026-11-11-joinery-plan/index.html) is built, and nothing is
 > published yet; the plan's "Next steps" say what is left.
 
 ## Setup
@@ -509,8 +509,8 @@ together.
 ## Releasing
 
 A release is cut by pushing a tag. Nothing publishes on a push or a merge: `release.yml`
-publishes only from a pushed `v*` tag, and `bootstrap-publish.yml` only when someone dispatches
-it by hand. `scripts/release-workflows.test.mjs`, in the gate, checks both.
+publishes only from a pushed `v*` tag. `scripts/release-kit.test.mjs`, in the gate, checks that
+no other workflow publishes.
 
 1. PRs that change a published package carry a changeset (`pnpm changeset`). While any are
    pending on `main`, CI keeps a "chore: version packages" PR open, on the branch
@@ -525,35 +525,31 @@ it by hand. `scripts/release-workflows.test.mjs`, in the gate, checks both.
    ```
 
 `release.yml` checks that the tag is on `main` and matches every public package's version. Then
-`pnpm release` builds the packages and publishes whatever isn't already on npm through
-`scripts/publish.mjs` (OIDC trusted publishing with provenance; there is no `NPM_TOKEN`), and the
-job creates the GitHub release. If a run fails, re-run it: it skips what is already published.
-The script replaces `changeset publish`, which hands the publish to pnpm, and pnpm supports
-neither OIDC nor provenance; its header explains. `node scripts/publish.mjs --dry-run` packs and
-checks every package without publishing anything (it asks the registry what is already there, so
-it needs the network).
+it builds the packages and publishes whatever is not already on npm through
+`scripts/release-kit/publish.mjs` (OIDC trusted publishing with provenance; an optional `NPM_TOKEN` secret publishes a package that has no trust setting yet), and the job creates the GitHub release. If a run fails, re-run it: it skips what is
+already published. The script replaces `changeset publish`, which hands the publish to pnpm, and
+pnpm supports neither OIDC nor provenance; its header explains.
+`node scripts/release-kit/publish.mjs --dry-run` packs and checks every package without
+publishing anything (it asks the registry what is already there, so it needs the network).
+
+`release.yml` and `scripts/release-kit/` come from the Ember Workbench release kit. Do not edit
+them. Change `release-kit.json`, then run `node scripts/release-kit/release-kit.mjs`. The test
+`scripts/release-kit.test.mjs` fails when they are not current. `scripts/release-kit/README.md`
+has the details.
 
 Every tarball carries the root's `LICENSE.md` and `NOTICE` (the notices of shadcn/ui,
 ember-primitives, sonner, recharts and the rest of what Joinery ports): each package lists both in
 its `files`, and its `prepack` copies them in from the root (`scripts/legal-files.mjs`), so the
-root files are the only ones to edit and the copies are gitignored. `publish.mjs` refuses a
-tarball without them, and `scripts/legal-files.test.mjs` fails for a package that doesn't list
-and copy both, so give a new package the same `files` and `prepack`.
+root files are the only ones to edit and the copies are gitignored. `release-kit.json` names both
+files in `npm.legalFiles`, so the publish script refuses a tarball without them.
+`scripts/legal-files.test.mjs` fails for a package that does not list and copy both, so give a new
+package the same `files` and `prepack`.
 
-**A brand-new package** can't publish through OIDC, because npm only configures a trusted
-publisher for a name that already exists. Its first release goes out once through
-`bootstrap-publish.yml`, behind the `npm-bootstrap` environment, using a short-lived `NPM_TOKEN`
-environment secret (the file's header has the steps). Dispatch it on `changeset-release/main`
-while the version PR is open, so each new name's first version is the release itself. After
-that, set `joegaudet/ember-joinery` / `release.yml` as the package's trusted publisher on
-npmjs.com; the tag push then finds nothing left to publish and only creates the GitHub release.
-Once every package has been published, delete the workflow and the environment, and restore the
-file from git history when a new package needs its first publish.
-
-**1.0.0** is that case for every package. The changesets that build up before the first release
-(`.changeset/core-packages.md` is a major bump from 0.0.0) become 1.0.0, and all of it goes out
-through `bootstrap-publish.yml`. The npm org `@ember-joinery` has to exist first; only the npm
-website can create one.
+**A new package** cannot publish through OIDC until its name is on npm: npm sets a trusted
+publisher only for a name that exists. Before the version PR that adds the package merges, claim
+the name from your laptop with `node scripts/release-kit/claim.mjs <name> --yes`. It publishes a
+deprecated 0.0.0 stub with 2FA, and sets `joegaudet/ember-joinery` / `release.yml` as the trusted
+publisher. The tag release then publishes the first real version through OIDC.
 
 The version PR is opened by a GitHub App, not `GITHUB_TOKEN`: GitHub runs no workflows for
 pushes made with `GITHUB_TOKEN`, so the PR would never get its required checks. One App can serve
@@ -568,7 +564,7 @@ every repository that uses this workflow, Formwright's included. To set it up:
    `RELEASE_APP_PRIVATE_KEY` (the whole `.pem` file).
 
 Until both are set, the version job is skipped instead of failing, and you open the version PR
-yourself, on the same branch so `bootstrap-publish.yml` can run there:
+yourself, on the branch that the version job uses:
 
 ```bash
 git switch -c changeset-release/main origin/main
@@ -580,7 +576,7 @@ gh pr create --base main --title 'chore: version packages' --body 'Versions and 
 
 ## The guide
 
-`docs-app/` is the guide at `/ember-joinery/guide/`, built with
+`docs-app/` is the guide at `/joinery/guide/`, built with
 [Kolay](https://github.com/universal-ember/kolay). `pnpm guide:start` serves it locally, and
 `pnpm guide:build` builds it into `docs/site/guide/` (with `docs/site/404.html`, so deep links
 load on GitHub Pages). Its tests run in the same Chrome as the test app's.
@@ -728,7 +724,7 @@ many there are. So a new shell fails it until both list it.
 The plans are skillsaw pages in `docs/prd/`, with the knowledge base `docs/index.html` (see
 "Plans and decisions" in CLAUDE.md). `pages.yml` writes them as one bundle into `docs/site/docs/`
 (gitignored), with `skillsaw publish tree`. The knowledge base is at
-https://joegaudet.com/ember-joinery/docs/index.html, and an old page address opens the page in its
+https://ember-workbench.dev/joinery/docs/index.html, and an old page address opens the page in its
 viewer. To see the bundle on your computer, run `npx @skillsaw/cli@0.6 publish tree --assets files --out docs/site/docs`.
 
 The live demo is `test-app/app`, built into `docs/site/demo/` by `pnpm demo:build`, and
@@ -762,7 +758,7 @@ harnesses.
 ## Stories
 
 Each component has a story in `test-app/app/stories/`, shown with
-[Jig](https://joegaudet.com/jig/). `pnpm start` serves them at http://localhost:4200/jig/, and
+[Jig](https://ember-workbench.dev/jig/). `pnpm start` serves them at http://localhost:4200/jig/, and
 `pnpm stories:build` builds them into `docs/site/stories/`, which Pages publishes. Each story is
 also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render with no error.
 

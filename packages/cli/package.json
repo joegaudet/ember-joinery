@@ -16,7 +16,7 @@
     "url": "git+https://github.com/joegaudet/ember-joinery.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://joegaudet.com/ember-joinery/guide/getting-started/copy.md",
+  "homepage": "https://ember-workbench.dev/joinery/guide/getting-started/copy.md",
   "bugs": "https://github.com/joegaudet/ember-joinery/issues",
   "type": "module",
   "bin": {

@@ -32,8 +32,8 @@ const API_PACKAGES = [
 ]
 
 export default defineConfig({
-  // The guide is served from joegaudet.com/ember-joinery/guide/.
-  base: process.env.JOINERY_GUIDE ? '/ember-joinery/guide/' : '/',
+  // The guide is served from ember-workbench.dev/joinery/guide/.
+  base: process.env.JOINERY_GUIDE ? '/joinery/guide/' : '/',
   plugins: [
     classicEmberSupport(),
     ember(),

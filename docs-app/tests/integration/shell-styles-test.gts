@@ -1,7 +1,8 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { find, render } from '@ember/test-helpers'
+import { getRootElement, render } from '@ember/test-helpers'
 import type { ComponentLike } from '@glint/template'
+import { Harness } from '@ember-joinery/test-support'
 
 /*
  * The guide and the demo have no Tailwind preflight, and Joinery's reset covers only its parts
@@ -15,10 +16,22 @@ const shells = import.meta.glob<{ default: ComponentLike }>('../../app/examples/
 const SHELL = /\/((?:web|macos|ipados|ios)-[a-z0-9-]+)\.gts$/
 const SIDES = ['Top', 'Right', 'Bottom', 'Left'] as const
 
-/** What in the rendered shell relies on preflight, one line for each element. */
-function reliesOnPreflight(root: Element): string[] {
+/** The guide's stage, with the shell the test renders in it. */
+class StageHarness extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement().querySelector<HTMLElement>('.guide-stage')!
+  }
+
+  /** What in the rendered shell relies on preflight, one line for each element. */
+  get reliesOnPreflight(): string[] {
+    return reliesOnPreflight(this.element.querySelectorAll<HTMLElement>('*'))
+  }
+}
+
+/** What in `elements` relies on preflight, one line for each element. */
+function reliesOnPreflight(elements: Iterable<HTMLElement>): string[] {
   const found: string[] = []
-  for (const element of root.querySelectorAll<HTMLElement>('*')) {
+  for (const element of elements) {
     if (element.closest('[data-slot]')) continue
     const style = getComputedStyle(element)
     const tag = `<${element.localName} class="${element.getAttribute('class') ?? ''}">`
@@ -49,14 +62,14 @@ module('Integration | shell styles', function (hooks) {
     if (!name) continue
     const Shell = module_.default
 
-    test(`${name}: its own borders and boxes do not rely on Tailwind's preflight`, async function (assert) {
+    test(`${name}: its own borders and boxes do not rely on Tailwind's preflight`, async function () {
       // In a stage, as the guide shows it: the guide's own box-sizing reset stops there.
       await render(
         <template>
           <div class="guide-stage"><Shell /></div>
         </template>,
       )
-      assert.deepEqual(reliesOnPreflight(find('.guide-stage')!), [])
+      await new StageHarness().read('reliesOnPreflight').should.eql([])
     })
   }
 })

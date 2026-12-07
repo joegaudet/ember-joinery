@@ -1,7 +1,20 @@
 import { module, test } from 'qunit'
 import { setupApplicationTest } from 'docs-app/tests/helpers'
-import { find, visit, waitUntil } from '@ember/test-helpers'
+import { getRootElement, visit, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { Harness, the } from '@ember-joinery/test-support'
+
+/** The guide page, read by CSS selector: the examples' columns have no harness parts. */
+class PageHarness extends Harness {
+  override get element(): HTMLElement {
+    return getRootElement() as HTMLElement
+  }
+
+  /** The first element that matches `selector`, or `null`. */
+  at(selector: string): HTMLElement | null {
+    return getRootElement().querySelector<HTMLElement>(selector)
+  }
+}
 
 /**
  * Trace's chat examples hold their messages in a column of upstream's utilities,
@@ -13,29 +26,34 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 module('Acceptance | trace examples', function (hooks) {
   setupApplicationTest(hooks)
 
-  test("on the parity route, the chat's column is 288px tall, padding included", async function (assert) {
+  test("on the parity route, the chat's column is 288px tall, padding included", async function () {
+    const page = new PageHarness()
     for (const name of ['trace-thinking', 'trace-tool-calls']) {
       await visit(`/parity/${name}`)
-      await waitUntil(() => find(`[data-parity="${name}"] > div`))
-      const column = find(`[data-parity="${name}"] > div`) as HTMLElement
-      assert.strictEqual(getComputedStyle(column).boxSizing, 'border-box', name)
-      assert.strictEqual(column.offsetHeight, 288, `${name}: min-h-72, as upstream's`)
+      await waitUntil(() => page.at(`[data-parity="${name}"] > div`))
+      const column = page.at(`[data-parity="${name}"] > div`)!
+      // the column of this example
+      await page.styleOf(column, 'box-sizing').should.equal('border-box')
+      // min-h-72, as upstream's
+      await the(column.offsetHeight).should.equal(288)
     }
     await a11yAudit({ rules: { region: { enabled: false } } })
   })
 
-  test("in the guide's frame, the stage names its example", async function (assert) {
+  test("in the guide's frame, the stage names its example", async function () {
     await visit('/components/trace.md')
-    await waitUntil(() => find('[data-example="trace-tool-calls"] > div'))
+    const page = new PageHarness()
+    await waitUntil(() => page.at('[data-example="trace-tool-calls"] > div'))
     for (const name of ['trace-demo', 'trace-thinking', 'trace-tool-calls']) {
-      const column = find(`[data-example="${name}"] > div`) as HTMLElement
-      assert.strictEqual(getComputedStyle(column).boxSizing, 'border-box', name)
+      // the column of this example
+      await page
+        .styleOf(page.at(`[data-example="${name}"] > div`), 'box-sizing')
+        .should.equal('border-box')
     }
-    assert.strictEqual(
-      getComputedStyle(find('[data-example="trace-open"] > div')!).boxSizing,
-      'content-box',
-      'every other example shows Joinery as an app without Tailwind does',
-    )
+    // every other example shows Joinery as an app without Tailwind does
+    await page
+      .styleOf(page.at('[data-example="trace-open"] > div'), 'box-sizing')
+      .should.equal('content-box')
     await a11yAudit()
   })
 })

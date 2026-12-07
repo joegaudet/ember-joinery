@@ -93,7 +93,7 @@ export default class ApplicationTemplate extends Component {
     {{else}}
       <header class="guide-header">
         <a class="guide-brand" href={{SITE}}>
-          <img src={{LOGO}} alt="" width="26" height="26" />
+          <img src={{LOGO}} alt="" width="28" height="28" />
           <strong>Joinery</strong>
           <span class="guide-tag">Guide</span>
         </a>

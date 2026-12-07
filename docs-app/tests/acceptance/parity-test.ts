@@ -21,6 +21,10 @@ module('Acceptance | parity route', function (hooks) {
     assert.strictEqual(getComputedStyle(document.documentElement).colorScheme, 'light')
     // The stage starts the text styles over, as upstream's preview does.
     assert.strictEqual(getComputedStyle(find('[data-parity]')!).lineHeight, '24px')
+    // A part that sets font-sans or font-mono (Kbd) takes Geist, as on ui.shadcn.com.
+    const fonts = getComputedStyle(find('[data-parity]')!)
+    assert.true(/^['"]Geist Variable['"]/.test(fonts.getPropertyValue('--font-sans').trim()))
+    assert.true(/^['"]Geist Mono Variable['"]/.test(fonts.getPropertyValue('--font-mono').trim()))
     // The guide's box-sizing reset stops at the stage, so the example sizes as in an app
     // without Tailwind; the stage itself fits the viewport.
     const box = document.createElement('div')

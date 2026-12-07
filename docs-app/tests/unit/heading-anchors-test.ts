@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { linkHeadings } from 'docs-app/heading-anchors'
+import { addCopyButtons, linkHeadings } from 'docs-app/heading-anchors'
 
 function prose(): HTMLElement {
   const element = document.createElement('article')
@@ -43,5 +43,18 @@ module('Unit | linkHeadings', function () {
     assert.false(linkHeadings(element, '#nothing'), 'not there (yet)')
     linkHeadings(element, '')
     assert.strictEqual(element.querySelectorAll('a.heading-anchor').length, 2)
+  })
+})
+
+module('Unit | addCopyButtons', function () {
+  test('gives each code block of the prose a copy button, one time', function (assert) {
+    const element = document.createElement('article')
+    element.innerHTML =
+      '<pre><code>pnpm add x</code></pre><figure class="example"><pre><code>a</code></pre></figure>'
+    addCopyButtons(element)
+    addCopyButtons(element)
+    assert.strictEqual(element.querySelectorAll('button.code-copy').length, 1)
+    assert.dom('pre > button.code-copy', element).hasText('Copy').hasAttribute('type', 'button')
+    assert.dom('.example button', element).doesNotExist('an example has its own copy button')
   })
 })

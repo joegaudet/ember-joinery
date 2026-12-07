@@ -30,6 +30,7 @@ export function linkHeadings(element: HTMLElement, hash: string): boolean {
 export const headingAnchors = modifier((element: HTMLElement) => {
   let hash = window.location.hash
   const run = () => {
+    addCopyButtons(element)
     if (linkHeadings(element, hash)) hash = ''
   }
   // Adding a link is itself a mutation, but the second pass finds nothing new and stops.
@@ -38,3 +39,21 @@ export const headingAnchors = modifier((element: HTMLElement) => {
   run()
   return () => observer.disconnect()
 })
+/**
+ * Gives each code block of the prose a button that copies its code (BRAND.md section 12). An
+ * example has a copy button of its own.
+ */
+export function addCopyButtons(element: HTMLElement): void {
+  for (const pre of element.querySelectorAll('pre')) {
+    if (pre.closest('.example') || pre.querySelector('button.code-copy')) continue
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'code-copy'
+    button.textContent = 'Copy'
+    button.addEventListener('click', () => {
+      const code = pre.querySelector('code')?.textContent ?? ''
+      void navigator.clipboard?.writeText(code).then(() => (button.textContent = 'Copied'))
+    })
+    pre.append(button)
+  }
+}

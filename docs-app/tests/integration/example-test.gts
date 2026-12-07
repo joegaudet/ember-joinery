@@ -220,7 +220,7 @@ module('Integration | <Example>', function (hooks) {
     const stage = style('.example-preview')
     assert.strictEqual(stage.lineHeight, '24px', 'line-height 1.5')
     assert.strictEqual(stage.fontSize, '16px')
-    assert.true(stage.fontFamily.startsWith('Geist'), stage.fontFamily)
+    assert.true(stage.fontFamily.startsWith('Inter'), stage.fontFamily)
   })
 
   test("Joinery's layer wins over the guide's rules, whatever their specificity", async function (assert) {

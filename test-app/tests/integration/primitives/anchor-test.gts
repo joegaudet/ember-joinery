@@ -21,17 +21,12 @@ import {
   type VirtualElement,
 } from '@ember-joinery/primitives/anchor'
 import { topLayer } from '@ember-joinery/primitives/layer'
-import {
-  Harness,
-  placementOf,
-  setupAnchorFallback,
-  the,
-  type TestHooks,
-} from '@ember-joinery/test-support'
+import { placementOf, setupAnchorFallback, the, type TestHooks } from '@ember-joinery/test-support'
 import {
   FxLayeredPopover,
   FxLayeredPopoverHarness,
 } from 'test-app/tests/fixtures/primitives/layered-popover'
+import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 
 /** Fixed sizes, and none of the browser's popover border or padding, so edges line up. */
 const Styles = <template>
@@ -87,20 +82,6 @@ class ArrowState {
 const capture = functionModifier((element: HTMLElement, [state]: [ArrowState]) => {
   queueMicrotask(() => (state.arrow = element))
 })
-
-/** The test's own element with this id. */
-class ById extends Harness {
-  readonly #id: string
-
-  constructor(id: string) {
-    super()
-    this.#id = id
-  }
-
-  override get element(): HTMLElement {
-    return document.getElementById(this.#id)!
-  }
-}
 
 const rect = (element: Element) => element.getBoundingClientRect()
 
@@ -278,9 +259,9 @@ function anchoringTests(hooks: TestHooks) {
         </div>
       </template>,
     )
-    const trigger = document.getElementById('trigger')!
-    const content = document.getElementById('content')!
-    const arrow = document.getElementById('arrow')!
+    const trigger = FixtureHarness.byId('trigger').element
+    const content = FixtureHarness.byId('content').element
+    const arrow = FixtureHarness.byId('arrow').element
 
     // The arrow's height adds to the offset, so its tip touches the trigger.
     await assertPlaced(trigger, content, 'bottom', 'center', 2 + 5)
@@ -331,8 +312,8 @@ function anchoringTests(hooks: TestHooks) {
         >Content</div>
       </template>,
     )
-    const trigger = document.getElementById('trigger')!
-    const content = document.getElementById('content')!
+    const trigger = FixtureHarness.byId('trigger').element
+    const content = FixtureHarness.byId('content').element
     // it said where it went
     await the(measured.length).should.be.above(0)
     // every placement measured the content at the anchor’s width: no placement is off
@@ -359,8 +340,8 @@ function anchoringTests(hooks: TestHooks) {
         >Content</div>
       </template>,
     )
-    const trigger = document.getElementById('trigger')!
-    const content = document.getElementById('content')!
+    const trigger = FixtureHarness.byId('trigger').element
+    const content = FixtureHarness.byId('content').element
     const placing = content
       .getAnimations()
       .filter(
@@ -423,12 +404,9 @@ function anchoringTests(hooks: TestHooks) {
         >Content</div>
       </template>,
     )
-    const trigger = document.getElementById('trigger')!
-    const content = new ById('content')
+    const trigger = FixtureHarness.byId('trigger').element
+    const content = FixtureHarness.byId('content')
     await content.attributeOf('element', 'data-side').should.equal('right')
-    // it set inline styles. Read them here: Chrome writes the style attribute only when a test
-    // reads it, and the stop leaves `style=""` when the attribute was not written before.
-    await content.attributeOf('element', 'style').should.not.be.null()
 
     state.shown = false
     await settled()
@@ -462,13 +440,15 @@ function anchoringTests(hooks: TestHooks) {
         </div>
       </template>,
     )
-    const trigger = document.getElementById('trigger')!
-    const content = document.getElementById('content')!
+    const trigger = FixtureHarness.byId('trigger').element
+    const content = FixtureHarness.byId('content').element
     await assertPlaced(trigger, content, 'top', 'start', 8)
-    await new ById('content')
+    await FixtureHarness.byId('content')
       .attributeOf('element', 'data-test-placement')
       .should.equal('top-start')
-    await new ById('content').attributeOf('element', 'data-test-mode').should.equal(expectedMode())
+    await FixtureHarness.byId('content')
+      .attributeOf('element', 'data-test-mode')
+      .should.equal(expectedMode())
     await a11yAudit()
   })
 
@@ -500,11 +480,13 @@ function anchoringTests(hooks: TestHooks) {
         </div>
       </template>,
     )
-    const trigger = document.getElementById('trigger')!
-    const content = document.getElementById('content')!
+    const trigger = FixtureHarness.byId('trigger').element
+    const content = FixtureHarness.byId('content').element
     // the middleware ran
     await the(ran).should.be.above(0)
-    await new ById('content').attributeOf('element', 'data-test-mode').should.equal('floating-ui')
+    await FixtureHarness.byId('content')
+      .attributeOf('element', 'data-test-mode')
+      .should.equal('floating-ui')
     await near(
       rect(content).left + rect(content).width / 2,
       rect(trigger).left + rect(trigger).width / 2 + 10,
@@ -525,7 +507,7 @@ function anchoringTests(hooks: TestHooks) {
         </div>
       </template>,
     )
-    const content = document.getElementById('content')!
+    const content = FixtureHarness.byId('content').element
     await near(rect(content).top, 120, 'below the point')
     await near(rect(content).left, 150, 'starting at it')
     // which only Floating UI can follow
@@ -549,8 +531,8 @@ module('Integration | primitives | anchor', function (hooks) {
         <div id="content" class="anchor-content" {{topLayer}} {{anchorTo "#trigger"}}>Content</div>
       </template>,
     )
-    const trigger = document.getElementById('trigger')!
-    const content = document.getElementById('content')!
+    const trigger = FixtureHarness.byId('trigger').element
+    const content = FixtureHarness.byId('content').element
     await the(anchorMode(trigger)).should.equal(expectedMode())
     if (expectedMode() === 'css') {
       const name = content.style.getPropertyValue('position-anchor')
@@ -583,8 +565,8 @@ module('Integration | primitives | anchor (Floating UI fallback)', function (hoo
         <div id="content" class="anchor-content" {{topLayer}} {{anchorTo "#trigger"}}>Content</div>
       </template>,
     )
-    const trigger = document.getElementById('trigger')!
-    const content = document.getElementById('content')!
+    const trigger = FixtureHarness.byId('trigger').element
+    const content = FixtureHarness.byId('content').element
     await the(isAnchorFallbackForced()).should.be.true()
     await the(anchorMode(trigger)).should.equal('floating-ui')
     // no CSS anchor

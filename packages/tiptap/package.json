@@ -19,7 +19,7 @@
     "url": "git+https://github.com/joegaudet/ember-joinery.git",
     "directory": "packages/tiptap"
   },
-  "homepage": "https://joegaudet.com/ember-joinery/",
+  "homepage": "https://ember-workbench.dev/joinery/",
   "bugs": "https://github.com/joegaudet/ember-joinery/issues",
   "exports": {
     ".": {

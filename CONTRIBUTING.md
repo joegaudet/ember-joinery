@@ -1,6 +1,6 @@
 # Contributing
 
-> **1.0.0, in review.** Everything in [docs/prd/2026-11-11-joinery-plan/index.html](https://joegaudet.com/ember-joinery/docs/prd/2026-11-11-joinery-plan/index.html) is built, and nothing is
+> **1.0.0, in review.** Everything in [docs/prd/2026-11-11-joinery-plan/index.html](https://ember-workbench.dev/joinery/docs/prd/2026-11-11-joinery-plan/index.html) is built, and nothing is
 > published yet; the plan's "Next steps" say what is left.
 
 ## Setup
@@ -576,7 +576,7 @@ gh pr create --base main --title 'chore: version packages' --body 'Versions and 
 
 ## The guide
 
-`docs-app/` is the guide at `/ember-joinery/guide/`, built with
+`docs-app/` is the guide at `/joinery/guide/`, built with
 [Kolay](https://github.com/universal-ember/kolay). `pnpm guide:start` serves it locally, and
 `pnpm guide:build` builds it into `docs/site/guide/` (with `docs/site/404.html`, so deep links
 load on GitHub Pages). Its tests run in the same Chrome as the test app's.
@@ -724,7 +724,7 @@ many there are. So a new shell fails it until both list it.
 The plans are skillsaw pages in `docs/prd/`, with the knowledge base `docs/index.html` (see
 "Plans and decisions" in CLAUDE.md). `pages.yml` writes them as one bundle into `docs/site/docs/`
 (gitignored), with `skillsaw publish tree`. The knowledge base is at
-https://joegaudet.com/ember-joinery/docs/index.html, and an old page address opens the page in its
+https://ember-workbench.dev/joinery/docs/index.html, and an old page address opens the page in its
 viewer. To see the bundle on your computer, run `npx @skillsaw/cli@0.6 publish tree --assets files --out docs/site/docs`.
 
 The live demo is `test-app/app`, built into `docs/site/demo/` by `pnpm demo:build`, and
@@ -758,7 +758,7 @@ harnesses.
 ## Stories
 
 Each component has a story in `test-app/app/stories/`, shown with
-[Jig](https://joegaudet.com/jig/). `pnpm start` serves them at http://localhost:4200/jig/, and
+[Jig](https://ember-workbench.dev/jig/). `pnpm start` serves them at http://localhost:4200/jig/, and
 `pnpm stories:build` builds them into `docs/site/stories/`, which Pages publishes. Each story is
 also a test in `pnpm test` (`test-app/tests/stories-test.ts`): it must render with no error.
 

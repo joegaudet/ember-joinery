@@ -1,7 +1,7 @@
 # @ember-joinery/chart
 
 shadcn/ui's [Chart](https://ui.shadcn.com/docs/components/radix/chart) for Ember, an opt-in
-add-on to [Joinery](https://joegaudet.com/ember-joinery/): area, bar, line, pie, radar and
+add-on to [Joinery](https://ember-workbench.dev/joinery/): area, bar, line, pie, radar and
 radial bar charts drawn as declarative Glimmer SVG on [d3-scale](https://d3js.org/d3-scale) and
 [d3-shape](https://d3js.org/d3-shape), with an API shaped like
 [recharts](https://recharts.org/), which shadcn's charts use.
@@ -60,7 +60,7 @@ read a chart's series (a pie's sectors), axes, grid, labels and legend, and move
 user does.
 
 Full documentation: the Chart page and the Charts section of the guide at
-**https://joegaudet.com/ember-joinery/guide/**. Design and API ported from
+**https://ember-workbench.dev/joinery/guide/**. Design and API ported from
 [shadcn/ui](https://ui.shadcn.com/) (MIT). Its tick selection, nice ticks, text measurement,
 cartesian, pie and polar layout, tooltip placement, and rectangle, sector and polygon paths port
 [recharts](https://github.com/recharts/recharts) 3.8 (MIT, © recharts); the built modules that

@@ -6,15 +6,8 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { AppWindow, Code } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Icon, Tabs, tabsListAttributes, tabsListClasses } from '@ember-joinery/ember'
-import { TabsHarness, tab, the } from '@ember-joinery/test-support'
-
-/** The tabs harness, with the trigger icons that these tests read. */
-class TabsView extends TabsHarness {
-  /** The icon in the trigger of `value`. */
-  iconIn(value: string): SVGElement | null {
-    return this.trigger(value).querySelector('svg')
-  }
-}
+import { tab, the } from '@ember-joinery/test-support'
+import { TabsView } from 'test-app/tests/helpers/harnesses/components/tabs'
 
 const px = (value: string) => Number.parseFloat(value)
 

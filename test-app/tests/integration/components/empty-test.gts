@@ -7,40 +7,11 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { FolderCode } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Empty, Icon, type EmptyMediaVariant } from '@ember-joinery/ember'
-import { ButtonHarness, EmptyHarness, Harness, the } from '@ember-joinery/test-support'
+import { ButtonHarness, the } from '@ember-joinery/test-support'
+import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { EmptyState } from 'test-app/tests/helpers/harnesses/components/empty'
 
 const VARIANTS: EmptyMediaVariant[] = ['default', 'icon']
-
-/** The empty-state harness, with the parts these tests read as elements. */
-class EmptyState extends EmptyHarness {
-  /** Its title part. */
-  get titlePart(): HTMLElement {
-    return this.part('title')
-  }
-
-  /** Its first description part. */
-  get descriptionPart(): HTMLElement {
-    return this.part('description')
-  }
-
-  /** The `<svg>` in its media part. */
-  get mediaSvg(): SVGSVGElement | null {
-    return this.media.querySelector('svg')
-  }
-
-  /** The link in its first description. */
-  get descriptionLink(): HTMLAnchorElement | null {
-    return this.descriptionPart.querySelector('a')
-  }
-}
-
-/** The test's own elements, marked with `data-case`. It drives no component. */
-class Cases extends Harness {
-  /** Every element with `data-case="<name>"`, in document order. */
-  marked(name: string): Element[] {
-    return [...document.querySelectorAll(`[data-case="${name}"]`)]
-  }
-}
 
 module('Integration | components | empty', function (hooks) {
   setupRenderingTest(hooks)
@@ -254,9 +225,8 @@ module('Integration | components | empty', function (hooks) {
         </Empty>
       </template>,
     )
-    const cases = new Cases()
-    const components = cases.marked('component')
-    const modifiers = cases.marked('modifier')
+    const components = FixtureHarness.byCase('component').elements
+    const modifiers = FixtureHarness.byCase('modifier').elements
     await the(components).should.have.length(5)
     for (const [index, component] of components.entries()) {
       // each part: the same

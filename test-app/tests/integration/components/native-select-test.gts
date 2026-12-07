@@ -8,19 +8,9 @@ import { ChevronsUpDown } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { NativeSelect } from '@ember-joinery/ember'
 import { IconHarness, NativeSelectHarness, tab, the } from '@ember-joinery/test-support'
+import { NativeSelectParts } from 'test-app/tests/helpers/harnesses/components/native-select'
 
 const px = (value: string) => Number.parseFloat(value)
-
-/** The native select, with its first group and the path of its icon as elements. */
-class NativeSelectParts extends NativeSelectHarness {
-  get optgroup() {
-    return this.control.querySelector('optgroup')
-  }
-
-  get iconPath() {
-    return this.icon.querySelector('path')
-  }
-}
 
 module('Integration | components | native-select', function (hooks) {
   setupRenderingTest(hooks)

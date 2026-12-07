@@ -5,20 +5,8 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Loader, LoaderCircle, Plus, type IconNode } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Icon, Spinner } from '@ember-joinery/ember'
-import {
-  ButtonHarness,
-  IconHarness,
-  SpinnerHarness as BaseSpinnerHarness,
-  the,
-} from '@ember-joinery/test-support'
-
-/** A spinner, with the paths it draws. */
-class SpinnerHarness extends BaseSpinnerHarness {
-  /** The `d` of every path it draws, to tell one icon from another. */
-  get paths(): string[] {
-    return [...this.element.getElementsByTagName('path')].map(path => path.getAttribute('d') ?? '')
-  }
-}
+import { ButtonHarness, IconHarness, the } from '@ember-joinery/test-support'
+import { SpinnerHarness } from 'test-app/tests/helpers/harnesses/components/spinner'
 
 /** The paths a lucide icon is drawn with. */
 function lucidePaths(icon: IconNode): string[] {

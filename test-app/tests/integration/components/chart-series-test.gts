@@ -11,8 +11,9 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@ember-joinery/chart'
-import { ChartHarness, ChartLegendHarness } from '@ember-joinery/chart/test-support'
+import { ChartHarness } from '@ember-joinery/chart/test-support'
 import { the } from '@ember-joinery/test-support'
+import { LegendHarness } from 'test-app/tests/helpers/harnesses/components/chart-series'
 
 // The data of shadcn's bar and pie chart examples.
 const chartData = [
@@ -34,13 +35,6 @@ function probe(colors: string[], key: string) {
   return modifier((element: Element) => {
     colors.push(getComputedStyle(element).getPropertyValue(`--color-${key}`).trim())
   })
-}
-
-/** The legend, with the icon that a declaration with an `@icon` puts in it. */
-class LegendHarness extends ChartLegendHarness {
-  get icon() {
-    return this.element.querySelector('svg')
-  }
 }
 
 module('Integration | components | chart series', function (hooks) {

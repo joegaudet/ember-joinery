@@ -21,7 +21,6 @@ import {
 import {
   ButtonGroupHarness,
   ButtonHarness,
-  ComboboxHarness,
   DropdownMenuHarness,
   InputGroupHarness,
   InputHarness,
@@ -29,6 +28,7 @@ import {
   tab,
   the,
 } from '@ember-joinery/test-support'
+import { ComboboxHarness } from 'test-app/tests/helpers/harnesses/components/button-group'
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
@@ -456,7 +456,7 @@ module('Integration | components | button-group', function (hooks) {
     const pick = new ButtonHarness('pick').element
     const combobox = new ComboboxHarness()
     // Base UI's root renders no element, so upstream's input group is the group's child.
-    const group = combobox.input!.closest('[data-slot="input-group"]')!
+    const group = combobox.inputGroup
     // the part before the root squares its end
     await the(corners(pick).topRight).should.equal(0)
     // the input group squares its start

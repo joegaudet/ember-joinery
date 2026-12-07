@@ -17,60 +17,13 @@ import {
   type DotArgs,
   type TooltipFormatterSignature,
 } from '@ember-joinery/chart'
-import { ChartHarness, ChartTooltipHarness } from '@ember-joinery/chart/test-support'
+import { ChartTooltipHarness } from '@ember-joinery/chart/test-support'
 import { the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { Chart } from 'test-app/tests/helpers/harnesses/components/chart'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** The chart harness, with the elements of recharts that it has no getter for. */
-class Chart extends ChartHarness {
-  /** The first tick label of an axis. */
-  tickLabel(axis: 'xAxis' | 'yAxis'): SVGTextElement {
-    return this.surface.querySelector<SVGTextElement>(`.recharts-${axis}-tick-labels text`)!
-  }
-
-  /** The `<tspan>` inside a label's `<text>`. */
-  tspanOf(text: Element): SVGTSpanElement | null {
-    return text.querySelector('tspan')
-  }
-
-  /** Each `<text>` of the label lists, in the order recharts draws them. */
-  get labelTexts(): SVGTextElement[] {
-    return [...this.surface.querySelectorAll<SVGTextElement>('.recharts-label-list text')]
-  }
-
-  /** The text of the `<style>` that the container writes. */
-  get styleText(): string {
-    return this.element.querySelector('style')!.textContent!
-  }
-
-  /** recharts' box around the legend. */
-  get legendWrapper(): HTMLElement {
-    return this.wrapper.querySelector<HTMLElement>('.recharts-legend-wrapper')!
-  }
-
-  /** recharts' box around the tooltip. */
-  get tooltipWrapper(): HTMLElement {
-    return this.wrapper.querySelector<HTMLElement>('.recharts-tooltip-wrapper')!
-  }
-
-  /** The icon in the legend. */
-  get legendIcon(): SVGSVGElement | null {
-    return this.legend!.element.querySelector('svg')
-  }
-
-  /** The icon in the tooltip. */
-  get tooltipIcon(): SVGSVGElement | null {
-    return this.tooltip!.element.querySelector('svg')
-  }
-
-  /** The elements in the tooltip that match `selector`: what a test's own formatter draws. */
-  inTooltip(selector: string): Element[] {
-    return [...this.tooltip!.element.querySelectorAll(selector)]
-  }
-}
 
 /** The tooltip rendered on its own inside the test's element with `data-test-<id>`. */
 const tooltipIn = (id: string) => new ChartTooltipHarness({ within: fixture(id).element })
@@ -789,11 +742,9 @@ module('Integration | components | chart', function (hooks) {
     await chart.hover(1)
     const tooltip = chart.tooltip!
     await tooltip.read('items').should.have.length(2)
-    const [desktop] = chart.inTooltip('[data-test-kcal="desktop"]')
-    const [mobile] = chart.inTooltip('[data-test-kcal="mobile"]')
-    await tooltip.textOf(desktop ?? null).should.equal('305 kcal')
-    await tooltip.textOf(mobile ?? null).should.equal('200 kcal')
-    const totals = chart.inTooltip('[data-test-total]')
+    await tooltip.textOf(chart.kcalOf('desktop')).should.equal('305 kcal')
+    await tooltip.textOf(chart.kcalOf('mobile')).should.equal('200 kcal')
+    const totals = chart.totals
     await the(totals).should.have.length(1)
     await tooltip.textOf(totals[0] ?? null).should.equal('Total 505')
     // in place of the indicator, name and value
@@ -835,8 +786,7 @@ module('Integration | components | chart', function (hooks) {
     )
     const chart = new Chart()
     await chart.hover(2)
-    const [labelled] = chart.inTooltip('[data-test-labelled]')
-    await chart.textOf(labelled ?? null).should.equal('Desktop 237 (var(--color-desktop))')
+    await chart.textOf(chart.labelledEntry).should.equal('Desktop 237 (var(--color-desktop))')
     const text = tooltipIn('text')
     // a function still formats the entry as text
     await text.textOf(text.part('item')).should.equal('desktop=186')

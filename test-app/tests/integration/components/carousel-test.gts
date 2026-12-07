@@ -11,8 +11,8 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Card, Icon } from '@ember-joinery/ember'
 import { ButtonHarness, IconHarness, pressKey, the } from '@ember-joinery/test-support'
 import { Carousel, embla, type CarouselApi, type CarouselPlugin } from '@ember-joinery/carousel'
-import { CarouselHarness as BaseCarouselHarness } from '@ember-joinery/carousel/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { CarouselHarness, DrawnIcon } from 'test-app/tests/helpers/harnesses/components/carousel'
 
 const SLIDES = [1, 2, 3, 4, 5]
 const THREE = [1, 2, 3]
@@ -51,21 +51,6 @@ function recordingPlugin(name = 'recorder') {
 /** The drawing of a lucide icon: its paths' `d`. */
 const pathsOf = (icon: unknown) =>
   ((icon as [string, object, [string, { d?: string }][]])[2] ?? []).map(([, { d }]) => d ?? null)
-
-/** An icon, with the `d` of each path it draws. */
-class DrawnIcon extends IconHarness {
-  get paths(): (string | null)[] {
-    return [...this.element.getElementsByTagName('path')].map(path => path.getAttribute('d'))
-  }
-}
-
-/** A carousel, with what the test's own slides hold. */
-class CarouselHarness extends BaseCarouselHarness {
-  /** The first element that matches `selector` in the slide at `index`. */
-  inSlide(index: number, selector: string): HTMLElement {
-    return this.slides[index]!.querySelector<HTMLElement>(selector)!
-  }
-}
 
 module('Integration | components | carousel', function (hooks) {
   setupRenderingTest(hooks)
@@ -330,12 +315,12 @@ module('Integration | components | carousel', function (hooks) {
     await carousel.press('ArrowLeft')
     await carousel.read('slidesInView').should.eql([1])
 
-    await carousel.locate(carousel.inSlide(1, 'a')).focus()
+    await carousel.locate(carousel.linkIn(1)).focus()
     // from a link in a slide too
     await the(await pressKey('ArrowLeft')).should.be.true()
     await carousel.read('slidesInView').should.eql([0])
 
-    await carousel.locate(carousel.inSlide(0, 'input')).focus()
+    await carousel.locate(carousel.captionIn(0)).focus()
     // a text field keeps its arrow keys
     await the(await pressKey('ArrowRight')).should.be.false()
     await carousel.read('slidesInView').should.eql([0])
@@ -359,7 +344,7 @@ module('Integration | components | carousel', function (hooks) {
       </template>,
     )
     const carousel = new CarouselHarness()
-    const link = carousel.inSlide(2, 'a')
+    const link = carousel.linkIn(2)
     // Embla follows focus that comes from the Tab key, as a browser moves it: the key, then the
     // focus at once (the test helpers' tab() settles in between, which is too late for it).
     document.activeElement!.dispatchEvent(

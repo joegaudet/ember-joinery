@@ -34,20 +34,6 @@ function color(value: string, property: 'color' | 'backgroundColor' = 'backgroun
   return computed
 }
 
-/** The elements of the test's own template with `data-case="<name>"`. */
-class CaseHarness extends FixtureHarness {
-  readonly #case: string
-
-  constructor(name: string, index = 0) {
-    super(name, index)
-    this.#case = name
-  }
-
-  override get elements(): HTMLElement[] {
-    return [...document.querySelectorAll<HTMLElement>(`[data-case="${this.#case}"]`)]
-  }
-}
-
 module('Integration | components | badge', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -241,14 +227,14 @@ module('Integration | components | badge', function (hooks) {
         <span data-case="modifier" {{asBadge}}>x</span>
       </template>,
     )
-    const components = new CaseHarness('component').elements
-    const modifiers = new CaseHarness('modifier').elements
+    const components = FixtureHarness.byCase('component').elements
+    const modifiers = FixtureHarness.byCase('modifier').elements
     await the(components).should.have.length(VARIANTS.length + 1)
     for (const [index, component] of components.entries()) {
       // each pair is the same
       await the(rendering(component)).should.eql(rendering(modifiers[index]!))
     }
-    const first = new CaseHarness('component')
+    const first = FixtureHarness.byCase('component')
     await the(rendering(first.element).classes).should.eql(badgeClasses().split(' ').sort())
     for (const [name, value] of Object.entries(badgeAttributes({ name: 'x' }))) {
       // each attribute that badgeAttributes() gives

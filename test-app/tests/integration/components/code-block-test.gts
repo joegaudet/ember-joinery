@@ -19,33 +19,11 @@ import {
   registeredLanguages,
   type CodeBlockLineVariant,
 } from '@ember-joinery/code-block'
-import { CodeBlockHarness, setupClipboard } from '@ember-joinery/code-block/test-support'
+import { setupClipboard } from '@ember-joinery/code-block/test-support'
+import { Block } from 'test-app/tests/helpers/harnesses/components/code-block'
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
-
-/** A code block, with the inner elements that the test reads. */
-class Block extends CodeBlockHarness {
-  /** The `<code>` element in the content. */
-  get codeElement(): HTMLElement | null {
-    return this.content.querySelector('code')
-  }
-
-  /** The icon of the copy button. */
-  get copyIcon(): SVGElement | null {
-    return this.copyButton?.querySelector('svg') ?? null
-  }
-
-  /** The first highlighted token in the content. */
-  get token(): HTMLElement | null {
-    return this.content.querySelector('.jn-code-block-token')
-  }
-
-  /** The text part of a line, without its number or marker. */
-  lineContent(line: Element): HTMLElement | null {
-    return line.querySelector('[data-slot="code-block-line-content"]')
-  }
-}
 
 const OUTPUT = `$ pnpm add ai @ai-sdk/react zod
 Packages: +14

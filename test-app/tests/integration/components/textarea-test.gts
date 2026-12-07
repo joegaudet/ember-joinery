@@ -12,20 +12,6 @@ import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 
 const px = (value: string) => Number.parseFloat(value)
 
-/** The elements of the test's own template with `data-case="<name>"`. */
-class CaseHarness extends FixtureHarness {
-  readonly #case: string
-
-  constructor(name: string, index = 0) {
-    super(name, index)
-    this.#case = name
-  }
-
-  override get elements(): HTMLElement[] {
-    return [...document.querySelectorAll<HTMLElement>(`[data-case="${this.#case}"]`)]
-  }
-}
-
 module('Integration | components | textarea', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -171,8 +157,8 @@ module('Integration | components | textarea', function (hooks) {
         <textarea aria-label="x" data-case="modifier" {{asTextarea name="x"}}></textarea>
       </template>,
     )
-    const component = new CaseHarness('component')
-    const modifier = new CaseHarness('modifier')
+    const component = FixtureHarness.byCase('component')
+    const modifier = FixtureHarness.byCase('modifier')
     await the(rendering(component.element)).should.eql(rendering(modifier.element))
     await component.classesOf().should.eql(textareaClasses().split(' '))
     for (const [name, value] of Object.entries(textareaAttributes({ name: 'x' }))) {

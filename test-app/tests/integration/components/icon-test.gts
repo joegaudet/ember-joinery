@@ -5,21 +5,9 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Album, ArrowUp, BadgeAlert, ChartScatter, CirclePlay, Database } from 'lucide'
 import { Icon, type IconNode } from '@ember-joinery/ember'
 import { IconHarness, the } from '@ember-joinery/test-support'
+import { DrawnIcon } from 'test-app/tests/helpers/harnesses/components/icon'
 
 const tags = (svg: Element) => [...svg.children].map(child => child.tagName)
-
-/** An icon, with the elements it draws. */
-class DrawnIcon extends IconHarness {
-  /** Every element inside the `<svg>`, in document order. */
-  get drawn(): Element[] {
-    return [...this.element.querySelectorAll('*')]
-  }
-
-  /** The first element inside the `<svg>` with this tag. */
-  firstOf(tag: string): Element | null {
-    return this.element.querySelector(tag)
-  }
-}
 
 module('Integration | components | icon', function (hooks) {
   setupRenderingTest(hooks)
@@ -70,11 +58,11 @@ module('Integration | components | icon', function (hooks) {
     await icon('rect').attributeOf(rect, 'width').should.equal('18')
     await icon('rect').attributeOf(svg('rect').children[1]!, 'points').should.not.be.null()
     await the(tags(svg('line'))).should.include('line')
-    const line = icon('line').firstOf('line')
+    const line = icon('line').line
     await icon('line').attributeOf(line, 'x1').should.not.be.null()
     await icon('line').attributeOf(line, 'y2').should.not.be.null()
     await the(tags(svg('polygon'))).should.include('polygon')
-    const dot = icon('circle').firstOf('circle')
+    const dot = icon('circle').circle
     await icon('circle').attributeOf(dot, 'r').should.not.be.null()
     await icon('circle').attributeOf(dot, 'fill').should.equal('currentColor')
     for (const element of icon('circle').drawn) {

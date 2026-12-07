@@ -4,21 +4,11 @@ import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Drawer, type DrawerDirection } from '@ember-joinery/ember'
-import { ButtonHarness, DialogHarness, DrawerHarness, tab, the } from '@ember-joinery/test-support'
+import { ButtonHarness, DialogHarness, tab, the } from '@ember-joinery/test-support'
+import { SlottedDrawerHarness } from 'test-app/tests/helpers/harnesses/components/drawer'
 
 const DIRECTIONS: DrawerDirection[] = ['top', 'right', 'bottom', 'left']
 const SNAP_POINTS = [0.5, 1]
-
-/** A drawer, with the header and footer its content holds. */
-class SlottedDrawerHarness extends DrawerHarness {
-  get header(): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>('[data-slot="drawer-header"]') ?? null
-  }
-
-  get footer(): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>('[data-slot="drawer-footer"]') ?? null
-  }
-}
 
 module('Integration | components | drawer', function (hooks) {
   setupRenderingTest(hooks)

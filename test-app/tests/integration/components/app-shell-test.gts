@@ -7,19 +7,11 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { AppShell, SidebarProvider } from '@ember-joinery/ember'
 import {
   AppShellHarness,
-  SidebarHarness,
   pseudoTranslator,
   setupTranslator,
   the,
 } from '@ember-joinery/test-support'
-
-/** A Sidebar: a page object, with the panel inside its container. */
-class Nav extends SidebarHarness {
-  /** The panel that draws the sidebar's fill (`data-slot="sidebar-inner"`). */
-  get inner(): HTMLElement {
-    return this.container!.querySelector<HTMLElement>('[data-slot="sidebar-inner"]')!
-  }
-}
+import { Nav } from 'test-app/tests/helpers/harnesses/components/app-shell'
 
 module('Integration | components | app-shell', function (hooks) {
   setupRenderingTest(hooks)

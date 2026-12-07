@@ -3,10 +3,10 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { getRootElement, render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Field, FieldLabel, RadioGroup } from '@ember-joinery/ember'
 import { RadioGroupHarness, tab, the } from '@ember-joinery/test-support'
+import { DottedRadioGroup, TestForm } from 'test-app/tests/helpers/harnesses/components/radio-group'
 
 /** A colour as the browser resolves it, for comparing with a token. */
 function resolved(color: string): string {
@@ -22,32 +22,6 @@ function resolved(color: string): string {
 function centre(element: Element): { x: number; y: number } {
   const box = element.getBoundingClientRect()
   return { x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2) }
-}
-
-/** A radio group, with the dot that shows its choice. */
-class DottedRadioGroup extends RadioGroupHarness {
-  /** Each `data-slot="radio-group-indicator"` in the group. */
-  get indicators(): Element[] {
-    return [...this.element.querySelectorAll('[data-slot="radio-group-indicator"]')]
-  }
-
-  /** Each dot icon in the group. */
-  get icons(): Element[] {
-    return [...this.element.querySelectorAll('.jn-radio-group-indicator-icon')]
-  }
-
-  /** The dot icon of the item with this value. */
-  dotOf(value: string): Element {
-    return this.item(value).querySelector('.jn-radio-group-indicator-icon')!
-  }
-}
-
-/** The form that the test renders, with `data-test-<id>`. */
-class TestForm extends FixtureHarness {
-  /** What the form submits, as name and value pairs. */
-  get entries(): [string, string | File][] {
-    return [...new FormData(this.element as HTMLFormElement).entries()]
-  }
 }
 
 module('Integration | components | radio-group', function (hooks) {

@@ -16,26 +16,9 @@ import {
   type MessageScrollerScrollOptions,
 } from '@ember-joinery/primitives/message-scroller'
 import { Button, MessageScrollerItem, MessageScrollerProvider } from '@ember-joinery/ember'
-import {
-  ButtonHarness,
-  MessageScrollerHarness as BaseMessageScrollerHarness,
-  tab,
-  the,
-} from '@ember-joinery/test-support'
+import { ButtonHarness, tab, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
-
-/** A message scroller, with the spacer in its content and the icon of each button. */
-class MessageScrollerHarness extends BaseMessageScrollerHarness {
-  /** The spacer that makes room below an anchored turn. */
-  get spacer(): HTMLElement {
-    return this.content.querySelector<HTMLElement>('[data-message-scroller-spacer]')!
-  }
-
-  /** The icon of the button that scrolls to `direction`. */
-  icon(direction: 'start' | 'end' = 'end'): SVGElement {
-    return this.button(direction).querySelector('svg')!
-  }
-}
+import { MessageScrollerHarness } from 'test-app/tests/helpers/harnesses/components/message-scroller'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)

@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
+import { ScrolledBar } from 'test-app/tests/helpers/harnesses/components/navigation-bar'
 import { getRootElement, render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
@@ -34,19 +35,6 @@ const frames = () =>
 
 /** The text of the focused element, with its white space collapsed. */
 const focusedText = () => (document.activeElement?.textContent ?? '').replace(/\s+/g, ' ').trim()
-
-/** A bar in a scroll container: a page object, with that container. */
-class ScrolledBar extends NavigationBarHarness {
-  /** The scroll container around the bar. */
-  get scroller(): HTMLElement {
-    return this.element.closest<HTMLElement>('[data-scroller]')!
-  }
-
-  /** How many level-one headings the scroll container holds. */
-  get headingCount(): number {
-    return this.scroller.getElementsByTagName('h1').length
-  }
-}
 
 module('Integration | components | navigation-bar', function (hooks) {
   setupRenderingTest(hooks)

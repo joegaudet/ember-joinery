@@ -8,6 +8,7 @@ import { ChevronDown, ChevronUp, Minus, Plus } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Accordion } from '@ember-joinery/ember'
 import { AccordionHarness, IconHarness, the } from '@ember-joinery/test-support'
+import { Faq } from 'test-app/tests/helpers/harnesses/components/accordion'
 
 const MORE = [
   { value: 'billing', title: 'How does billing work?', content: 'Monthly or annually.' },
@@ -20,29 +21,6 @@ const ITEMS = [
   { value: 'returns', title: 'What is your return policy?', content: 'Within 30 days.' },
   { value: 'support', title: 'How can I contact support?', content: 'Email, chat or phone.' },
 ]
-
-/** The accordion, with the icons and the inner box of each item. */
-class Faq extends AccordionHarness {
-  /** The icons in the item's trigger, in order. */
-  iconsOf(value: string): SVGElement[] {
-    return [...this.trigger(value).querySelectorAll('svg')]
-  }
-
-  /** The icons in the item's trigger with the `accordion-trigger-icon` slot, in order. */
-  slotIconsOf(value: string): Element[] {
-    return [...this.trigger(value).querySelectorAll('[data-slot="accordion-trigger-icon"]')]
-  }
-
-  /** The box inside the item's content. */
-  innerOf(value: string): Element {
-    return this.content(value).firstElementChild!
-  }
-
-  /** The paths an icon draws, to tell which icon an `<svg>` is. */
-  drawn(svg: Element | null | undefined): string {
-    return [...(svg?.querySelectorAll('path') ?? [])].map(p => p.getAttribute('d')).join(' ')
-  }
-}
 
 /** The paths a lucide icon draws. */
 function paths(icon: unknown): string {

@@ -13,7 +13,7 @@ import {
   separatorClasses,
   type SeparatorOrientation,
 } from '@ember-joinery/ember'
-import { Harness, SeparatorHarness, the } from '@ember-joinery/test-support'
+import { SeparatorHarness, the } from '@ember-joinery/test-support'
 
 /** What a CSS colour (`var(--border)`) computes to here, to compare with a rendered one. */
 function color(value: string): string {
@@ -23,14 +23,6 @@ function color(value: string): string {
   const computed = getComputedStyle(probe).backgroundColor
   probe.remove()
   return computed
-}
-
-/** The test's own elements, marked with `data-case`. */
-class CasesHarness extends Harness {
-  /** The elements with `data-case="<kind>"`, in document order. */
-  cases(kind: string): Element[] {
-    return [...getRootElement().querySelectorAll(`[data-case="${kind}"]`)]
-  }
 }
 
 /** The test's own element with `data-test-<id>`. */
@@ -163,9 +155,8 @@ module('Integration | components | separator', function (hooks) {
         </div>
       </template>,
     )
-    const cases = new CasesHarness()
-    const components = cases.cases('component')
-    const modifiers = cases.cases('modifier')
+    const components = FixtureHarness.byCase('component').elements
+    const modifiers = FixtureHarness.byCase('modifier').elements
     for (const [index, component] of components.entries()) {
       // the same
       await the(rendering(component)).should.eql(rendering(modifiers[index]!))
@@ -174,7 +165,9 @@ module('Integration | components | separator', function (hooks) {
     await the(rendering(first).classes).should.eql(separatorClasses().split(' ').sort())
     for (const [name, value] of Object.entries(separatorAttributes({ name: 'x' }))) {
       // the attribute `name`
-      await cases.attributeOf(first, name).should.equal(value ?? null)
+      await FixtureHarness.byCase('component')
+        .attributeOf('element', name)
+        .should.equal(value ?? null)
     }
 
     const live = new SeparatorHarness('live')

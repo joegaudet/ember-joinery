@@ -30,6 +30,7 @@ import {
   tab,
   the,
 } from '@ember-joinery/test-support'
+import { Line, Row } from 'test-app/tests/helpers/harnesses/components/trace'
 
 const STATUSES: TraceLineStatus[] = ['error', 'running', 'pending']
 
@@ -38,28 +39,6 @@ const px = (value: string) => Number.parseFloat(value)
 
 /** The colour of the test's own body text, `[data-test-text]`. */
 const bodyColor = () => new FixtureHarness('text').styleOf('element', 'color')
-
-/** A line, with the svg of its first icon. */
-class Line extends TraceLineHarness {
-  get iconSvg() {
-    return this.icons[0]?.querySelector('svg') ?? null
-  }
-}
-
-/** A collapsible row, with the parts of its content and its chevron. */
-class Row extends TraceCollapsibleHarness {
-  get inner() {
-    return this.content.querySelector('[data-slot="trace-collapsible-content-inner"]')
-  }
-
-  get chevron() {
-    return this.indicator.querySelector('svg')
-  }
-
-  get chevronPaths() {
-    return this.indicator.querySelectorAll('svg path').length
-  }
-}
 
 module('Integration | components | trace', function (hooks) {
   setupRenderingTest(hooks)

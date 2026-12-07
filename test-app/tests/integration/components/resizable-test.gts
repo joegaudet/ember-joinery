@@ -4,18 +4,11 @@ import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@ember-joinery/ember'
-import { ResizableHarness as BaseResizableHarness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
+import { ResizableHarness } from 'test-app/tests/helpers/harnesses/components/resizable'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 
 const GROUP = 'width: 400px; height: 200px'
-
-/** A resizable group, with the grip that `@withHandle` draws in a handle. */
-class ResizableHarness extends BaseResizableHarness {
-  /** The grip in the handle at `index`, or `null` when it has none. */
-  grip(index = 0): HTMLElement | null {
-    return this.handle(index).querySelector<HTMLElement>('.jn-resizable-handle-icon')
-  }
-}
 
 module('Integration | components | resizable', function (hooks) {
   setupRenderingTest(hooks)
@@ -124,7 +117,7 @@ module('Integration | components | resizable', function (hooks) {
     // 80px of the 399 the panels share
     await the(layout.sizes.map(Math.round)).should.eql([30, 70])
     await layout.focus(0)
-    await the(layout.handle(0).matches(':focus-visible, :focus')).should.be.true()
+    await layout.read('handleHasFocus', 0).should.be.true()
     await a11yAudit()
   })
 

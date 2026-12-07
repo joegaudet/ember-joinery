@@ -7,26 +7,9 @@ import { Minus, X } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Checkbox } from '@ember-joinery/ember'
 import type { CheckedState } from '@ember-joinery/primitives/checkbox'
-import { CheckboxHarness, IconHarness, pressKey, tab, the } from '@ember-joinery/test-support'
+import { IconHarness, pressKey, tab, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
-
-/** The checkbox harness, with the parts of its mark that these tests read. */
-class Box extends CheckboxHarness {
-  /** The icon of its mark, or `null`. */
-  get mark(): SVGSVGElement | null {
-    return this.indicator?.querySelector('svg') ?? null
-  }
-
-  /** The path of that icon, or `null`. */
-  get markPath(): SVGPathElement | null {
-    return this.indicator?.querySelector('svg path') ?? null
-  }
-
-  /** How many paths its mark has. */
-  get markPathCount(): number {
-    return this.indicator?.querySelectorAll('svg path').length ?? 0
-  }
-}
+import { Box } from 'test-app/tests/helpers/harnesses/components/checkbox'
 
 /** A colour as the browser resolves it, for comparing with a token. */
 function resolved(color: string): string {

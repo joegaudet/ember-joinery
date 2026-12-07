@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
+import { Stack } from 'test-app/tests/helpers/harnesses/components/navigation-stack'
 import { render, rerender } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -23,14 +24,6 @@ class Screens {
   back = () => {
     this.backs++
     this.depth--
-  }
-}
-
-/** A stack: a page object, with the icon of its back button. */
-class Stack extends NavigationStackHarness {
-  /** The icon of the back button. */
-  get backIcon(): SVGElement {
-    return this.backButton!.querySelector('svg')!
   }
 }
 

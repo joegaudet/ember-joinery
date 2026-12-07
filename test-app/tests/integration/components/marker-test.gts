@@ -20,36 +20,14 @@ import {
   markerClasses,
   type MarkerVariant,
 } from '@ember-joinery/ember'
-import {
-  ButtonHarness,
-  Harness,
-  MarkerHarness,
-  SpinnerHarness,
-  tab,
-  the,
-} from '@ember-joinery/test-support'
+import { ButtonHarness, SpinnerHarness, tab, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { Mark } from 'test-app/tests/helpers/harnesses/components/marker'
 
 const VARIANTS: MarkerVariant[] = ['default', 'separator', 'border']
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
-
-/** The marker harness, with the icon in its icon part. */
-class Mark extends MarkerHarness {
-  /** The `<svg>` in its icon part. */
-  get iconSvg(): SVGSVGElement | null {
-    return this.icon.querySelector('svg')
-  }
-}
-
-/** The test's own elements, marked with `data-case`. It drives no component. */
-class Cases extends Harness {
-  /** Every element with `data-case="<name>"`, in document order. */
-  marked(name: string): Element[] {
-    return [...document.querySelectorAll(`[data-case="${name}"]`)]
-  }
-}
 
 module('Integration | components | marker', function (hooks) {
   setupRenderingTest(hooks)
@@ -292,9 +270,9 @@ module('Integration | components | marker', function (hooks) {
         <span {{asMarker}} data-case="bare"></span>
       </template>,
     )
-    const cases = new Cases()
-    const components = cases.marked('component')
-    const modifiers = cases.marked('modifier')
+    const cases = FixtureHarness.byCase('component')
+    const components = cases.elements
+    const modifiers = FixtureHarness.byCase('modifier').elements
     await the(components).should.have.length(VARIANTS.length)
     for (const [index, component] of components.entries()) {
       // each pair: the same
@@ -305,7 +283,7 @@ module('Integration | components | marker', function (hooks) {
       // the attribute of that name
       await cases.attributeOf(components[0]!, name).should.equal(value ?? null)
     }
-    const [bare] = cases.marked('bare')
+    const [bare] = FixtureHarness.byCase('bare').elements
     await cases.attributeOf(bare!, 'data-variant').should.equal('default')
     await cases.attributeOf(bare!, 'data-test-jn-name').should.be.null()
     await a11yAudit()

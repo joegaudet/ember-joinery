@@ -6,7 +6,8 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { File, Trash } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Icon, Menubar } from '@ember-joinery/ember'
-import { MenubarHarness, pressKey, the } from '@ember-joinery/test-support'
+import { pressKey, the } from '@ember-joinery/test-support'
+import { MenubarPartsHarness } from 'test-app/tests/helpers/harnesses/components/menubar'
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
@@ -26,19 +27,6 @@ function token(name: string): string {
 /** Ends the content's entry animation, so its computed style is the resting one. */
 function finishAnimations(element: Element) {
   for (const animation of element.getAnimations({ subtree: true })) animation.finish()
-}
-
-/** A menubar, with the parts of its menus that its harness does not name. */
-class MenubarPartsHarness extends MenubarHarness {
-  /** The first element inside `element` that `selector` finds (a slot, a class, an icon), or `null`. */
-  inside(element: Element, selector: string): HTMLElement | null {
-    return element.querySelector<HTMLElement>(selector)
-  }
-
-  /** The first element inside `element` with the `data-slot` `slot`, or `null`. */
-  slot(element: Element, slot: string): HTMLElement | null {
-    return this.inside(element, `[data-slot="${slot}"]`)
-  }
 }
 
 class State {
@@ -118,20 +106,16 @@ module('Integration | components | menubar', function (hooks) {
     await menubar
       .attributeOf(file.item('Bookmarks Bar'), 'data-slot')
       .should.equal('menubar-checkbox-item')
-    const check = menubar.inside(file.item('Bookmarks Bar'), '.jn-menubar-checkbox-item-indicator')
+    const check = menubar.checkIndicatorOf(file.item('Bookmarks Bar'))
     // as upstream’s, its indicator has no slot
     await menubar.attributeOf(check, 'data-slot').should.be.null()
     await menubar.locate(menubar.slot(content, 'menubar-radio-group')).should.not.be.absent()
     await menubar.classesOf(file.item('Benoit')).should.include('jn-menubar-radio-item')
-    await menubar
-      .locate(menubar.inside(file.item('Benoit'), '.jn-menubar-radio-item-indicator svg'))
-      .should.not.be.absent()
+    await menubar.locate(menubar.radioIconOf(file.item('Benoit'))).should.not.be.absent()
     await menubar.classesOf(file.item('Share')).should.include('jn-menubar-sub-trigger')
     await menubar.attributeOf(file.item('Share'), 'data-slot').should.equal('menubar-sub-trigger')
     // upstream sizes the menubar’s chevron with a class
-    await menubar
-      .classesOf(menubar.inside(file.item('Share'), 'svg.jn-rtl-flip'))
-      .should.include('jn-size-4')
+    await menubar.classesOf(menubar.chevronOf(file.item('Share'))).should.include('jn-size-4')
     await the(file.variant('Delete')).should.equal('destructive')
     await a11yAudit()
 
@@ -242,9 +226,7 @@ module('Integration | components | menubar', function (hooks) {
     // rounded-md
     await the(item.borderTopLeftRadius).should.equal('8px')
     // its icon is size-4
-    await menubar
-      .styleOf(menubar.inside(file.item('New File'), 'svg'), 'width')
-      .should.equal('16px')
+    await menubar.styleOf(menubar.iconOf(file.item('New File')), 'width').should.equal('16px')
     // ps-7
     await the(getComputedStyle(file.item('Reload')).paddingInlineStart).should.equal('28px')
     await the(getComputedStyle(file.item('Force Reload')).opacity).should.equal('0.5')
@@ -264,7 +246,7 @@ module('Integration | components | menubar', function (hooks) {
     const checkbox = file.item('Full URLs')
     // ps-7
     await the(getComputedStyle(checkbox).paddingInlineStart).should.equal('28px')
-    const indicator = menubar.inside(checkbox, '.jn-menubar-checkbox-item-indicator')!
+    const indicator = menubar.checkIndicatorOf(checkbox)!
     await the(getComputedStyle(indicator).position).should.equal('absolute')
     // the check at the start: start-1.5
     await the(Math.abs(rect(indicator).left - (rect(checkbox).left + 6)) <= 1).should.be.true()
@@ -272,7 +254,7 @@ module('Integration | components | menubar', function (hooks) {
     await the(rect(indicator).width).should.equal(16)
 
     await the(getComputedStyle(file.item('Delete')).color).should.equal(token('--destructive'))
-    const chevron = menubar.inside(file.item('Share'), 'svg.jn-rtl-flip')!
+    const chevron = menubar.chevronOf(file.item('Share'))!
     // size-4
     await the(rect(chevron).width).should.equal(16)
     // the chevron at the end (ms-auto)
@@ -354,10 +336,10 @@ module('Integration | components | menubar', function (hooks) {
     // ps-7
     await the(getComputedStyle(file.item('إعادة تحميل')).paddingRight).should.equal('28px')
     const checkbox = file.item('عناوين URL الكاملة')
-    const indicator = menubar.inside(checkbox, '.jn-menubar-checkbox-item-indicator')!
+    const indicator = menubar.checkIndicatorOf(checkbox)!
     // the check on the right
     await the(Math.abs(rect(indicator).right - (rect(checkbox).right - 6)) <= 1).should.be.true()
-    const chevron = menubar.inside(file.item('مشاركة'), 'svg.jn-rtl-flip')!
+    const chevron = menubar.chevronOf(file.item('مشاركة'))!
     // the chevron points left
     await the(getComputedStyle(chevron).rotate).should.equal('180deg')
     await a11yAudit()

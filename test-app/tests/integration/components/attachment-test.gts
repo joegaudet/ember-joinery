@@ -25,6 +25,7 @@ import {
   tab,
   the,
 } from '@ember-joinery/test-support'
+import { IconAttachmentHarness } from 'test-app/tests/helpers/harnesses/components/attachment'
 
 // A 1×1 grey PNG, so an image renders without the network.
 const IMAGE =
@@ -51,13 +52,6 @@ const px = (value: string) => Number.parseFloat(value)
 /** How much the test container scales what it shows: on-screen lengths are this times CSS ones. */
 const scaleOf = (element: HTMLElement) =>
   element.getBoundingClientRect().width / element.offsetWidth
-
-/** An attachment, with the icon its media shows. */
-class IconAttachmentHarness extends AttachmentHarness {
-  get mediaIcon(): SVGElement {
-    return this.media.querySelector('svg')!
-  }
-}
 
 /** The element on screen at the middle of `element`, as a pointer there would hit. */
 function hitAt(element: Element): Element | null {

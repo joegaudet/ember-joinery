@@ -8,7 +8,8 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { LogOut, User } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, DropdownMenu, Icon } from '@ember-joinery/ember'
-import { ButtonHarness, DropdownMenuHarness, pressKey, the } from '@ember-joinery/test-support'
+import { ButtonHarness, pressKey, the } from '@ember-joinery/test-support'
+import { Menu } from 'test-app/tests/helpers/harnesses/components/dropdown-menu'
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
@@ -28,19 +29,6 @@ function token(name: string): string {
 /** Ends the content's entry animation, so its computed style is the resting one. */
 function finishAnimations(element: Element) {
   for (const animation of element.getAnimations({ subtree: true })) animation.finish()
-}
-
-/** The menu, with the elements inside its content and its items that the tests read. */
-class Menu extends DropdownMenuHarness {
-  /** The first element with `data-slot="<slot>"` in the content. */
-  slot(slot: string): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>(`[data-slot="${slot}"]`) ?? null
-  }
-
-  /** The first element inside the item `label` that matches `selector`. */
-  inItem(label: string, selector: string): HTMLElement | null {
-    return this.item(label).querySelector<HTMLElement>(selector)
-  }
 }
 
 class State {
@@ -112,7 +100,7 @@ module('Integration | components | dropdown-menu', function (hooks) {
     await menu.attributeOf(profile, 'data-slot').should.equal('dropdown-menu-item')
     await menu.attributeOf(profile, 'data-variant').should.equal('default')
     await menu.attributeOf(profile, 'data-inset').should.be.null()
-    const shortcut = menu.inItem('Profile', '[data-slot="dropdown-menu-shortcut"]')
+    const shortcut = menu.shortcutOf('Profile')
     await menu.classesOf(shortcut).should.include('jn-dropdown-menu-shortcut')
     await menu.textOf(shortcut).should.equal('⇧⌘P')
     await menu.read('shortcut', 'Profile').should.equal('⇧⌘P')
@@ -124,22 +112,21 @@ module('Integration | components | dropdown-menu', function (hooks) {
       .attributeOf(menu.item('Status Bar'), 'data-slot')
       .should.equal('dropdown-menu-checkbox-item')
     await menu
-      .classesOf(menu.inItem('Status Bar', '[data-slot="dropdown-menu-checkbox-item-indicator"]'))
+      .classesOf(menu.checkboxIndicatorOf('Status Bar'))
       .should.include('jn-dropdown-menu-item-indicator')
     // a check mark while checked
-    await menu.locate(menu.inItem('Status Bar', 'svg.lucide')).should.not.be.absent()
+    await menu.locate(menu.checkMarkOf('Status Bar')).should.not.be.absent()
     await menu.attributeOf(menu.slot('dropdown-menu-radio-group'), 'role').should.equal('group')
     await menu.classesOf(menu.item('Bottom')).should.include('jn-dropdown-menu-radio-item')
-    const radioMark = '[data-slot="dropdown-menu-radio-item-indicator"] svg'
     // the checked radio item has the mark
-    await menu.locate(menu.inItem('Bottom', radioMark)).should.not.be.absent()
-    await menu.locate(menu.inItem('Top', radioMark)).should.be.absent()
+    await menu.locate(menu.radioMarkOf('Bottom')).should.not.be.absent()
+    await menu.locate(menu.radioMarkOf('Top')).should.be.absent()
     await menu.classesOf(menu.item('Invite users')).should.include('jn-dropdown-menu-sub-trigger')
     await menu
       .attributeOf(menu.item('Invite users'), 'data-slot')
       .should.equal('dropdown-menu-sub-trigger')
     // its chevron
-    await menu.locate(menu.inItem('Invite users', 'svg.jn-rtl-flip')).should.not.be.absent()
+    await menu.locate(menu.chevronOf('Invite users')).should.not.be.absent()
     await menu.read('variant', 'Log out').should.equal('destructive')
     await a11yAudit()
 
@@ -228,7 +215,7 @@ module('Integration | components | dropdown-menu', function (hooks) {
     // select-none
     await menu.styleOf(item, 'user-select').should.equal('none')
     // its icon is size-4
-    await menu.styleOf(menu.inItem('Profile', 'svg'), 'width').should.equal('16px')
+    await menu.styleOf(menu.iconOf('Profile'), 'width').should.equal('16px')
     // @inset is ps-7
     await menu.styleOf(menu.item('Inset'), 'padding-inline-start').should.equal('28px')
     // as React renders it
@@ -237,7 +224,7 @@ module('Integration | components | dropdown-menu', function (hooks) {
     await menu.styleOf(menu.item('API'), 'opacity').should.equal('0.5')
     await menu.styleOf(menu.item('API'), 'pointer-events').should.equal('none')
 
-    const shortcut = menu.inItem('Profile', '[data-slot="dropdown-menu-shortcut"]')!
+    const shortcut = menu.shortcutOf('Profile')!
     // the shortcut is text-xs
     await the(px(await menu.styleOf(shortcut, 'font-size'))).should.equal(12)
     // at the item’s end (ms-auto)
@@ -252,7 +239,7 @@ module('Integration | components | dropdown-menu', function (hooks) {
     const checkbox = menu.item('Status Bar')
     // room for the check: pe-8
     await menu.styleOf(checkbox, 'padding-inline-end').should.equal('32px')
-    const indicator = menu.inItem('Status Bar', '[data-slot$="indicator"]')!
+    const indicator = menu.checkboxIndicatorOf('Status Bar')!
     await menu.styleOf(indicator, 'position').should.equal('absolute')
     // the check at the end: end-2
     await the(Math.abs(rect(indicator).right - (rect(checkbox).right - 8))).should.not.be.above(1)
@@ -260,7 +247,7 @@ module('Integration | components | dropdown-menu', function (hooks) {
     // a destructive item is red
     await menu.styleOf(menu.item('Log out'), 'color').should.equal(token('--destructive'))
 
-    const chevron = menu.inItem('More', 'svg.jn-rtl-flip')!
+    const chevron = menu.chevronOf('More')!
     // the chevron at the end (ms-auto)
     await the(
       Math.abs(rect(chevron).right - (rect(menu.item('More')).right - 6)),
@@ -294,7 +281,7 @@ module('Integration | components | dropdown-menu', function (hooks) {
     await menu.styleOf(menu.item('Profile'), 'background-color').should.equal(token('--accent'))
     // the focused item’s shortcut turns too
     await menu
-      .styleOf(menu.inItem('Profile', '[data-slot$="shortcut"]'), 'color')
+      .styleOf(menu.shortcutOf('Profile'), 'color')
       .should.equal(token('--accent-foreground'))
     await pressKey('ArrowDown')
     await menu.read('highlighted').should.equal('Billing')
@@ -334,7 +321,7 @@ module('Integration | components | dropdown-menu', function (hooks) {
     await the(rect(content).width).should.equal(rect(menu.trigger).width)
     // ps-7 is on the right
     await menu.styleOf(menu.item('الملف الشخصي'), 'padding-right').should.equal('28px')
-    const chevron = menu.inItem('المزيد', 'svg.jn-rtl-flip')!
+    const chevron = menu.chevronOf('المزيد')!
     // the chevron points left
     await menu.styleOf(chevron, 'rotate').should.equal('180deg')
     // at the item’s end, on the left
@@ -506,14 +493,15 @@ module('Integration | components | dropdown-menu', function (hooks) {
     )
     const menu = new Menu()
     await menu.open()
-    const shortcut = (label: string) => menu.inItem(label, '[data-test-jn-part="shortcut"]')
-    await menu.tagNameOf(shortcut('Profile')).should.equal('kbd')
-    await menu.classesOf(shortcut('Profile')).should.include('jn-dropdown-menu-shortcut')
-    await menu.attributeOf(shortcut('Profile'), 'data-slot').should.equal('dropdown-menu-shortcut')
+    await menu.tagNameOf(menu.shortcutPartOf('Profile')).should.equal('kbd')
+    await menu.classesOf(menu.shortcutPartOf('Profile')).should.include('jn-dropdown-menu-shortcut')
+    await menu
+      .attributeOf(menu.shortcutPartOf('Profile'), 'data-slot')
+      .should.equal('dropdown-menu-shortcut')
     // a span unless @as says otherwise
-    await menu.tagNameOf(shortcut('Billing')).should.equal('span')
+    await menu.tagNameOf(menu.shortcutPartOf('Billing')).should.equal('span')
     // still text-xs
-    await menu.styleOf(shortcut('Profile'), 'font-size').should.equal('12px')
+    await menu.styleOf(menu.shortcutPartOf('Profile'), 'font-size').should.equal('12px')
     // the harness reads it
     await menu.read('shortcut', 'Profile').should.equal('⌘P')
     // and leaves it out of the item’s text

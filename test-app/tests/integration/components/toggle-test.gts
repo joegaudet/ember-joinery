@@ -16,13 +16,7 @@ import {
   type ToggleVariant,
 } from '@ember-joinery/ember'
 import { ToggleHarness, the } from '@ember-joinery/test-support'
-
-/** A toggle, and the icon it holds. */
-class IconToggleHarness extends ToggleHarness {
-  get icon() {
-    return this.element.querySelector('svg')
-  }
-}
+import { IconToggleHarness } from 'test-app/tests/helpers/harnesses/components/toggle'
 
 const VARIANTS: ToggleVariant[] = ['default', 'outline']
 const SIZES: ToggleSize[] = ['default', 'sm', 'lg']

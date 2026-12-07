@@ -1,24 +1,17 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { rendering } from 'test-app/tests/helpers/rendering'
-import { render, rerender, triggerEvent } from '@ember/test-helpers'
+import { render, rerender } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Label, asLabel, labelAttributes, labelClasses } from '@ember-joinery/ember'
 import { LabelHarness, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { PressedLabel } from 'test-app/tests/helpers/harnesses/components/label'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** A label that a test can press with a click count, as a double click does. */
-class PressedLabel extends LabelHarness {
-  /** Fires a `mousedown` with `detail` set to the click count. */
-  async press(detail: number): Promise<void> {
-    await triggerEvent(this.element, 'mousedown', { detail })
-  }
-}
 
 module('Integration | components | label', function (hooks) {
   setupRenderingTest(hooks)

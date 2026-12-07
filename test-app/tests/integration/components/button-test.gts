@@ -17,15 +17,8 @@ import {
   type ButtonSize,
   type ButtonVariant,
 } from '@ember-joinery/ember'
-import { ButtonHarness, Harness, IconHarness, the } from '@ember-joinery/test-support'
-
-/** The test's own elements, found by their `data-case` marker. */
-class CasesHarness extends Harness {
-  /** The elements with `data-case="<kind>"`, in document order. */
-  of(kind: string): Element[] {
-    return [...document.querySelectorAll(`[data-case="${kind}"]`)]
-  }
-}
+import { ButtonHarness, IconHarness, the } from '@ember-joinery/test-support'
+import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 
 const VARIANTS: ButtonVariant[] = [
   'default',
@@ -251,9 +244,9 @@ module('Integration | components | button', function (hooks) {
         <button type="button" aria-label="x" data-case="modifier" {{asButton}}></button>
       </template>,
     )
-    const marked = new CasesHarness()
-    const components = marked.of('component')
-    const modifiers = marked.of('modifier')
+    const marked = FixtureHarness.byCase('component')
+    const components = marked.elements
+    const modifiers = FixtureHarness.byCase('modifier').elements
     await the(components).should.have.length(cases.length + 1)
     for (const [index, component] of components.entries()) {
       const modified = rendering(modifiers[index]!)

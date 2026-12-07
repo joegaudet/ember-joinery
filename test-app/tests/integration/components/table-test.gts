@@ -28,20 +28,6 @@ function token(name: string, property: 'color' | 'backgroundColor' = 'color'): s
   return value
 }
 
-/** The elements of the test's own template with `data-case="<name>"`. */
-class CaseHarness extends FixtureHarness {
-  readonly #case: string
-
-  constructor(name: string, index = 0) {
-    super(name, index)
-    this.#case = name
-  }
-
-  override get elements(): HTMLElement[] {
-    return [...document.querySelectorAll<HTMLElement>(`[data-case="${this.#case}"]`)]
-  }
-}
-
 module('Integration | components | table', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -211,7 +197,7 @@ module('Integration | components | table', function (hooks) {
       </template>,
     )
     const background = (name: string) =>
-      new CaseHarness(name).styleOf('element', 'background-color')
+      FixtureHarness.byCase(name).styleOf('element', 'background-color')
     await background('plain').should.equal('rgba(0, 0, 0, 0)')
     // bg-muted
     await background('selected').should.equal(token('--muted', 'backgroundColor'))

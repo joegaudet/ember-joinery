@@ -37,24 +37,6 @@ const BUT_THE_KEYS = {
   exclude: [['[data-slot="kbd"]']],
 }
 
-/** The test's own element with `data-case="<kind>"`, a marker that rendering() leaves out. */
-class Case extends FixtureHarness {
-  readonly #kind: string
-
-  constructor(kind: string) {
-    super('case')
-    this.#kind = kind
-  }
-
-  override get elements(): HTMLElement[] {
-    return [...document.querySelectorAll<HTMLElement>(`[data-case="${this.#kind}"]`)]
-  }
-
-  override toString(): string {
-    return `[data-case="${this.#kind}"]`
-  }
-}
-
 module('Integration | components | input-group', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -462,14 +444,14 @@ module('Integration | components | input-group', function (hooks) {
     )
     for (const name of ['input', 'addon', 'text', 'button']) {
       // each part (name): the same
-      await the(rendering(new Case(`${name}-component`).element)).should.eql(
-        rendering(new Case(`${name}-modifier`).element),
+      await the(rendering(FixtureHarness.byCase(`${name}-component`).element)).should.eql(
+        rendering(FixtureHarness.byCase(`${name}-modifier`).element),
       )
     }
     // Not `addon` or `button`: a local by an element's name turns the template's into a call.
     // Before 7.1, Ember gives a part rendered through `As` `ember-view` too; rendering() leaves
     // that out.
-    const addonElement = new Case('addon-component')
+    const addonElement = FixtureHarness.byCase('addon-component')
     await the(rendering(addonElement.element).classes).should.eql(
       inputGroupAddonClasses({ align: 'inline-end' }).split(' ').sort(),
     )
@@ -479,7 +461,7 @@ module('Integration | components | input-group', function (hooks) {
       // each attribute (name)
       await addonElement.attributeOf('element', name).should.equal(value)
     }
-    const buttonElement = new Case('button-component')
+    const buttonElement = FixtureHarness.byCase('button-component')
     await the(rendering(buttonElement.element).classes).should.eql(
       inputGroupButtonClasses({ size: 'icon-xs' }).split(' ').sort(),
     )

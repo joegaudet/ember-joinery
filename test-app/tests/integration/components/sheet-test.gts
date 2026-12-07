@@ -4,30 +4,14 @@ import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Sheet, type SheetSide } from '@ember-joinery/ember'
-import {
-  ButtonHarness,
-  DialogHarness,
-  SheetHarness as BaseSheetHarness,
-  tab,
-  the,
-} from '@ember-joinery/test-support'
+import { ButtonHarness, DialogHarness, tab, the } from '@ember-joinery/test-support'
+import { SheetHarness } from 'test-app/tests/helpers/harnesses/components/sheet'
 
 const SIDES: SheetSide[] = ['top', 'right', 'bottom', 'left']
 
 /** Ends the entrance animation, so the sheet is measured where it rests. */
 function settle(element: Element | null): void {
   for (const animation of element?.getAnimations() ?? []) animation.finish()
-}
-
-/** A sheet, with the header and footer of its content. */
-class SheetHarness extends BaseSheetHarness {
-  get header(): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>('[data-slot="sheet-header"]') ?? null
-  }
-
-  get footer(): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>('[data-slot="sheet-footer"]') ?? null
-  }
 }
 
 module('Integration | components | sheet', function (hooks) {

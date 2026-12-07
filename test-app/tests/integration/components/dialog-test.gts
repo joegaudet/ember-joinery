@@ -7,51 +7,16 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { CircleX } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Dialog, Input } from '@ember-joinery/ember'
+import { ButtonHarness, DialogHarness, IconHarness, tab, the } from '@ember-joinery/test-support'
 import {
-  ButtonHarness,
-  DialogHarness,
-  IconHarness,
-  InputHarness,
-  child,
-  tab,
-  the,
-} from '@ember-joinery/test-support'
+  DialogParts,
+  CircleIcon,
+  EditProfile,
+} from 'test-app/tests/helpers/harnesses/components/dialog'
 
 /** Ends the content's entrance animation, so it is measured where it rests. */
 function settle(element: Element | null): void {
   for (const animation of element?.getAnimations() ?? []) animation.finish()
-}
-
-/** A dialog, with the parts of its content that the harness does not give. */
-class Parts extends DialogHarness {
-  /** The content's `<d.Header>`. */
-  get header(): HTMLElement | null {
-    return this.content?.querySelector('[data-slot="dialog-header"]') ?? null
-  }
-
-  /** The content's `<d.Footer>`. */
-  get footer(): HTMLElement | null {
-    return this.content?.querySelector('[data-slot="dialog-footer"]') ?? null
-  }
-
-  /** A `<d.Close>` of the content's own, not the close button in the corner. */
-  get closePart(): HTMLElement | null {
-    return this.content?.querySelector('[data-slot="dialog-close"]:not(.jn-dialog-close)') ?? null
-  }
-}
-
-/** An icon, with the circle that lucide's circle-x draws. */
-class CircleIcon extends IconHarness {
-  get circle(): SVGCircleElement | null {
-    return this.element.querySelector('circle')
-  }
-}
-
-/** The page object a reader would write for this dialog. */
-class EditProfile extends Parts {
-  static override named = 'edit-profile'
-  @child(InputHarness, 'name') declare name: InputHarness
-  @child(ButtonHarness, 'save') declare save: ButtonHarness
 }
 
 module('Integration | components | dialog', function (hooks) {
@@ -171,7 +136,7 @@ module('Integration | components | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
     const content = dialog.content!
     settle(content)
@@ -343,7 +308,7 @@ module('Integration | components | dialog', function (hooks) {
         </Dialog>
       </template>,
     )
-    const dialog = new Parts()
+    const dialog = new DialogParts()
     await dialog.open()
     await dialog.pressOutside()
     // the overlay

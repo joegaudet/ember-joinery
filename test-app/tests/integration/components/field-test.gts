@@ -37,7 +37,6 @@ import {
 import {
   CheckboxHarness,
   FieldGroupHarness,
-  Harness,
   FieldHarness,
   FieldSetHarness,
   InputHarness,
@@ -47,41 +46,11 @@ import {
   tab,
   the,
 } from '@ember-joinery/test-support'
-
-/** A field group, with the line and the content of each separator in it. */
-class SeparatorGroupHarness extends FieldGroupHarness {
-  /** The line of a separator. */
-  lineOf(separator: Element): Element | null {
-    return separator.querySelector('.jn-separator')
-  }
-
-  /** The content of a separator, or `null` when it has none. */
-  contentOf(separator: Element): HTMLElement | null {
-    return separator.querySelector<HTMLElement>('[data-slot="field-separator-content"]')
-  }
-}
-
-/** A field, with the list its error shows for more than one message. */
-class ErrorListFieldHarness extends FieldHarness {
-  /** The list of messages, or `null` when the error shows one message or none. */
-  get errorList(): HTMLUListElement | null {
-    return this.errorElement?.querySelector('ul') ?? null
-  }
-}
-
-/** The test's element with this `data-case`. */
-class Case extends Harness {
-  readonly #name: string
-
-  constructor(name: string) {
-    super()
-    this.#name = name
-  }
-
-  override get element(): HTMLElement {
-    return document.querySelector<HTMLElement>(`[data-case="${this.#name}"]`)!
-  }
-}
+import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import {
+  ErrorListFieldHarness,
+  SeparatorGroupHarness,
+} from 'test-app/tests/helpers/harnesses/components/field'
 
 /** A colour as the browser resolves it, for comparing with a token. */
 function resolved(color: string): string {
@@ -571,7 +540,7 @@ module('Integration | components | field', function (hooks) {
       .should.equal(
         'Your folders are being synced with iCloud Drive. You can access them from other devices.',
       )
-    await sync.read('control').should.equal(document.getElementById('sync'))
+    await sync.read('control').should.equal(FixtureHarness.byId('sync').element)
     await sync.read('error').should.equal('')
     const checkbox = sync.find(CheckboxHarness)
     await sync.locate('labelElement').click()
@@ -669,25 +638,27 @@ module('Integration | components | field', function (hooks) {
       'label',
     ]) {
       // the part and its modifier render the same
-      await the(rendering(new Case(name).element)).should.eql(
-        rendering(new Case(`${name}-m`).element),
+      await the(rendering(FixtureHarness.byCase(name).element)).should.eql(
+        rendering(FixtureHarness.byCase(`${name}-m`).element),
       )
     }
-    await the(rendering(new Case('field').element).classes).should.eql(
+    await the(rendering(FixtureHarness.byCase('field').element).classes).should.eql(
       fieldClasses({ orientation: 'horizontal' }).split(' ').sort(),
     )
     for (const [attribute, value] of Object.entries(
       fieldAttributes({ orientation: 'horizontal', invalid: true, name: 'f' }),
     )) {
-      await new Case('field').attributeOf('element', attribute).should.equal(value ?? null)
+      await FixtureHarness.byCase('field')
+        .attributeOf('element', attribute)
+        .should.equal(value ?? null)
     }
-    await the(rendering(new Case('label').element).classes).should.eql(
+    await the(rendering(FixtureHarness.byCase('label').element).classes).should.eql(
       fieldLabelClasses().split(' ').sort(),
     )
     await new FieldHarness('section').tagNameOf('element').should.equal('section')
     await new FieldHarness('section').classesOf('element').should.include('jn-field')
-    await new Case('as-description').tagNameOf().should.equal('div')
-    await new Case('as-description').classesOf().should.include('jn-field-description')
+    await FixtureHarness.byCase('as-description').tagNameOf().should.equal('div')
+    await FixtureHarness.byCase('as-description').classesOf().should.include('jn-field-description')
     await a11yAudit()
   })
 

@@ -544,7 +544,8 @@ module('Integration | components | date picker', function (hooks) {
     const input = new InputGroupHarness('subscription')
     const picker = new DatePickerHarness('input')
     await the(picker.trigger.getAttribute('aria-label')).should.equal('Select date')
-    const addon = picker.trigger.closest<HTMLElement>('[data-slot="input-group-addon"]')!
+    // the addon that holds the trigger
+    const addon = input.addons.find(element => element.contains(picker.trigger))!
     // the addon's has-[>button] margin reaches the button through the Popover's root
     await the(getComputedStyle(addon).marginInlineEnd).should.equal('-4.8px')
 

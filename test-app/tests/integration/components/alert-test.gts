@@ -8,6 +8,7 @@ import { CircleAlert, CircleCheck, Info } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Alert, Button, Icon, type AlertVariant } from '@ember-joinery/ember'
 import { AlertHarness, ButtonHarness, the } from '@ember-joinery/test-support'
+import { AlertParts } from 'test-app/tests/helpers/harnesses/components/alert'
 
 const VARIANTS: AlertVariant[] = ['default', 'destructive']
 
@@ -28,21 +29,6 @@ function destructiveColor(element: Element): string {
   const color = getComputedStyle(probe).color
   probe.remove()
   return color
-}
-
-/** The alert, with its parts as elements and its icon. */
-class AlertParts extends AlertHarness {
-  get titlePart() {
-    return this.part('title')
-  }
-
-  get descriptionPart() {
-    return this.part('description')
-  }
-
-  get icon() {
-    return this.element.querySelector('svg')
-  }
 }
 
 module('Integration | components | alert', function (hooks) {

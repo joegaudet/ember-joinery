@@ -12,19 +12,7 @@ import {
 } from '@ember-joinery/chart'
 import { ChartHarness } from '@ember-joinery/chart/test-support'
 import { the } from '@ember-joinery/test-support'
-
-/** The chart harness, with the label elements that recharts draws. */
-class Chart extends ChartHarness {
-  /** Each `<text>` of the label lists, in the order recharts draws them. */
-  get labelTexts(): SVGTextElement[] {
-    return [...this.surface.querySelectorAll<SVGTextElement>('.recharts-label-list text')]
-  }
-
-  /** The `<tspan>` inside a label's `<text>`. */
-  tspanOf(text: Element): SVGTSpanElement | null {
-    return text.querySelector('tspan')
-  }
-}
+import { Chart } from 'test-app/tests/helpers/harnesses/components/chart-bar'
 
 // The data and configs of shadcn's bar charts (registry/new-york-v4/charts/chart-bar-*), drawn
 // at the size the charts gallery draws them, 275 × 155.

@@ -7,24 +7,16 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, StatusBar } from '@ember-joinery/ember'
 import {
-  ButtonHarness,
   StatusBarHarness,
   pseudoTranslator,
   setupTranslator,
   tab,
   the,
 } from '@ember-joinery/test-support'
+import { Bar } from 'test-app/tests/helpers/harnesses/components/status-bar'
 
 /** The test's reference paragraph, which has the muted colour. It is beside the bar. */
 const reference = () => new FixtureHarness('reference')
-
-/** The bar: a page object, with the button in its trailing part. */
-class Bar extends StatusBarHarness {
-  /** The button in the trailing part. */
-  get trailingButton(): ButtonHarness {
-    return new ButtonHarness({ within: this.trailing! })
-  }
-}
 
 module('Integration | components | status-bar', function (hooks) {
   setupRenderingTest(hooks)

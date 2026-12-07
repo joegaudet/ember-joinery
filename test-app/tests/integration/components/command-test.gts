@@ -8,8 +8,9 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Calendar, Circle, Settings, Smile, User, Zap } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Command, CommandDialog, Icon } from '@ember-joinery/ember'
-import { CommandDialogHarness, CommandHarness, IconHarness, the } from '@ember-joinery/test-support'
+import { IconHarness, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { CommandParts, PaletteHarness } from 'test-app/tests/helpers/harnesses/components/command'
 
 /** Ends a dialog's entrance animation, so it is measured where it rests. */
 function settle(element: Element | null): void {
@@ -18,71 +19,6 @@ function settle(element: Element | null): void {
 
 function transparent(color: string): boolean {
   return color === 'rgba(0, 0, 0, 0)' || color === 'transparent'
-}
-
-/** A command, with the parts that the command harness does not name. */
-class CommandParts extends CommandHarness {
-  /** The box around the search input. */
-  get inputWrapper(): HTMLElement {
-    return this.input.closest<HTMLElement>('[data-slot="command-input-wrapper"]')!
-  }
-
-  /** The input group that holds the search input and its icon. */
-  get inputGroup(): HTMLElement {
-    return this.input.parentElement!
-  }
-
-  /** The addon that holds the search icon. */
-  get addon(): HTMLElement {
-    return this.inputGroup.querySelector<HTMLElement>('[data-slot="input-group-addon"]')!
-  }
-
-  /** The search icon. */
-  get addonIcon(): SVGElement {
-    return this.addon.querySelector('svg')!
-  }
-
-  /** The heading of a group. */
-  headingOf(group: Element): HTMLElement {
-    return group.querySelector<HTMLElement>('[cmdk-group-heading]')!
-  }
-
-  /** The first icon of the item with this value. */
-  iconOf(value: string): SVGElement {
-    return this.item(value).querySelector('svg')!
-  }
-
-  /** The check at the end of the item with this value. */
-  indicatorOf(value: string): Element {
-    return this.item(value).querySelector('.jn-command-item-indicator')!
-  }
-
-  /** The check icon at the end of an item, or `null`. */
-  checkOf(item: Element): Element | null {
-    return item.querySelector('svg.jn-command-item-indicator')
-  }
-
-  /** The shortcut of the item with this value. */
-  shortcutOf(value: string): HTMLElement {
-    return this.item(value).querySelector<HTMLElement>('[data-slot="command-shortcut"]')!
-  }
-
-  /** The first element with this tag inside `element`, or `null`. */
-  drawnIn(element: Element, tag: string): Element | null {
-    return element.querySelector(tag)
-  }
-
-  /** The text of an item, in its `<span>`. */
-  labelOf(item: Element): HTMLElement {
-    return item.querySelector('span')!
-  }
-}
-
-/** A command dialog, with its hidden header. */
-class PaletteHarness extends CommandDialogHarness {
-  get header(): HTMLElement {
-    return this.content!.querySelector<HTMLElement>('[data-slot="dialog-header"]')!
-  }
 }
 
 class Open {
@@ -342,7 +278,7 @@ module('Integration | components | command', function (hooks) {
     await the(command.addonIcon.innerHTML).should.include('path')
     const indicator = command.indicatorOf('Apple')
     // lucide's circle is drawn
-    await command.locate(command.drawnIn(indicator, 'circle')).should.not.be.absent()
+    await command.locate(command.checkCircleOf('Apple')).should.not.be.absent()
     // group-data-[checked=true]: the check shows
     await command.styleOf(indicator, 'opacity').should.equal('1')
 

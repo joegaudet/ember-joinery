@@ -14,27 +14,10 @@ import {
   tab,
   the,
 } from '@ember-joinery/test-support'
+import { Frame } from 'test-app/tests/helpers/harnesses/components/window-frame'
 
 const box = (element: Element) => element.getBoundingClientRect()
 const style = (element: Element) => getComputedStyle(element)
-
-/** A frame: a page object, with the elements that the tests put in it. */
-class Frame extends WindowFrameHarness {
-  /** The first link in the sidebar. */
-  get sidebarLink(): HTMLAnchorElement | null {
-    return this.sidebar.querySelector('a')
-  }
-
-  /** The reference paragraph in the body, which has the muted colour. */
-  get reference(): HTMLElement {
-    return this.body.querySelector('#reference')!
-  }
-
-  /** The element in the body that has the inner radius. */
-  get inner(): HTMLElement {
-    return this.body.querySelector('#inner')!
-  }
-}
 
 module('Integration | components | window-frame', function (hooks) {
   setupRenderingTest(hooks)

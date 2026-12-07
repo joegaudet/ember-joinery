@@ -5,6 +5,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Popover } from '@ember-joinery/ember'
 import { ButtonHarness, PopoverHarness, tab, the } from '@ember-joinery/test-support'
+import { Popover_ } from 'test-app/tests/helpers/harnesses/components/popover'
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
@@ -22,35 +23,6 @@ function token(name: string): string {
 /** Ends the content's entry animation, so its computed style is the resting one. */
 function finishAnimations(element: Element) {
   for (const animation of element.getAnimations()) animation.finish()
-}
-
-/** A popover, with the content's own slots and the buttons that a test puts in it. */
-class Popover_ extends PopoverHarness {
-  #slot(name: string): HTMLElement | null {
-    return (this.content ?? this.element).querySelector<HTMLElement>(`[data-slot="${name}"]`)
-  }
-
-  get header() {
-    return this.#slot('popover-header')
-  }
-
-  get titleElement() {
-    return this.#slot('popover-title')
-  }
-
-  get descriptionElement() {
-    return this.#slot('popover-description')
-  }
-
-  /** The Anchor renders beside the content, so look in the whole document. */
-  get anchor() {
-    return document.querySelector<HTMLElement>('[data-slot="popover-anchor"]')
-  }
-
-  /** The button in the content with this id. */
-  button(id: string): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>(`#${id}`) ?? null
-  }
 }
 
 module('Integration | components | popover', function (hooks) {

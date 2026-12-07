@@ -3,8 +3,12 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@ember-joinery/chart'
-import { ChartHarness, PolarChartHarness } from '@ember-joinery/chart/test-support'
+import { ChartHarness } from '@ember-joinery/chart/test-support'
 import { the } from '@ember-joinery/test-support'
+import {
+  BarsHarness,
+  RadarHarness,
+} from 'test-app/tests/helpers/harnesses/components/chart-tooltip'
 
 // The data and config of shadcn's tooltip charts (registry/new-york-v4/charts/chart-tooltip-*).
 const chartData = [
@@ -33,25 +37,6 @@ const animations: (boolean | 'auto')[] = ['auto', true, false]
 
 const bottomLeft = [0, 0, 4, 4]
 const topRight = [4, 4, 0, 0]
-
-/** The transition of a chart's tooltip box: its property and its duration. */
-function transitionOf(wrapper: HTMLElement): string[] {
-  return [wrapper.style.transitionProperty, wrapper.style.transitionDuration]
-}
-
-/** A cartesian chart, with the box Recharts moves its tooltip in. */
-class BarsHarness extends ChartHarness {
-  get tooltipTransition(): string[] {
-    return transitionOf(this.wrapper.querySelector<HTMLElement>('.recharts-tooltip-wrapper')!)
-  }
-}
-
-/** A polar chart, with the box Recharts moves its tooltip in. */
-class RadarHarness extends PolarChartHarness {
-  get tooltipTransition(): string[] {
-    return transitionOf(this.wrapper.querySelector<HTMLElement>('.recharts-tooltip-wrapper')!)
-  }
-}
 
 module('Integration | components | chart tooltip', function (hooks) {
   setupRenderingTest(hooks)

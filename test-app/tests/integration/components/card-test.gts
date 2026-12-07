@@ -6,16 +6,8 @@ import { LinkTo } from '@ember/routing'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Card, type CardSize } from '@ember-joinery/ember'
-import { ButtonHarness, CardHarness, Harness, the } from '@ember-joinery/test-support'
+import { ButtonHarness, CardHarness, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
-
-/** The test's own elements, found by their `data-case` marker. */
-class CasesHarness extends Harness {
-  /** The elements with `data-case="<kind>"`, in document order. */
-  of(kind: string): Element[] {
-    return [...document.querySelectorAll(`[data-case="${kind}"]`)]
-  }
-}
 
 const SIZES: CardSize[] = ['default', 'sm']
 
@@ -264,9 +256,8 @@ module('Integration | components | card', function (hooks) {
         </Card>
       </template>,
     )
-    const cases = new CasesHarness()
-    const components = cases.of('component')
-    const modifiers = cases.of('modifier')
+    const components = FixtureHarness.byCase('component').elements
+    const modifiers = FixtureHarness.byCase('modifier').elements
     await the(components).should.have.length(6)
     for (const [index, component] of components.entries()) {
       // each part: the same

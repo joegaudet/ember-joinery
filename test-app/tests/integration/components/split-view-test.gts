@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { click, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { fn } from '@ember/helper'
 import { on } from '@ember/modifier'
@@ -14,13 +14,8 @@ import {
   type SplitViewLayout,
   type SplitViewVisibility,
 } from '@ember-joinery/ember'
-import {
-  SplitViewHarness,
-  pressKey,
-  pseudoTranslator,
-  setupTranslator,
-  the,
-} from '@ember-joinery/test-support'
+import { pressKey, pseudoTranslator, setupTranslator, the } from '@ember-joinery/test-support'
+import { SplitViewPage } from 'test-app/tests/helpers/harnesses/components/split-view'
 
 const box = (element: Element) => element.getBoundingClientRect()
 const near = (actual: number, expected: number) => Math.abs(actual - expected) <= 2
@@ -48,36 +43,6 @@ const auditLightAndDark = async () => {
   }
 }
 
-/** A split view: a page object, with the test's own buttons and the box around the view. */
-class View extends SplitViewHarness {
-  /** The test's button with the attribute `data-test-<name>`. */
-  button(name: string): HTMLElement {
-    const button = this.element.querySelector<HTMLElement>(`[data-test-${name}]`)
-    if (!button) throw new Error(`no button "${name}" in ${this}`)
-    return button
-  }
-
-  /** Clicks the test's button with the attribute `data-test-<name>`. */
-  async clickButton(name: string): Promise<void> {
-    await click(this.button(name))
-  }
-
-  /** The first link in the detail column. */
-  get detailLink(): HTMLElement {
-    return this.detail.querySelector('a')!
-  }
-
-  /** The first button in the sidebar. */
-  get sidebarButton(): HTMLElement {
-    return this.sidebar.querySelector('button')!
-  }
-
-  /** The test's box around the view, whose width the test changes. */
-  get box(): HTMLElement {
-    return this.element.closest<HTMLElement>('[data-test-box]')!
-  }
-}
-
 module('Integration | components | split-view', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -92,7 +57,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View('notes')
+    const view = new SplitViewPage('notes')
     await view.tagNameOf('element').should.equal('div')
     await view.attributeOf('element', 'data-jn-split-view').should.not.be.null()
     await view.attributeOf('element', 'data-test-jn-wrapper').should.not.be.null()
@@ -155,7 +120,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('columnNames').should.eql(['sidebar', 'content', 'detail'])
     await view.tagNameOf('sidebar').should.equal('nav')
     await view.attributeOf('sidebar', 'aria-label').should.equal('Mailboxes')
@@ -189,7 +154,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.pressSeparator(0, 'ArrowRight')
     // the right arrow makes the sidebar wider
     await the(view.widthOf('sidebar') > 250).should.be.true()
@@ -213,7 +178,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     const [separator] = view.separators
     await view.attributeOf(separator!, 'aria-disabled').should.equal('true')
     await view.attributeOf(separator!, 'tabindex').should.be.null()
@@ -243,7 +208,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.textOf('sidebarToggle').should.equal('Navigation')
     view.sidebarButton.focus()
     await view.toggleSidebar()
@@ -285,7 +250,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('columnNames').should.eql(['detail'])
     await view.clickButton('double')
     await view.read('columnNames').should.eql(['content', 'detail'])
@@ -321,7 +286,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.toggleSidebar()
     await the(state.asked).should.eql(['detail-only'])
     // it does not change itself
@@ -349,7 +314,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View('tight')
+    const view = new SplitViewPage('tight')
     await view.read('mode').should.equal('overlay')
     await view.read('sidebarLayout').should.equal('hidden')
     await view.read('backdrop').should.be.null()
@@ -393,7 +358,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('sidebarLayout').should.equal('displaced')
     await the(near(view.widthOf('sidebar'), 256)).should.be.true()
     // the detail keeps the width of the view
@@ -420,7 +385,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    await the(new View().sidebarLayout).should.equal('tiled')
+    await the(new SplitViewPage().sidebarLayout).should.equal('tiled')
   })
 
   test('compact: a narrow view shows one column at a time', async function () {
@@ -451,7 +416,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     // 400px is less than 768px
     await view.read('isCompact').should.be.true()
     await view.attributeOf('element', 'data-compact').should.not.be.null()
@@ -496,7 +461,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('columnNames').should.eql(['detail'])
     await view.textOf('backButton').should.equal('Mailboxes')
     await view.back()
@@ -523,7 +488,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.clickButton('list')
     // not the body
     await the(document.activeElement).should.equal(view.content)
@@ -557,7 +522,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     state.list = false
     await settled()
     await view.back()
@@ -584,7 +549,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('backButton').should.be.null()
     await assert.rejects(view.back(), /no back button/)
   })
@@ -611,7 +576,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('isCompact').should.be.true()
     await view.read('compactColumn').should.equal('detail')
     await view.back()
@@ -639,7 +604,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     // nothing is kept before a change
     await the(splitViewStateFromCookie()).should.eql({})
     await view.pressSeparator(0, 'End')
@@ -690,7 +655,7 @@ module('Integration | components | split-view', function (hooks) {
         </DirectionProvider>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     // the sidebar is on the right
     await the(box(view.sidebar).left >= box(view.detail).right).should.be.true()
     await view.pressSeparator(0, 'ArrowLeft')
@@ -725,7 +690,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     // 400px is less than 600px
     await view.read('layout').should.equal('compact')
     await view.attributeOf('element', 'data-layout').should.equal('compact')
@@ -792,7 +757,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     // from 600px, as one breakpoint gives
     await view.read('layout').should.equal('expanded')
     // the default compact mode
@@ -826,7 +791,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('layout').should.equal('medium')
     await view.read('sidebarLayout').should.equal('hidden')
 
@@ -876,7 +841,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('isCompact').should.be.true()
     await view.read('compactMode').should.equal('overlay')
     await view.attributeOf('element', 'data-compact-mode').should.equal('overlay')
@@ -956,7 +921,7 @@ module('Integration | components | split-view', function (hooks) {
         </div>
       </template>,
     )
-    const view = new View()
+    const view = new SplitViewPage()
     await view.read('columnNames').should.eql(['content'])
     // the content is the first column
     await view.read('backButton').should.be.null()

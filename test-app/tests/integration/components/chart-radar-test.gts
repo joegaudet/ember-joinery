@@ -11,8 +11,8 @@ import {
   type ChartConfig,
   type PolarAngleAxisTickArgs,
 } from '@ember-joinery/chart'
-import { PolarChartHarness } from '@ember-joinery/chart/test-support'
 import { the } from '@ember-joinery/test-support'
+import { Radar } from 'test-app/tests/helpers/harnesses/components/chart-radar'
 
 // The data and config of shadcn's radar charts (registry/new-york-v4/charts/chart-radar-*).
 const desktopData = [
@@ -37,44 +37,6 @@ const chartConfig = {
   desktop: { label: 'Desktop', color: 'var(--chart-1)' },
   mobile: { label: 'Mobile', color: 'var(--chart-2)' },
 } satisfies ChartConfig
-
-/** A radar chart, with the parts of its axes that the harness does not give. */
-class Radar extends PolarChartHarness {
-  /** The `<text>` labels of the angle axis. */
-  get angleTexts(): SVGTextElement[] {
-    return [...(this.angleAxis?.querySelectorAll('text') ?? [])]
-  }
-
-  /** The line of the angle axis. */
-  get angleAxisLine(): SVGPathElement | null {
-    return this.angleAxis?.querySelector('.recharts-polar-angle-axis-line') ?? null
-  }
-
-  /** The `<text>` labels of the radius axis. */
-  get radiusTexts(): SVGTextElement[] {
-    return [...(this.radiusAxis?.querySelectorAll('text') ?? [])]
-  }
-
-  /** The line of the radius axis, or `null` when it is not drawn. */
-  get radiusAxisLine(): SVGPathElement | null {
-    return this.radiusAxis?.querySelector('.recharts-polar-radius-axis-line') ?? null
-  }
-
-  /** The wrapper recharts puts around the legend. */
-  get legendWrapper(): HTMLElement | null {
-    return this.wrapper.querySelector('.recharts-legend-wrapper')
-  }
-
-  /** The `<title>` of the chart's surface. */
-  get surfaceTitle(): Element | null {
-    return this.surface.querySelector('title')
-  }
-
-  /** The `<tspan>` of a tick label. */
-  tspanOf(text: Element): SVGTSpanElement {
-    return text.querySelector('tspan')!
-  }
-}
 
 // The gallery's charts are 229px square (`aspect-square max-h-[250px]` in their card).
 const square = 'width: 229px; height: 229px; aspect-ratio: auto'

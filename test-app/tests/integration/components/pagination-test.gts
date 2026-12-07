@@ -9,6 +9,7 @@ import { ArrowLeft } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Pagination, paginationLinkAttributes, paginationLinkClasses } from '@ember-joinery/ember'
 import { PaginationHarness, tab, the } from '@ember-joinery/test-support'
+import { Pages } from 'test-app/tests/helpers/harnesses/components/pagination'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 
 /** A rendered length in pixels. */
@@ -24,56 +25,6 @@ function rendering(element: Element): { classes: string[]; attributes: Record<st
   // The part's classes; a router link adds its own (`ember-view`, `active`).
   const classes = [...element.classList].filter(name => /^(jn-|group\/)/.test(name)).sort()
   return { classes, attributes }
-}
-
-/** The pagination harness, with the parts and inner elements these tests read. */
-class Pages extends PaginationHarness {
-  get content() {
-    return this.part('content')
-  }
-
-  get item() {
-    return this.part('item')
-  }
-
-  get ellipsis() {
-    return this.part('ellipsis')
-  }
-
-  /** The ellipsis's icon. */
-  get ellipsisIcon() {
-    return this.ellipsis.querySelector('svg')
-  }
-
-  /** The ellipsis's text for screen readers. */
-  get ellipsisLabel() {
-    return this.ellipsis.querySelector('[data-slot="visually-hidden"]')
-  }
-
-  /** The previous link's icon. */
-  get previousIcon() {
-    return this.previous.querySelector('svg')
-  }
-
-  /** The path of the previous link's icon. */
-  get previousIconPath() {
-    return this.previousIcon?.querySelector('path') ?? null
-  }
-
-  /** The previous link's text. */
-  get previousText() {
-    return this.previous.querySelector('span')
-  }
-
-  /** The next link's icon, its last child. */
-  get nextIcon() {
-    return this.next.lastElementChild
-  }
-
-  /** The next link's text. */
-  get nextText() {
-    return this.next.querySelector('span')
-  }
 }
 
 /** The test's own element with `data-test-<id>`, the nth in the document. */

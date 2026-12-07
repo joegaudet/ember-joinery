@@ -6,13 +6,8 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Bluetooth } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { AlertDialog, Button, Icon, type AlertDialogSize } from '@ember-joinery/ember'
-import {
-  AlertDialogHarness,
-  ButtonHarness,
-  pressOutside,
-  tab,
-  the,
-} from '@ember-joinery/test-support'
+import { ButtonHarness, pressOutside, tab, the } from '@ember-joinery/test-support'
+import { Alert } from 'test-app/tests/helpers/harnesses/components/alert-dialog'
 
 /** Ends the entrance animation, so it is measured where it rests. */
 function settle(element: Element | null): void {
@@ -20,33 +15,6 @@ function settle(element: Element | null): void {
 }
 
 const SIZES: AlertDialogSize[] = ['default', 'sm']
-
-/** An alert dialog, with the parts of its content that the harness does not give. */
-class Alert extends AlertDialogHarness {
-  /** The content's `<a.Header>`. */
-  get header(): HTMLElement | null {
-    return this.#slot('alert-dialog-header')
-  }
-
-  /** The content's `<a.Footer>`. */
-  get footer(): HTMLElement | null {
-    return this.#slot('alert-dialog-footer')
-  }
-
-  /** The header's `<a.Media>`. */
-  get media(): HTMLElement | null {
-    return this.#slot('alert-dialog-media')
-  }
-
-  /** The icon in the media. */
-  get mediaIcon(): SVGElement | null {
-    return this.media?.querySelector('svg') ?? null
-  }
-
-  #slot(slot: string): HTMLElement | null {
-    return this.content?.querySelector<HTMLElement>(`[data-slot="${slot}"]`) ?? null
-  }
-}
 
 module('Integration | components | alert-dialog', function (hooks) {
   setupRenderingTest(hooks)

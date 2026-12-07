@@ -5,6 +5,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Page } from '@ember-joinery/ember'
 import { ButtonHarness, PageHarness, the } from '@ember-joinery/test-support'
+import { ParagraphPage } from 'test-app/tests/helpers/harnesses/components/page'
 
 const box = (element: Element) => element.getBoundingClientRect()
 
@@ -14,14 +15,6 @@ function scale(): number {
   return container.getBoundingClientRect().width / container.offsetWidth
 }
 const style = (element: Element) => getComputedStyle(element)
-
-/** A page whose body holds a paragraph: a page object, with that paragraph. */
-class ParagraphPage extends PageHarness {
-  /** The first paragraph in the body. */
-  get paragraph(): HTMLElement {
-    return this.body.querySelector('p')!
-  }
-}
 
 module('Integration | components | page', function (hooks) {
   setupRenderingTest(hooks)

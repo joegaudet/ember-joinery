@@ -7,21 +7,9 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { ContextMenu } from '@ember-joinery/ember'
 import { ContextMenuHarness, pressKey, the } from '@ember-joinery/test-support'
+import { StyledContextMenuHarness } from 'test-app/tests/helpers/harnesses/components/context-menu'
 
 const px = (value: string) => Number.parseFloat(value)
-
-/** A context menu, with the parts of its open content that have no harness getter. */
-class StyledContextMenuHarness extends ContextMenuHarness {
-  /** The first element with `data-slot="<slot>"` in `within` (the open content), or `null`. */
-  slot(slot: string, within: Element | null = this.content): Element | null {
-    return within?.querySelector(`[data-slot="${slot}"]`) ?? null
-  }
-
-  /** The check indicator of the item with this label, or `null`. */
-  indicator(label: string): Element | null {
-    return this.item(label).querySelector('.jn-context-menu-item-indicator')
-  }
-}
 
 function token(name: string): string {
   const probe = document.createElement('div')

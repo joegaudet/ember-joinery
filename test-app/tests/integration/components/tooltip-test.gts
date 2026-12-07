@@ -4,7 +4,8 @@ import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, Tooltip, TooltipProvider } from '@ember-joinery/ember'
-import { TooltipHarness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
+import { ArrowTooltipHarness } from 'test-app/tests/helpers/harnesses/components/tooltip'
 
 const rect = (element: Element) => element.getBoundingClientRect()
 
@@ -16,13 +17,6 @@ function token(name: string): string {
   const color = getComputedStyle(probe).color
   probe.remove()
   return color
-}
-
-/** The tooltip, with the `<svg>` its arrow draws. */
-class ArrowTooltipHarness extends TooltipHarness {
-  get arrowSvg(): SVGElement | null {
-    return this.arrow?.querySelector('svg') ?? null
-  }
 }
 
 function finishAnimations(element: Element) {

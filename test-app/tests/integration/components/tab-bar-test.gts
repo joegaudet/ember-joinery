@@ -12,12 +12,12 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { AppShell, Icon, TabBar } from '@ember-joinery/ember'
 import {
   AppShellHarness,
-  TabBarHarness,
   pseudoTranslator,
   setupTranslator,
   tab,
   the,
 } from '@ember-joinery/test-support'
+import { TabBarPage } from 'test-app/tests/helpers/harnesses/components/tab-bar'
 
 const box = (element: Element) => element.getBoundingClientRect()
 const style = (element: Element) => getComputedStyle(element)
@@ -51,36 +51,6 @@ function scrollers(): { other: HTMLElement; main: HTMLElement } {
   return { other: new FixtureHarness('other').element, main: new FixtureHarness('main').element }
 }
 
-/** A tab bar: a page object, with the parts of its items and the scroll container around it. */
-class Bar extends TabBarHarness {
-  /** The label element of the item at this index. */
-  labelElement(index: number): HTMLElement {
-    return this.items[index]!.querySelector('span')!
-  }
-
-  /** The badge of the item with this label. */
-  badge(label: string): HTMLElement | undefined {
-    const item = this.item(label)
-    return this.parts('badge').find(part => item.contains(part))
-  }
-
-  /** The visually hidden text of the badge of the item with this label. */
-  badgeLabel(label: string): HTMLElement | undefined {
-    const item = this.item(label)
-    return this.parts('badge-label').find(part => item.contains(part))
-  }
-
-  /** The icon of the search item. */
-  get searchIcon(): SVGElement | null {
-    return this.search!.querySelector('svg')
-  }
-
-  /** The test's scroll container around the bar, `#scroller`. */
-  get scroller(): HTMLElement {
-    return this.element.closest<HTMLElement>('#scroller')!
-  }
-}
-
 module('Integration | components | tab-bar', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -96,7 +66,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new Bar('main')
+    const bar = new TabBarPage('main')
     await bar.tagNameOf('element').should.equal('nav')
     await bar.attributeOf('element', 'aria-label').should.equal('Tabs')
     await bar.classesOf('element').should.include('jn-tab-bar')
@@ -162,7 +132,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     await bar.read('label').should.equal('Sections')
     await bar.read('current').should.be.null()
     await bar.select('Inbox')
@@ -187,7 +157,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     await bar.read('labels').should.eql(['Home', 'Inbox', 'Settings', 'More'])
     const [home, inbox, settings, more] = bar.items
     await bar.tagNameOf(home).should.equal('button')
@@ -222,7 +192,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     // a badge is not the label
     await bar.read('labels').should.eql(['Home', 'Inbox', 'Chat', 'Settings'])
     await bar.read('badgeOf', 'Home').should.be.null()
@@ -259,7 +229,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </div>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     const surface = bar.part('surface')
     const search = bar.search!
     const accessory = bar.accessory!
@@ -307,7 +277,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     const search = bar.search!
     await bar.tagNameOf(search).should.equal('button')
     await bar.attributeOf(search, 'type').should.equal('button')
@@ -342,7 +312,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </div>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     const label = bar.labelElement(0)
     const wide = px(box(bar.part('surface')).width)
     await scrollTo(bar.scroller, 0, 100)
@@ -394,7 +364,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     const { other, main } = scrollers()
     state.scroller = main
     const wide = px(box(bar.part('surface')).width)
@@ -422,7 +392,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </div>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     await scrollTo(bar.scroller, 0, 50)
     await scrollTo(bar.scroller, 0, 300)
     await bar.read('isMinimized').should.be.false()
@@ -450,7 +420,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </div>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     await bar.read('isMinimized').should.be.true()
     await scrollTo(bar.scroller, 0, 300)
     await scrollTo(bar.scroller, 0, 100)
@@ -474,7 +444,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     const surface = bar.part('surface')
     await bar.read('placement').should.equal('top')
     // a top bar is always the capsule
@@ -511,7 +481,7 @@ module('Integration | components | tab-bar', function (hooks) {
     )
     const shell = new AppShellHarness()
     const footer = shell.footer
-    const surface = new Bar().part('surface')
+    const surface = new TabBarPage().part('surface')
     // the footer's width
     await the(px(box(surface).width)).should.equal(px(box(footer).width))
     // and its height
@@ -540,7 +510,7 @@ module('Integration | components | tab-bar', function (hooks) {
     // the header keeps clear of the safe area
     await shell.styleOf('header', 'padding-top').should.equal('40px')
     // so the bar adds only its gap
-    await new Bar().styleOf('element', 'padding-top').should.equal('8px')
+    await new TabBarPage().styleOf('element', 'padding-top').should.equal('8px')
     await a11yAudit()
   })
 
@@ -554,7 +524,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </TabBar>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     await tab()
     await bar.isFocusedAt(bar.items[0]!).should.be.true()
     await tab()
@@ -583,7 +553,7 @@ module('Integration | components | tab-bar', function (hooks) {
         </DirectionProvider>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TabBarPage()
     const [first, second] = bar.items
     // the first item is on the right
     await the(box(first!).left >= box(second!).right - 1).should.be.true()
@@ -620,15 +590,15 @@ module('Integration | components | tab-bar', function (hooks) {
         </DirectionProvider>
       </template>,
     )
-    const bar = new Bar('bar')
+    const bar = new TabBarPage('bar')
     await bar.styleOf(bar.part('surface'), 'padding-left').should.equal('40px')
     await bar.styleOf(bar.part('surface'), 'padding-right').should.equal('0px')
     await bar.styleOf('accessory', 'padding-left').should.equal('56px')
     await bar.styleOf('accessory', 'padding-right').should.equal('16px')
-    const floating = new Bar('floating')
+    const floating = new TabBarPage('floating')
     await floating.styleOf('element', 'padding-left').should.equal('56px')
     await floating.styleOf('element', 'padding-right').should.equal('16px')
-    const footer = new Bar('footer')
+    const footer = new TabBarPage('footer')
     // over the footer's own room
     await footer.styleOf('element', 'margin-left').should.equal('-40px')
     await footer.styleOf('element', 'margin-right').should.equal('0px')

@@ -23,6 +23,7 @@ import {
   type ItemVariant,
 } from '@ember-joinery/ember'
 import { ButtonHarness, ItemGroupHarness, ItemHarness, tab, the } from '@ember-joinery/test-support'
+import { MediaItem } from 'test-app/tests/helpers/harnesses/components/item'
 
 const VARIANTS: ItemVariant[] = ['default', 'outline', 'muted']
 const SIZES: ItemSize[] = ['default', 'sm', 'xs']
@@ -33,19 +34,6 @@ const IMAGE =
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
-
-/** An item, with what its media holds. */
-class MediaItem extends ItemHarness {
-  /** The `<img>` in its media. */
-  get image(): HTMLElement {
-    return this.media.querySelector('img')!
-  }
-
-  /** The `<svg>` icon in its media. */
-  get icon(): SVGElement {
-    return this.media.querySelector('svg')!
-  }
-}
 
 module('Integration | components | item', function (hooks) {
   setupRenderingTest(hooks)

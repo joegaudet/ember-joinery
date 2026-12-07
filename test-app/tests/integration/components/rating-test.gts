@@ -8,6 +8,7 @@ import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Icon, Rating } from '@ember-joinery/ember'
 import { IconHarness, RatingHarness, tab, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { RatingWithIcons } from 'test-app/tests/helpers/harnesses/components/rating'
 
 /** A colour as the browser resolves it, for comparing with a token. */
 function resolved(color: string): string {
@@ -27,19 +28,6 @@ function spaceBetween(above: HTMLElement, below: HTMLElement): number {
   const container = getRootElement() as HTMLElement
   const scale = container.getBoundingClientRect().width / container.offsetWidth
   return (below.getBoundingClientRect().top - above.getBoundingClientRect().bottom) / scale
-}
-
-/** The rating, with the icon and the label of each item. */
-class RatingWithIcons extends RatingHarness {
-  /** The icon of the item worth `value`. */
-  iconOf(value: number): SVGElement {
-    return this.item(value).querySelector<SVGElement>('.jn-rating-icon')!
-  }
-
-  /** The `<label>` of the item worth `value`. */
-  labelElement(value: number): HTMLLabelElement {
-    return this.item(value).querySelector('label')!
-  }
 }
 
 module('Integration | components | rating', function (hooks) {

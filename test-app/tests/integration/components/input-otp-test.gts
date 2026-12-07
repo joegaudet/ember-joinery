@@ -8,48 +8,11 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { Asterisk } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { InputOTP, REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from '@ember-joinery/ember'
-import { InputOTPHarness, tab, the } from '@ember-joinery/test-support'
+import { tab, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
+import { OTPHarness } from 'test-app/tests/helpers/harnesses/components/input-otp'
 
 const px = (value: string) => Number.parseFloat(value)
-
-/** The input-otp harness, with the parts these tests read that it has no getter for. */
-class OTPHarness extends InputOTPHarness {
-  /** The icon of the first separator. */
-  get separatorIcon(): SVGSVGElement | null {
-    return this.separators[0]?.querySelector('svg') ?? null
-  }
-
-  /** The path of that icon. */
-  get separatorPath(): SVGPathElement | null {
-    return this.separators[0]?.querySelector('svg path') ?? null
-  }
-
-  /** How many icons the first separator draws. */
-  get separatorIconCount(): number {
-    return this.separators[0]?.querySelectorAll('svg').length ?? 0
-  }
-
-  /** How many paths the icons of the first separator have. */
-  get separatorPathCount(): number {
-    return this.separators[0]?.querySelectorAll('svg path').length ?? 0
-  }
-
-  /** The line of the caret that a slot draws. */
-  caretLine(index: number): Element | null {
-    return this.slot(index).querySelector('.jn-input-otp-caret-line')
-  }
-
-  /** The first element in a slot. */
-  slotChild(index: number): Element | null {
-    return this.slot(index).firstElementChild
-  }
-
-  /** The test's own element with `data-case="<name>"`. */
-  byCase(name: string): Element | null {
-    return this.element.querySelector(`[data-case="${name}"]`)
-  }
-}
 
 module('Integration | components | input-otp', function (hooks) {
   setupRenderingTest(hooks)
@@ -292,9 +255,11 @@ module('Integration | components | input-otp', function (hooks) {
       </template>,
     )
     const otp = new OTPHarness()
-    await the(rendering(otp.byCase('component')!)).should.eql(rendering(otp.byCase('modifier')!))
-    await the(rendering(otp.byCase('separator-component')!)).should.eql(
-      rendering(otp.byCase('separator-modifier')!),
+    await the(rendering(FixtureHarness.byCase('component').element)).should.eql(
+      rendering(FixtureHarness.byCase('modifier').element),
+    )
+    await the(rendering(FixtureHarness.byCase('separator-component').element)).should.eql(
+      rendering(FixtureHarness.byCase('separator-modifier').element),
     )
     await otp.read('groups').should.have.length(2)
     await rerender()

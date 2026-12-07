@@ -25,6 +25,7 @@ import {
 } from '@ember-joinery/data-table'
 import { DataTableHarness } from '@ember-joinery/data-table/test-support'
 import { ButtonHarness, the } from '@ember-joinery/test-support'
+import { Payments } from 'test-app/tests/helpers/harnesses/components/data-table-template'
 
 interface Payment {
   id: string
@@ -81,24 +82,6 @@ async function warningsOf(fn: () => Promise<void>): Promise<string[]> {
     console.warn = original
   }
   return warnings
-}
-
-/** A data table, with a way to reach the elements that a block renders in a cell or a row. */
-class Payments extends DataTableHarness {
-  /** The first element in `scope` that matches `selector`, or `null`. */
-  inside(scope: Element | null | undefined, selector: string): Element | null {
-    return scope?.querySelector(selector) ?? null
-  }
-
-  /** How many elements in `scope` match `selector`. */
-  countInside(scope: Element, selector: string): number {
-    return scope.querySelectorAll(selector).length
-  }
-
-  /** The last row of the body: the `<:bodyEnd>` row, when there is one. */
-  get lastBodyRow(): Element | null {
-    return this.table.table.tBodies[0]?.lastElementChild ?? null
-  }
 }
 
 module('Integration | components | data-table | template form', function (hooks) {
@@ -295,17 +278,13 @@ module('Integration | components | data-table | template form', function (hooks)
       </template>,
     )
     const payments = new Payments('payments')
-    const badge = payments.inside(payments.cell(0, 'status'), '[data-slot="badge"]')
+    const badge = payments.badgeIn(0)
     await payments.textOf(badge).should.equal('success')
     await payments.attributeOf(badge, 'data-row').should.equal('m5gr84i9')
-    await payments
-      .textOf(payments.inside(payments.cell(1, 'email'), 'span.lowercase'))
-      .should.equal('Abe45@example.com')
+    await payments.textOf(payments.lowercaseEmailIn(1)).should.equal('Abe45@example.com')
     await the(payments.rows[2]).should.eql(['processing', 'Monserrat44@example.com', '837'])
     // only the block of its own column
-    await payments
-      .read('countInside', payments.cell(0, 'status'), '[data-slot="badge"]')
-      .should.equal(1)
+    await payments.read('badgeCountIn', 0).should.equal(1)
     await a11yAudit()
   })
 
@@ -324,15 +303,11 @@ module('Integration | components | data-table | template form', function (hooks)
     const payments = new Payments('payments')
     await payments.read('columns').should.eql(['Status', 'Email', 'Total'])
     // no button without @sortable
-    await payments.locate(payments.inside(payments.head('status'), 'button')).should.be.absent()
+    await payments.locate(payments.headButton('status')).should.be.absent()
     await payments.textOf(payments.sortButton('email')).should.equal('Email')
     // the sort icon
-    await payments
-      .locate(payments.inside(payments.sortButton('email'), 'svg'))
-      .should.not.be.absent()
-    await payments
-      .textOf(payments.inside(payments.sortButton('amount'), 'span[data-label="Amount"]'))
-      .should.equal('Total')
+    await payments.locate(payments.sortIcon('email')).should.not.be.absent()
+    await payments.textOf(payments.headerBlockIn('amount', 'Amount')).should.equal('Total')
 
     await payments.sort('email')
     await payments.read('sortOf', 'email').should.equal('ascending')
@@ -366,13 +341,9 @@ module('Integration | components | data-table | template form', function (hooks)
       </template>,
     )
     const payments = new Payments('payments')
-    await payments
-      .textOf(payments.inside(payments.head('actions'), 'span.sr-only'))
-      .should.equal('Actions')
-    await payments.locate(payments.inside(payments.head('actions'), 'button')).should.be.absent()
-    await payments
-      .textOf(payments.inside(payments.cell(0, 'actions'), 'button'))
-      .should.equal('Open m5gr84i9')
+    await payments.textOf(payments.srOnlyLabelIn('actions')).should.equal('Actions')
+    await payments.locate(payments.headButton('actions')).should.be.absent()
+    await payments.textOf(payments.cellButton(0, 'actions')).should.equal('Open m5gr84i9')
     await a11yAudit()
   })
 
@@ -466,12 +437,12 @@ module('Integration | components | data-table | template form', function (hooks)
         </DataTable>
       </template>,
     )
-    const payments = new DataTableHarness('payments')
+    const payments = new Payments('payments')
     await payments.read('columnIds').should.eql(['email', 'amount'])
     // the default features paginate by ten
     await payments.read('rowCount').should.equal(10)
     // @tableClass
-    await payments.locate(payments.table.table.closest('.rounded-md.border')).should.not.be.absent()
+    await payments.locate('tableFrame').should.not.be.absent()
     await payments.read('canPreviousPage').should.be.false()
     await payments.read('canNextPage').should.be.true()
 
@@ -505,9 +476,7 @@ module('Integration | components | data-table | template form', function (hooks)
     await new DataTableHarness('default').read('emptyText').should.equal('No results.')
     const custom = new Payments('custom')
     await custom.read('emptyText').should.equal('No payments yet.')
-    await custom
-      .attributeOf(custom.inside(custom.table.table.tBodies[0], 'td'), 'colspan')
-      .should.equal('2')
+    await custom.attributeOf('firstBodyCell', 'colspan').should.equal('2')
     await a11yAudit()
   })
 
@@ -526,9 +495,8 @@ module('Integration | components | data-table | template form', function (hooks)
     const payments = new Payments('payments')
     // the last row is not a row of data
     await payments.read('rowCount').should.equal(5)
-    const last = payments.lastBodyRow
-    await payments.textOf(payments.inside(last, '[data-sentinel]')).should.equal('Loading more…')
-    await payments.attributeOf(payments.inside(last, 'td'), 'colspan').should.equal('2')
+    await payments.textOf('sentinel').should.equal('Loading more…')
+    await payments.attributeOf('lastBodyCell', 'colspan').should.equal('2')
     await a11yAudit()
   })
 

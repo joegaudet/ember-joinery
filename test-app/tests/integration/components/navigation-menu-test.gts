@@ -7,6 +7,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { NavigationMenu, navigationMenuTriggerStyle } from '@ember-joinery/ember'
 import { NavigationMenuHarness, pressKey, tab, the } from '@ember-joinery/test-support'
+import { Nav } from 'test-app/tests/helpers/harnesses/components/navigation-menu'
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
@@ -65,19 +66,6 @@ const Demo: TOC<{ Args: { viewport?: boolean; indicator?: boolean } }> = <templa
  */
 const classes = (element: Element) => rendering(element).classes
 
-/** The menu, with a way to reach the elements inside its parts. */
-class Nav extends NavigationMenuHarness {
-  /** The first element in `scope` that matches `selector`, or `null`. */
-  inside(scope: Element | null | undefined, selector: string): Element | null {
-    return scope?.querySelector(selector) ?? null
-  }
-
-  /** How many elements in `scope` match `selector`. */
-  countInside(scope: Element, selector: string): number {
-    return scope.querySelectorAll(selector).length
-  }
-}
-
 module('Integration | components | navigation-menu', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -91,26 +79,21 @@ module('Integration | components | navigation-menu', function (hooks) {
     await nav.classesOf('list').should.include('jn-navigation-menu-list')
     await nav.classesOf('list').should.include('group')
     await nav.attributeOf('list', 'data-slot').should.equal('navigation-menu-list')
-    const item = '[data-slot="navigation-menu-item"]'
-    await nav.read('countInside', nav.list, item).should.equal(3)
-    await nav.classesOf(nav.inside(nav.list, item)).should.include('jn-navigation-menu-item')
+    await nav.read('itemCount').should.equal(3)
+    await nav.classesOf('firstItem').should.include('jn-navigation-menu-item')
     const start = nav.item('Getting started')
     await nav.classesOf(start.trigger).should.include('jn-navigation-menu-trigger')
     await nav.classesOf(start.trigger).should.include('group/navigation-menu-trigger')
     await nav.classesOf(start.trigger).should.include('group')
     await nav.attributeOf(start.trigger, 'data-slot').should.equal('navigation-menu-trigger')
-    await nav
-      .attributeOf(nav.inside(start.trigger, 'svg.jn-navigation-menu-trigger-icon'), 'aria-hidden')
-      .should.equal('true')
+    await nav.attributeOf(nav.triggerIconOf('Getting started'), 'aria-hidden').should.equal('true')
     const docs = nav.listLink('Docs')
     await nav.classesOf(docs).should.include('jn-navigation-menu-link')
     // navigationMenuTriggerStyle() gives a link the look
     await nav.classesOf(docs).should.include('jn-navigation-menu-trigger')
     await nav.attributeOf(docs, 'data-slot').should.equal('navigation-menu-link')
     // always there
-    await nav
-      .locate(nav.inside(nav.element, '.jn-navigation-menu-viewport-wrapper'))
-      .should.not.be.absent()
+    await nav.locate('viewportWrapper').should.not.be.absent()
     await a11yAudit()
 
     await start.open()
@@ -166,7 +149,7 @@ module('Integration | components | navigation-menu', function (hooks) {
     await nav.styleOf(docs, 'height').should.equal('36px')
     // font-medium
     await nav.styleOf(docs, 'font-weight').should.equal('500')
-    const icon = nav.inside(start.trigger, 'svg')
+    const icon = nav.chevronOf('Getting started')
     // its chevron is size-3
     await nav.styleOf(icon, 'width').should.equal('12px')
     // ms-1
@@ -245,9 +228,7 @@ module('Integration | components | navigation-menu', function (hooks) {
     )
     const nav = new Nav()
     await nav.attributeOf('element', 'data-viewport').should.equal('false')
-    await nav
-      .locate(nav.inside(nav.element, '.jn-navigation-menu-viewport-wrapper'))
-      .should.be.absent()
+    await nav.locate('viewportWrapper').should.be.absent()
     const start = nav.item('Getting started')
     await start.open()
     const content = start.content!
@@ -342,7 +323,7 @@ module('Integration | components | navigation-menu', function (hooks) {
     await the(indicator.offsetTop).should.equal(nav.list.parentElement!.offsetHeight)
     // as wide as the trigger
     await the(indicator.offsetWidth).should.equal(start.trigger.offsetWidth)
-    const arrow = nav.inside(indicator, '.jn-navigation-menu-indicator-arrow')
+    const arrow = nav.indicatorArrow
     // w-2
     await nav.styleOf(arrow, 'width').should.equal('8px')
     // h-2
@@ -415,9 +396,7 @@ module('Integration | components | navigation-menu', function (hooks) {
       </template>,
     )
     const nav = new Nav()
-    await nav
-      .read('countInside', nav.element, '.jn-navigation-menu-viewport-wrapper')
-      .should.equal(1)
+    await nav.read('viewportWrapperCount').should.equal(1)
     const start = nav.item('Getting started')
     await start.open()
     await nav.classesOf('viewport').should.include('jn-navigation-menu-viewport')
@@ -441,7 +420,7 @@ module('Integration | components | navigation-menu', function (hooks) {
     const wrapper = nav.viewport!.parentElement!
     // start-0 is the right edge
     await the(Math.abs(rect(wrapper).right - rect(nav.element).right)).should.not.be.above(1)
-    const icon = nav.inside(nav.trigger('Getting started'), 'svg')!
+    const icon = nav.chevronOf('Getting started')!
     await nav.styleOf(icon, 'margin-inline-start').should.equal('4px')
     // the chevron after the text, on the left
     await the(rect(icon).left).should.be.below(rect(nav.trigger('Getting started')).left + 20)

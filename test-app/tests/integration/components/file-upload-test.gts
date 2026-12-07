@@ -1,13 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import {
-  clearRender,
-  getRootElement,
-  render,
-  rerender,
-  settled,
-  triggerEvent,
-} from '@ember/test-helpers'
+import { clearRender, getRootElement, render, rerender, settled } from '@ember/test-helpers'
 import { fn } from '@ember/helper'
 import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
@@ -18,43 +11,10 @@ import { FieldDescription, FieldLabel, Field } from '@ember-joinery/ember'
 import { IconHarness, tab, tabOrder, the } from '@ember-joinery/test-support'
 import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 import { FileUpload, acceptsFile, fileKind, formatFileSize } from '@ember-joinery/file-upload'
-import { FileUploadHarness } from '@ember-joinery/file-upload/test-support'
+import { UploadParts } from 'test-app/tests/helpers/harnesses/components/file-upload'
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** A file upload, with the parts of its zone that the harness does not name. */
-class UploadParts extends FileUploadHarness {
-  /** The `<label>` that fills the zone. */
-  get dropzoneLabel(): HTMLLabelElement {
-    return this.dropzone.querySelector('label')!
-  }
-
-  /** The icon box in the zone. */
-  get dropzoneMedia(): HTMLElement {
-    return this.dropzone.querySelector<HTMLElement>('[data-slot="file-upload-dropzone-media"]')!
-  }
-
-  /** The zone's title. */
-  get dropzoneTitle(): HTMLElement {
-    return this.dropzone.querySelector<HTMLElement>('[data-slot="file-upload-dropzone-title"]')!
-  }
-
-  /** The zone's hint. */
-  get dropzoneHint(): HTMLElement {
-    return this.dropzone.querySelector<HTMLElement>('[data-slot="file-upload-dropzone-hint"]')!
-  }
-
-  /** The preview image of the file with this name, or `null`. */
-  imageOf(name: string): HTMLImageElement | null {
-    return this.file(name).media.querySelector('img')
-  }
-
-  /** Gives the input files as a script does, which a picker without `multiple` cannot. */
-  async change(...files: File[]): Promise<void> {
-    await triggerEvent(this.input, 'change', { files })
-  }
-}
 
 /** A colour as the browser resolves it, for comparing with a token. */
 function resolved(color: string): string {

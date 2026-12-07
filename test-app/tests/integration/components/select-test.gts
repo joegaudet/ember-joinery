@@ -6,6 +6,7 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Field, FieldLabel, Select } from '@ember-joinery/ember'
 import { SelectHarness, pressKey, the } from '@ember-joinery/test-support'
+import { SelectParts } from 'test-app/tests/helpers/harnesses/components/select'
 
 /** A rendered length in pixels. */
 const px = (value: string) => Number.parseFloat(value)
@@ -30,14 +31,6 @@ function finishAnimations(element: Element) {
 /** Checks that `actual` is within 1px of `expected`. */
 async function near(actual: number, expected: number): Promise<void> {
   await the(Math.abs(actual - expected)).should.not.be.above(1)
-}
-
-/** The select, with a way to reach the elements inside its parts. */
-class SelectParts extends SelectHarness {
-  /** The first element in `scope` that matches `selector`, or `null`. */
-  inside(scope: Element | null | undefined, selector: string): Element | null {
-    return scope?.querySelector(selector) ?? null
-  }
 }
 
 const fruits = [
@@ -80,10 +73,8 @@ module('Integration | components | select', function (hooks) {
     await select.attributeOf('trigger', 'data-size').should.equal('default')
     await select.attributeOf('trigger', 'role').should.equal('combobox')
     await select.attributeOf('trigger', 'data-placeholder').should.equal('')
-    await select
-      .textOf(select.inside(select.trigger, '[data-slot="select-value"]'))
-      .should.equal('Select a fruit')
-    const icon = select.inside(select.trigger, '[data-test-jn-part="icon"]')
+    await select.textOf(select.valueSlot).should.equal('Select a fruit')
+    const icon = select.triggerIcon
     await select.classesOf(icon).should.include('jn-select-trigger-icon')
     await select.attributeOf(icon, 'aria-hidden').should.equal('true')
     await select.read('valueText').should.equal('Select a fruit')
@@ -96,20 +87,14 @@ module('Integration | components | select', function (hooks) {
     await select.classesOf(content).should.not.include('jn-menu-translucent')
     await select.attributeOf(content, 'data-slot').should.equal('select-content')
     await select.attributeOf(content, 'data-align-trigger').should.equal('true')
-    await select
-      .attributeOf(select.inside(content, '.jn-select-viewport'), 'data-position')
-      .should.equal('item-aligned')
-    await select
-      .classesOf(select.inside(content, '[data-slot="select-group"]'))
-      .should.include('jn-select-group')
-    const label = select.inside(content, '[data-slot="select-label"]')
+    await select.attributeOf('contentViewport', 'data-position').should.equal('item-aligned')
+    await select.classesOf('firstGroup').should.include('jn-select-group')
+    const label = select.firstLabel
     await select.classesOf(label).should.include('jn-select-label')
     await select.textOf(label).should.equal('Fruits')
     await select.classesOf(select.option('apple')).should.include('jn-select-item')
     await select.attributeOf(select.option('apple'), 'data-slot').should.equal('select-item')
-    await select
-      .locate(select.inside(select.option('apple'), '.jn-select-item-indicator'))
-      .should.not.be.absent()
+    await select.locate(select.indicatorOf('apple')).should.not.be.absent()
     await select.read('groups').should.eql(['Fruits'])
     await a11yAudit()
   })
@@ -148,7 +133,7 @@ module('Integration | components | select', function (hooks) {
     await select!.styleOf('trigger', 'white-space').should.equal('nowrap')
     // the placeholder is muted
     await select!.styleOf('trigger', 'color').should.equal(token('--muted-foreground'))
-    const icon = select!.inside(select!.trigger, 'svg')
+    const icon = select!.chevron
     // size-4
     await select!.styleOf(icon, 'width').should.equal('16px')
     await select!.styleOf(icon, 'color').should.equal(token('--muted-foreground'))
@@ -185,9 +170,7 @@ module('Integration | components | select', function (hooks) {
     finishAnimations(content)
     await select.read('position').should.equal('item-aligned')
     const value = rect(select.queryPart('value')!)
-    const bananaText = await select.boxOf(
-      select.inside(select.option('banana'), '[data-test-jn-part="option-text"]'),
-    )
+    const bananaText = await select.boxOf(select.optionTextOf('banana'))
     // the option’s text starts where the value does
     await near(bananaText.left, value.left)
     // on the same line
@@ -219,27 +202,21 @@ module('Integration | components | select', function (hooks) {
     await select
       .styleOf(select.option('banana'), 'background-color')
       .should.equal(token('--accent'))
-    const indicator = select.inside(select.option('banana'), '.jn-select-item-indicator')
+    const indicator = select.indicatorOf('banana')
     await select.styleOf(indicator, 'position').should.equal('absolute')
     // size-4
     await select.styleOf(indicator, 'width').should.equal('16px')
     // a check mark on the chosen option
-    await select.locate(select.inside(indicator, 'svg')).should.not.be.absent()
-    await select
-      .locate(
-        select.inside(select.inside(select.option('apple'), '.jn-select-item-indicator'), 'svg'),
-      )
-      .should.be.absent()
+    await select.locate(select.checkOf('banana')).should.not.be.absent()
+    await select.locate(select.checkOf('apple')).should.be.absent()
 
-    const label = select.inside(content, '[data-slot="select-label"]')
+    const label = select.firstLabel
     // text-xs
     await the(px(await select.styleOf(label, 'font-size'))).should.equal(12)
     await select.styleOf(label, 'color').should.equal(token('--muted-foreground'))
     // p-1
-    await select
-      .styleOf(select.inside(content, '[data-slot="select-group"]'), 'padding-top')
-      .should.equal('4px')
-    const separator = select.inside(content, '[data-slot="select-separator"]')
+    await select.styleOf('firstGroup', 'padding-top').should.equal('4px')
+    const separator = select.separator
     // h-px
     await select.styleOf(separator, 'height').should.equal('1px')
     // bg-border
@@ -271,7 +248,7 @@ module('Integration | components | select', function (hooks) {
     await select.read('position').should.equal('popper')
     await select.attributeOf(content, 'data-align-trigger').should.equal('false')
     await select.attributeOf(content, 'data-side').should.equal('bottom')
-    const viewport = select.inside(content, '.jn-select-viewport')
+    const viewport = select.contentViewport
     await select.attributeOf(viewport, 'data-position').should.equal('popper')
     const t = rect(select.trigger)
     const c = rect(content)
@@ -381,11 +358,11 @@ module('Integration | components | select', function (hooks) {
     await select.styleOf('trigger', 'padding-left').should.equal('8px')
     await select.open()
     const option = select.option('banana')
-    const indicator = await select.boxOf(select.inside(option, '.jn-select-item-indicator'))
+    const indicator = await select.boxOf(select.indicatorOf('banana'))
     // the check is at the left
     await the(indicator.left).should.be.below(rect(option).left + rect(option).width / 2)
     const value = rect(select.queryPart('value')!)
-    const text = await select.boxOf(select.inside(option, '[data-test-jn-part="option-text"]'))
+    const text = await select.boxOf(select.optionTextOf('banana'))
     // the option’s text ends where the value does
     await near(text.right, value.right)
     await pressKey('ArrowUp')
@@ -415,7 +392,7 @@ module('Integration | components | select', function (hooks) {
     const down = select.part('scroll-down-button')
     await select.classesOf(down).should.include('jn-select-scroll-down-button')
     await select.attributeOf(down, 'data-slot').should.equal('select-scroll-down-button')
-    const chevron = select.inside(down, 'svg')
+    const chevron = select.scrollDownChevron
     // a chevron
     await select.locate(chevron).should.not.be.absent()
     await select.styleOf(chevron, 'width').should.equal('16px')

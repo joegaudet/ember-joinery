@@ -9,6 +9,7 @@ import { Dot, Slash } from 'lucide'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Breadcrumb, Icon } from '@ember-joinery/ember'
 import { BreadcrumbHarness, IconHarness, tab, the } from '@ember-joinery/test-support'
+import { Breadcrumbs } from 'test-app/tests/helpers/harnesses/components/breadcrumb'
 
 /** The colour a token resolves to here, as the browser computes it. */
 function token(name: string): string {
@@ -22,29 +23,6 @@ function token(name: string): string {
 
 /** The test's own element with `data-test-<id>`. */
 const fixture = (id: string) => new FixtureHarness(id)
-
-/** The breadcrumb, with the icons inside its parts. */
-class Breadcrumbs extends BreadcrumbHarness {
-  /** The first icon (`svg`) inside `element`, or `null`. */
-  iconIn(element: Element): SVGSVGElement | null {
-    return element.getElementsByTagName('svg')[0] ?? null
-  }
-
-  /** How many icons (`svg`) `element` holds. */
-  iconCountIn(element: Element): number {
-    return element.getElementsByTagName('svg').length
-  }
-
-  /** The first `path` of the icon inside `element`, or `null`. */
-  pathIn(element: Element): SVGPathElement | null {
-    return element.getElementsByTagName('path')[0] ?? null
-  }
-
-  /** The text of the ellipsis that only a screen reader reads. */
-  get ellipsisLabel(): Element | null {
-    return this.part('ellipsis').querySelector('[data-slot="visually-hidden"]')
-  }
-}
 
 module('Integration | components | breadcrumb', function (hooks) {
   setupRenderingTest(hooks)

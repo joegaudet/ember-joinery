@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { click, render, settled, triggerKeyEvent } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { fn } from '@ember/helper'
 import { on } from '@ember/modifier'
@@ -14,6 +14,7 @@ import {
   setupTranslator,
   the,
 } from '@ember-joinery/test-support'
+import { TestInspector } from 'test-app/tests/helpers/harnesses/components/inspector'
 
 const near = (actual: number, expected: number) => Math.abs(actual - expected) <= 2
 
@@ -37,44 +38,6 @@ const auditLightAndDark = async () => {
     await a11yAudit()
   } finally {
     html.classList.remove('dark')
-  }
-}
-
-/** An inspector: a page object, with its title element and the test's own buttons. */
-class TestInspector extends InspectorHarness {
-  /** The pane's title element. */
-  get titleElement(): HTMLElement | null {
-    return this.pane?.querySelector('[data-jn-inspector-title]') ?? null
-  }
-
-  /** Clicks the test's Hide button in the pane, which calls `setOpen(false)`. */
-  async hide(): Promise<void> {
-    await click(this.pane!.querySelector('[data-test-hide]')!)
-  }
-
-  /** Clicks the test's Toggle button in the content, which calls `toggle`. */
-  async pressToggle(): Promise<void> {
-    await click(this.content.querySelector('[data-test-toggle]')!)
-  }
-
-  /** The test's chip in the content, which calls `setOpen(true)`. */
-  get chip(): HTMLElement | null {
-    return this.content.querySelector('[data-test-chip]')
-  }
-
-  /** Clicks the test's chip. */
-  async pressChip(): Promise<void> {
-    await click(this.chip!)
-  }
-
-  /** Presses `key` on the page, as the inspector's keyboard shortcut listens there. */
-  async pressOnPage(key: string, modifiers: Parameters<typeof triggerKeyEvent>[3]): Promise<void> {
-    await triggerKeyEvent(document.body, 'keydown', key, modifiers)
-  }
-
-  /** The test's box around the inspector, whose width the test changes. */
-  get box(): HTMLElement {
-    return this.element.closest<HTMLElement>('[data-test-box]')!
   }
 }
 

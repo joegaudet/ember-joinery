@@ -6,7 +6,6 @@ import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { Button, TitleBar, Toolbar } from '@ember-joinery/ember'
 import {
-  ButtonHarness,
   TitleBarHarness,
   ToolbarHarness,
   pseudoTranslator,
@@ -14,6 +13,7 @@ import {
   tab,
   the,
 } from '@ember-joinery/test-support'
+import { TitleBarPage } from 'test-app/tests/helpers/harnesses/components/title-bar'
 
 const box = (element: Element) => element.getBoundingClientRect()
 const style = (element: Element) => getComputedStyle(element)
@@ -23,19 +23,6 @@ const region = (element: Element) => style(element).getPropertyValue('-webkit-ap
 function scale(): number {
   const container = getRootElement() as HTMLElement
   return container.getBoundingClientRect().width / container.offsetWidth
-}
-
-/** A title bar: a page object, with the button in its leading part and its mock controls. */
-class Bar extends TitleBarHarness {
-  /** The button in the leading part. */
-  get leadingButton(): ButtonHarness {
-    return new ButtonHarness({ within: this.leading! })
-  }
-
-  /** The circles of the mock window controls: close, minimize and zoom. */
-  get lights(): Element[] {
-    return [...this.trafficLights!.children]
-  }
 }
 
 module('Integration | components | title-bar', function (hooks) {
@@ -163,7 +150,7 @@ module('Integration | components | title-bar', function (hooks) {
         </section>
       </template>,
     )
-    const drag = new Bar('drag')
+    const drag = new TitleBarPage('drag')
     await drag.read('isDraggable').should.be.true()
     await the(region(drag.element)).should.equal('drag')
     await the(region(drag.leadingButton.element)).should.equal('no-drag')
@@ -264,8 +251,8 @@ module('Integration | components | title-bar', function (hooks) {
       </template>,
     )
     const bar = new TitleBarHarness('window')
-    const forced = new Bar('forced')
-    const active = new Bar('active')
+    const forced = new TitleBarPage('forced')
+    const active = new TitleBarPage('active')
 
     window.dispatchEvent(new Event('blur'))
     await settled()
@@ -303,7 +290,7 @@ module('Integration | components | title-bar', function (hooks) {
         </TitleBar>
       </template>,
     )
-    const bar = new Bar()
+    const bar = new TitleBarPage()
     const lights = bar.trafficLights!
     await bar.attributeOf('trafficLights', 'aria-hidden').should.equal('true')
     await bar.read('lights').should.have.length(3)

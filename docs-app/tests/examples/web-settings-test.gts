@@ -1,82 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import {
-  AppShellHarness,
-  ButtonHarness,
-  DocumentHarness,
-  InputHarness,
-  PageHarness,
-  SwitchHarness,
-  child,
-  the,
-} from '@ember-joinery/test-support'
+import { ButtonHarness, InputHarness, SwitchHarness, the } from '@ember-joinery/test-support'
 import WebSettings from 'docs-app/examples/web-settings'
-import { Example } from 'docs-app/components/example'
-
-const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-
-/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
-class ExampleFrame extends DocumentHarness {
-  get phoneWidth(): HTMLElement | null {
-    return getRootElement().querySelector('[data-test-example-width="375"]')
-  }
-
-  get phone(): HTMLIFrameElement | null {
-    return getRootElement().querySelector('iframe[width="375"]')
-  }
-
-  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
-  async phoneBody(selector: string): Promise<HTMLElement> {
-    await click(this.phoneWidth!)
-    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
-    return this.phone!.contentDocument!.body
-  }
-}
-
-/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
-async function phoneFrame(name: string): Promise<HTMLElement> {
-  await render(
-    <template>
-      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
-    </template>,
-  )
-  return new ExampleFrame().phoneBody('[data-jn-app-shell-sidebar] a')
-}
-
-/** The shell, as a page object: its sub-navigation and the page it shows. */
-class Settings extends AppShellHarness {
-  @child(PageHarness) declare page: PageHarness
-
-  get links(): HTMLAnchorElement[] {
-    return [...this.sidebar.querySelectorAll('a')]
-  }
-
-  /** The text of each link in the sub-navigation. */
-  get linkLabels(): string[] {
-    return this.links.map(text)
-  }
-
-  get current(): string {
-    return text(this.sidebar.querySelector('[aria-current="page"]'))
-  }
-
-  /** The titles of the annotated sections on the page. */
-  get sections(): string[] {
-    return [...this.page.body.querySelectorAll('section h2')].map(text)
-  }
-
-  async pick(label: string): Promise<void> {
-    await click(this.links.find(link => text(link) === label)!)
-  }
-
-  /** Takes away the glass that the test's wrapper asks for. */
-  removeGlass(): void {
-    this.element.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
-  }
-}
+import { phoneFrame, Settings } from 'docs-app/tests/helpers/harnesses/examples/web-settings'
 
 module('Example | web-settings', function (hooks) {
   setupRenderingTest(hooks)

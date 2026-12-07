@@ -1,4 +1,5 @@
 import { tracked } from '@glimmer/tracking'
+import { isUndefined } from '@sindresorhus/is'
 import { CODE_VARIANT_KEY } from '../code-variant.ts'
 
 function read(): string | null {
@@ -18,7 +19,7 @@ export class CodeVariantChoice {
 
   constructor() {
     // A server render (such as Veneer's) has no window, and no other tab.
-    if (typeof window === 'undefined') return
+    if (isUndefined(globalThis.window)) return
     window.addEventListener('storage', event => {
       if (event.key === CODE_VARIANT_KEY || event.key === null) this.version++
     })

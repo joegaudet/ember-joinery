@@ -17,6 +17,8 @@ export class CodeVariantChoice {
   @tracked private version = 0
 
   constructor() {
+    // A server render (such as Veneer's) has no window, and no other tab.
+    if (typeof window === 'undefined') return
     window.addEventListener('storage', event => {
       if (event.key === CODE_VARIANT_KEY || event.key === null) this.version++
     })

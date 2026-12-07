@@ -3,24 +3,11 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { focus, getRootElement, render } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, pressKey, tab, tabOrder, the, typeKeys } from '@ember-joinery/test-support'
-
-/** The test's own element with this id. */
-class ById extends Harness {
-  readonly #id: string
-
-  constructor(id: string) {
-    super()
-    this.#id = id
-  }
-
-  override get element(): HTMLElement {
-    return document.getElementById(this.#id)!
-  }
-}
+import { pressKey, tab, tabOrder, the, typeKeys } from '@ember-joinery/test-support'
+import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 
 /** Whether the test's own element with this id has focus. */
-const focused = (id: string) => new ById(id).isFocusedAt()
+const focused = (id: string) => FixtureHarness.byId(id).isFocusedAt()
 
 function ids(elements: Element[]): string[] {
   return elements.map(element => element.id)
@@ -94,7 +81,7 @@ module('Integration | test-support | focus', function (hooks) {
         <button id="c" type="button">C</button>
       </template>,
     )
-    await focus('#a')
+    await FixtureHarness.byId('a').locate().focus()
     await tab()
     await focused('b').should.be.true()
     await tab()
@@ -102,7 +89,7 @@ module('Integration | test-support | focus', function (hooks) {
     await tab({ shift: true })
     await focused('b').should.be.true()
 
-    await focus('#group')
+    await FixtureHarness.byId('group').locate().focus()
     await tab()
     // from an element outside the order, to the next one after it
     await focused('b').should.be.true()
@@ -119,7 +106,7 @@ module('Integration | test-support | focus', function (hooks) {
         <button id="b" type="button">B</button>
       </template>,
     )
-    await focus('#a')
+    await FixtureHarness.byId('a').locate().focus()
     await tab()
     // the page kept focus where it was
     await focused('a').should.be.true()
@@ -145,7 +132,7 @@ module('Integration | test-support | focus', function (hooks) {
         </div>
       </template>,
     )
-    await focus('#target')
+    await FixtureHarness.byId('target').locate().focus()
     await the(await pressKey('ArrowDown')).should.be.false()
     // it says when the keydown was prevented
     await the(await pressKey('Enter')).should.be.true()

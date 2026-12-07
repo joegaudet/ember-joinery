@@ -1,8 +1,9 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { getRootElement, render } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
+import { FixtureHarness } from 'test-app/tests/helpers/fixture'
 
 const THICKNESSES = ['ultrathin', 'thin', 'regular', 'thick']
 const SURFACES = ['bar', 'sidebar', 'sheet', 'popover', 'hud']
@@ -11,21 +12,7 @@ const BACKDROPS = ['#000', '#fff']
 const SCHEMES = ['light', 'dark']
 
 /** The test's element with this `data-case`. */
-class Case extends Harness {
-  readonly #name: string
-
-  constructor(name: string) {
-    super()
-    this.#name = name
-  }
-
-  override get element(): HTMLElement {
-    return getRootElement().querySelector<HTMLElement>(`[data-case="${this.#name}"]`)!
-  }
-}
-
-/** The test's element with this `data-case`. */
-const surface = (name: string) => new Case(name)
+const surface = (name: string) => FixtureHarness.byCase(name)
 
 /** A computed style of the test's element with this `data-case`, by its CSS name. */
 const style = (name: string, property: string, pseudo?: string) =>

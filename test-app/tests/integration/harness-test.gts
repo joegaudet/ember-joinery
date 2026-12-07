@@ -4,7 +4,7 @@ import { getRootElement, render, settled } from '@ember/test-helpers'
 import { array } from '@ember/helper'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, attributes, child, selectors, the } from '@ember-joinery/test-support'
+import { Harness, attributes, selectors, the } from '@ember-joinery/test-support'
 import {
   FxDisclosure,
   FxList,
@@ -18,19 +18,13 @@ import {
   FxToolbarHarness,
 } from 'test-app/tests/fixtures/harness/harnesses'
 import { StandardFormatBar } from 'test-app/tests/fixtures/harness/standard-decorators'
-
-/** A page object, with the legacy decorators the test app compiles with. */
-class FormatBar extends FxToolbarHarness {
-  static override named = 'format'
-
-  @child(FxToggleHarness, 'bold') declare bold: FxToggleHarness
-  @child(FxToggleHarness, { index: 1 }) declare second: FxToggleHarness
-  @child(FxDisclosureHarness) declare more: FxDisclosureHarness
-}
-
-class ItalicHarness extends FxToggleHarness {
-  static override named = 'italic'
-}
+import {
+  ControlHarness,
+  FormatBar,
+  ItalicHarness,
+  PortalMenu,
+  TopLayerMenu,
+} from 'test-app/tests/helpers/harnesses/harness'
 
 /** Two toolbars, each with a toggle named "bold", and a disclosure in the first. */
 const TwoToolbars = <template>
@@ -124,10 +118,6 @@ module('Integration | test-support | Harness', function (hooks) {
   })
 
   test('it checks it is pointed at the component it drives', async function (assert) {
-    class ControlHarness extends Harness {
-      static override component = ['fx-toggle', 'fx-disclosure']
-    }
-
     await render(
       <template>
         <FxDisclosure @name="more" @label="More" />
@@ -272,16 +262,6 @@ module('Integration | test-support | Harness', function (hooks) {
   })
 
   test('it follows owned parts into the top layer', async function () {
-    class Menu extends FxDisclosureHarness {
-      static override named = 'more'
-      @child(FxToggleHarness, 'wrap') declare wrap: FxToggleHarness
-
-      /** Whether the content is in the top layer, an open popover. */
-      get isContentShown(): boolean {
-        return this.content.matches(':popover-open')
-      }
-    }
-
     await render(
       <template>
         <FxDisclosure @name="more" @label="More" @layer="popover">
@@ -290,7 +270,7 @@ module('Integration | test-support | Harness', function (hooks) {
       </template>,
     )
 
-    const menu = new Menu()
+    const menu = new TopLayerMenu()
     await menu.read('isOpen').should.be.false()
     // closed, the content is rendered hidden
     await menu.read('isContentShown').should.be.false()
@@ -308,17 +288,6 @@ module('Integration | test-support | Harness', function (hooks) {
   })
 
   test('it follows owned parts through portals', async function () {
-    class Menu extends FxDisclosureHarness {
-      static override named = 'more'
-      @child(FxToggleHarness, 'wrap') declare wrap: FxToggleHarness
-      @child(FxDisclosureHarness, 'nested') declare nested: FxDisclosureHarness
-
-      /** The first button in the nested disclosure's content. */
-      get deepButton(): HTMLButtonElement | null {
-        return this.nested.content.getElementsByTagName('button')[0] ?? null
-      }
-    }
-
     await render(
       <template>
         <FxDisclosure @name="more" @label="More" @layer="portal">
@@ -331,7 +300,7 @@ module('Integration | test-support | Harness', function (hooks) {
       </template>,
     )
 
-    const menu = new Menu()
+    const menu = new PortalMenu()
     await menu.toggle()
     const content = menu.content
     // the content is portalled to <body>

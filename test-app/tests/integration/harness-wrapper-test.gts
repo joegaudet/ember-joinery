@@ -2,19 +2,12 @@ import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, attributes, selectors, the } from '@ember-joinery/test-support'
-
-class PanelHarness extends Harness {
-  static override component = 'panel'
-}
-
-class FrameHarness extends Harness {
-  static override component = 'frame'
-}
-
-class BadgeHarness extends Harness {
-  static override component = 'badge'
-}
+import { attributes, selectors, the } from '@ember-joinery/test-support'
+import {
+  PanelHarness,
+  FrameHarness,
+  BadgeHarness,
+} from 'test-app/tests/helpers/harnesses/harness-wrapper'
 
 module('Integration | harness | wrappers', function (hooks) {
   setupRenderingTest(hooks)

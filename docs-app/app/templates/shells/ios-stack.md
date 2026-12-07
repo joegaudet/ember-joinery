@@ -28,8 +28,8 @@ The shell uses Tailwind utilities for its layout. See
 
 The shell avoids the safe areas of the device (`--jn-safe-top` and the others). These values are 0
 until the page covers the full screen. To make the page cover the full screen, add
-`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, not of the
-shell.
+`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, and the
+shell does not do it.
 
 ## Files
 
@@ -46,8 +46,8 @@ the stack comes from them (`@depth`), and `@onBack` clears the deeper one. The s
 `@edgeSwipe={{false}}`. Without it, a swipe from the edge goes back in an installed app (see
 [Navigation Stack](/components/navigation-stack.md)).
 
-The bar is in the content, not in the shell's header. It sticks to the top of what scrolls. Its
-large title needs the scroll position of the content.
+The bar is in the content. It is not in the shell's header. It sticks to the top of what scrolls.
+Its large title needs the scroll position of the content.
 
 ## Phone mode
 

@@ -29,8 +29,8 @@ The shell uses Tailwind utilities for its layout. See
 
 The shell avoids the safe areas of the device (`--jn-safe-top` and the others). These values are 0
 until the page covers the full screen. To make the page cover the full screen, add
-`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, not of the
-shell.
+`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, and the
+shell does not do it.
 
 ## Files
 
@@ -46,12 +46,12 @@ The page keeps the sections in a tracked property. `reload` is the `@onRefresh` 
 refresh. It returns a promise, and the indicator turns until the promise settles. Replace its
 timer with the request of your app.
 
-The shell's `<main>` scrolls, not the root of the pull to refresh. Thus the page gives the `<main>`
-as `@scrollElement`. The bar is over the top of the list. Thus a class on the pull to
-refresh moves its indicator below the bar. The headers of the sections stick at the same
-offset, 2.75rem, the height of the bar.
+The shell's `<main>` scrolls. The root of the pull to refresh does not. So the page gives the
+`<main>` as `@scrollElement`. The bar is over the top of the list. So a class on the pull to refresh
+moves its indicator below the bar. The headers of the sections stick at the same offset, 2.75rem,
+the height of the bar.
 
-A row has no swipe actions. A swipe has no keyboard or pointer equivalent that a user can find. Thus
+A row has no swipe actions. A swipe has no keyboard or pointer equivalent that a user can find. So
 the actions are in two menus of the same items.
 
 ## Phone mode

@@ -111,13 +111,13 @@ Use `@align` on `Bubble` to align the bubble to the start or end of the conversa
 | `end`    | Align the bubble to the end of the conversation.   |
 
 **Note:** For chat interfaces, use alignment on the [`Message`](/components/message.md) component
-itself, not the `Bubble` component. A message's `@align="end"` moves every bubble in it to the
-end.
+itself. Do not use it on the `Bubble` component. A message's `@align="end"` moves every bubble in it
+to the end.
 
 ## Bubble Group
 
 Use `BubbleGroup` to group consecutive bubbles from the same sender. Set the `@align` argument on
-the `Bubble` component itself, not on the `BubbleGroup` component.
+the `Bubble` component itself. Do not set it on the `BubbleGroup` component.
 
 ```text
 BubbleGroup
@@ -174,7 +174,7 @@ toggle the content.
 Upstream puts `whitespace-pre-line` on the bubble's content. Joinery's example puts it on the
 text alone. Glimmer keeps the whitespace between a template's elements. On the content, that
 class shows this whitespace as blank lines. The example also makes the text the collapsible's
-`Content`, with `@forceMount` so that the preview shows while closed. Thus the trigger's
+`Content`, with `@forceMount` so that the preview shows while closed. So the trigger's
 `aria-controls` names an element, as an accessible disclosure needs.
 
 ## Tooltip

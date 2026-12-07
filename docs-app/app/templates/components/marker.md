@@ -186,7 +186,7 @@ native elements do.
 ## Accessibility
 
 `Marker` is presentational by default. The correct semantics depend on how you use it. Choose the
-role from the purpose of the marker, not from one default.
+role from the purpose of the marker. Do not use one default for all markers.
 
 ### Status and Progress
 
@@ -214,9 +214,9 @@ lines are decorative CSS pseudo-elements, and assistive tech announces the text 
 ```
 
 **Note:** Do not add `role="separator"` to a labeled divider. A separator takes its accessible name
-from `aria-label`, not from its text. Assistive tech treats its contents as presentational, so it
-would not announce the visible label. Use `role="separator"` only for a divider with no meaningful
-text.
+from `aria-label`. It does not take the name from its text. Assistive tech treats its contents as
+presentational, so it would not announce the visible label. Use `role="separator"` only for a
+divider with no meaningful text.
 
 ### Bordered Markers
 

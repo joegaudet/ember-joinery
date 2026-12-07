@@ -6,7 +6,7 @@
 `FieldDescription` (the field's `@hint`) and a `FieldError` (its errors, if any). A group control
 (`radio`, `checkbox-group`, `toggle-group`) is a `FieldSet` under a `FieldLegend`.
 
-Formwright's parts keep their own ids, `aria-*` and `data-test-fw-*` attributes. Thus,
+Formwright's parts keep their own ids, `aria-*` and `data-test-fw-*` attributes. So,
 Formwright's harnesses read the field as they always do. The layout adds Joinery's classes,
 `data-slot`s and `data-test-jn-*` to the parts.
 
@@ -87,13 +87,13 @@ popover.
 The CSS also restates the Field's rules for the elements directly inside it, one wrapper down. A
 vertical field stretches its control, and a responsive field sizes it to its content when wide. A
 checkbox beside a `FieldContent` comes down a pixel, and a `FieldSet` of checkboxes or radios
-sets them closer. Thus, a field looks as upstream's does in every style.
+sets them closer. So, a field looks as upstream's does in every style.
 
 Formwright's inline and confirm modes (`@inline`, `@requireConfirm`) keep Formwright's own markup
 for the value shown and the ✔ and ✘ buttons. Joinery does not style this markup. An inline form's
 callout (`@callout`) is a popover. In it, the controls with floating parts of their own (Select,
 Combobox, Date Picker) need nothing of Formwright's `@callout`. Their lists and calendar open in the
-top layer above the callout, as popovers inside it. Thus, a pick in them leaves the callout open.
+top layer above the callout, as popovers inside it. So, a pick in them leaves the callout open.
 
 ## API Reference
 

@@ -42,7 +42,7 @@ import { Popover } from '@ember-joinery/primitives/popover'
   ([`scrollLock`](/primitives/scroll-lock.md)).
 - **Its name.** The content has the `dialog` role. Its Title names it, or else its trigger does.
   Its Description describes it.
-- **Styles.** The content is a popover in the top layer. Thus the browser's own popover styles
+- **Styles.** The content is a popover in the top layer. So the browser's own popover styles
   apply (a border, padding, `Canvas` colours, `overflow: auto`). Style over them. It gets
   Radix's custom properties: `--radix-popover-content-transform-origin`,
   `--radix-popover-content-available-width` and `-height`, and `--radix-popover-trigger-width`
@@ -58,7 +58,7 @@ and `<p.Content>` inside an `{{#if}}`. Joinery's takes the same arguments (`@pla
 `@offsetOptions`, `@flipOptions`, `@shiftOptions`, `@middleware` and `@strategy`, on the root or
 the Content). It yields `reference` (the anchor), `setReference`, `arrow` and `data` (where the
 content went) under the same names. It also keeps the state, so open it with its trigger (or
-`@open`), not with an `{{#if}}`. Its Content takes `@as`.
+`@open`). Do not open it with an `{{#if}}`. Its Content takes `@as`.
 
 One default is different. ember-primitives flips with `elementContext: 'both'`, so the content
 also flips when a scroll container clips its trigger. Joinery's flips as Radix's does, which the

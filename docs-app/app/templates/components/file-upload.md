@@ -207,15 +207,15 @@ the component uses to filter and label files.
 Each part takes attributes, `class` included. The attributes of `u.Dropzone` go on the zone. Its
 block gets `{ isDragging, isSupported }`.
 
-| Yield             | What it is                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------ |
-| `u.files`         | The value's files as the list shows them: `value`, `name`, `kind`, `size`, `preview` |
-| `u.uploads`       | The uploads in the queue: `name`, `progress`, `state`, `error`, `file`               |
-| `u.isUploading`   | Whether an upload is running                                                         |
-| `u.remove(value)` | Takes a value out of the list                                                        |
-| `u.clear()`       | Empties the list                                                                     |
-| `u.retry(upload)` | Uploads a failed file again (not a running one, and none while disabled)             |
-| `u.queue`         | ember-file-upload's queue the files go into                                          |
+| Yield             | What it is                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------- |
+| `u.files`         | The value's files as the list shows them: `value`, `name`, `kind`, `size`, `preview`  |
+| `u.uploads`       | The uploads in the queue: `name`, `progress`, `state`, `error`, `file`                |
+| `u.isUploading`   | Whether an upload is running                                                          |
+| `u.remove(value)` | Takes a value out of the list                                                         |
+| `u.clear()`       | Empties the list                                                                      |
+| `u.retry(upload)` | Uploads a failed file again. It skips a running file, and does nothing while disabled |
+| `u.queue`         | ember-file-upload's queue the files go into                                           |
 
 ### Data attributes
 
@@ -330,10 +330,10 @@ picker, and `@upload` receives its `UploadFile`. Each `FileUpload` makes its own
 no service. Also, the files of one test never mix with the files of another. Or give it a queue of
 the library's `file-queue` service with `@queue`. Then an app can see every upload in one place.
 
-As ember-file-upload does, a drop takes only files dragged from the desktop, not images dragged
-from another page. Its modifier empties the input after each choice. The user can then choose the
-same file again. The input does not send the files with a native `<form>`, so keep the value and
-send it yourself.
+As ember-file-upload does, a drop takes only files dragged from the desktop. It does not take images
+dragged from another page. Its modifier empties the input after each choice. The user can then
+choose the same file again. The input does not send the files with a native `<form>`, so keep the
+value and send it yourself.
 
 Formwright's `@ember-formwright/file-upload` offers the same as the `file` and `files` controls.
 This component is the standalone version, for use without a form library. The examples on this page

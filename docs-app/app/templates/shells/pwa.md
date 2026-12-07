@@ -104,7 +104,7 @@ library, in `public/sw.js`:
   router shows the route.
 - A static file comes from the cache first. The build puts a hash in each file name, so a
   cached file is never old.
-- A new version waits. It starts only after a message from the page. Thus an open app does not
+- A new version waits. It starts only after a message from the page. So an open app does not
   change version while the user works.
 
 ```js
@@ -188,7 +188,7 @@ Router.map(function () {
 ```
 
 A `LinkTo` to `library.album` pushes a screen. The back button goes to the parent route, not
-to the last entry of the history. Thus a user who opens the app on `/library/forest` from a
+to the last entry of the history. So a user who opens the app on `/library/forest` from a
 link can still go back to the list.
 
 ### The edge swipe

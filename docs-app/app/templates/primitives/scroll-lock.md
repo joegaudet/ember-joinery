@@ -21,9 +21,9 @@ import { scrollLock } from '@ember-joinery/primitives/scroll-lock'
 While the element is rendered:
 
 - **The scrollbar goes**, and the page keeps its place. `<body>` gets `overflow: hidden`, and a
-  right margin as wide as the scrollbar was. Thus nothing behind the overlay moves sideways.
+  right margin as wide as the scrollbar was. So nothing behind the overlay moves sideways.
 - **A wheel or a finger does nothing**, except over the element itself and the elements in
-  `inside`, such as a dialog's content. These scroll as far as their ends and no further. Thus
+  `inside`, such as a dialog's content. These scroll as far as their ends and no further. So
   the page behind never takes the scroll over.
 - **A pinch still zooms**, unless `allowPinchZoom=false`.
 

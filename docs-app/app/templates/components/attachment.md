@@ -57,8 +57,8 @@ import { Attachment, Icon } from '@ember-joinery/ember'
 </template>
 ```
 
-The examples name the attachment's parts `at`, not `a`. In a template, a block parameter named
-`a` turns each `<a>` element inside into a call to the parameter.
+The examples name the attachment's parts `at`. They do not use `a`. In a template, a block parameter
+named `a` turns each `<a>` element inside into a call to the parameter.
 
 ## Composition
 
@@ -170,7 +170,7 @@ it does.
 />
 ```
 
-The trigger is behind the actions in the stacking order. Thus an action and the trigger never
+The trigger is behind the actions in the stacking order. So an action and the trigger never
 block each other: each one stays focusable and clickable on its own.
 
 ### Keyboard scrolling

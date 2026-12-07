@@ -306,10 +306,10 @@ selected day, today, or the month's first.
 - Each month is a `role="grid"` named by its month. Its weeks are rows, and its days are
   `gridcell`s with `aria-selected`. Each day is a button named by its full date
   (`Today, Thursday, January
-15, 2026, selected`). Thus the weekday headings are hidden from assistive technology, as
+15, 2026, selected`). So the weekday headings are hidden from assistive technology, as
   react-day-picker's are. The caption is a polite live region, so a screen reader announces a
   new month.
-- The month and year dropdowns are native `<select>`s, invisible over their labels. Thus they
+- The month and year dropdowns are native `<select>`s, invisible over their labels. So they
   work with every assistive technology and on touch.
 - Upstream's week numbers are `td`s with `scope="row"`, which HTML allows only on a `th`
   (axe's `scope-attr-valid`). Joinery's week numbers keep `role="rowheader"` and leave the scope

@@ -20,7 +20,7 @@ language on `<html>`, in your app's `index.html`:
 <html lang="ar" dir="rtl"></html>
 ```
 
-Components get their direction from the nearest `dir` in the document. Thus, a part of the page in
+Components get their direction from the nearest `dir` in the document. So, a part of the page in
 another direction needs only `dir` on an element around it. When your code sets the direction, use
 the [Direction](/components/direction.md) component, `<DirectionProvider @direction="rtl">`. It
 renders that `dir`, and adds no box to the layout.
@@ -28,10 +28,10 @@ renders that `dir`, and adds no box to the layout.
 ## How it works
 
 Upstream's CLI rewrites a component's classes when you add it to an RTL project. Joinery ported its
-style sheets from upstream's, and did the same rewrite once. Thus, one sheet serves both directions:
+style sheets from upstream's, and did the same rewrite once. So, one sheet serves both directions:
 
 - Physical sides are logical. For example, `pl-2` is `ps-2`, `left-0` is `start-0` and `ml-auto` is
-  `ms-auto`. Thus, padding, margins, borders and positions follow the text.
+  `ms-auto`. So, padding, margins, borders and positions follow the text.
 - Animations slide from the logical side. In RTL, a dropdown or a sheet that opens from the start
   slides in from the right.
 - Some icons point in a direction: a breadcrumb's chevron, pagination's arrows and a submenu's
@@ -44,7 +44,7 @@ The parts that are not CSS also follow the direction, as Radix's parts do:
 - Drags follow it: a slider's or a resizable handle's pointer, a drawer's swipe, a carousel.
 - Floating parts (popovers, menus, tooltips, select lists) take `align="start"` and `"end"` from the
   direction. They are in the top layer inside their component's root, so they inherit its `dir`.
-  Thus, upstream's note about passing `dir` to portal content does not apply.
+  So, upstream's note about passing `dir` to portal content does not apply.
 
 The guide's examples have an **RTL** switch above them. When upstream has a right-to-left example
 for a component, the component's page shows it, in Arabic.
@@ -88,7 +88,7 @@ Joinery does for its own icons. In a Tailwind app, you can also give it `rtl:rot
 
 Render a test's component inside `<DirectionProvider @direction="rtl">` (or an element with
 `dir="rtl"`). Then check what the user gets: the logical sides flip, and the arrow keys move the
-other way. The harnesses read positions and keys as the browser does. Thus, you do not have to tell
+other way. The harnesses read positions and keys as the browser does. So, you do not have to tell
 them the direction.
 
 ## Upstream

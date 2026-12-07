@@ -159,7 +159,7 @@ When the options change, the carousel reinitializes and keeps its place, as upst
 ## API
 
 Use the `@setApi` argument to get an instance of the carousel API. The carousel calls it once,
-with Embla's API, after it renders. Thus the function can set tracked state.
+with Embla's API, after it renders. So the function can set tracked state.
 
 <Example @name="carousel-api" @title="API" />
 
@@ -258,8 +258,8 @@ export default class Example extends Component {
 }
 ```
 
-A plugin belongs to one carousel. Thus make it once for each component, as upstream's `useRef`
-does, not once for the module. Embla's plugins are framework-agnostic:
+A plugin belongs to one carousel. So make it once for each component, as upstream's `useRef`
+does. Do not make it once for the module. Embla's plugins are framework-agnostic:
 `pnpm add embla-carousel-autoplay`.
 
 <Example @name="carousel-plugin" @title="Plugins" />
@@ -273,7 +273,7 @@ the right, and the next button moves to the left. Their arrows turn round.
 <Example @name="carousel-rtl" @title="RTL" @dir="rtl" />
 
 Upstream asks you to set Embla's `direction` option to match the text direction. Joinery's
-carousel gets it from the nearest `dir`, and follows it when it changes. Thus you do not have to
+carousel gets it from the nearest `dir`, and follows it when it changes. So you do not have to
 set it. To force one, pass it in `@opts`:
 
 ```gts
@@ -463,7 +463,7 @@ await carousel.read('slidesInView').should.eql([1])
 | `swipe(to)`, `drag(distance)`    | Swipe to the `next` or `previous` slide; or drag by so many pixels   |
 | `waitForSlide(index)`            | Waits for a slide to come into view, as when autoplay moves it       |
 
-`settled()`, and so every `@ember/test-helpers` action, waits while a carousel is moving. Thus
+`settled()`, and so every `@ember/test-helpers` action, waits while a carousel is moving. So
 any test sees its slides where they stop. Each example's Test tab has a whole test.
 
 ## Upstream

@@ -48,7 +48,7 @@ that stops it.
 
 | On the element                                     | What it is                                                           |
 | -------------------------------------------------- | -------------------------------------------------------------------- |
-| `data-side`                                        | The side it ended up on, after any flip: `top`, `right`, `bottom`…   |
+| `data-side`                                        | The side it is on after any flip: `top`, `right`, `bottom`…          |
 | `data-align`                                       | Where along that side: `start`, `center` or `end`                    |
 | `--jn-anchor-width`, `--jn-anchor-height`          | The anchor's size, to make a menu as wide as its trigger             |
 | `--jn-anchor-available-width`, `-available-height` | The room between the anchor and the viewport's edge                  |
@@ -58,7 +58,7 @@ shadcn's styles animate on `data-side` (`data-[side=bottom]:slide-in-from-top-2`
 components map the custom properties to the names that shadcn's styles read
 (`--radix-popover-content-transform-origin`). Joinery sets the anchor's size on the element
 before it measures the element. Floating UI places the element again when those properties
-change its size. Thus an element as wide as its anchor gets that width the first time.
+change its size. So an element as wide as its anchor gets that width the first time.
 
 The element goes straight to its place. A transition of its own on the properties that place it
 stops short (`duration-100` leaves `transition-property` at `all`). An element that gets its
@@ -107,4 +107,4 @@ everywhere. CI runs the whole test suite a second time that way.
 
 `placementOf(element)` from `@ember-joinery/test-support` reads `data-side` and `data-align`.
 `settled()` waits until the element is in place. `setupAnchorFallback(hooks)` forces Floating UI
-for the tests of a module. Thus a test can cover both modes, as the example on this page does.
+for the tests of a module. So a test can cover both modes, as the example on this page does.

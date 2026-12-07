@@ -16,7 +16,7 @@ pnpm add -D @ember-formwright/test-support @ember-joinery/test-support
 ```
 
 `@ember-formwright/ember` and `@ember-joinery/ember` are peers, so the app has one copy of each.
-Thus, Formwright keeps its controls and layouts in one registry, and Joinery's CSS styles every
+So, Formwright keeps its controls and layouts in one registry, and Joinery's CSS styles every
 field. The package ships no CSS of its own. Joinery's `joinery.css` (or any of its styles) styles
 its fields, as it does every component.
 
@@ -30,7 +30,7 @@ setupJoineryForms()
 
 That call registers every [control](/formwright/controls.md) and [layout](/formwright/layout.md).
 It also makes Joinery's layout the layout that every field uses. Formwright's own names (`input`,
-`select`, `radio`, `checkbox`…) then render Joinery's components. Thus, an app's existing
+`select`, `radio`, `checkbox`…) then render Joinery's components. So, an app's existing
 Formwright form gets Joinery's look with no change to its templates.
 
 The form's tests can need a change. Formwright's harnesses for a native select, radio, checkbox or

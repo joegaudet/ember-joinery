@@ -36,7 +36,7 @@ list goes with its owner, together with its timers.
 - `toastsFor(this)` is the `Toasts` of anything with an owner (a component, a route, a test's
   `this.owner`). It has the same methods as `toast`. It also has `toasts`, the list that the
   Toasters show, newest first (sonner's `useSonner().toasts`). A change gets to `toasts` a
-  microtask later, as sonner's Toaster gets its toasts a tick later. Thus you can call `toast()`
+  microtask later, as sonner's Toaster gets its toasts a tick later. So you can call `toast()`
   while a page renders. `getToasts()` has a new toast at once.
 - `toastOwner()` says which owner `toast()` uses now. Before a Toaster renders, and in a test
   with `setupToaster(hooks)`, it is `globalThis.JOINERY_TOAST_OWNER`. test-support sets that to
@@ -51,7 +51,7 @@ A `<section>` live region (`aria-live="polite"`), always there so screen readers
 added to it. Inside it, each position in use has one `<ol data-sonner-toaster>`, with its toasts
 as `<li data-sonner-toast>`. The data attributes are sonner's (`data-mounted`, `data-front`,
 `data-expanded`, `data-removed`, `data-swiping`…). So are the custom properties that place each
-toast (`--offset`, `--initial-height`, `--z-index`), set through the CSSOM. Thus a strict
+toast (`--offset`, `--initial-height`, `--z-index`), set through the CSSOM. So a strict
 Content Security Policy does not block them. sonner's CSS reads them to stack, expand and
 animate the toasts, and without it the toasts are a plain list.
 

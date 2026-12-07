@@ -29,8 +29,8 @@ The shell uses Tailwind utilities for its layout. See
 
 The shell avoids the safe areas of the device (`--jn-safe-top` and the others). These values are 0
 until the page covers the full screen. To make the page cover the full screen, add
-`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, not of the
-shell.
+`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, and the
+shell does not do it.
 
 ## Files
 
@@ -43,7 +43,7 @@ shell.
 | `ios-sheet/data.ts`             | The sample data: the places                                  |
 
 The sheet is a `Drawer` with `@modal={{false}}` and `@snapPoints` of `0.5` and `1`. The
-component keeps the snap point in `detent` (`@activeSnapPoint`). Thus a button in the sheet can
+component keeps the snap point in `detent` (`@activeSnapPoint`). So a button in the sheet can
 change the detent. Because the component keeps the snap point, the sheet also opens at the medium
 detent each time. The content of the drawer has the classes `h-full max-h-[97%]`, as a drawer with
 snap points needs.
@@ -70,15 +70,16 @@ under the bar.
 
 The sheet is a material with the `sheet` surface. Its content has the class `jn-material` and
 `data-material="sheet"`, so it blurs the map behind it. The class of a material sets a position, so
-the content has the class `fixed` again. The text in the sheet uses the main text colour, not the
-muted one. The cover fills the screen and has nothing behind it to show, so it stays opaque.
+the content has the class `fixed` again. The text in the sheet uses the main text colour. It does
+not use the muted one. The cover fills the screen and has nothing behind it to show, so it stays
+opaque.
 
 Some styles draw the surface of a drawer on its `::before` (Maia, Mira and Luma). In these styles,
 the content of the drawer cannot be a material. Remove the two attributes there.
 
 ## With the router
 
-This shell has one screen. The sheet and the cover are state of that screen, not routes. To
+This shell has one screen. The sheet and the cover are state of that screen. They are not routes. To
 give the cover a URL, make it a nested route. Control the `Sheet` from the router:
 
 ```gts

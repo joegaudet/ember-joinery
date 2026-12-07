@@ -102,7 +102,7 @@ This does not happen for a user who asked for reduced motion. A push brings the 
 inline end. A pop sends the old screen back there. Right to left, the directions mirror. In a
 browser without View Transitions, the screens change with no animation.
 
-The browser must draw the old screen before the router changes it. Thus the stack aborts the
+The browser must draw the old screen before the router changes it. So the stack aborts the
 transition and tries it again inside the view transition. These limits follow:
 
 - The promise of the first `transitionTo()` rejects with `TransitionAborted`. Do not `await` it
@@ -118,7 +118,7 @@ In a test the stack starts no view transition, because `settled()` cannot wait f
 to start it. The screens change as in a browser without View Transitions.
 
 The root has `data-transitioning` only while the stack's own view transition runs. The view
-transition name and the slide need that attribute. Thus, on a page with more than one stack, only
+transition name and the slide need that attribute. So, on a page with more than one stack, only
 the stack whose route changes animates. A view transition that the app starts (for a theme change,
 for example) does not slide a stack. A stack with `@depth` does not start a view transition and
 never has the attribute.

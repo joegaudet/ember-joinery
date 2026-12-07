@@ -34,7 +34,7 @@ A good streaming chat must:
    the keyboard, opens a link or searches, the interface must stop moving.
 4. **Start a new turn near the top of the viewport.** Then the reader can read it from the
    beginning.
-5. **Then stream in the answer.** The answer must grow into the screen, not immediately push
+5. **Then stream in the answer.** The answer must grow into the screen. It must not immediately push
    everything away.
 6. **Keep part of the previous conversation in context.** The prompt and the reply must stay
    visually connected. Enough of the previous turn must stay visible, so the reader knows where they
@@ -48,7 +48,7 @@ A good streaming chat must:
 10. **Let people jump anywhere in the conversation.** Long threads need message links, search,
     unread markers, and direct navigation.
 11. **Reopen where the reader stopped.** A saved conversation must open at the last meaningful turn.
-    Often this is the last user message, not the absolute bottom.
+    Often this is the last user message, above the absolute bottom.
 12. **Keep the reader’s place when layout changes.** Images load. Markdown expands. Code blocks
     render. Older messages appear above. These changes must not make the reader lose their place.
 13. **Handle interruptions and keep the position.** A stop, retry, regeneration, branch or error
@@ -151,20 +151,20 @@ find the provider above them, as `<MessageScrollerConsumer as |s|>` does for any
 </MessageScrollerProvider>
 ```
 
-- **`MessageScrollerProvider`** — the headless root. Owns scroll state and the behavior
+- **`MessageScrollerProvider`**: the headless root. Owns scroll state and the behavior
   arguments for opening position, auto-scroll, anchoring, scroll commands, and visibility
   tracking.
-- **`MessageScroller`** (`s.Root`) — the styled frame. Lays out the viewport, content, and
+- **`MessageScroller`** (`s.Root`): the styled frame. Lays out the viewport, content, and
   controls inside the provider.
-- **`MessageScrollerViewport`** (`s.Viewport`) — the scrollable element. Receives native scroll
+- **`MessageScrollerViewport`** (`s.Viewport`): the scrollable element. Receives native scroll
   events and preserves the visible row when you prepend older messages.
-- **`MessageScrollerContent`** (`s.Content`) — the transcript container. Holds the rows and
+- **`MessageScrollerContent`** (`s.Content`): the transcript container. Holds the rows and
   provides the live-region defaults for new messages.
-- **`MessageScrollerItem`** (`s.Item`) — the transcript row boundary. Wrap every direct child of the
+- **`MessageScrollerItem`** (`s.Item`): the transcript row boundary. Wrap every direct child of the
   content in an item. The scroller can then measure it, anchor it, preserve its position, track its
   visibility and jump to it. An item can be a message, marker, typing indicator, separator,
   join/leave event, or "load earlier" row.
-- **`MessageScrollerButton`** (`s.Button`) — the scroll control. Scrolls to the start or end of
+- **`MessageScrollerButton`** (`s.Button`): the scroll control. Scrolls to the start or end of
   the transcript and is inert until there is content in its direction.
 
 ## Core Concepts
@@ -238,7 +238,7 @@ reader.
 
 `@autoScroll` works with turn anchoring. When a new turn anchors near the top, the view does not
 move. The reply streams into the space below it. When the reply fills the viewport, the reader is
-back at the live edge. Then follow-output controls the view, not the anchor.
+back at the live edge. Then follow-output controls the view, and the anchor does not.
 
 ```gts
 <MessageScrollerProvider @autoScroll={{true}} as |s|>
@@ -271,8 +271,8 @@ the bottom edge.
 
 <Example @name="message-scroller-opening-position" @title="Opening Saved Threads" />
 
-`"last-anchor"` uses `@scrollAnchor`, not the message role. If no anchor exists, or the last
-anchored turn already fits in the viewport, it falls back to `"end"`.
+`"last-anchor"` uses `@scrollAnchor`. It does not use the message role. If no anchor exists, or the
+last anchored turn already fits in the viewport, it falls back to `"end"`.
 
 Use `"start"` to resume at the beginning of a conversation. Use `"end"` when the thread must open at
 the absolute latest message.
@@ -304,7 +304,7 @@ viewport an `id`. In the script, scroll the viewport to the bottom. Then remove
 </script>
 ```
 
-Put the script in your page's server-rendered HTML, not in the scroller. It only works for
+Put the script in your page's server-rendered HTML. Do not put it in the scroller. It only works for
 `"end"`, and only when the messages are already in the HTML. If you use a Content Security
 Policy, give it a `nonce`.
 
@@ -607,19 +607,19 @@ await chat.clickButton() // jump to latest
 await chat.read('itemTop', 'turn-3').should.equal(64)
 ```
 
-| `MessageScrollerHarness`                            | What it is                                                                |
-| --------------------------------------------------- | ------------------------------------------------------------------------- |
-| `viewport`, `content`, `label`                      | The viewport and the content; the viewport's accessible name              |
-| `items`, `messageIds`, `anchorIds`, `item(id)`      | The rows, their `@messageId`s, the anchored ones, and one row             |
-| `scrollTop`, `maxScrollTop`, `isAtStart`, `isAtEnd` | Where it is scrolled to, and how far it can go                            |
-| `scrollable`, `canScrollToStart`, `canScrollToEnd`  | The edges it says it can scroll toward (`data-scrollable`)                |
-| `isPendingScroll`, `isAutoscrolling`                | Its `data-pending-scroll` and `data-autoscrolling`                        |
-| `itemTop(id)`, `isItemVisible(id)`, `visibleIds`    | Where a row is below the viewport's top, in CSS pixels; which rows show   |
-| `button(direction)`, `isButtonActive(direction)`    | A scroll button, and whether it can be used (active, not inert, tabbable) |
-| `clickButton(direction)`                            | Presses it and waits for the scroll                                       |
-| `scrollTo(top)`, `scrollBy(delta)`                  | Scroll as a reader's wheel does                                           |
-| `pressKey(key)`, `focus()`                          | A scroll key in the viewport, scrolling it as the browser would; focus it |
-| `settle()`                                          | Waits for its frames, a smooth scroll and the observers' reports          |
+| `MessageScrollerHarness`                            | What it is                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `viewport`, `content`, `label`                      | The viewport and the content; the viewport's accessible name                 |
+| `items`, `messageIds`, `anchorIds`, `item(id)`      | The rows, their `@messageId`s, the anchored ones, and one row                |
+| `scrollTop`, `maxScrollTop`, `isAtStart`, `isAtEnd` | Where it is scrolled to, and how far it can go                               |
+| `scrollable`, `canScrollToStart`, `canScrollToEnd`  | The edges it says it can scroll toward (`data-scrollable`)                   |
+| `isPendingScroll`, `isAutoscrolling`                | Its `data-pending-scroll` and `data-autoscrolling`                           |
+| `itemTop(id)`, `isItemVisible(id)`, `visibleIds`    | Where a row is below the viewport's top, in CSS pixels; which rows show      |
+| `button(direction)`, `isButtonActive(direction)`    | A scroll button, and whether it can be used (active, tabbable and not inert) |
+| `clickButton(direction)`                            | Presses it and waits for the scroll                                          |
+| `scrollTo(top)`, `scrollBy(delta)`                  | Scroll as a reader's wheel does                                              |
+| `pressKey(key)`, `focus()`                          | A scroll key in the viewport, scrolling it as the browser would; focus it    |
+| `settle()`                                          | Waits for its frames, a smooth scroll and the observers' reports             |
 
 ## Upstream
 

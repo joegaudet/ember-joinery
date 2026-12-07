@@ -114,11 +114,12 @@ popover.
 
 To open a [Dropdown Menu](/components/dropdown-menu.md) from a group button, give it the menu's
 `trigger` modifier (`<g.Button {{m.trigger}}>`). Upstream's `DropdownMenuTrigger asChild` does the
-same. Put the `DropdownMenu` around the addon, not inside it. Upstream's menu is there too.
+same. Put the `DropdownMenu` around the addon. Do not put it inside the addon. Upstream's menu is
+there too.
 
 Radix portals the menu's content to the body. Joinery's content stays where the menu is in the DOM,
-and shows in the top layer. Inside the addon, the menu would thus inherit the addon's text styles.
-Its items would have the addon's medium weight.
+and shows in the top layer. If the menu was inside the addon, it would inherit the addon's text
+styles. Its items would have the addon's medium weight.
 
 Around the addon, the layout is the same. The menu's root is an element with `display: contents`.
 `input-group.css` restates the group's rules for an addon inside an overlay's root. They give the

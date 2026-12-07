@@ -496,7 +496,7 @@ Recharts' charts. Each fills the container and follows its size, or draws at `@w
 | `@width`, `@height`   | `number`                        |                | A fixed size                                                     |
 | `@title`, `@desc`     | `string`                        |                | The svg's `<title>` and `<desc>`                                 |
 
-The chart's block renders inside its `<svg>`. Thus it can also hold the `<defs>` (gradients) that
+The chart's block renders inside its `<svg>`. So it can also hold the `<defs>` (gradients) that
 its series fill with, as in the [gradient area chart](/charts/area.md).
 
 ### The parts
@@ -707,12 +707,12 @@ When focus leaves the chart, the tooltip hides. On a reversed category axis (`@r
 arrows swap, so `ArrowRight` still moves right.
 
 When the keyboard (or `@defaultIndex`) opens a tooltip, it points at the first series' point on
-the row. Recharts' tooltip does the same. Recharts' bars give it no point. Thus in a bar chart,
+the row. Recharts' tooltip does the same. Recharts' bars give it no point. So in a bar chart,
 it points at the row's tick, half way down the chart.
 
 In a vertical chart (`@layout="vertical"`, its rows down the y-axis), `ArrowRight` moves to the
 next row, down. `ArrowLeft` moves to the previous one, as in a horizontal chart. Recharts 3
-moves the other way there. It flips every move in a chart that does not run left to right. Thus
+moves the other way there. It flips every move in a chart that does not run left to right. So
 its `ArrowRight` moves up a row.
 
 In a pie chart, the tooltip shows a sector. `Tab` shows the first sector. `ArrowRight` and

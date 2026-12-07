@@ -16,7 +16,7 @@ the audits check the guide's examples, the components' tests and the pages of th
 - **Focus.** Dialogs, sheets, drawers and popovers move focus in when they open. They keep
   focus inside while they are modal. When they close, they give focus back to their trigger.
 - **Names and states.** Each component sets labels, descriptions, `aria-expanded`,
-  `aria-selected`, `aria-checked`, `aria-invalid` and the other attributes from its state. Thus,
+  `aria-selected`, `aria-checked`, `aria-invalid` and the other attributes from its state. So,
   assistive technology hears what a sighted user sees.
 - **A modal page is inert.** While a modal dialog or menu is open, the rest of the page is
   `inert`. Until the modal closes, a user cannot click, focus or read the rest of the page.
@@ -32,7 +32,7 @@ markup and keeps the look:
 
 - **Progress** announces its value. Upstream's Progress does not set its value, so it always
   reads as indeterminate.
-- **Table** joins the tab order while it scrolls and holds nothing focusable. Thus, a keyboard
+- **Table** joins the tab order while it scrolls and holds nothing focusable. So, a keyboard
   can scroll a wide table.
 - **Dropdown Menu** and **Context Menu** make the page inert while they are modal. Radix
   hides the page with `aria-hidden` and leaves its buttons focusable.

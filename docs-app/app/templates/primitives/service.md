@@ -8,7 +8,7 @@ each test starts fresh.
 <Example @name="service-counter" @title="One cart for the whole app" />
 
 A name in place of the class reads a service that is registered with the app, as `@service`
-does. Thus a template needs no backing class to use one:
+does. So a template needs no backing class to use one:
 
 <Example @name="service-router" @title="A registered service, by name" />
 
@@ -34,12 +34,12 @@ class AddToCart extends Component {
 <template>{{#let (service Cart) as |cart|}}{{cart.count}}{{/let}}</template>
 ```
 
-Joinery constructs the class with the owner, and sets that owner on it. Thus `@service`
+Joinery constructs the class with the owner, and sets that owner on it. So `@service`
 injections work in it after its constructor. For cleanup, call `registerDestructor(this, …)` in
 the constructor. You can give a function in place of the class. Joinery calls it once for each
 owner to make the instance: `service(this, () => new Cart(42))`.
 
-Unlike `@service`, it registers nothing by name. Thus a module that never asks for the class
+Unlike `@service`, it registers nothing by name. So a module that never asks for the class
 never loads it. It is ember-primitives' `createService`, with a template form.
 
 ## A registered service
@@ -68,10 +68,10 @@ class Price extends Component {
 }
 ```
 
-It returns a reactive state, not the instance. The state is `isLoading` while the class loads,
-then `resolved` (the instance) or `error` (`{ reason, original }`). The loader resolves with the
-class, a function returning the instance, or a module whose default export is either. The loader
-itself is the key, so share one function.
+It returns a reactive state. It does not return the instance. The state is `isLoading` while the
+class loads, then `resolved` (the instance) or `error` (`{ reason, original }`). The loader resolves
+with the class, a function returning the instance, or a module whose default export is either. The
+loader itself is the key, so share one function.
 
 ### From ember-primitives
 

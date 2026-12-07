@@ -26,7 +26,7 @@ import { Collapsible } from '@ember-joinery/primitives/collapsible'
   it is `hidden` and empty. When it closes, it stays shown until its exit animation on
   `data-state="closed"` ends. [Presence](/primitives/presence.md) does this.
 - **Its size** goes into `--radix-collapsible-content-height` and `-width` each time it opens or
-  closes. The collapsible pauses its animation while it measures. Thus a keyframe can animate
+  closes. The collapsible pauses its animation while it measures. So a keyframe can animate
   the height to or from that size, as the example does. Content that is open from the start does
   not animate in. As in Radix, the collapsible does not measure it until it first changes.
 - **State**: `@open` with `@onOpenChange` to control it, or `@defaultOpen` to start it open.
@@ -39,7 +39,7 @@ animate it yourself. Every part takes `@as` for another tag, and attributes.
 
 `CollapsibleState` is the behaviour, for a component that renders its own parts, as the styled
 one does. Its `triggerSpec()` and `contentSpec({ shown })` are what the parts put on their
-elements. Thus a component can add its own attributes in a `part()` of its own. Given the state
+elements. So a component can add its own attributes in a `part()` of its own. Given the state
 and that part, `CollapsibleContent` renders the content with its presence:
 
 ```ts

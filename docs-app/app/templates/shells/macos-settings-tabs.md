@@ -41,7 +41,7 @@ The shell uses Tailwind utilities for its layout. See
 | `macos-settings-tabs/data.ts`             | The sample data: the panes, the options and the accounts      |
 
 The page keeps the current pane in a tracked property, `pane`, and gives it to the Tabs as
-`@value`. The window thus opens on the last pane while the component exists. Keep `pane` in a
+`@value`. So the window opens on the last pane while the component exists. Keep `pane` in a
 service or in `localStorage` to restore it after a restart.
 
 The controls of the sample keep their own state. A pane starts again when the user comes back to it.
@@ -84,7 +84,7 @@ the `<main>`. Make each tab a `LinkTo` in a `<nav>`:
 ```
 
 `LinkTo` sets `aria-current="page"` on the link of the current route. The links are then
-links, not tabs: they do not have the arrow keys of a tab list.
+links. They are not tabs: they do not have the arrow keys of a tab list.
 
 ## Accessibility
 

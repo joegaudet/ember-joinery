@@ -29,14 +29,14 @@ const undo = inertOthers([dialog, overlay])
 undo()
 ```
 
-- **What they change**: every element in `<body>` that is not a target, not inside a target and
-  not above one. They walk down from `<body>`. At each level, they mark the children that hold
-  no target. Thus the ancestors of the targets stay as they are.
+- **What they change**: every element in `<body>` that is not a target, is not inside a target and
+  is not above one. They walk down from `<body>`. At each level, they mark the children that hold
+  no target. So the ancestors of the targets stay as they are.
 - **`hideOthers`** sets `aria-hidden="true"` (and `data-aria-hidden`). Hidden elements can
   still take focus, so keep focus inside the targets ([`focusScope`](/primitives/focus-scope.md)).
 - **`inertOthers`** sets `inert` (and `data-inert-ed`). Then the user cannot focus, click or
   hear any other element.
-- **Live regions** (`aria-live`) and scripts stay as they are. Thus the user still hears an
+- **Live regions** (`aria-live`) and scripts stay as they are. So the user still hears an
   announcement outside, such as a toast's.
 - **Calls stack**: an element stays hidden until you undo every call that hid it. An element
   that was hidden before keeps its own attribute.

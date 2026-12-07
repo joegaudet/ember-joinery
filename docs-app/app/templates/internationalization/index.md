@@ -12,7 +12,7 @@ msgid's adapters. The library can be gettext,
 
 An argument still wins over the translator. `@closeLabel`, `@label`, `@labels`, `@getThumbLabel` and
 similar arguments show the same text as before. With no translator and no argument, the strings stay
-in English. Thus, an app that does not translate sees no change. For a right-to-left language, also
+in English. So, an app that does not translate sees no change. For a right-to-left language, also
 set the direction. See [RTL](/internationalization/rtl.md).
 
 ## A translator
@@ -54,7 +54,7 @@ combobox. When you do not give one, they use the translator's `locale`.
 ## msgid
 
 [msgid](https://github.com/joegaudet/msgid) is the shared contract that Joinery follows. It is also
-the quickest way to a translator. It has an adapter for gettext, FormatJS (and thus ember-intl),
+the quickest way to a translator. It has an adapter for gettext, FormatJS (and so ember-intl),
 i18next and Lingui. Each adapter is a function that returns a `Translator`. Joinery does not depend
 on msgid. Your app installs it:
 
@@ -63,7 +63,7 @@ pnpm add msgid
 ```
 
 Every adapter falls back to Joinery's English for a message that is not in its catalog. It does the
-same for an empty string. Thus, you can translate one string at a time.
+same for an empty string. So, you can translate one string at a time.
 
 ## gettext
 
@@ -221,5 +221,5 @@ module('my form, translated', function (hooks) {
 })
 ```
 
-The harnesses find parts by their `data-test-jn-*` attributes, not their English names. Thus, they
-work the same in any language.
+The harnesses find parts by their `data-test-jn-*` attributes. They do not use their English names.
+So, they work the same in any language.

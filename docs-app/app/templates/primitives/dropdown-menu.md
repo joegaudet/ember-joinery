@@ -43,7 +43,7 @@ import { DropdownMenu } from '@ember-joinery/primitives/dropdown-menu'
 - **State.** Pass `@open` with `@onOpenChange` to control it, or start it with `@defaultOpen`.
   It yields `isOpen`, `open`, `close`, `toggle` and `setOpen`. A submenu's state works the same
   way. As in Radix, a submenu closes (`@onOpenChange(false)`) when its menu closes and when it
-  goes away. Thus a submenu that your state holds open does not open again the next time its
+  goes away. So a submenu that your state holds open does not open again the next time its
   menu opens. As in Radix, you own the state of a checkbox item (`@checked`, `@onCheckedChange`)
   and a radio group (`@value`, `@onValueChange`).
 - **Items.** To select an item, click it, press Enter or Space, or press the trigger and let go
@@ -84,10 +84,10 @@ ember-primitives' `Menu` is this component: `import { Menu } from
 `Separator`. Its root takes `@placement`, `@offsetOptions`, `@flipOptions`, `@shiftOptions`,
 `@middleware` and `@strategy`, and it yields `arrow` and `isOpen`.
 
-As Radix's menu does, Joinery's menu opens on a press (when the pointer goes down), not on a
-click. It moves between items with ArrowUp and ArrowDown only, as a vertical menu does.
-ember-primitives' tabster mover takes all four arrows. Joinery's menu also adds what Radix's
-has: checkbox and radio items, labels, groups, submenus and typeahead.
+As Radix's menu does, Joinery's menu opens on a press (when the pointer goes down). It does not wait
+for a click. It moves between items with ArrowUp and ArrowDown only, as a vertical menu does.
+ember-primitives' tabster mover takes all four arrows. Joinery's menu also adds what Radix's has:
+checkbox and radio items, labels, groups, submenus and typeahead.
 
 ## API
 

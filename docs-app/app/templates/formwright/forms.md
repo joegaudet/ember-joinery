@@ -5,7 +5,7 @@ upstream's [React Hook Form](https://ui.shadcn.com/docs/forms/react-hook-form) g
 forms, to Formwright.
 
 Upstream builds most of its forms three times, once for each library (React Hook Form, TanStack
-Form and Formisch). Each form is the same each time. Thus, this page builds each form
+Form and Formisch). Each form is the same each time. So, this page builds each form
 once, on Formwright, and each example names the upstream forms that it rebuilds. Upstream's two
 Next.js forms submit to a server action. They are forms of their own (`form-next-demo` and
 `form-next-complex`), and each has its own example here, under [Submitting](#submitting).
@@ -17,7 +17,7 @@ the form data and shows any errors.
 
 <div class="callout">
 
-**Note:** Formwright's `<form>` has `novalidate`. Thus, the browser's own validation does not run
+**Note:** Formwright's `<form>` has `novalidate`. So, the browser's own validation does not run
 on submit, and the schema's errors show. Upstream's demo does this on purpose. To also get the
 browser's validation, add `required` and similar attributes to a control.
 
@@ -90,7 +90,7 @@ const formSchema = z.object({
 })
 ```
 
-### Set up the form
+### Configure the form
 
 Next, give Formwright's `<Form>` the model it edits, the schema, and what to do on submit:
 
@@ -334,7 +334,7 @@ model's `rollback()`, where the model has one. It also clears the errors.
 ```
 
 Upstream's `form.reset()` goes back to its `defaultValues`, also after a submit. Formwright's
-reset goes back to the last saved value. Thus, after a submit, it keeps the submitted values.
+reset goes back to the last saved value. So, after a submit, it keeps the submitted values.
 
 ## Array Fields
 
@@ -406,7 +406,7 @@ for it, `f.state.isSubmitting` is true in that time, and `f.Submit` is `aria-bus
 ```
 
 Upstream's server checks the schema when the action runs. Formwright checks it before
-`@onSubmit`. Thus, an invalid form shows its errors at once and never starts to save.
+`@onSubmit`. So, an invalid form shows its errors at once and never starts to save.
 
 ### A Complex Form, Submitted
 
@@ -463,7 +463,7 @@ These examples are not in the [parity](https://github.com/joegaudet/ember-joiner
 comparison, and Joinery 1.0 ships without it. It is the one gap that the 1.0 parity audit leaves
 open. Upstream's form examples are new-york-v4 registry examples on the `docs/forms` pages.
 `upstream/inventory.json` and the parity reference app have a smaller scope. They cover only the
-component pages' examples (`examples/radix`, in a radix style) and the charts gallery. Thus,
+component pages' examples (`examples/radix`, in a radix style) and the charts gallery. So,
 there is nothing to map these examples to.
 
 A comparison needs two changes. The inventory and the reference app must take the `docs/forms`
@@ -472,5 +472,5 @@ also render each library's form (React Hook Form, TanStack Form, Formisch and Ne
 `<Form>`).
 
 The plan records the gap as work for after 1.0. Until then, the upstream watch reports any change
-to the `docs/forms` pages or the `form-*` examples. Thus, a change upstream still reaches these
+to the `docs/forms` pages or the `form-*` examples. So, a change upstream still reaches these
 forms.

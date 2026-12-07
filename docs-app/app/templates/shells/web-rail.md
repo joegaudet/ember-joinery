@@ -52,7 +52,7 @@ views of the app (the second tier), then one view. A `NavigationBar` at the top 
 the back button of the `NavigationStack`. It also shows the main action of the app as an icon
 button.
 
-The page reads the width with `matchMedia` on the window that it renders in. Thus the page also
+The page reads the width with `matchMedia` on the window that it renders in. So the page also
 works in a frame. The rows of the list, the back button and the action are 44px high.
 
 The stack uses `@depth` and `@onBack`, and `@edgeSwipe={{false}}`. An app with routes removes
@@ -64,7 +64,7 @@ The shell does not set `data-jn-material`. Set `data-jn-material="glass"` on the
 (see [Materials](/getting-started/materials.md)). The header is then glass. The shell is fullscreen,
 so the content scrolls below the header.
 
-The sidebar region is one material (`@material={{true}}`) that holds the two tiers. Thus no tier is
+The sidebar region is one material (`@material={{true}}`) that holds the two tiers. So no tier is
 a material inside a material. On a phone, the navigation bar and the tab bar are the materials.
 
 ## With the router

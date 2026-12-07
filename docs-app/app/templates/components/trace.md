@@ -24,8 +24,8 @@ source.
 
 Upstream builds its AI Elements from `Trace` parts. These elements are Chain of Thought, Plan,
 Queue, Reasoning, Sources, Stack Trace, Subagent, Task, Terminal, Test Results and Tool. They are
-compositions, not components, so they are not part of Joinery. The examples below build the same
-patterns.
+compositions. They are not components, so they are not part of Joinery. The examples below build the
+same patterns.
 
 ## Installation
 
@@ -374,7 +374,7 @@ in a dialog's or a sheet's trigger, takes the keyboard of that element.
   it in a link, or in the trigger for a dialog or sheet. It then takes the keyboard and focus
   behavior of that element.
 - Assistive tech does not see the icon slot, so the title is the accessible name. Write the title as
-  a sentence that says what happened, like "Edited trace.gts", not "trace.gts" alone.
+  a sentence that says what happened, like "Edited trace.gts". Do not write "trace.gts" alone.
 - When a link opens a new tab, add "(opens in a new tab)" to the title, visually hidden.
 - The line shows its status with color and motion, so put the status in the title too. Write
   "Running pnpm build" while it runs and "Failed to run pnpm build" when it errors.

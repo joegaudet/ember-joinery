@@ -55,7 +55,7 @@ block renders in.
   mouse, a pen or a finger can drag it (upstream's mouse and touch sensors). The other rows make
   room, and a drop reorders the data (dnd-kit's `closestCenter`, `restrictToVerticalAxis` and
   `verticalListSortingStrategy`). The handle has `touch-action: none` and keeps the pointer while it
-  drags. Thus, a touch on the handle drags the row and does not scroll the page. From the keyboard,
+  drags. So, a touch on the handle drags the row and does not scroll the page. From the keyboard,
   Space or Enter picks a row up. The up and down arrows move it one row at a time (dnd-kit's
   sortable keyboard coordinates). dnd-kit's default moves 25px a press. Space, Enter or Tab drops
   it, and Escape puts it back. Left and right move nothing, as in upstream's block. Upstream's
@@ -71,11 +71,11 @@ block renders in.
   name. Joinery's button has `aria-label="Add Section"` at every width.
 - **Focus in the drawer.** Its scrolling region takes focus, so the keyboard can scroll it.
 - `DataTable` from `@ember-joinery/data-table` goes around upstream's Tabs, as
-  `display: contents`. Thus, `DataTableHarness` can find each part (`dt.head`, `dt.row`,
+  `display: contents`. So, `DataTableHarness` can find each part (`dt.head`, `dt.row`,
   `dt.viewOptions`…), and the header cells carry `aria-sort`.
 - **The section cards' titles** add `leading-8 @[250px]/card:leading-9`. Upstream's
   `CardTitle` runs its classes through tailwind-merge. There, `text-2xl` and
-  `@[250px]/card:text-3xl` drop the Card title's own `leading-snug`. Thus, the title takes their
+  `@[250px]/card:text-3xl` drop the Card title's own `leading-snug`. So, the title takes their
   line heights (2rem, then 2.25rem). Joinery merges no classes, so its Card title keeps
   `leading-snug`. Tailwind's `text-*` utilities read it before their own line height. Without
   these classes, the titles are about 5px taller than upstream's, and everything below them
@@ -84,13 +84,13 @@ block renders in.
 - **The user's avatar.** Upstream's `data.user.avatar` is `/avatars/shadcn.jpg`, an image from
   ui.shadcn.com's own `public/` folder. The block keeps the path, but the guide and the live demo do
   not serve that image. The parity reference app also does not serve it, so both sides of the parity
-  check are the same. Thus, the request fails, and the avatar shows its fallback, "CN". On
+  check are the same. So, the request fails, and the avatar shows its fallback, "CN". On
   ui.shadcn.com, the avatar shows a photo. An app that copies the block gives `data.user` its own
   user's name, email and picture.
 - **The chart's range on a phone.** Upstream's effect switches the chart to the last 7 days each
   time the window becomes a phone's width. Joinery's block does this when the Sidebar's provider
   reports a window narrower than 768px (its `isMobile`, read through `<UseSidebar>`). It acts in the
-  microtask after the render that saw the change. Thus, it runs after its render, as an effect does.
+  microtask after the render that saw the change. So, it runs after its render, as an effect does.
 
 Pixel for pixel, the block is upstream's. Its parity check compares the whole page, sidebar,
 cards, chart and table, in light and dark (`parity/map/blocks.json`).

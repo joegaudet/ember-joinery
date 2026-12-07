@@ -72,8 +72,8 @@ To migrate from ember-wormhole, use `@wormhole`. It takes an element's id (with 
 <Example @name="portal-wormhole" @title="By id, as ember-wormhole" />
 
 The wormhole way expects the element in the document by the end of the render. It is not
-reactive, and it does not nest. Thus it is an argument of its own, not `@to`. Where the element
-is in the document already, the content renders at once. Unlike the other ways, it always
+reactive, and it does not nest. So it is an argument of its own, separate from `@to`. Where the
+element is in the document already, the content renders at once. Unlike the other ways, it always
 appends to the target.
 
 ### ember-stargate
@@ -96,9 +96,9 @@ as `<div>`s with a `data-portal-name`:
 
 `@to` finds the nearest one above the portal, by short name (`popover`, `tooltip`, `modal`) or
 full name (`PORTALS.popover`). Render `<PortalTargets />` again inside a modal, and the content
-of the modal gets its own targets. Then a tooltip there renders above the modal, not behind it.
-`<PortalTarget @name="tray" />` adds a target of your own, which can render before or after its
-portals.
+of the modal gets its own targets. Then a tooltip there renders above the modal. It does not render
+behind it. `<PortalTarget @name="tray" />` adds a target of your own, which can render before or
+after its portals.
 
 ## API
 

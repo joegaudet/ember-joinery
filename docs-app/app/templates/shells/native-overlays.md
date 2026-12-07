@@ -22,9 +22,9 @@ overlay then becomes glass where the app asks for glass (see
 | Full-screen cover     | [Sheet](/components/sheet.md) or [Dialog](/components/dialog.md) | none: it is content    |
 | Translucent menu      | `jn-menu-translucent` on the Content of a menu                   | its own blur           |
 
-An overlay's content is in the DOM where you put it. The browser shows it in the top layer. Thus, in
+An overlay's content is in the DOM where you put it. The browser shows it in the top layer. So, in
 the DOM, the content is below the root of the app. It follows the `data-jn-material` attribute
-of that root. Set the colour of a material with `--jn-material-color`, not with a background
+of that root. Set the colour of a material with `--jn-material-color`. Do not use a background
 class.
 
 ## Utility panel and HUD
@@ -55,7 +55,7 @@ import { Button, TitleBar, WindowFrame } from '@ember-joinery/ember'
 
 The HUD is a material by itself (the `hud` surface). It has the `dark` class. A panel is
 opaque, and its [Title Bar](/components/title-bar.md) is a `bar` material. A panel is a region of
-the page and holds no `<main>`. Thus the frame has a name here (`@titleId`).
+the page and holds no `<main>`. So the frame has a name here (`@titleId`).
 
 ## Window sheet
 
@@ -244,7 +244,7 @@ import { Button, Sheet } from '@ember-joinery/ember'
 </template>
 ```
 
-A cover is content, not navigation: it stays opaque. A [Dialog](/components/dialog.md) with
+A cover is content. It is not navigation, so it stays opaque. A [Dialog](/components/dialog.md) with
 the classes `h-dvh max-w-none rounded-none` on its content is the same cover without the slide
 from the bottom.
 
@@ -270,7 +270,7 @@ import { Button, DropdownMenu } from '@ember-joinery/ember'
 </template>
 ```
 
-This class is upstream's translucent menu, not a Joinery material. It does not follow
+This class is upstream's translucent menu. It is not a Joinery material. It does not follow
 `data-jn-material`: the menu is translucent in each place where you add the class. Do not add
 `jn-material` to the same Content, because the two use the `::before` of the element.
 
@@ -278,7 +278,7 @@ This class is upstream's translucent menu, not a Joinery material. It does not f
 
 - A material does not change the role or the keyboard pattern of an overlay. Each component
   keeps its own: see its page.
-- Text on glass must stay readable. Use the main text colour on a material, not the muted
+- Text on glass must stay readable. Use the main text colour on a material. Do not use the muted
   colour. A material is opaque when the user asks for less transparency or for more contrast.
 - `jn-menu-translucent` does not follow those settings of the user. Use it only where the
   content behind the menu is calm.

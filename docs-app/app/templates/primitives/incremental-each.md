@@ -3,8 +3,8 @@
 A replacement for `{{#each}}` that needs no code change. It renders a collection one batch at a
 time, in the browser's idle periods. It is ember-primitives' `IncrementalEach`.
 
-Every item ends up in the DOM. Thus browser find (Ctrl+F / Cmd+F), anchor links, screen readers,
-print and SEO all work on the full list. Between batches, it yields the main thread. Thus the
+Every item is in the DOM. So browser find (Ctrl+F / Cmd+F), anchor links, screen readers,
+print and SEO all work on the full list. Between batches, it yields the main thread. So the
 page stays responsive while the rest of the list fills in. Clicks, scrolling and hover effects
 keep working.
 
@@ -56,7 +56,7 @@ that it showed before, it calls `@onDone` again.
 
 ## Testing
 
-`IncrementalEach` holds a test waiter while batches are pending. Thus `await render(...)` and
+`IncrementalEach` holds a test waiter while batches are pending. So `await render(...)` and
 `await settled()` both wait for every batch. Tests can then check the whole list, as with
 `{{#each}}`. It has no harness of its own, on purpose, because it renders no element to find.
 Its rows are the parts of the component around it. Read them through that component's harness.

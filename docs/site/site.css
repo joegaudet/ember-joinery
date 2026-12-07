@@ -14,20 +14,29 @@
 /* ---- tokens -------------------------------------------------------------------------------- */
 
 :root {
-  /* Formwright's and real-enums' type. Joinery's parts read --font-sans, so they set in it too. */
+  /* The two fonts of each Workbench site (BRAND.md section 10). Joinery's parts read
+     --font-sans, so they set in it too. */
   --font-sans:
     Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Joinery's accent: walnut amber, as in the logo. Dark enough on white for AA text. */
   --site-accent: #b45309;
   --site-glow: rgb(217 119 6 / 0.3);
-  /* The hero and the code blocks are dark in both schemes, like an editor. */
+  /* The hero is dark in both schemes. */
   --site-ink: #12110f;
   --site-ink-text: #f6f2ea;
   --site-ink-muted: #cfc8bc;
   --site-ink-accent: #f5b04c;
-  --site-code: #15130f;
-  --site-code-text: #ece6dc;
+  /* A code block follows the page: the GitHub high-contrast pair (BRAND.md section 11). */
+  --code-bg: light-dark(#ffffff, #0a0c10);
+  --code-fg: light-dark(#0e1116, #f0f3f6);
+  --code-line: light-dark(#d1d9e0, #3d444d);
+  --tok-key: light-dark(#a0111f, #ff9492); /* keywords, operators */
+  --tok-fn: light-dark(#622cbc, #dbb7ff); /* functions, commands */
+  --tok-str: light-dark(#032563, #addcff); /* strings */
+  --tok-num: light-dark(#023b95, #91cbff); /* numbers, constants, variables */
+  --tok-com: light-dark(#66707b, #bdc4cc); /* comments */
+  --tok-tag: light-dark(#024c1a, #72f088); /* tags, inserted lines */
   /* Spacing: every gap on the page comes from these. */
   --space-gutter: clamp(1rem, 4vw, 2rem);
   --space-section: clamp(4rem, 9vw, 7rem);
@@ -76,8 +85,11 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     color: var(--foreground);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
@@ -85,6 +97,8 @@
   kbd,
   pre {
     font-family: var(--font-mono);
+    /* JetBrains Mono joins |> and => into one glyph. Code must show each character. */
+    font-variant-ligatures: none;
   }
 
   /* In the foreground colour even in muted text: muted on muted falls short of AA. */
@@ -94,7 +108,7 @@
     white-space: nowrap;
     border-radius: calc(var(--radius) * 0.6);
     background: var(--muted);
-    font-size: 0.88em;
+    font-size: 0.86em;
   }
 
   table {
@@ -275,10 +289,10 @@
 .hero h1 {
   margin: 0 0 1.25rem;
   color: var(--site-ink-text);
-  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  font-size: clamp(2.4rem, 6vw, 4.25rem);
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
 }
 
 .accent-text {
@@ -379,10 +393,9 @@ main > section {
 
 main > section > h2 {
   margin: 0 0 1rem;
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 
 /* The intro paragraph under a heading: readable width, then a fixed gap. */
@@ -506,19 +519,19 @@ h2:hover > .section-link,
   text-decoration: underline;
 }
 
-/* ---- code blocks: one editor-style surface in both schemes ------------------------------- */
+/* ---- code blocks: they follow the page's scheme (BRAND.md section 11) ------------------------ */
 
 pre,
 pre[class*='language-'] {
   margin: 0 0 var(--space-gap);
-  padding: 1.25rem 1.5rem;
+  padding: 1rem 1.1rem;
   overflow-x: auto;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: calc(var(--radius) * 1.4);
-  background: var(--site-code);
-  color: var(--site-code-text);
-  font-size: clamp(0.75rem, 0.65rem + 0.35vw, 0.875rem);
-  line-height: 1.65;
+  border: 1px solid var(--code-line);
+  border-radius: 0.7rem;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font-size: 0.82rem;
+  line-height: 1.7;
   tab-size: 2;
 }
 
@@ -536,8 +549,29 @@ pre > code[class*='language-'] {
   overflow-wrap: anywhere;
 }
 
-:root:not(.dark) pre {
-  border-color: transparent;
+/* Prism's tokens, in the colours of the GitHub high-contrast pair. */
+.token:is(.comment, .prolog, .doctype, .cdata) {
+  color: var(--tok-com);
+}
+
+.token:is(.keyword, .operator, .important, .atrule, .rule) {
+  color: var(--tok-key);
+}
+
+.token:is(.function, .class-name, .builtin, .attr-name) {
+  color: var(--tok-fn);
+}
+
+.token:is(.string, .char, .attr-value, .regex, .url) {
+  color: var(--tok-str);
+}
+
+.token:is(.number, .boolean, .constant, .symbol, .variable, .property) {
+  color: var(--tok-num);
+}
+
+.token:is(.tag, .selector, .inserted) {
+  color: var(--tok-tag);
 }
 
 .pair pre {

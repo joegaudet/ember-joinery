@@ -1811,6 +1811,8 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/skills: {}
+
   packages/test-support:
     dependencies:
       '@embroider/addon-shim':

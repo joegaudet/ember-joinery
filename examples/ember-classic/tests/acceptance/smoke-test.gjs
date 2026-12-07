@@ -1,12 +1,11 @@
 import { module, test } from 'qunit'
-import { getRootElement, visit } from '@ember/test-helpers'
+import { visit } from '@ember/test-helpers'
 import { setupApplicationTest } from 'ember-qunit'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import * as ember from '@ember-joinery/ember'
 import * as testSupport from '@ember-joinery/test-support'
 import {
   ButtonHarness,
-  Harness,
   IconHarness,
   KeyComboHarness,
   isInTopLayer,
@@ -21,51 +20,7 @@ import { FileUploadHarness } from '@ember-joinery/file-upload/test-support'
 import { RichTextEditorHarness } from '@ember-joinery/tiptap/test-support'
 import { DatePickerHarness } from '@ember-joinery/power-calendar/test-support'
 import { MaskedInputHarness, PhoneInputHarness } from '@ember-joinery/maskito/test-support'
-
-/** The app's disclosure, built on the primitives. */
-class DisclosureHarness extends Harness {
-  static component = 'disclosure'
-
-  get trigger() {
-    return this.part('trigger')
-  }
-
-  get content() {
-    return this.queryPart('content')
-  }
-
-  async toggle() {
-    await this.locate('trigger').click()
-  }
-}
-
-/** The app's popover, on the layering primitives. */
-class TipHarness extends Harness {
-  static component = 'tip'
-
-  get trigger() {
-    return this.part('trigger')
-  }
-
-  get content() {
-    return this.queryPart('content')
-  }
-
-  async open() {
-    await this.locate('trigger').click()
-  }
-}
-
-/** The page that the app renders. */
-class PageHarness extends Harness {
-  get element() {
-    return getRootElement()
-  }
-
-  get heading() {
-    return this.element.querySelector('h1')
-  }
-}
+import { DisclosureHarness, PageHarness, TipHarness } from '../helpers/harnesses'
 
 /** Every cascade layer the page's style sheets declare, in order. */
 function declaredLayers() {

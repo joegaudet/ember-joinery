@@ -1,29 +1,11 @@
 import { module, test } from 'qunit'
-import { getRootElement, render, visit } from '@ember/test-helpers'
+import { render, visit } from '@ember/test-helpers'
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import * as ember from '@ember-joinery/ember'
 import * as testSupport from '@ember-joinery/test-support'
-import { ButtonHarness, Harness, the } from '@ember-joinery/test-support'
-
-/** The page or the rendered template, with the plain elements that the tests read. */
-class PageHarness extends Harness {
-  get element() {
-    return getRootElement()
-  }
-
-  get heading() {
-    return this.element.querySelector('h1')
-  }
-
-  get intro() {
-    return this.element.querySelector('main > p')
-  }
-
-  get buttons() {
-    return [...this.element.querySelectorAll('button')]
-  }
-}
+import { ButtonHarness, the } from '@ember-joinery/test-support'
+import { PageHarness } from '../helpers/harnesses'
 
 /** Every cascade layer the page's style sheets declare, in order. */
 function declaredLayers() {

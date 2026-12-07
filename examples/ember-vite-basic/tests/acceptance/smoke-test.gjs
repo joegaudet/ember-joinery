@@ -1,10 +1,10 @@
 import { module, test } from 'qunit'
-import { getRootElement, visit } from '@ember/test-helpers'
+import { visit } from '@ember/test-helpers'
 import { setupApplicationTest } from 'ember-qunit'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import * as ember from '@ember-joinery/ember'
 import * as testSupport from '@ember-joinery/test-support'
-import { ButtonHarness, Harness, IconHarness, the } from '@ember-joinery/test-support'
+import { ButtonHarness, IconHarness, the } from '@ember-joinery/test-support'
 import { CarouselHarness } from '@ember-joinery/carousel/test-support'
 import { DataTableHarness } from '@ember-joinery/data-table/test-support'
 import { CodeBlockHarness, setupClipboard } from '@ember-joinery/code-block/test-support'
@@ -12,17 +12,7 @@ import { FileUploadHarness } from '@ember-joinery/file-upload/test-support'
 import { RichTextEditorHarness } from '@ember-joinery/tiptap/test-support'
 import { DatePickerHarness } from '@ember-joinery/power-calendar/test-support'
 import { MaskedInputHarness, PhoneInputHarness } from '@ember-joinery/maskito/test-support'
-
-/** The page that the app renders. */
-class PageHarness extends Harness {
-  get element() {
-    return getRootElement()
-  }
-
-  get heading() {
-    return this.element.querySelector('h1')
-  }
-}
+import { PageHarness } from '../helpers/harnesses'
 
 /** Every cascade layer the page's style sheets declare, in order. */
 function declaredLayers() {

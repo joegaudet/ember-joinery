@@ -1,9 +1,9 @@
 import { module, test } from 'qunit'
-import { getRootElement, visit } from '@ember/test-helpers'
+import { visit } from '@ember/test-helpers'
 import { setupApplicationTest } from 'ember-qunit'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { FormHarness, field } from '@ember-formwright/test-support'
-import { CardHarness, Harness } from '@ember-joinery/test-support'
+import { CardHarness } from '@ember-joinery/test-support'
 import {
   CheckboxFieldHarness,
   InputFieldHarness,
@@ -11,31 +11,7 @@ import {
   SwitchFieldHarness,
   form,
 } from '@ember-joinery/formwright/test-support'
-
-/** The page that the app renders, with the plain elements that the tests read. */
-class PageHarness extends Harness {
-  get element() {
-    return getRootElement()
-  }
-
-  get heading() {
-    return this.element.querySelector('h1')
-  }
-
-  get status() {
-    return this.element.querySelector('[role="status"]')
-  }
-
-  /** The shadcn Field in a Formwright field's wrapper. */
-  fieldIn(wrapper) {
-    return wrapper.querySelector('[data-slot="field"]')
-  }
-
-  /** The shadcn FieldError in a Formwright field's wrapper. */
-  errorIn(wrapper) {
-    return wrapper.querySelector('[data-slot="field-error"]')
-  }
-}
+import { PageHarness } from '../helpers/harnesses'
 
 /** The project form, described once with Formwright's harness and Joinery's field harnesses. */
 class ProjectForm extends FormHarness {

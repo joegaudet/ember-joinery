@@ -1,11 +1,10 @@
 import { module, test } from 'qunit'
-import { currentURL, getRootElement, visit, waitUntil } from '@ember/test-helpers'
+import { currentURL, visit, waitUntil } from '@ember/test-helpers'
 import { setupApplicationTest } from 'ember-qunit'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
   AppShellHarness,
   ButtonHarness,
-  Harness,
   NavigationBarHarness,
   NavigationStackHarness,
   PullToRefreshHarness,
@@ -15,56 +14,10 @@ import {
   the,
 } from '@ember-joinery/test-support'
 import { applyAppearance, loadAppearance } from 'ember-pwa/appearance'
+import { HtmlFileHarness, PageHarness } from '../helpers/harnesses'
 
 const STORAGE_KEY = 'ember-pwa:appearance'
 const root = document.documentElement
-
-/** The page that the app renders, with the plain elements that the tests read. */
-class PageHarness extends Harness {
-  get element() {
-    return getRootElement()
-  }
-
-  /** The link to the forest screen in the library list. */
-  get forestLink() {
-    return this.element.querySelector('a[href="/library/forest"]')
-  }
-
-  /** How many messages the inbox lists. */
-  get messageCount() {
-    return this.element.querySelectorAll('[data-test-message]').length
-  }
-
-  get tabBarSurface() {
-    return this.element.querySelector('.jn-tab-bar-surface')
-  }
-}
-
-/** A parsed HTML file (not the live page): its root and the tags in its head. */
-class HtmlFileHarness extends Harness {
-  constructor(doc) {
-    super()
-    this.doc = doc
-  }
-
-  get element() {
-    return this.doc.documentElement
-  }
-
-  get manifestLink() {
-    return this.doc.querySelector('link[rel="manifest"]')
-  }
-
-  /** The `content` of the first tag that `selector` finds, or `undefined`. */
-  contentOf(selector) {
-    return this.doc.querySelector(selector)?.getAttribute('content')
-  }
-
-  /** How many tags `selector` finds. */
-  countOf(selector) {
-    return this.doc.querySelectorAll(selector).length
-  }
-}
 
 module('Acceptance | the phone shell', function (hooks) {
   setupApplicationTest(hooks)
@@ -224,12 +177,12 @@ module('The files that make the app installable', function () {
     const html = await (await fetch('/index.html')).text()
     const page = new HtmlFileHarness(new DOMParser().parseFromString(html, 'text/html'))
 
-    await page.read('contentOf', 'meta[name="viewport"]').should.include('viewport-fit=cover')
+    await page.read('viewport').should.include('viewport-fit=cover')
     await page.attributeOf('manifestLink', 'href').should.equal('/manifest.webmanifest')
     await page.attributeOf('element', 'data-jn-material').should.equal('glass')
-    await page.read('countOf', 'meta[name="theme-color"][media]').should.equal(2)
-    await page.read('contentOf', 'meta[name="mobile-web-app-capable"]').should.equal('yes')
-    await page.read('contentOf', 'meta[name="apple-mobile-web-app-capable"]').should.equal('yes')
+    await page.read('themeColorCount').should.equal(2)
+    await page.read('mobileWebAppCapable').should.equal('yes')
+    await page.read('appleMobileWebAppCapable').should.equal('yes')
   })
 
   test('the manifest has the fields that a browser needs to install the app', async function () {

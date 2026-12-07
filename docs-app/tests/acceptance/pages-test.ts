@@ -1,67 +1,9 @@
 import { module, test } from 'qunit'
 import { setupApplicationTest } from 'docs-app/tests/helpers'
-import { currentURL, getRootElement, visit, waitFor, waitUntil } from '@ember/test-helpers'
+import { currentURL, visit, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, the } from '@ember-joinery/test-support'
-
-/** The guide page, read by CSS selector: the guide's own markup has no harness parts. */
-class PageHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-
-  /** The first element that matches `selector`, or `null`. */
-  at(selector: string): HTMLElement | null {
-    return getRootElement().querySelector<HTMLElement>(selector)
-  }
-
-  /** The page's error message, when it has one. */
-  get error(): string | undefined {
-    return this.at('.guide-error')?.textContent?.trim()
-  }
-
-  /** The section headings of the page's own prose, not of an example. */
-  get sectionHeadings(): HTMLElement[] {
-    return [
-      ...getRootElement().querySelectorAll<HTMLElement>('.guide-prose h2[id]:not(.example h2)'),
-    ]
-  }
-
-  /** The link a heading has to itself. */
-  anchorOf(heading: Element): Element | null {
-    return heading.querySelector('a.heading-anchor')
-  }
-
-  /** Every `<Example>` on the page. */
-  get examples(): HTMLElement[] {
-    return [...getRootElement().querySelectorAll<HTMLElement>('[data-test-example]')]
-  }
-
-  /** Whether an example still loads its file. */
-  isLoading(example: Element): boolean {
-    return example.querySelector('.example-loading') !== null
-  }
-
-  /** An example's preview: in the page, or in the example's own frame. */
-  previewOf(example: Element): Element | null {
-    return (
-      example.querySelector('.example-preview') ??
-      example.querySelector('iframe')?.contentDocument?.querySelector('.example-preview') ??
-      null
-    )
-  }
-
-  /** The labels of the sidebar's sections: each one's text, without the list of its pages. */
-  get sidebarSections(): string[] {
-    return [...getRootElement().querySelectorAll('.guide-sidebar nav > ul > li')].map(li =>
-      [...li.childNodes]
-        .filter(node => !(node instanceof HTMLUListElement))
-        .map(node => node.textContent)
-        .join('')
-        .trim(),
-    )
-  }
-}
+import { the } from '@ember-joinery/test-support'
+import { GuidePageHarness } from 'docs-app/tests/helpers/harnesses/acceptance/pages'
 
 /**
  * Every guide page, as `<section>/<page>.md`, straight from docs-app/app/templates: a new page
@@ -153,12 +95,12 @@ module('Acceptance | guide pages', function (hooks) {
   for (const page of PAGES) {
     test(`${page} renders`, async function () {
       await visit(`/${page}`)
-      await waitFor('.guide-prose h1, .guide-error', { timeout: 15000 })
-      const guide = new PageHarness()
+      const guide = new GuidePageHarness()
+      await waitUntil(() => guide.title ?? guide.errorMessage, { timeout: 15000 })
       // page error: the page shows no error
       await the(guide.error ?? '').should.equal('')
       // the page has its h1
-      await guide.locate(guide.at('.guide-prose h1')).should.not.be.absent()
+      await guide.locate('title').should.not.be.absent()
       // Every section heading links to itself, so it can be shared.
       for (const heading of guide.sectionHeadings) {
         await guide.attributeOf(guide.anchorOf(heading), 'href').should.equal(`#${heading.id}`)
@@ -181,8 +123,8 @@ module('Acceptance | guide pages', function (hooks) {
 
   test('the sidebar lists the sections and pages in order', async function () {
     await visit('/getting-started/introduction.md')
-    await waitFor('.guide-prose h1', { timeout: 15000 })
-    const page = new PageHarness()
+    const page = new GuidePageHarness()
+    await waitUntil(() => page.title, { timeout: 15000 })
     // the sections, in the plan’s order
     await the(page.sidebarSections.slice(0, 10)).should.eql([
       'Getting Started',
@@ -196,7 +138,7 @@ module('Acceptance | guide pages', function (hooks) {
       'Formwright',
       'Reference',
     ])
-    await page.textOf(page.at('.guide-sidebar a.active')).should.equal('Introduction')
+    await page.textOf('activeSidebarLink').should.equal('Introduction')
   })
 
   // Pages that moved keep their old addresses: READMEs on npm and other guides link to them.
@@ -207,17 +149,17 @@ module('Acceptance | guide pages', function (hooks) {
   ] as const) {
     test(`${from} goes to ${to}`, async function () {
       await visit(from)
-      await waitFor('.guide-prose h1', { timeout: 15000 })
-      const page = new PageHarness()
+      const page = new GuidePageHarness()
+      await waitUntil(() => page.title, { timeout: 15000 })
       await the(currentURL()).should.equal(to)
-      await page.textOf(page.at('.guide-prose h1')).should.equal(heading)
+      await page.textOf('title').should.equal(heading)
     })
   }
 
   test('the guide starts at the introduction', async function () {
     await visit('/')
-    await waitFor('.guide-prose h1', { timeout: 15000 })
-    const page = new PageHarness()
-    await page.textOf(page.at('.guide-prose h1')).should.equal('Introduction')
+    const page = new GuidePageHarness()
+    await waitUntil(() => page.title, { timeout: 15000 })
+    await page.textOf('title').should.equal('Introduction')
   })
 })

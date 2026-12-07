@@ -1,45 +1,10 @@
 import { module, test } from 'qunit'
 import { setupApplicationTest } from 'docs-app/tests/helpers'
-import { currentRouteName, getRootElement, visit, waitUntil } from '@ember/test-helpers'
+import { currentRouteName, visit, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, the } from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
+import { ParityHarness } from 'docs-app/tests/helpers/harnesses/acceptance/parity'
 import { exampleNames } from 'docs-app/examples/index'
-
-/** The parity page, read by CSS selector: the stage has no harness parts. */
-class ParityHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-
-  /** The first element that matches `selector`, or `null`. */
-  at(selector: string): HTMLElement | null {
-    return getRootElement().querySelector<HTMLElement>(selector)
-  }
-
-  /** The `<html>` element, where the route puts the colour scheme. */
-  get page(): HTMLElement {
-    return document.documentElement
-  }
-
-  /** The stage the example renders in. */
-  get stage(): HTMLElement | null {
-    return this.at('[data-parity]')
-  }
-
-  /** The button of a button example. */
-  get button(): HTMLElement | null {
-    return this.at('[data-parity] [data-slot="button"]')
-  }
-
-  /** The box-sizing a new `<div>` gets inside the stage. */
-  get boxSizingInStage(): string {
-    const box = document.createElement('div')
-    this.stage!.append(box)
-    const sizing = getComputedStyle(box).boxSizing
-    box.remove()
-    return sizing
-  }
-}
 
 module('Acceptance | parity route', function (hooks) {
   setupApplicationTest(hooks)
@@ -48,14 +13,14 @@ module('Acceptance | parity route', function (hooks) {
     await visit('/parity/introduction')
     const parity = new ParityHarness()
     await the(currentRouteName()).should.equal('parity')
-    await parity.locate(parity.at('[data-parity="introduction"]')).should.not.be.absent()
-    await parity.textOf(parity.at('[data-parity] button')).should.equal('Bold')
+    await parity.locate(parity.stageOf('introduction')).should.not.be.absent()
+    await parity.textOf('firstButton').should.equal('Bold')
     // no example frame
-    await parity.locate(parity.at('[data-test-example]')).should.be.absent()
+    await parity.locate('exampleFrame').should.be.absent()
     // no guide header
-    await parity.locate(parity.at('.guide-header')).should.be.absent()
+    await parity.locate('header').should.be.absent()
     // no sidebar
-    await parity.locate(parity.at('.guide-sidebar')).should.be.absent()
+    await parity.locate('sidebar').should.be.absent()
     await parity.attributeOf('stage', 'data-align').should.equal('center')
     await parity.attributeOf('stage', 'dir').should.equal('ltr')
     // Light unless asked otherwise, whatever the browser prefers.
@@ -151,32 +116,31 @@ module('Acceptance | parity route', function (hooks) {
   })
 
   test('fullWidth stretches the example across the stage, so a chart in it has room', async function () {
-    const svg = '[data-parity] [data-slot="chart"] svg.recharts-surface'
     await visit('/parity/chart-line-interactive')
     const parity = new ParityHarness()
     await parity.attributeOf('stage', 'data-full-width').should.be.null()
     // centred, the card shrinks to its content and the chart to nothing
-    await parity.locate(parity.at(svg)).should.be.absent()
+    await parity.locate('chartSurface').should.be.absent()
 
     await visit('/parity/chart-line-interactive?fullWidth=true')
     await parity.attributeOf('stage', 'data-full-width').should.equal('true')
-    const card = parity.at('[data-parity] > [data-slot="card"]')!
+    const card = parity.card!
     const padding = parseFloat(await parity.styleOf('stage', 'padding-left')) * 2
     // the stage less its padding
     await the(card.offsetWidth).should.equal(parity.stage!.clientWidth - padding)
     // The stage stays (only ?style= renders a new one), so the chart already observes its
     // container, and settled() waits for a resize observer's first entry only: the entry for
     // the new width comes a frame or so later.
-    await waitUntil(() => parity.at(svg))
+    await waitUntil(() => parity.chartSurface)
     // and the chart draws
-    await parity.locate(parity.at(svg)).should.not.be.absent()
+    await parity.locate('chartSurface').should.not.be.absent()
     await a11yAudit({ rules: { region: { enabled: false } } })
   })
 
   test('an unknown example says so', async function () {
     await visit('/parity/no-such-example')
     const parity = new ParityHarness()
-    await parity.locate(parity.at('[data-parity-missing="no-such-example"]')).should.not.be.absent()
+    await parity.locate(parity.missing('no-such-example')).should.not.be.absent()
     await parity.locate('stage').should.be.absent()
   })
 
@@ -185,7 +149,7 @@ module('Acceptance | parity route', function (hooks) {
     for (const name of exampleNames()) {
       await visit(`/parity/${name}`)
       // the example renders
-      await parity.locate(parity.at(`[data-parity="${name}"]`)).should.not.be.absent()
+      await parity.locate(parity.stageOf(name)).should.not.be.absent()
     }
   })
 })

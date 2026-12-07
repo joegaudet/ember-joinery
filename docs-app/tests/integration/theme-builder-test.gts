@@ -1,76 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { getRootElement, render, triggerEvent, waitFor, waitUntil } from '@ember/test-helpers'
+import { render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import {
-  ButtonHarness,
-  Harness,
-  InputHarness,
-  NativeSelectHarness,
-  SwitchHarness,
-  scrollIntoView,
-  the,
-} from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
+import { Builder } from 'docs-app/tests/helpers/harnesses/integration/theme-builder'
 import { ThemeBuilder } from 'docs-app/components/theme-builder'
-
-const demo = (name: string) => `[data-test-theme-demo="${name}"]`
-
-/** The builder's controls, by the `@name` each is given, and the demos it shows. */
-class Builder extends Harness {
-  style = new NativeSelectHarness('style')
-  baseColor = new NativeSelectHarness('base-color')
-  radius = new NativeSelectHarness('radius')
-  dark = new SwitchHarness('dark')
-  copy = new ButtonHarness('copy-css')
-  reset = new ButtonHarness('reset')
-  token = (name: string) => new InputHarness(name)
-
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-
-  get css() {
-    return getRootElement().querySelector('[data-test-theme-css]')!.textContent!
-  }
-
-  /** The name of every demo, in order. */
-  get demos(): (string | null)[] {
-    return [...getRootElement().querySelectorAll('[data-test-theme-demo]')].map(each =>
-      each.getAttribute('data-test-theme-demo'),
-    )
-  }
-
-  /** The link of a demo to its component's page. */
-  demoLink(name: string): HTMLElement | null {
-    return getRootElement().querySelector<HTMLElement>(`${demo(name)} a`)
-  }
-
-  /** The stage a demo renders in. */
-  stageOf(name: string): HTMLElement {
-    return getRootElement().querySelector<HTMLElement>(`${demo(name)} .tb-demo-stage`)!
-  }
-
-  /** The value a demo's stage sets for a custom property. */
-  tokenOn(name: string, property: string): string {
-    return this.stageOf(name).style.getPropertyValue(property)
-  }
-
-  /** The Badge demo's default badge. */
-  get badge(): HTMLElement {
-    return getRootElement().querySelector<HTMLElement>(
-      `${demo('badge-demo')} [data-slot="badge"][data-variant="default"]`,
-    )!
-  }
-
-  /** Picks a colour in a token's swatch, as the browser's colour input does. */
-  async pickSwatch(token: string, value: string): Promise<void> {
-    const swatch = getRootElement().querySelector<HTMLInputElement>(
-      `[data-test-theme-token="${token}"] input[type="color"]`,
-    )!
-    swatch.value = value
-    await triggerEvent(swatch, 'input')
-  }
-}
 
 /**
  * Renders the builder, and scrolls to the Button page's demo, as a reader would: each demo
@@ -78,9 +12,7 @@ class Builder extends Harness {
  */
 async function renderBuilder() {
   await render(<template><ThemeBuilder /></template>)
-  await waitFor(demo('button-demo'), { timeout: 10000 })
-  await scrollIntoView(demo('button-demo'))
-  await waitFor(`${demo('button-demo')} [data-slot="button"]`, { timeout: 10000 })
+  await new Builder().showDemo('button-demo', 'button')
 }
 
 module('Integration | <ThemeBuilder>', function (hooks) {
@@ -122,8 +54,7 @@ module('Integration | <ThemeBuilder>', function (hooks) {
   test('edit a token: every demo takes it, and the CSS has it', async function () {
     await renderBuilder()
     const builder = new Builder()
-    await scrollIntoView(demo('badge-demo'))
-    await waitFor(`${demo('badge-demo')} [data-slot="badge"]`, { timeout: 10000 })
+    await builder.showDemo('badge-demo', 'badge')
 
     await builder.token('--primary').fillIn('oklch(0.6 0.2 30)')
     // The badge's colours transition, so wait for it to land on the new token.

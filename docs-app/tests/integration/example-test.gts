@@ -1,18 +1,10 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import {
-  getRootElement,
-  render,
-  select,
-  settled,
-  triggerKeyEvent,
-  waitUntil,
-} from '@ember/test-helpers'
+import { render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
-import { Harness, NavigationMenuHarness, the } from '@ember-joinery/test-support'
+import { NavigationMenuHarness, the } from '@ember-joinery/test-support'
 import { Example } from 'docs-app/components/example'
-
-const tab = (name: string) => `[data-test-example-tab="${name}"]`
+import { ExampleHarness } from 'docs-app/tests/helpers/harnesses/integration/example'
 
 /** Every file in dashboard-01's folder, as the Template tab names them. */
 const dashboardFiles = Object.keys(
@@ -24,87 +16,6 @@ const dashboardFiles = Object.keys(
   .map(path => path.slice('../../app/examples/'.length))
   .sort()
 
-/** The `<Example>` frame, read by CSS selector: the guide's own markup has no harness parts. */
-class ExampleHarness extends Harness {
-  override get element(): HTMLElement {
-    return getRootElement() as HTMLElement
-  }
-
-  /** The first element in `within` that matches `selector`, or `null`. */
-  at<E extends Element = HTMLElement>(
-    selector: string,
-    within: Document | Element = getRootElement(),
-  ): E | null {
-    return within.querySelector<E>(selector)
-  }
-
-  /** Every element in `within` that matches `selector`, in document order. */
-  every<E extends Element = HTMLElement>(
-    selector: string,
-    within: Document | Element = getRootElement(),
-  ): E[] {
-    return [...within.querySelectorAll<E>(selector)]
-  }
-
-  /** The tab with `data-test-example-tab="<name>"`. */
-  tab(name: string): HTMLElement | null {
-    return this.at(tab(name))
-  }
-
-  /** The frame's control with `data-test-example-<name>`, as `rtl` or `width="375"`. */
-  control(name: string): HTMLElement | null {
-    return this.at(`[data-test-example-${name}]`)
-  }
-
-  get preview(): HTMLElement | null {
-    return this.at('.example-preview')
-  }
-
-  get code(): HTMLElement | null {
-    return this.at('.example-code')
-  }
-
-  get copyButton(): HTMLElement | null {
-    return this.at('.example-copy')
-  }
-
-  /** The `<iframe>` a block or a width preset shows the preview in. */
-  get frame(): HTMLIFrameElement | null {
-    return this.at<HTMLIFrameElement>('iframe')
-  }
-
-  /** The first element in a frame's page that matches `selector`, or `null`. */
-  inFrame<E extends Element = HTMLElement>(
-    selector: string,
-    frame: HTMLIFrameElement | null = this.frame,
-  ): E | null {
-    return frame?.contentDocument?.querySelector<E>(selector) ?? null
-  }
-
-  /** The names of the files the Template tab shows, in order. */
-  get fileNames(): string[] {
-    return this.every('.example-file').map(file => file.textContent!.trim())
-  }
-
-  /** The value the preview sets for a custom property. */
-  previewToken(property: string): string {
-    return this.preview!.style.getPropertyValue(property)
-  }
-
-  async openTab(name: string): Promise<void> {
-    await this.locate(this.tab(name)).click()
-  }
-
-  async copy(): Promise<void> {
-    await this.locate(this.copyButton).click()
-  }
-
-  /** Clicks the frame's control with `data-test-example-<name>`. */
-  async clickControl(name: string): Promise<void> {
-    await this.locate(this.control(name)).click()
-  }
-}
-
 module('Integration | <Example>', function (hooks) {
   setupRenderingTest(hooks)
 
@@ -112,16 +23,14 @@ module('Integration | <Example>', function (hooks) {
     await render(<template><Example @name="introduction" @title="A first example" /></template>)
     const example = new ExampleHarness()
 
-    await example
-      .textOf(example.at('[data-test-example="introduction"] .example-title'))
-      .should.equal('A first example')
-    await the(example.every('[role="tab"]')).should.have.length(3)
+    await example.textOf(example.titleOf('introduction')).should.equal('A first example')
+    await example.read('tabs').should.have.length(3)
     await example.attributeOf(example.tab('preview'), 'aria-selected').should.equal('true')
     await example.attributeOf(example.tab('preview'), 'tabindex').should.equal('0')
     await example
-      .attributeOf(example.at('[role="tabpanel"]'), 'aria-labelledby')
+      .attributeOf('tabPanel', 'aria-labelledby')
       .should.equal('example-introduction-tab-preview')
-    await example.textOf(example.at('.example-preview button')).should.equal('Bold')
+    await example.textOf('previewButton').should.equal('Bold')
     await example.attributeOf('preview', 'data-align').should.equal('center')
 
     await example.openTab('template')
@@ -129,7 +38,7 @@ module('Integration | <Example>', function (hooks) {
     await example.attributeOf(example.tab('preview'), 'aria-selected').should.equal('false')
     await example.attributeOf(example.tab('preview'), 'tabindex').should.equal('-1')
     // highlighted by Shiki
-    await example.locate(example.at('.example-code pre.shiki')).should.not.be.absent()
+    await example.read('highlightedBlocks').should.not.have.length(0)
     await example.textOf('code').should.include('export default class IntroductionExample')
 
     await example.openTab('test')
@@ -150,9 +59,9 @@ module('Integration | <Example>', function (hooks) {
       await example.openTab('template')
       await example.textOf('code').should.include("import('./lazy/revenue-summary.gts')")
       // the file, by name
-      await example.textOf(example.at('.example-file')).should.equal('lazy/revenue-summary.gts')
+      await example.textOf('fileLabel').should.equal('lazy/revenue-summary.gts')
       // and its source
-      await the(example.every('.example-code pre.shiki')).should.have.length(2)
+      await example.read('highlightedBlocks').should.have.length(2)
       await example.textOf('code').should.include('const RevenueSummary')
 
       await example.copy()
@@ -201,9 +110,7 @@ module('Integration | <Example>', function (hooks) {
       // every file in the folder, once
       await the([...shown].sort()).should.eql(dashboardFiles)
       // each with its source
-      await the(example.every('.example-code pre.shiki')).should.have.length(
-        dashboardFiles.length + 1,
-      )
+      await example.read('highlightedBlocks').should.have.length(dashboardFiles.length + 1)
 
       await example.copy()
       const missing = dashboardFiles.filter(path => !copied[0]?.includes(`// ${path}\n`))
@@ -219,25 +126,25 @@ module('Integration | <Example>', function (hooks) {
     await render(<template><Example @name="introduction" /></template>)
     const example = new ExampleHarness()
 
-    await triggerKeyEvent(tab('preview'), 'keydown', 'ArrowRight')
+    await example.pressOnTab('preview', 'ArrowRight')
     await example.attributeOf(example.tab('template'), 'aria-selected').should.equal('true')
     await example.isFocusedAt(example.tab('template')).should.be.true()
 
-    await triggerKeyEvent(tab('template'), 'keydown', 'End')
+    await example.pressOnTab('template', 'End')
     await example.attributeOf(example.tab('test'), 'aria-selected').should.equal('true')
     await example.isFocusedAt(example.tab('test')).should.be.true()
 
-    await triggerKeyEvent(tab('test'), 'keydown', 'ArrowRight')
+    await example.pressOnTab('test', 'ArrowRight')
     await example.attributeOf(example.tab('preview'), 'aria-selected').should.equal('true')
     // wraps around
     await example.isFocusedAt(example.tab('preview')).should.be.true()
 
-    await triggerKeyEvent(tab('preview'), 'keydown', 'ArrowLeft')
+    await example.pressOnTab('preview', 'ArrowLeft')
     await example.attributeOf(example.tab('test'), 'aria-selected').should.equal('true')
     // and back
     await example.isFocusedAt(example.tab('test')).should.be.true()
 
-    await triggerKeyEvent(tab('test'), 'keydown', 'Home')
+    await example.pressOnTab('test', 'Home')
     await example.attributeOf(example.tab('preview'), 'aria-selected').should.equal('true')
     await example.isFocusedAt(example.tab('preview')).should.be.true()
   })
@@ -254,7 +161,7 @@ module('Integration | <Example>', function (hooks) {
       await example.openTab('template')
       await example.copy()
       await example.textOf('copyButton').should.equal('Copied')
-      await example.textOf(example.at('.example-copied[role="status"]')).should.equal('Copied')
+      await example.textOf('copiedStatus').should.equal('Copied')
       await the(copied[0]).should.include('export default class IntroductionExample')
 
       await example.openTab('test')
@@ -284,47 +191,39 @@ module('Integration | <Example>', function (hooks) {
     )
     const example = new ExampleHarness()
     // The kinds of element a Table, Typography or Breadcrumb example renders.
-    example.preview!.insertAdjacentHTML(
-      'beforeend',
-      `<table data-test-stage><tbody><tr><th>Stage</th><td><code>stage</code></td></tr></tbody></table>
-       <h2 data-test-stage>A heading</h2>
-       <a href="#stage" data-test-stage>a link</a>
-       <div data-test-stage-box style="width: 100px; padding: 10px"></div>`,
-    )
-    const style = (selector: string, property: string) =>
-      example.styleOf(example.at(selector), property)
+    example.addStageElements()
 
     // The prose rules apply to the page's own elements…
-    await style('table[data-test-prose]', 'display').should.equal('block')
-    await style('[data-test-prose] th', 'text-transform').should.equal('uppercase')
-    await style('[data-test-prose] code', 'background-color').should.not.equal('rgba(0, 0, 0, 0)')
+    await example.styleOf('proseTable', 'display').should.equal('block')
+    await example.styleOf('proseHeaderCell', 'text-transform').should.equal('uppercase')
+    await example.styleOf('proseCode', 'background-color').should.not.equal('rgba(0, 0, 0, 0)')
 
     // …and not to an example's.
-    await style('table[data-test-stage]', 'display').should.equal('table')
-    await style('[data-test-stage] th', 'text-transform').should.equal('none')
+    await example.styleOf('stageTable', 'display').should.equal('table')
+    await example.styleOf('stageHeaderCell', 'text-transform').should.equal('none')
     // the browser's own
-    await style('[data-test-stage] td', 'padding-top').should.equal('1px')
-    await style('[data-test-stage] code', 'background-color').should.equal('rgba(0, 0, 0, 0)')
-    await style('h2[data-test-stage]', 'border-top-width').should.equal('0px')
+    await example.styleOf('stageCell', 'padding-top').should.equal('1px')
+    await example.styleOf('stageCode', 'background-color').should.equal('rgba(0, 0, 0, 0)')
+    await example.styleOf('stageHeading', 'border-top-width').should.equal('0px')
     // the guide's link colour stays out
-    await style('a[data-test-stage]', 'color').should.not.equal(
-      await style('a[data-test-prose]', 'color'),
-    )
+    await example
+      .styleOf('stageLink', 'color')
+      .should.not.equal(await example.styleOf('proseLink', 'color'))
 
     // The guide's box-sizing reset covers the guide, the frame and the stage itself, and stops
     // there: inside, a box sizes as Joinery's CSS says, as in an app without Tailwind.
-    await style('.guide-prose', 'box-sizing').should.equal('border-box')
-    await style('.example-bar', 'box-sizing').should.equal('border-box')
-    await style('.example-preview', 'box-sizing').should.equal('border-box')
-    await style('[data-test-stage-box]', 'box-sizing').should.equal('content-box')
-    await the(example.at('[data-test-stage-box]')!.offsetWidth).should.equal(120)
+    await example.styleOf('guideProse', 'box-sizing').should.equal('border-box')
+    await example.styleOf('bar', 'box-sizing').should.equal('border-box')
+    await example.styleOf('preview', 'box-sizing').should.equal('border-box')
+    await example.styleOf('stageBox', 'box-sizing').should.equal('content-box')
+    await the(example.stageBox!.offsetWidth).should.equal(120)
 
     // The text styles the page passes down start over, as in upstream's preview.
     // line-height 1.5
-    await style('.example-preview', 'line-height').should.equal('24px')
-    await style('.example-preview', 'font-size').should.equal('16px')
+    await example.styleOf('preview', 'line-height').should.equal('24px')
+    await example.styleOf('preview', 'font-size').should.equal('16px')
     // the font family starts with Geist
-    await style('.example-preview', 'font-family').should.match(/^Geist/)
+    await example.styleOf('preview', 'font-family').should.match(/^Geist/)
   })
 
   test("Joinery's layer wins over the guide's rules, whatever their specificity", async function () {
@@ -340,8 +239,8 @@ module('Integration | <Example>', function (hooks) {
         </template>,
       )
       const example = new ExampleHarness()
-      await example.styleOf(example.at('a.probe'), 'color').should.equal('rgb(1, 2, 3)')
-      await example.styleOf(example.at('button.probe'), 'color').should.equal('rgb(1, 2, 3)')
+      await example.styleOf('probeLink', 'color').should.equal('rgb(1, 2, 3)')
+      await example.styleOf('probeButton', 'color').should.equal('rgb(1, 2, 3)')
     } finally {
       sheet.remove()
     }
@@ -351,9 +250,9 @@ module('Integration | <Example>', function (hooks) {
     await render(<template><Example @name="introduction" @dir="rtl" /></template>)
     const example = new ExampleHarness()
     await example.attributeOf('preview', 'dir').should.equal('rtl')
-    await example.styleOf(example.at('.example-preview button'), 'direction').should.equal('rtl')
+    await example.styleOf('previewButton', 'direction').should.equal('rtl')
     // not the frame
-    await example.styleOf(example.at('.example-bar'), 'direction').should.equal('ltr')
+    await example.styleOf('bar', 'direction').should.equal('ltr')
     await a11yAudit()
 
     await render(<template><Example @name="introduction" /></template>)
@@ -365,22 +264,21 @@ module('Integration | <Example>', function (hooks) {
     // Upstream widens the chart demo's preview child (`[&_.preview>div]:w-full`). Centred
     // without it, a card with no width of its own shrinks to its content, and its chart to
     // nothing.
-    const svg = '.example-preview [data-slot="chart"] svg.recharts-surface'
     await render(<template><Example @name="chart-demo" /></template>)
     const example = new ExampleHarness()
     await example.attributeOf('preview', 'data-full-width').should.be.null()
-    await example.locate(example.at(svg)).should.be.absent()
+    await example.locate('chartSurface').should.be.absent()
 
     await render(<template><Example @name="chart-demo" @fullWidth={{true}} /></template>)
     const preview = example.preview!
     await example.attributeOf(preview, 'data-full-width').should.equal('true')
-    const card = example.at('.example-preview > [data-slot="card"]')!
+    const card = example.previewCard!
     const padding = parseFloat(await example.styleOf(preview, 'padding-left')) * 2
     // the preview less its padding
     await the(card.offsetWidth).should.equal(preview.clientWidth - padding)
-    await waitUntil(() => example.at(svg))
+    await waitUntil(() => example.chartSurface)
     // the chart draws
-    await example.locate(example.at(svg)).should.not.be.absent()
+    await example.locate('chartSurface').should.not.be.absent()
     await a11yAudit()
   })
 
@@ -390,9 +288,9 @@ module('Integration | <Example>', function (hooks) {
     // layer, so a frame that clips cuts its content off.
     await render(<template><Example @name="navigation-menu-demo" /></template>)
     const example = new ExampleHarness()
-    await example.attributeOf(example.at('.example'), 'data-overflow').should.be.null()
+    await example.attributeOf('container', 'data-overflow').should.be.null()
     // clipped
-    await example.styleOf(example.at('.example'), 'overflow').should.equal('hidden')
+    await example.styleOf('container', 'overflow').should.equal('hidden')
     // its 18rem
     await example.styleOf('preview', 'height').should.equal('288px')
 
@@ -401,7 +299,7 @@ module('Integration | <Example>', function (hooks) {
         <Example @name="navigation-menu-demo" @previewClass="h-96" @overflow="visible" />
       </template>,
     )
-    const frame = example.at('.example')!
+    const frame = example.container!
     const preview = example.preview!
     await example.attributeOf(frame, 'data-overflow').should.equal('visible')
     await example.classesOf(preview).should.include('h-96')
@@ -410,7 +308,7 @@ module('Integration | <Example>', function (hooks) {
     // nothing clipped
     await example.styleOf(frame, 'overflow').should.equal('visible')
     // the corners round themselves
-    await example.styleOf(example.at('.example-bar'), 'border-top-left-radius').should.equal('15px')
+    await example.styleOf('bar', 'border-top-left-radius').should.equal('15px')
     await example.styleOf(preview, 'border-bottom-right-radius').should.equal('15px')
 
     const components = new NavigationMenuHarness().item('Components')
@@ -431,28 +329,33 @@ module('Integration | <Example>', function (hooks) {
   test('the switchers show the preview in another style, base colour, radius and mode', async function () {
     await render(<template><Example @name="button-default" /></template>)
     const example = new ExampleHarness()
-    const button = () => example.at('.example-preview [data-slot="button"]')
 
     await example.attributeOf('preview', 'data-style').should.equal('nova')
     await example.classesOf('preview').should.not.include('dark')
     await example.read('previewToken', '--radius').should.equal('0.625rem')
     // Nova's h-8
-    await example.styleOf(button(), 'height').should.equal('32px')
+    await example.styleOf(example.slotInPreview('button'), 'height').should.equal('32px')
 
-    await select('[data-test-example-style]', 'lyra')
+    await example.pick('style', 'lyra')
     await example.attributeOf('preview', 'data-style').should.equal('lyra')
     // Lyra's own radius, and none of Nova's rules
-    await example.styleOf(button(), 'border-top-left-radius').should.not.equal('10px')
+    await example
+      .styleOf(example.slotInPreview('button'), 'border-top-left-radius')
+      .should.not.equal('10px')
 
-    const primary = await example.styleOf(button(), 'background-color')
-    await select('[data-test-example-base-color]', 'mauve')
+    const primary = await example.styleOf(example.slotInPreview('button'), 'background-color')
+    await example.pick('base-color', 'mauve')
     // mauve tokens
-    await example.styleOf(button(), 'background-color').should.not.equal(primary)
+    await example
+      .styleOf(example.slotInPreview('button'), 'background-color')
+      .should.not.equal(primary)
 
-    await select('[data-test-example-style]', 'nova')
-    await select('[data-test-example-radius]', '0')
+    await example.pick('style', 'nova')
+    await example.pick('radius', '0')
     await example.read('previewToken', '--radius').should.equal('0rem')
-    await example.styleOf(button(), 'border-top-left-radius').should.equal('0px')
+    await example
+      .styleOf(example.slotInPreview('button'), 'border-top-left-radius')
+      .should.equal('0px')
 
     const light = await example.styleOf('preview', 'background-color')
     await example.clickControl('dark')
@@ -467,10 +370,7 @@ module('Integration | <Example>', function (hooks) {
     await render(<template><Example @name="button-size" @align="start" /></template>)
     const example = new ExampleHarness()
     const radius = (size: string) =>
-      example.styleOf(
-        example.at(`.example-preview [data-size="${size}"]`),
-        'border-top-left-radius',
-      )
+      example.styleOf(example.buttonOfSize(size), 'border-top-left-radius')
 
     // Nova rounds its small sizes to min(var(--radius-md), …), and --radius-md is 0.8 of
     // --radius, set on the preview as joinery.css sets it on :root.
@@ -481,14 +381,14 @@ module('Integration | <Example>', function (hooks) {
     // rounded-lg: --radius
     await radius('default').should.equal('10px')
 
-    await select('[data-test-example-radius]', '1')
+    await example.pick('radius', '1')
     // min(12.8px, 10px)
     await radius('xs').should.equal('10px')
     // min(12.8px, 12px)
     await radius('sm').should.equal('12px')
     await radius('default').should.equal('16px')
 
-    await select('[data-test-example-radius]', '0.3')
+    await example.pick('radius', '0.3')
     // 0.8 × 4.8px
     await radius('xs').should.equal('3.84px')
     await a11yAudit()
@@ -539,23 +439,23 @@ module('Integration | <Example>', function (hooks) {
   test('a width preset shows the preview in a viewport that wide', async function () {
     await render(<template><Example @name="button-demo" @title="Button" /></template>)
     const example = new ExampleHarness()
-    await example.attributeOf(example.control('width="fit"'), 'aria-pressed').should.equal('true')
+    await example.attributeOf(example.widthPreset('fit'), 'aria-pressed').should.equal('true')
     await example.locate('frame').should.be.absent()
 
-    await example.clickControl('width="375"')
-    await waitUntil(() => example.inFrame('[data-slot="button"]'))
+    await example.pickWidth('375')
+    await waitUntil(() => example.slotInFrame('button'))
     const frame = example.frame!
     await example.attributeOf(frame, 'width').should.equal('375')
     await example.attributeOf(frame, 'title').should.equal('Button, 375px wide')
     await the(frame.contentDocument!.documentElement.clientWidth).should.equal(375)
     // the style sheets are there
-    await example.styleOf(example.inFrame('[data-slot="button"]'), 'height').should.equal('32px')
-    await example.attributeOf(example.control('width="375"'), 'aria-pressed').should.equal('true')
+    await example.styleOf(example.slotInFrame('button'), 'height').should.equal('32px')
+    await example.attributeOf(example.widthPreset('375'), 'aria-pressed').should.equal('true')
 
-    await example.clickControl('width="fit"')
+    await example.pickWidth('fit')
     await example.locate('frame').should.be.absent()
     // back in the page
-    await example.locate(example.at('.example-preview [data-slot="button"]')).should.not.be.absent()
+    await example.locate(example.slotInPreview('button')).should.not.be.absent()
     await a11yAudit()
   })
 
@@ -564,7 +464,7 @@ module('Integration | <Example>', function (hooks) {
       <template><Example @name="sidebar-menu" @title="Menu" @block={{true}} /></template>,
     )
     const example = new ExampleHarness()
-    await waitUntil(() => example.inFrame('[data-slot="sidebar-wrapper"]'))
+    await waitUntil(() => example.slotInFrame('sidebar-wrapper'))
     const frame = example.frame!
     await example.attributeOf(frame, 'title').should.equal('Menu')
     await example.attributeOf(frame, 'data-fill').should.equal('true')
@@ -573,30 +473,28 @@ module('Integration | <Example>', function (hooks) {
     // a fixed height, as a screen has
     await the(frame.style.height).should.equal('600px')
     const view = frame.contentWindow!
-    const stage = example.inFrame('.example-preview', frame)
+    const stage = example.previewInFrame(frame)
     await example.attributeOf(stage, 'data-block').should.equal('true')
     // nothing around the screen
     await example.styleOf(stage, 'padding-top').should.equal('0px')
     // min-h-svh is the frame's height
     await example
-      .styleOf(example.inFrame('[data-slot="sidebar-wrapper"]', frame), 'min-height')
+      .styleOf(example.slotInFrame('sidebar-wrapper', frame), 'min-height')
       .should.equal(`${view.innerHeight}px`)
-    const container = await example.boxOf(example.inFrame('[data-slot="sidebar-container"]', frame))
+    const container = await example.boxOf(example.slotInFrame('sidebar-container', frame))
     // fixed to the frame, not the page
     await the(container.top).should.equal(0)
 
-    await example.clickControl('width="375"')
-    await waitUntil(() => example.inFrame('[data-slot="sidebar-wrapper"]'))
+    await example.pickWidth('375')
+    await waitUntil(() => example.slotInFrame('sidebar-wrapper'))
     const narrow = example.frame!
     await example.attributeOf(narrow, 'width').should.equal('375')
     await example.attributeOf(narrow, 'title').should.equal('Menu, 375px wide')
     await the(narrow.style.height).should.equal('600px')
     // The provider measures the window it renders in: the frame's, narrower than the breakpoint.
-    await waitUntil(() => !example.inFrame('.jn-sidebar', narrow))
+    await waitUntil(() => !example.sidebarPanelInFrame(narrow))
     // a sheet on a phone, so no desktop panel
-    await example
-      .locate(example.inFrame('[data-slot="sidebar-wrapper"]', narrow))
-      .should.not.be.absent()
+    await example.locate(example.slotInFrame('sidebar-wrapper', narrow)).should.not.be.absent()
     await a11yAudit()
   })
 
@@ -607,17 +505,15 @@ module('Integration | <Example>', function (hooks) {
       </template>,
     )
     const example = new ExampleHarness()
-    await waitUntil(() => example.inFrame('form'))
+    await waitUntil(() => example.formInFrame())
     const frame = example.frame!
     // the blocks viewer's height, not 600px
     await the(frame.style.height).should.equal('930px')
     // its window, which svh measures, is the frame inside its border
     await the(frame.contentWindow!.innerHeight).should.equal(frame.clientHeight)
 
-    await example.clickControl('width="375"')
-    await waitUntil(() =>
-      example.inFrame('form', example.at<HTMLIFrameElement>('iframe[width="375"]')),
-    )
+    await example.pickWidth('375')
+    await waitUntil(() => example.formInFrame(example.frameOfWidth('375')))
     // at any width
     await the(example.frame!.style.height).should.equal('930px')
     await a11yAudit()
@@ -626,12 +522,11 @@ module('Integration | <Example>', function (hooks) {
   test("a form in the frame that submits to nowhere doesn't empty it", async function () {
     await render(<template><Example @name="login-01" @title="Login" @block={{true}} /></template>)
     const example = new ExampleHarness()
-    await waitUntil(() => example.inFrame('form'))
+    await waitUntil(() => example.formInFrame())
     const frame = example.frame!
     const doc = frame.contentDocument!
-    const form = example.inFrame<HTMLFormElement>('form')!
-    for (const input of example.every<HTMLInputElement>('input', form))
-      input.value = 'm@example.com'
+    const form = example.formInFrame()!
+    for (const input of example.inputsOf(form)) input.value = 'm@example.com'
     let prevented = false
     doc.addEventListener('submit', event => (prevented = event.defaultPrevented))
     form.requestSubmit()
@@ -640,14 +535,14 @@ module('Integration | <Example>', function (hooks) {
     // the frame keeps its page
     await the(frame.contentDocument).should.equal(doc)
     // and the block in it
-    await example.locate(example.at('[data-slot="card"]', doc)).should.not.be.absent()
+    await example.locate(example.slotInFrame('card', frame)).should.not.be.absent()
     await a11yAudit()
   })
 
   test('a link to a fragment in the frame moves within it, rather than loading the guide there', async function () {
     await render(<template><Example @name="login-01" @title="Login" @block={{true}} /></template>)
     const example = new ExampleHarness()
-    await waitUntil(() => example.inFrame('form'))
+    await waitUntil(() => example.formInFrame())
     const frame = example.frame!
     const doc = frame.contentDocument!
     const view = frame.contentWindow!
@@ -655,7 +550,7 @@ module('Integration | <Example>', function (hooks) {
     doc.addEventListener('click', event => prevented.push(event.defaultPrevented))
 
     // `#` resolves against the frame's base, the guide page's own address.
-    const links = example.every<HTMLAnchorElement>('a[href="#"]', doc)
+    const links = example.hashLinksIn(doc)
     await the(links.map(link => link.textContent?.trim())).should.eql([
       'Forgot your password?',
       'Sign up',
@@ -668,7 +563,7 @@ module('Integration | <Example>', function (hooks) {
     await the(frame.contentDocument).should.equal(doc)
     await the(view.location.href).should.equal('about:srcdoc')
     // and the block in it
-    await example.locate(example.at('[data-slot="card"]', doc)).should.not.be.absent()
+    await example.locate(example.slotInFrame('card', frame)).should.not.be.absent()
 
     // As on a page of its own: a fragment goes to the element it names, `#` to the top.
     const spacer = doc.createElement('div')
@@ -695,9 +590,7 @@ module('Integration | <Example>', function (hooks) {
   test('a missing example says so instead of failing the page', async function () {
     await render(<template><Example @name="no-such-example" /></template>)
     const example = new ExampleHarness()
-    await example
-      .textOf(example.at('.example-missing[role="alert"]'))
-      .should.include('no-such-example')
+    await example.textOf('missingAlert').should.include('no-such-example')
     await example.locate('preview').should.be.absent()
   })
 })

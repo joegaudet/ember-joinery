@@ -1,5 +1,43 @@
 # @ember-joinery/chart
 
+## 2.0.0
+
+### Minor Changes
+
+- 50c23df: `ChartContainer` yields `Series`. Declare each key of the chart in the template:
+  `<chart.Series @key="desktop" @label="Desktop" @color="var(--chart-1)" />`. A declaration gives
+  the label, the colour (`@color`, or `@theme` with a light and a dark colour) and the icon of its
+  key, as one entry of `ChartConfig` does. `@config` is now optional. With `@config` and
+  declarations, a declaration replaces the entry of its key. The tooltip, the legend and the pie
+  read the merged config. `ChartContainer` now renders its colour style after its block. Declare
+  the series before the chart.
+
+### Patch Changes
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 50c23df: New primitive: `PartRegistry` (`@ember-joinery/primitives/part-registry`). A parent keeps the
+  parts that its block declares in it, in the order that they were added. Each part adds itself
+  in its constructor and removes itself when it is destroyed. The parent reads `items` after its
+  block, so the first render has every part. A part in an `{{#if}}` block registers with no
+  backtracking assertion.
+
+  The chart uses this registry. Before, the chart had a private copy of it.
+
+- Updated dependencies [23d3bca]
+- Updated dependencies [23d3bca]
+- Updated dependencies [50c23df]
+- Updated dependencies [26f54c4]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+- Updated dependencies [48e66e2]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+  - @ember-joinery/ember@2.0.0
+  - @ember-joinery/primitives@2.0.0
+  - @ember-joinery/test-support@2.0.0
+
 ## 1.1.0
 
 ### Patch Changes

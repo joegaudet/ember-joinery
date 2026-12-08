@@ -170,6 +170,154 @@
         "NFR-3"
       ],
       "title": "Rich text toolbar parts"
+    },
+    "prd/2026-12-08-auth#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-3",
+        "FR-5",
+        "FR-6",
+        "NFR-2"
+      ],
+      "title": "Add packages/auth with the contract, authFetch, SSR rule and cross-tab sync"
+    },
+    "prd/2026-12-08-auth#WI-2": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2"
+      ],
+      "title": "Port the six Benchdog bridges as adapters, and fix the Auth0 and OIDC gaps"
+    },
+    "prd/2026-12-08-auth#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-3"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "FR-4",
+        "FR-9"
+      ],
+      "title": "Add the workos and cookie adapters, with passkeys"
+    },
+    "prd/2026-12-08-auth#WI-4": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-5",
+        "FR-7",
+        "FR-10",
+        "NFR-3"
+      ],
+      "title": "Session service, requireSignIn and the callback route"
+    },
+    "prd/2026-12-08-auth#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-3"
+      ],
+      "depends": [
+        "WI-3",
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "FR-9",
+        "NFR-1"
+      ],
+      "title": "SignInForm and SignInButton"
+    },
+    "prd/2026-12-08-auth#WI-6": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3"
+      ],
+      "depends": [
+        "WI-3",
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-6",
+        "FR-9",
+        "FR-10",
+        "NFR-1"
+      ],
+      "title": "UserMenu and PasskeyList"
+    },
+    "prd/2026-12-08-auth#WI-7": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-2",
+        "WI-5",
+        "WI-6"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-2"
+      ],
+      "title": "Guide section, examples and reference"
+    },
+    "prd/2026-12-08-auth#WI-8": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-2",
+        "DEC-3"
+      ],
+      "depends": [
+        "WI-9"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "FR-8",
+        "FR-9"
+      ],
+      "title": "The studio uses @ember-joinery/auth"
+    },
+    "prd/2026-12-08-auth#WI-9": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-7"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1"
+      ],
+      "title": "Site, stories, README and the release"
     }
   },
   "pages": {
@@ -192,6 +340,13 @@
       "onePager": null,
       "path": "docs/prd/2026-12-04-template-configuration/index.html",
       "title": "The template is the configuration",
+      "tracker": null
+    },
+    "prd/2026-12-08-auth": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-08-auth/index.html",
+      "title": "Joinery Auth",
       "tracker": null
     }
   },

@@ -7,5 +7,18 @@
   },
   "tracker": {
     "pagesUrl": "https://ember-workbench.dev/joinery"
+  },
+  "design": {
+    "system": "Joinery (shadcn/ui port)",
+    "components": "https://ember-workbench.dev/joinery/guide/",
+    "fontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+    "chrome": "docs/design/chrome.html",
+    "tokens": [
+      "docs/design/tokens.css",
+      "docs/design/joinery.css"
+    ],
+    "rules": [
+      "CLAUDE.md"
+    ]
   }
 }

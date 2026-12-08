@@ -1,0 +1,58 @@
+import { safeReturnTo, type AuthAdapter, type SessionState } from './adapter.ts'
+import { goToSignIn, str } from './-private/listeners.ts'
+
+/** The part of a Firebase `Auth` (web SDK) that the adapter calls. */
+export interface FirebaseAuthLike {
+  currentUser: {
+    uid: string
+    displayName: string | null
+    email: string | null
+    photoURL: string | null
+    getIdToken(forceRefresh?: boolean): Promise<string>
+  } | null
+  onIdTokenChanged(listener: () => void): () => void
+  signOut(): Promise<void>
+}
+
+/**
+ * The adapter for Firebase Authentication. Pass `getAuth(app)`. `signIn` goes to the
+ * sign-in page of your app (`signInPage`, default `/login`). The server checks the ID token
+ * with `@benchdog-ts/identity-firebase`.
+ */
+export function firebaseAdapter(
+  auth: FirebaseAuthLike,
+  options: { signInPage?: string } = {},
+): AuthAdapter {
+  return {
+    transport: 'bearer',
+    provider: 'Firebase',
+    async state(): Promise<SessionState> {
+      const u = auth.currentUser
+      if (!u) return { status: 'signed-out' }
+      return {
+        status: 'signed-in',
+        user: {
+          id: u.uid,
+          name: str(u.displayName) ?? str(u.email) ?? u.uid,
+          email: str(u.email),
+          picture: str(u.photoURL),
+        },
+      }
+    },
+    async token() {
+      return (await auth.currentUser?.getIdToken()) ?? null
+    },
+    subscribe: listener => auth.onIdTokenChanged(listener),
+    async signIn(opts = {}) {
+      goToSignIn(options.signInPage ?? '/login', safeReturnTo(opts.returnTo))
+    },
+    signOut: () => auth.signOut(),
+    async renew() {
+      try {
+        return Boolean(await auth.currentUser?.getIdToken(true))
+      } catch {
+        return false
+      }
+    },
+  }
+}

@@ -170,6 +170,129 @@
         "NFR-3"
       ],
       "title": "Rich text toolbar parts"
+    },
+    "prd/2026-12-08-camera-controls#WI-1": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-2",
+        "FR-9",
+        "FR-10",
+        "NFR-1",
+        "NFR-4"
+      ],
+      "title": "PanZoom and the gesture and camera-state primitive"
+    },
+    "prd/2026-12-08-camera-controls#WI-2": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-3",
+        "FR-9",
+        "FR-10",
+        "NFR-1"
+      ],
+      "title": "CameraControls for 3D"
+    },
+    "prd/2026-12-08-camera-controls#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-2",
+        "DEC-3"
+      ],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "FR-9",
+        "NFR-2",
+        "NFR-3"
+      ],
+      "title": "Scene add-on on Three.js"
+    },
+    "prd/2026-12-08-camera-controls#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-5",
+        "FR-9",
+        "FR-10",
+        "NFR-1",
+        "NFR-3"
+      ],
+      "title": "CameraCapture: preview and photo"
+    },
+    "prd/2026-12-08-camera-controls#WI-5": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-6",
+        "FR-7",
+        "FR-9",
+        "FR-10",
+        "NFR-1"
+      ],
+      "title": "Video recording and CallControls"
+    },
+    "prd/2026-12-08-camera-controls#WI-6": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-1",
+        "WI-4"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-8",
+        "FR-9",
+        "FR-10",
+        "NFR-1"
+      ],
+      "title": "ImageEditor"
+    },
+    "prd/2026-12-08-camera-controls#WI-7": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-6",
+        "WI-3",
+        "WI-5"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-9"
+      ],
+      "title": "Ember Workbench hub page: list the camera parts"
     }
   },
   "pages": {
@@ -192,6 +315,13 @@
       "onePager": null,
       "path": "docs/prd/2026-12-04-template-configuration/index.html",
       "title": "The template is the configuration",
+      "tracker": null
+    },
+    "prd/2026-12-08-camera-controls": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-12-08-camera-controls/index.html",
+      "title": "Camera Controls",
       "tracker": null
     }
   },

@@ -759,6 +759,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <p>Each built-in string, such as "Take photo", goes through the translator of the app. Each part works right to left, as the README says for each component.</p>
     <ul class="ac">
       <li><b>Given</b> an app in a right-to-left locale<br><b>When</b> PanZoom renders<br><b>Then</b> the pan buttons follow the reading direction<br></li>
+      <li><b>Given</b> an app in a right-to-left locale<br><b>When</b> the user presses the left arrow key in PanZoom or CameraControls<br><b>Then</b> the view moves to the left, in both directions<br></li>
     </ul>
   </article>
 </section>
@@ -1101,7 +1102,10 @@ ul.assumptions li::marker{color:var(--accent-strong)}
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody><tr><td class="num">2026-12-08</td><td>Tina Luu (agent)</td><td>First draft, from the interview. No one-pager yet.</td></tr>
-    <tr><td class="num">2026-12-08</td><td>Tina Luu (agent)</td><td>The gesture and camera state are Switchyard machines (GestureMachine, CaptureMachine), as the user confirmed.</td></tr></tbody>
+    <tr><td class="num">2026-12-08</td><td>Tina Luu (agent)</td><td>The gesture and camera state are Switchyard machines (GestureMachine, CaptureMachine), as the user confirmed.</td></tr>
+    <tr><td class="num">2026-12-08</td><td>Tina Luu (agent)</td><td>WI-1 to WI-7 are built on the local branch <code>claude/camera-controls-prd</code>. They are not pushed and not reviewed. The PRD stays Draft.</td></tr>
+    <tr><td class="num">2026-12-08</td><td>Tina Luu (agent)</td><td>The user decided: in right to left, the arrow keys move the view the way they point. Only the order of the toolbar follows the reading direction. NFR-4 has a new criterion.</td></tr>
+    <tr><td class="num">2026-12-08</td><td>Tina Luu (agent)</td><td>The user decided: the toolbars of PanZoom and CameraControls are WAI-ARIA toolbars, as the others are. CameraControls keeps four pan buttons, the single-pointer alternative to a right drag.</td></tr></tbody>
   </table></div>
 </section>
 

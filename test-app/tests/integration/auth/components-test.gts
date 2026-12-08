@@ -6,6 +6,9 @@ import type Transition from '@ember/routing/transition'
 import {
   AuthError,
   AuthCallback,
+  DEMO_USER,
+  memoryAdapter,
+  type MemoryAdapter,
   PasskeyList,
   SignInForm,
   UserMenu,
@@ -16,10 +19,7 @@ import {
   AuthCallbackHarness,
   PasskeyListHarness,
   SignInFormHarness,
-  TEST_USER,
   UserMenuHarness,
-  testAdapter,
-  type TestAdapter,
 } from '@ember-joinery/auth/test-support'
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0)).then(() => settled())
@@ -28,7 +28,7 @@ module('Integration | auth | Session (FR-5, FR-6)', function (hooks) {
   setupTest(hooks)
 
   test('on the server the state stays unknown, and the adapter is not asked', async function (assert) {
-    const adapter = testAdapter({ user: TEST_USER })
+    const adapter = memoryAdapter({ user: DEMO_USER })
     let asked = 0
     const state = adapter.state
     adapter.state = () => (asked++, state())
@@ -39,18 +39,18 @@ module('Integration | auth | Session (FR-5, FR-6)', function (hooks) {
   })
 
   test('in the browser it checks the state and follows the adapter', async function (assert) {
-    const adapter = testAdapter()
+    const adapter = memoryAdapter()
     const s = session(this.owner).configure(adapter, { server: false })
     await s.ready
     assert.strictEqual(s.state.status, 'signed-out')
-    adapter.signInAs(TEST_USER)
+    adapter.signInAs(DEMO_USER)
     await flush()
     assert.strictEqual(s.user?.name, 'Joe Gaudet')
   })
 
   test('a sign-out in another tab makes this tab signed out, with signedOutElsewhere', async function (assert) {
     const channel = `auth-test-${Math.random()}`
-    const here = session(this.owner).configure(testAdapter({ user: TEST_USER }), {
+    const here = session(this.owner).configure(memoryAdapter({ user: DEMO_USER }), {
       server: false,
       channel,
     })
@@ -102,7 +102,7 @@ module('Integration | auth | requireSignIn (FR-10, FR-5)', function (hooks) {
   }
 
   test('a signed-out user goes to the sign-in route with returnTo', async function (assert) {
-    session(this.owner).configure(testAdapter(), { server: false, signInRoute: 'login' })
+    session(this.owner).configure(memoryAdapter(), { server: false, signInRoute: 'login' })
     const t = transition()
     await requireSignIn(this.owner, t as unknown as Transition)
     assert.true(t.aborted)
@@ -112,14 +112,14 @@ module('Integration | auth | requireSignIn (FR-10, FR-5)', function (hooks) {
   })
 
   test('with no sign-in route, it starts the sign-in of the adapter', async function (assert) {
-    const adapter = testAdapter({ transport: 'bearer' })
+    const adapter = memoryAdapter({ transport: 'bearer' })
     session(this.owner).configure(adapter, { server: false })
     await requireSignIn(this.owner, transition() as unknown as Transition)
     assert.deepEqual(adapter.signIns, ['/studio/posts/valparaiso'])
   })
 
   test('a signed-in user passes', async function (assert) {
-    session(this.owner).configure(testAdapter({ user: TEST_USER }), {
+    session(this.owner).configure(memoryAdapter({ user: DEMO_USER }), {
       server: false,
       signInRoute: 'login',
     })
@@ -130,7 +130,7 @@ module('Integration | auth | requireSignIn (FR-10, FR-5)', function (hooks) {
   })
 
   test('on the server it does nothing', async function (assert) {
-    session(this.owner).configure(testAdapter(), { server: true, signInRoute: 'login' })
+    session(this.owner).configure(memoryAdapter(), { server: true, signInRoute: 'login' })
     const t = transition()
     await requireSignIn(this.owner, t as unknown as Transition)
     assert.false(t.aborted)
@@ -141,12 +141,12 @@ module('Integration | auth | requireSignIn (FR-10, FR-5)', function (hooks) {
 module('Integration | auth | SignInForm (FR-8, FR-9, NFR-1)', function (hooks) {
   setupRenderingTest(hooks)
 
-  let adapter: TestAdapter
+  let adapter: MemoryAdapter
   let signedInTo: string[]
   const done = (path: string) => void signedInTo.push(path)
 
   hooks.beforeEach(function () {
-    adapter = testAdapter()
+    adapter = memoryAdapter()
     signedInTo = []
     session(this.owner).configure(adapter, { server: false })
   })
@@ -218,7 +218,7 @@ module('Integration | auth | SignInForm (FR-8, FR-9, NFR-1)', function (hooks) {
   })
 
   test('with a redirect adapter it shows one "Continue with" button', async function (assert) {
-    const redirect = testAdapter({ transport: 'bearer', provider: 'Auth0' })
+    const redirect = memoryAdapter({ transport: 'bearer', provider: 'Auth0' })
     session(this.owner).configure(redirect, { server: false })
     await render(<template><SignInForm @returnTo="/studio/posts" /></template>)
     const form = new SignInFormHarness()
@@ -234,7 +234,7 @@ module('Integration | auth | UserMenu (FR-10, FR-5, NFR-1)', function (hooks) {
   setupRenderingTest(hooks)
 
   test('signed in: the menu has the user and Sign out, with the menu button keyboard pattern', async function (assert) {
-    const adapter = testAdapter({ user: TEST_USER })
+    const adapter = memoryAdapter({ user: DEMO_USER })
     await session(this.owner).configure(adapter, { server: false }).ready
     const passkeys = () => {}
     await render(<template><UserMenu @onPasskeys={{passkeys}} /></template>)
@@ -251,7 +251,7 @@ module('Integration | auth | UserMenu (FR-10, FR-5, NFR-1)', function (hooks) {
   })
 
   test('Sign out signs out, and the menu becomes the Sign in button', async function (assert) {
-    const adapter = testAdapter({ user: TEST_USER })
+    const adapter = memoryAdapter({ user: DEMO_USER })
     await session(this.owner).configure(adapter, { server: false }).ready
     await render(<template><UserMenu /></template>)
     await new UserMenuHarness().signOut()
@@ -261,7 +261,7 @@ module('Integration | auth | UserMenu (FR-10, FR-5, NFR-1)', function (hooks) {
   })
 
   test('unknown (a server render): a skeleton with a status name, not Sign in', async function (assert) {
-    session(this.owner).configure(testAdapter({ user: TEST_USER }), { server: true })
+    session(this.owner).configure(memoryAdapter({ user: DEMO_USER }), { server: true })
     await render(<template><UserMenu /></template>)
     assert
       .dom('[data-test-jn="skeleton"][data-test-jn-name="user-menu-loading"]')
@@ -275,7 +275,7 @@ module('Integration | auth | PasskeyList (FR-9, NFR-1)', function (hooks) {
   setupRenderingTest(hooks)
 
   test('empty, then a passkey added with the New badge, then removed', async function (assert) {
-    const adapter = testAdapter({ user: TEST_USER })
+    const adapter = memoryAdapter({ user: DEMO_USER })
     await session(this.owner).configure(adapter, { server: false }).ready
     await render(<template><PasskeyList /></template>)
     const list = new PasskeyListHarness()
@@ -290,8 +290,8 @@ module('Integration | auth | PasskeyList (FR-9, NFR-1)', function (hooks) {
   })
 
   test('a cancelled prompt shows "No passkey was added" and adds nothing', async function (assert) {
-    const adapter = testAdapter({
-      user: TEST_USER,
+    const adapter = memoryAdapter({
+      user: DEMO_USER,
       passkeyList: [
         { id: 'pk1', name: '1Password', createdAt: '2026-12-08', lastUsedAt: '2026-12-08' },
       ],
@@ -307,7 +307,7 @@ module('Integration | auth | PasskeyList (FR-9, NFR-1)', function (hooks) {
   })
 
   test('with no passkeys on the adapter it renders nothing', async function (assert) {
-    await session(this.owner).configure(testAdapter({ passkeys: false }), { server: false }).ready
+    await session(this.owner).configure(memoryAdapter({ passkeys: false }), { server: false }).ready
     await render(<template><PasskeyList /></template>)
     assert.false(new PasskeyListHarness().exists)
   })
@@ -317,7 +317,7 @@ module('Integration | auth | AuthCallback (FR-7)', function (hooks) {
   setupRenderingTest(hooks)
 
   test('it completes the sign-in and goes to the return path', async function (assert) {
-    const adapter = testAdapter({ transport: 'bearer' })
+    const adapter = memoryAdapter({ transport: 'bearer' })
     session(this.owner).configure(adapter, { server: false })
     const went: string[] = []
     const go = (path: string) => void went.push(path)
@@ -326,7 +326,7 @@ module('Integration | auth | AuthCallback (FR-7)', function (hooks) {
   })
 
   test('a provider error shows its text as plain text, with Try again', async function (assert) {
-    const adapter = testAdapter({ transport: 'bearer', provider: 'Auth0' })
+    const adapter = memoryAdapter({ transport: 'bearer', provider: 'Auth0' })
     adapter.callbackError = new AuthError('provider', '<b>the user cancelled the sign-in</b>', {
       providerCode: 'access_denied',
     })
@@ -344,7 +344,7 @@ module('Integration | auth | AuthCallback (FR-7)', function (hooks) {
   })
 
   test('an old link shows its own message', async function (assert) {
-    const adapter = testAdapter({ transport: 'bearer' })
+    const adapter = memoryAdapter({ transport: 'bearer' })
     adapter.callbackError = new AuthError('provider', 'invalid grant', {
       providerCode: 'invalid_grant',
     })

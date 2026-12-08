@@ -1,8 +1,8 @@
-import { AuthError, type AuthUser, type SessionState } from '../adapter.ts'
-import type { CookieAdapter, Passkey } from '../cookie.ts'
-import { Listeners } from '../-private/listeners.ts'
+import { AuthError, type AuthUser, type SessionState } from './adapter.ts'
+import type { CookieAdapter, Passkey } from './cookie.ts'
+import { Listeners } from './-private/listeners.ts'
 
-export interface TestAdapterOptions {
+export interface MemoryAdapterOptions {
   /** `cookie` (default) shows the password form; `bearer` acts as a redirect provider. */
   transport?: 'cookie' | 'bearer'
   /** The provider name. Default `this site` for cookie, `Auth0` for bearer. */
@@ -17,7 +17,7 @@ export interface TestAdapterOptions {
   passkeyList?: Passkey[]
 }
 
-export interface TestAdapter extends CookieAdapter {
+export interface MemoryAdapter extends CookieAdapter {
   /** Signs in as `user` "at the provider", and tells the listeners. */
   signInAs(user: AuthUser): void
   /**
@@ -35,7 +35,7 @@ export interface TestAdapter extends CookieAdapter {
   signIns: (string | undefined)[]
 }
 
-export const TEST_USER: AuthUser = {
+export const DEMO_USER: AuthUser = {
   id: 'joe',
   name: 'Joe Gaudet',
   email: 'joe@example.com',
@@ -43,14 +43,14 @@ export const TEST_USER: AuthUser = {
 }
 
 /**
- * An adapter that keeps its session in memory, for tests, stories and guide examples. Pass
+ * An adapter that keeps its session in memory, for tests, stories, demos and prototypes. Pass
  * it to `session(this).configure(...)`. It acts as a cookie adapter with passkeys, or with
  * `transport: 'bearer'` as a redirect provider.
  *
- *   const adapter = testAdapter({ user: TEST_USER })
+ *   const adapter = memoryAdapter({ user: DEMO_USER })
  *   session(owner).configure(adapter, { server: false })
  */
-export function testAdapter(options: TestAdapterOptions = {}): TestAdapter {
+export function memoryAdapter(options: MemoryAdapterOptions = {}): MemoryAdapter {
   const listeners = new Listeners()
   const transport = options.transport ?? 'cookie'
   let user = options.user
@@ -61,7 +61,7 @@ export function testAdapter(options: TestAdapterOptions = {}): TestAdapter {
     else await Promise.resolve()
     if (adapter.nextPasskey === 'cancel') throw new AuthError('cancelled', 'No passkey was used.')
   }
-  const adapter: TestAdapter = {
+  const adapter: MemoryAdapter = {
     transport: transport as 'cookie',
     provider: options.provider ?? (transport === 'cookie' ? 'this site' : 'Auth0'),
     passkeys: transport === 'cookie' && options.passkeys !== false,
@@ -95,11 +95,11 @@ export function testAdapter(options: TestAdapterOptions = {}): TestAdapter {
       if (password !== (options.password ?? 'secret')) {
         throw new AuthError('invalid', 'The user name or password is not correct.')
       }
-      adapter.signInAs({ ...TEST_USER, id: username, method: 'password' })
+      adapter.signInAs({ ...DEMO_USER, id: username, method: 'password' })
     },
     async signInWithPasskey() {
       await passkeyPrompt()
-      adapter.signInAs({ ...TEST_USER, method: 'passkey' })
+      adapter.signInAs({ ...DEMO_USER, method: 'passkey' })
     },
     async addPasskey(name = 'iCloud Keychain') {
       await passkeyPrompt()
@@ -120,7 +120,7 @@ export function testAdapter(options: TestAdapterOptions = {}): TestAdapter {
     },
     async handleCallback() {
       if (adapter.callbackError) throw adapter.callbackError
-      adapter.signInAs({ ...TEST_USER, method: 'redirect' })
+      adapter.signInAs({ ...DEMO_USER, method: 'redirect' })
       return { returnTo: '/studio/posts' }
     },
   }

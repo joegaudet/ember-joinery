@@ -1271,6 +1271,11 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
     <li>Is sign-in by email link necessary? FW-1 answers it. Joe Gaudet, before WI-3 starts.</li>
     <li>Does the studio ship its own sign-in page first (the CMS step 1 plan) and move in WI-8, or wait for 0.1.0? Joe Gaudet, before the status is Approved.</li>
     <li>Is 4 KB the right size limit for NFR-2? No source gave a number. Joe Gaudet, before the status is Approved.</li>
+    <li>Six parts are not built yet. They are the <code>auth:*</code> events, the NFR-2 size test, the FR-2 sub-path entry points and their bundle test, and the passkey autofill call. The RTL tests and the NFR-3 storage test are also missing. Are they in 0.1.0, or later? Joe Gaudet, before the release.</li>
+    <li>"Try again" on the callback page signs in again with the return path <code>/</code>. The return path is in the provider's state, and an error loses it. FR-7 asks for the same path. Joe Gaudet, before the release.</li>
+    <li>A cross-tab sign-out changes the state of the other tabs. It does not sign out the adapter of each tab, so a bearer adapter with a token cache in the tab can still send it. Joe Gaudet, before the release.</li>
+    <li>The callback page shows the error text of the URL, before a check of the state (OIDC). Glimmer escapes it, but an attacker can put words on the page. Show fixed text when no sign-in is open? Joe Gaudet, before the release.</li>
+    <li>Text that a translator cannot word: "Signed in with a {method}" puts an English word in, and the passkey detail joins two messages with " · ". Joe Gaudet, before the release.</li>
   </ul>
 </section>
 
@@ -1301,7 +1306,7 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>First draft, with 9 screens from 4 mock-ups.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Status Building. Added the guide, site and stories plan, WI-9, the version 1.2.0 (fixed group), and API cards for the password sign-in and the passkey list.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>First draft, with 9 screens from 4 mock-ups.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Status Building. Added the guide, site and stories plan, WI-9, the version 1.2.0 (fixed group), and API cards for the password sign-in and the passkey list.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>WI-1 to WI-7 and WI-9 built on <code>feat/joe/auth</code>, with no PR yet. The test adapter is <code>memoryAdapter</code> in the main package, because the guide's app code cannot import test-support. The site has an install row and a guide link, as the other add-ons have.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Fixes from a code review and a security review. <code>authFetch</code> sends the token only to allowed origins. The guard return path has no location prefix. Firebase waits for the stored user, and OIDC sign-out settles. <code>session.signIn</code> uses <code>signInRoute</code>. The guide lists the server duties of a cookie host. The open items are in Open questions.</td></tr></tbody>
   </table></div>
 </section>
 

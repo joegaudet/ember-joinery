@@ -100,11 +100,6 @@ export const messages = {
   signInButton: { id: 'joinery.auth.signInButton', message: 'Sign in' },
   signOut: { id: 'joinery.auth.signOut', message: 'Sign out' },
   passkeysItem: { id: 'joinery.auth.passkeysItem', message: 'Passkeys' },
-  userMenuLabel: {
-    id: 'joinery.auth.userMenuLabel',
-    message: 'Account of {name}',
-    description: "The name of the user menu's button for a screen reader.",
-  },
   signedInWith: { id: 'joinery.auth.signedInWith', message: 'Signed in with a {method}' },
   sessionLoading: { id: 'joinery.auth.sessionLoading', message: 'Checking your session' },
   signedOutElsewhere: {

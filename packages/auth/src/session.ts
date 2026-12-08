@@ -40,12 +40,15 @@ export class Session {
   /** True after a sign-out in another tab of this origin, until the next sign-in. */
   @tracked signedOutElsewhere = false
 
-  adapter: AuthAdapter | undefined
-  options: SessionOptions = {}
+  // Tracked, so the components follow a second configure().
+  @tracked adapter: AuthAdapter | undefined
+  @tracked options: SessionOptions = {}
   /** Settles after the first check of the state. */
   ready: Promise<void> = Promise.resolve()
 
   #owner: Owner
+  // Counts the changes of state. A check that started before a later change is dropped.
+  #version = 0
   #stops: (() => void)[] = []
   #tab: ReturnType<typeof crossTab> | undefined
 
@@ -75,6 +78,7 @@ export class Session {
     if (this.isServer) return this
     this.#stops.push(adapter.subscribe(() => void this.refresh()))
     this.#tab = crossTab(() => {
+      this.#version++
       this.signedOutElsewhere = true
       this.state = { status: 'signed-out' }
     }, options.channel)
@@ -86,20 +90,27 @@ export class Session {
   async refresh(): Promise<void> {
     const adapter = this.adapter
     if (!adapter || this.isServer) return
+    const version = ++this.#version
     const next = await waitForPromise(adapter.state()).catch(() => undefined)
-    if (!next || this.adapter !== adapter) return
+    if (!next || this.adapter !== adapter || version !== this.#version) return
     this.state = next
     if (next.status === 'signed-in') this.signedOutElsewhere = false
   }
 
-  /** Starts the sign-in of the adapter. */
+  /** Goes to the sign-in route with `returnTo`, or with no such route, to the provider. */
   async signIn(returnTo?: string): Promise<void> {
-    await this.#adapter().signIn({ returnTo: safeReturnTo(returnTo) })
+    const safe = safeReturnTo(returnTo)
+    if (this.options.signInRoute) {
+      this.router.transitionTo(this.options.signInRoute, { queryParams: { returnTo: safe } })
+      return
+    }
+    await this.#adapter().signIn({ returnTo: safe })
   }
 
   /** Signs out here and in each other tab. */
   async signOut(): Promise<void> {
     await waitForPromise(this.#adapter().signOut())
+    this.#version++
     this.state = { status: 'signed-out' }
     this.#tab?.signedOut()
   }
@@ -151,7 +162,16 @@ function targetUrl(router: RouterService, transition: Transition): string {
   for (let r: RouteInfoLike | null = to; r; r = r.parent) {
     models.unshift(...r.paramNames.map(name => r?.params[name]))
   }
-  return router.urlFor(to.name, ...(models as string[]), { queryParams: to.queryParams })
+  const url = router.urlFor(to.name, ...(models as string[]), { queryParams: to.queryParams })
+  return withoutLocationPrefix(url, router.rootURL)
+}
+
+// urlFor adds the prefix of the location: `#` for a hash location, the rootURL for a history
+// location. transitionTo() takes the path without it.
+function withoutLocationPrefix(url: string, rootURL: string): string {
+  const path = url.startsWith('#') ? url.slice(1) : url
+  const root = rootURL.replace(/\/$/, '')
+  return root && path.startsWith(`${root}/`) ? path.slice(root.length) : path
 }
 
 /**
@@ -167,13 +187,9 @@ export async function requireSignIn(route: object, transition: Transition): Prom
   const s = session(route)
   if (s.isServer) return
   await s.ready
-  if (s.state.status === 'signed-in') return
-  const returnTo = safeReturnTo(targetUrl(s.router, transition))
-  if (s.options.signInRoute) {
-    transition.abort()
-    s.router.transitionTo(s.options.signInRoute, { queryParams: { returnTo } })
-    return
-  }
+  // Only a known sign-out redirects. `unknown` here means the check failed (the network, a
+  // server error): the API answers 401 if the session is gone, and authFetch handles that.
+  if (s.state.status !== 'signed-out') return
   transition.abort()
-  await s.signIn(returnTo)
+  await s.signIn(targetUrl(s.router, transition))
 }

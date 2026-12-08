@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { hash } from '@ember/helper'
 import { on } from '@ember/modifier'
+import { waitForPromise } from '@ember/test-waiters'
 import { CircleAlert, KeyRound } from 'lucide'
 import Alert from '@ember-joinery/ember/components/alert'
 import Button from '@ember-joinery/ember/components/button'
@@ -138,7 +139,7 @@ export default class SignInForm extends Component<SignInFormSignature> {
     this.phase = phase
     this.error = undefined
     try {
-      await work(adapter)
+      await waitForPromise(work(adapter))
       await this.session.refresh()
       if (this.args.onSignedIn) this.args.onSignedIn(this.returnTo)
       else this.session.router.transitionTo(this.returnTo)
@@ -178,6 +179,12 @@ export default class SignInForm extends Component<SignInFormSignature> {
           {{#if this.cookie}}
             <form method="post" novalidate {{on "submit" this.submit}}>
               <FieldGroup>
+                {{#if this.session.signedOutElsewhere}}
+                  <Alert role="status" data-test-jn-part="signed-out-elsewhere" as |a|>
+                    <a.Title>{{t messages.signedOutElsewhere}}</a.Title>
+                    <a.Description>{{t messages.signedOutElsewhereHelp}}</a.Description>
+                  </Alert>
+                {{/if}}
                 {{#if this.errorTitle}}
                   <Alert @variant="destructive" data-test-jn-part="sign-in-error" as |a|>
                     <Icon @icon={{CircleAlert}} />

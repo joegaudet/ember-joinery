@@ -49,6 +49,11 @@ export class PasskeyListHarness extends Harness {
     return own(this.element, 'empty') !== null
   }
 
+  /** Whether the error alert shows. */
+  get hasError(): boolean {
+    return own(this.element, 'passkey-error') !== null
+  }
+
   /** Whether the "No passkey was added" alert shows. */
   get wasCancelled(): boolean {
     return own(this.element, 'cancelled') !== null

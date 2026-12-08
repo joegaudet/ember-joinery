@@ -1,3 +1,4 @@
+import { click } from '@ember/test-helpers'
 import { DropdownMenuHarness } from '@ember-joinery/test-support'
 
 const text = (element: Element | null | undefined): string =>
@@ -21,6 +22,9 @@ export class UserMenuHarness extends DropdownMenuHarness {
   /** Opens the menu and selects Sign out. */
   async signOut(): Promise<void> {
     await this.open()
-    await this.select('Sign out')
+    // Sign out is always the last item, in any language.
+    const item = this.itemElements.at(-1)
+    if (!item) throw new Error('UserMenuHarness: the menu has no items')
+    await click(item)
   }
 }

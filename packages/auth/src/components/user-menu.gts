@@ -49,10 +49,6 @@ export default class UserMenu extends Component<UserMenuSignature> {
     return initials(this.user?.name ?? '')
   }
 
-  get label(): string {
-    return translate(this, messages.userMenuLabel, { name: this.user?.name ?? '' })
-  }
-
   get method(): string | undefined {
     const method = this.user?.method
     return method === 'passkey' || method === 'password'
@@ -60,13 +56,21 @@ export default class UserMenu extends Component<UserMenuSignature> {
       : this.user?.email
   }
 
-  signOut = () => void this.session.signOut()
+  /** The Passkeys item is for a cookie adapter with passkeys only. */
+  get showPasskeys(): boolean {
+    const adapter = this.session.adapter as { transport?: string; passkeys?: boolean } | undefined
+    return Boolean(this.args.onPasskeys && adapter?.transport === 'cookie' && adapter.passkeys)
+  }
+
+  // A refused sign-out throws, and the menu stays: the session is still alive.
+  signOut = () => void this.session.signOut().catch(() => undefined)
 
   <template>
     {{#if this.user}}
       <DropdownMenu @name="user-menu" as |m|>
-        <Button @variant="ghost" aria-label={{this.label}} {{m.trigger}} ...attributes>
-          <Avatar @size="sm" as |a|>
+        {{! The visible name is the name of the button (WCAG 2.5.3), so the avatar is hidden. }}
+        <Button @variant="ghost" {{m.trigger}} ...attributes>
+          <Avatar @size="sm" aria-hidden="true" as |a|>
             {{#if this.user.picture}}<a.Image @src={{this.user.picture}} alt="" />{{/if}}
             <a.Fallback>{{this.initials}}</a.Fallback>
           </Avatar>
@@ -78,7 +82,7 @@ export default class UserMenu extends Component<UserMenuSignature> {
             {{#if this.method}}<div data-test-jn-part="method">{{this.method}}</div>{{/if}}
           </m.Label>
           <m.Separator />
-          {{#if @onPasskeys}}
+          {{#if this.showPasskeys}}
             <m.Item @onSelect={{@onPasskeys}} data-test-jn-part="passkeys">
               {{t messages.passkeysItem}}
             </m.Item>

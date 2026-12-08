@@ -36,6 +36,8 @@ export default class PasskeyList extends Component<PasskeyListSignature> {
   @tracked adding = false
   @tracked cancelled = false
   @tracked failed: string | undefined
+  /** The id of the passkey that is being removed. */
+  @tracked removing: string | undefined
   /** The id of the passkey that this list added, for its "New" badge. */
   @tracked newId: string | undefined
 
@@ -54,7 +56,8 @@ export default class PasskeyList extends Component<PasskeyListSignature> {
   }
 
   load = async () => {
-    if (!this.adapter) return
+    // On the server there is no session cookie, so the list waits for the browser.
+    if (!this.adapter || session(this).isServer) return
     try {
       this.passkeys = await waitForPromise(this.adapter.listPasskeys())
     } catch (e) {
@@ -81,9 +84,17 @@ export default class PasskeyList extends Component<PasskeyListSignature> {
   }
 
   remove = async (passkey: Passkey) => {
-    if (!this.adapter) return
-    await waitForPromise(this.adapter.removePasskey(passkey.id))
-    this.passkeys = this.passkeys.filter(p => p.id !== passkey.id)
+    if (!this.adapter || this.removing) return
+    this.removing = passkey.id
+    this.failed = undefined
+    try {
+      await waitForPromise(this.adapter.removePasskey(passkey.id))
+      this.passkeys = this.passkeys.filter(p => p.id !== passkey.id)
+    } catch (e) {
+      this.failed = (e as Error).message
+    } finally {
+      if (!this.isDestroying) this.removing = undefined
+    }
   }
 
   removeLabel = (passkey: Passkey) =>
@@ -121,7 +132,7 @@ export default class PasskeyList extends Component<PasskeyListSignature> {
               </Alert>
             {{/if}}
             {{#if this.failed}}
-              <Alert @variant="destructive" data-test-jn-part="error" as |a|>
+              <Alert @variant="destructive" data-test-jn-part="passkey-error" as |a|>
                 <a.Title>{{t messages.networkError}}</a.Title>
               </Alert>
             {{/if}}
@@ -148,6 +159,7 @@ export default class PasskeyList extends Component<PasskeyListSignature> {
                       @variant="ghost"
                       @size="sm"
                       aria-label={{this.removeLabel passkey}}
+                      disabled={{if this.removing true}}
                       {{on "click" (fn this.remove passkey)}}
                     >{{t messages.removePasskey}}</Button>
                   </i.Actions>

@@ -6,7 +6,7 @@ do each action too, so a user who cannot drag can use it.
 
 shadcn/ui has no Camera Controls. This is Joinery's own. It renders nothing in 3D, and it has
 no 3D dependency. It yields the camera's state, and a renderer applies it. For a WebGL scene,
-use the `Scene` of `@ember-joinery/scene`. It uses the
+use the [Scene](/components/scene.md) of `@ember-joinery/scene`. It uses the
 [Gesture](/primitives/gesture.md) primitive.
 
 <Example @name="camera-controls-demo" @title="Camera Controls" />

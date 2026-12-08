@@ -1,8 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render, settled } from '@ember/test-helpers'
-import type {
-  GestureMachine} from '@ember-joinery/primitives/gesture';
+import type { GestureMachine } from '@ember-joinery/primitives/gesture'
 import {
   cameraPosition,
   clamp2D,

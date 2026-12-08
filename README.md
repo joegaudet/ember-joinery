@@ -38,7 +38,7 @@ on a headless primitives layer, and each with a test harness.
   Tauri; see the guide's [Shells](https://ember-workbench.dev/joinery/guide/shells/index.md).
 - **Own the code, as with shadcn:** `npx ember-joinery add dialog` copies a component's source
   into your app, and running it again updates the copy.
-- **Opt-in add-ons** for the heavy parts: charts, carousel, data table, code block, file uploads,
+- **Opt-in add-ons** for the heavy parts: charts, carousel, data table, code block, 3D scene, file uploads,
   a rich-text editor, calendars and date pickers on ember-power-calendar, masked and phone
   inputs, and a [Formwright](https://ember-workbench.dev/ember-formwright/) bridge.
 
@@ -138,6 +138,7 @@ await dialog.isFocusedAt('trigger').should.be.true() // focus went back
 | `@ember-joinery/power-calendar` | Calendars and date pickers, on ember-power-calendar                                      |
 | `@ember-joinery/maskito`        | Masked input and phone input (country picker, E.164), on Maskito                         |
 | `@ember-joinery/formwright`     | Joinery's inputs as [Formwright](https://ember-workbench.dev/ember-formwright/) controls |
+| `@ember-joinery/scene`          | A 3D scene for Camera Controls, on Three.js                                              |
 
 They support Ember 6.12 LTS and 7.x, in Vite (Embroider) apps and classic ember-cli apps. The
 guide's [API reference](https://ember-workbench.dev/joinery/guide/reference/index.md) documents

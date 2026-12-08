@@ -14,6 +14,8 @@ on:
     paths:
       - 'docs/site/**'
       - 'docs/prd/**'
+      - 'docs/adr/**'
+      - 'docs/one-pagers/**'
       - 'docs/index.html'
       - 'docs/tree.json'
       - '.skillsaw/config.json'

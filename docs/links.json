@@ -320,7 +320,9 @@
       "title": "Site, stories, README and the release"
     },
     "prd/2026-12-08-camera-controls#WI-1": {
-      "adrs": [],
+      "adrs": [
+        "adr/0001-joinery-only-parts-in-core"
+      ],
       "decisions": [
         "DEC-1",
         "DEC-4"
@@ -338,7 +340,9 @@
       "title": "PanZoom and the gesture and camera-state primitive"
     },
     "prd/2026-12-08-camera-controls#WI-2": {
-      "adrs": [],
+      "adrs": [
+        "adr/0001-joinery-only-parts-in-core"
+      ],
       "decisions": [
         "DEC-1",
         "DEC-4"
@@ -356,7 +360,9 @@
       "title": "CameraControls for 3D"
     },
     "prd/2026-12-08-camera-controls#WI-3": {
-      "adrs": [],
+      "adrs": [
+        "adr/0002-three-js-renderer"
+      ],
       "decisions": [
         "DEC-2",
         "DEC-3"
@@ -374,7 +380,9 @@
       "title": "Scene add-on on Three.js"
     },
     "prd/2026-12-08-camera-controls#WI-4": {
-      "adrs": [],
+      "adrs": [
+        "adr/0001-joinery-only-parts-in-core"
+      ],
       "decisions": [
         "DEC-1",
         "DEC-4"
@@ -391,7 +399,9 @@
       "title": "CameraCapture: preview and photo"
     },
     "prd/2026-12-08-camera-controls#WI-5": {
-      "adrs": [],
+      "adrs": [
+        "adr/0001-joinery-only-parts-in-core"
+      ],
       "decisions": [
         "DEC-1",
         "DEC-4"
@@ -410,7 +420,9 @@
       "title": "Video recording and CallControls"
     },
     "prd/2026-12-08-camera-controls#WI-6": {
-      "adrs": [],
+      "adrs": [
+        "adr/0001-joinery-only-parts-in-core"
+      ],
       "decisions": [
         "DEC-1",
         "DEC-4"
@@ -444,6 +456,27 @@
     }
   },
   "pages": {
+    "adr/0001-joinery-only-parts-in-core": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0001-joinery-only-parts-in-core/index.html",
+      "title": "Joinery-Only Camera Parts Go Into Core",
+      "tracker": null
+    },
+    "adr/0002-three-js-renderer": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0002-three-js-renderer/index.html",
+      "title": "The Scene Add-On Renders With Three.js",
+      "tracker": null
+    },
+    "one-pager/2026-12-08-camera-controls": {
+      "kind": "one-pager",
+      "onePager": null,
+      "path": "docs/one-pagers/2026-12-08-camera-controls/index.html",
+      "title": "Camera Controls",
+      "tracker": null
+    },
     "prd/2026-11-11-joinery-plan": {
       "kind": "prd",
       "onePager": null,
@@ -474,7 +507,7 @@
     },
     "prd/2026-12-08-camera-controls": {
       "kind": "prd",
-      "onePager": null,
+      "onePager": "one-pager/2026-12-08-camera-controls",
       "path": "docs/prd/2026-12-08-camera-controls/index.html",
       "title": "Camera Controls",
       "tracker": null

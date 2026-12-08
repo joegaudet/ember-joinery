@@ -29,6 +29,7 @@ const API_PACKAGES = [
   '@ember-joinery/power-calendar',
   '@ember-joinery/maskito',
   '@ember-joinery/formwright',
+  '@ember-joinery/scene',
 ]
 
 export default defineConfig({

@@ -15,6 +15,7 @@ overrides:
   '@ember-joinery/maskito': workspace:*
   '@ember-joinery/power-calendar': workspace:*
   '@ember-joinery/primitives': workspace:*
+  '@ember-joinery/scene': workspace:*
   '@ember-joinery/test-support': workspace:*
   '@ember-joinery/tiptap': workspace:*
   '@glint/template': ^1.9.0
@@ -123,6 +124,9 @@ importers:
       '@ember-joinery/primitives':
         specifier: workspace:*
         version: link:../packages/primitives
+      '@ember-joinery/scene':
+        specifier: workspace:*
+        version: link:../packages/scene
       '@ember-joinery/test-support':
         specifier: workspace:*
         version: link:../packages/test-support
@@ -201,6 +205,9 @@ importers:
       '@types/qunit':
         specifier: ^2.19.14
         version: 2.19.14
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
       axe-core:
         specifier: ^4.14.0
         version: 4.14.0
@@ -267,6 +274,9 @@ importers:
       testem:
         specifier: ^3.21.0
         version: 3.21.5(@babel/core@7.29.13)(ejs@3.1.10)(handlebars@4.7.10)(underscore@1.13.8)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
@@ -306,6 +316,9 @@ importers:
       '@ember-joinery/primitives':
         specifier: workspace:*
         version: link:../../packages/primitives
+      '@ember-joinery/scene':
+        specifier: workspace:*
+        version: link:../../packages/scene
       '@ember-joinery/test-support':
         specifier: workspace:*
         version: link:../../packages/test-support
@@ -324,6 +337,9 @@ importers:
       lucide:
         specifier: ^0.474.0
         version: 0.474.0
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
       tracked-built-ins:
         specifier: ^4.0.0
         version: 4.1.2(@babel/core@7.29.13)
@@ -872,6 +888,9 @@ importers:
       '@ember-joinery/power-calendar':
         specifier: workspace:*
         version: link:../../packages/power-calendar
+      '@ember-joinery/scene':
+        specifier: workspace:*
+        version: link:../../packages/scene
       '@ember-joinery/test-support':
         specifier: workspace:*
         version: link:../../packages/test-support
@@ -890,6 +909,9 @@ importers:
       lucide:
         specifier: ^0.474.0
         version: 0.474.0
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
       tracked-built-ins:
         specifier: ^4.0.0
         version: 4.1.2(@babel/core@7.29.13)
@@ -1811,6 +1833,82 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/scene:
+    dependencies:
+      '@ember-joinery/primitives':
+        specifier: workspace:*
+        version: link:../primitives
+      '@ember/test-waiters':
+        specifier: ^4.1.2
+        version: 4.1.2
+      '@embroider/addon-shim':
+        specifier: ^1.10.3
+        version: 1.11.0
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@7.29.13)
+      ember-modifier:
+        specifier: ^4.3.0
+        version: 4.3.0(@babel/core@7.29.13)
+    devDependencies:
+      '@babel/core':
+        specifier: ^7.29.7
+        version: 7.29.13
+      '@babel/plugin-transform-typescript':
+        specifier: ^7.29.7
+        version: 7.29.9(@babel/core@7.29.13)
+      '@babel/runtime':
+        specifier: ^7.29.7
+        version: 7.29.13
+      '@ember-joinery/ember':
+        specifier: workspace:*
+        version: link:../ember
+      '@ember-joinery/test-support':
+        specifier: workspace:*
+        version: link:../test-support
+      '@ember/library-tsconfig':
+        specifier: ^3.0.0
+        version: 3.0.0
+      '@ember/test-helpers':
+        specifier: ^5.7.0
+        version: 5.8.0(@babel/core@7.29.13)
+      '@embroider/addon-dev':
+        specifier: ^8.4.2
+        version: 8.5.0(@glint/template@1.11.1)(rollup@4.68.0)
+      '@glimmer/component':
+        specifier: ^2.2.1
+        version: 2.2.1
+      '@glimmer/tracking':
+        specifier: ^1.1.2
+        version: 1.1.2
+      '@glint/ember-tsc':
+        specifier: ^1.14.2
+        version: 1.14.3(ember-source@7.3.1(@glimmer/component@2.2.1))(typescript@6.0.3)
+      '@glint/template':
+        specifier: ^1.9.0
+        version: 1.11.1
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.1.0(@babel/core@7.29.13)(rollup@4.68.0)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.1
+      ember-source:
+        specifier: ~7.3.0
+        version: 7.3.1(@glimmer/component@2.2.1)
+      rollup:
+        specifier: ^4.64.6
+        version: 4.68.0
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
   packages/test-support:
     dependencies:
       '@embroider/addon-shim':
@@ -1977,6 +2075,9 @@ importers:
       '@ember-joinery/primitives':
         specifier: workspace:*
         version: link:../packages/primitives
+      '@ember-joinery/scene':
+        specifier: workspace:*
+        version: link:../packages/scene
       '@ember-joinery/test-support':
         specifier: workspace:*
         version: link:../packages/test-support
@@ -2061,6 +2162,9 @@ importers:
       '@types/qunit':
         specifier: ^2.19.14
         version: 2.19.14
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
       axe-core:
         specifier: ^4.14.0
         version: 4.14.0
@@ -2121,6 +2225,9 @@ importers:
       testem:
         specifier: ^3.21.0
         version: 3.21.5(@babel/core@7.29.13)(ejs@3.1.10)(handlebars@4.7.10)(underscore@1.13.8)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -2913,6 +3020,9 @@ packages:
   '@csstools/css-tokenizer@3.0.4':
     resolution: {integrity: sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw==}
     engines: {node: '>=18'}
+
+  '@dimforge/rapier3d-compat@0.12.0':
+    resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
 
   '@ember-data/rfc395-data@0.0.4':
     resolution: {integrity: sha512-tGRdvgC9/QMQSuSuJV45xoyhI0Pzjm7A9o/MVVA3HakXIImJbbzx/k/6dO9CUEQXIyS2y0fW6C1XaYOG7rY0FQ==}
@@ -4423,6 +4533,9 @@ packages:
   '@tiptap/starter-kit@3.32.1':
     resolution: {integrity: sha512-/WD75HLZEGk2snYhejdWA/rbpIR/7BEcU4aQfztABNXDJGAOKKwyI8FQOCTHs7YoyYgpDEZoc2RoFOsih2IK2w==}
 
+  '@tweenjs/tween.js@23.1.3':
+    resolution: {integrity: sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==}
+
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
 
@@ -4487,11 +4600,20 @@ packages:
   '@types/rimraf@2.0.5':
     resolution: {integrity: sha512-YyP+VfeaqAyFmXoTh3HChxOQMyjByRMsHU7kc5KOJkSlXudhMhQIALbYV7rHh/l8d2lX3VUQzprrcAgWdRuU8g==}
 
+  '@types/stats.js@0.17.4':
+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
+
   '@types/symlink-or-copy@1.2.2':
     resolution: {integrity: sha512-MQ1AnmTLOncwEf9IVU+B2e4Hchrku5N67NkgcAHW0p3sdzPe0FNMANxEm6OJUzPniEQGkeT3OROLlCwZJLWFZA==}
 
+  '@types/three@0.187.0':
+    resolution: {integrity: sha512-v+vKNarUtk4n2QRZ4+CN5ygMM0ARUjXjIQl0R/unMUfmStFeVqGbgqarbrpoGTXRZoulSH16ePrVJVxPJEbMUA==}
+
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
+
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
@@ -6381,6 +6503,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   figures@2.0.0:
     resolution: {integrity: sha512-Oa2M9atig69ZkfwiApY8F2Yy+tzMbazyvqv21R0NsSC8floSOC09BbT1ITWAdoMGQvJ/aZnR1KMwdx9tvHnTNA==}
     engines: {node: '>=4'}
@@ -7539,6 +7664,9 @@ packages:
   merge2@1.4.1:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
+
+  meshoptimizer@1.1.1:
+    resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
 
   micromark-core-commonmark@2.0.4:
     resolution: {integrity: sha512-wxEeE8v8XVvOrxn1TZj74qYhAtTQsSqufHVS3uNVyT1MupXxhyaHk8/9xDNPh9BmL77QNDgWTkZ3RsYHB2ry7w==}
@@ -8934,6 +9062,9 @@ packages:
   textextensions@2.6.0:
     resolution: {integrity: sha512-49WtAWS+tcsy93dRt6P0P3AMD2m5PvXRhuEA0kaXos5ZLlujtYmpmFsB+QvWUSxE1ZsstmYXfQ7L40+EcQgpAQ==}
     engines: {node: '>=0.8'}
+
+  three@0.187.0:
+    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
 
   through2@3.0.2:
     resolution: {integrity: sha512-enaDQ4MUyP2W6ZyT6EsMzqBPZaM/avg8iuo+l2d3QCs0J+6RaqkHV/2/lOwDTueBHeJ/2LG9lrLW3d5rWPucuQ==}
@@ -10746,6 +10877,8 @@ snapshots:
 
   '@csstools/css-tokenizer@3.0.4': {}
 
+  '@dimforge/rapier3d-compat@0.12.0': {}
+
   '@ember-data/rfc395-data@0.0.4': {}
 
   '@ember-formwright/ember@2.0.1(@babel/core@7.29.13)(@glimmer/component@2.2.1)(ember-source@7.3.1(@glimmer/component@2.2.1))':
@@ -12322,6 +12455,8 @@ snapshots:
       '@tiptap/extensions': 3.32.1(@tiptap/core@3.32.1(@tiptap/pm@3.32.1))(@tiptap/pm@3.32.1)
       '@tiptap/pm': 3.32.1
 
+  '@tweenjs/tween.js@23.1.3': {}
+
   '@tybys/wasm-util@0.10.4':
     dependencies:
       tslib: 2.9.1
@@ -12388,9 +12523,22 @@ snapshots:
       '@types/glob': 9.0.0
       '@types/node': 26.6.6
 
+  '@types/stats.js@0.17.4': {}
+
   '@types/symlink-or-copy@1.2.2': {}
 
+  '@types/three@0.187.0':
+    dependencies:
+      '@dimforge/rapier3d-compat': 0.12.0
+      '@tweenjs/tween.js': 23.1.3
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.8.4
+      meshoptimizer: 1.1.1
+
   '@types/unist@3.0.3': {}
+
+  '@types/webxr@0.5.24': {}
 
   '@types/ws@8.18.2':
     dependencies:
@@ -14978,6 +15126,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  fflate@0.8.4: {}
+
   figures@2.0.0:
     dependencies:
       escape-string-regexp: 1.0.5
@@ -16401,6 +16551,8 @@ snapshots:
       - supports-color
 
   merge2@1.4.1: {}
+
+  meshoptimizer@1.1.1: {}
 
   micromark-core-commonmark@2.0.4:
     dependencies:
@@ -18215,6 +18367,8 @@ snapshots:
       - whiskers
 
   textextensions@2.6.0: {}
+
+  three@0.187.0: {}
 
   through2@3.0.2:
     dependencies:

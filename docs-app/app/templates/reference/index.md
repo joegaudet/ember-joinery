@@ -19,3 +19,4 @@ component pages show the same things in use. Look up a type here.
 | [`@ember-joinery/power-calendar`](/reference/power-calendar.md) | Calendars and date pickers, on ember-power-calendar (an opt-in add-on) |
 | [`@ember-joinery/maskito`](/reference/maskito.md)               | Masked and phone inputs, on Maskito (an opt-in add-on)                 |
 | [`@ember-joinery/formwright`](/reference/formwright.md)         | Joinery's inputs as Formwright controls, and their harnesses           |
+| [`@ember-joinery/scene`](/reference/scene.md)                   | A 3D scene on Three.js, for Camera Controls (an opt-in add-on)         |

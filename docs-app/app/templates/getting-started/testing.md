@@ -301,6 +301,7 @@ import an add-on:
 | `@ember-joinery/power-calendar` | `PowerCalendarHarness`, `DatePickerHarness`                                                |
 | `@ember-joinery/maskito`        | `MaskedInputHarness`, `PhoneInputHarness`                                                  |
 | `@ember-joinery/formwright`     | A field harness for each control, on [Formwright's `FieldHarness`](/formwright/testing.md) |
+| `@ember-joinery/auth`           | `SignInFormHarness`, `UserMenuHarness`, `PasskeyListHarness`, `AuthCallbackHarness`        |
 
 ## Beyond Ember's test runner
 

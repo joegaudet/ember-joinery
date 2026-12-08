@@ -137,7 +137,7 @@ module('Acceptance | guide pages', function (hooks) {
         .trim(),
     )
     assert.deepEqual(
-      sections.slice(0, 10),
+      sections.slice(0, 11),
       [
         'Getting Started',
         'Accessibility',
@@ -148,6 +148,7 @@ module('Acceptance | guide pages', function (hooks) {
         'Blocks',
         'Shells',
         'Formwright',
+        'Auth',
         'Reference',
       ],
       'the sections, in the plan’s order',

@@ -94,7 +94,7 @@ waiter until each scroll ends, so tests see where it stopped in both cases.
 | `Tab`       | From an item, moves to the next one and scrolls it to the start   |
 | `Shift+Tab` | From an item, moves to the one before and scrolls it to the start |
 
-When the next item cannot take focus, the Zoetrope leaves the key to the browser. Thus it never
+When the next item cannot take focus, the Zoetrope leaves the key to the browser. So it never
 traps the keyboard.
 
 ## Accessibility

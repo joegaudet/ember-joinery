@@ -5,7 +5,7 @@ closes first. The dismiss stack keeps that order for every open layer, as Radix'
 `DismissableLayer` does:
 
 - **Escape** goes to the top layer only. That layer closes, and the stack cancels the keydown.
-  Thus nothing underneath (another layer, a `<dialog>`) closes with it.
+  So nothing underneath (another layer, a `<dialog>`) closes with it.
 - **A press outside** goes to every layer it lands outside of, top first.
 - **Focus moving outside** goes to every layer it left.
 - **A nested layer counts as inside** the one that it is in, wherever it renders. A layer whose

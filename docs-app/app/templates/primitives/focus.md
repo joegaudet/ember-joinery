@@ -2,7 +2,7 @@
 
 This module finds focusable elements, moves focus, and keeps focus from falling to `<body>`. In
 ember-primitives, [tabster](https://tabster.io/) does this. Joinery does it without tabster.
-There is nothing to set up. Joinery's components have their keyboard support as soon as they
+There is nothing to configure. Joinery's components have their keyboard support as soon as they
 render.
 
 <Example @name="focus-restore" @title="Focus that stays in the list" />
@@ -15,7 +15,7 @@ table shows what tabster does there, and where it is here:
 
 | tabster (ember-primitives)                       | Joinery                                                            |
 | ------------------------------------------------ | ------------------------------------------------------------------ |
-| `setupTabster(this)`, `data-tabster` root        | Nothing to set up                                                  |
+| `setupTabster(this)`, `data-tabster` root        | Nothing to configure                                               |
 | Mover: arrow keys, `cyclic`, `memorizeCurrent`   | [Roving Focus](/primitives/roving-focus.md): `@loop`, the tab stop |
 | `focusable: { isDefault }` (the selected tab)    | A roving item's `@active`; `restoreFocus`'s `preferred`            |
 | Deloser: focus restored when its element goes    | `restoreFocus`, below                                              |
@@ -38,9 +38,9 @@ focusable.isFocusable(element)
 ```
 
 An element counts when it is enabled, shown and not `inert`. A disabled `<fieldset>` disables
-what is in it. Shown means not `hidden`, not `display: none`, not `visibility: hidden`, and not
-in a closed `<details>`. Also, Tab must reach it, or, with `includeProgrammaticallyFocusable`,
-it must have a `tabindex` of its own.
+what is in it. An element is not shown when it has `hidden`, `display: none` or
+`visibility: hidden`, or when it is in a closed `<details>`. Also, Tab must reach it, or, with
+`includeProgrammaticallyFocusable`, it must have a `tabindex` of its own.
 
 A link needs an `href`. Positive tabindexes do not change the order of the results, as in Radix
 and tabster. `accept` filters them further: `{ container, accept: el => … }`.
@@ -55,14 +55,14 @@ focusFirst([active, current, ...items]) // the first that takes focus
 ```
 
 `focusFirst` tries each candidate until focus moves. As Radix's does, it stops at the candidate
-that already has focus. Thus "the items after this one" never moves focus past where it started.
+that already has focus. So "the items after this one" never moves focus past where it started.
 Both take `preventScroll`.
 
 ## Keeping focus when its element goes
 
 `{{restoreFocus}}` keeps focus from falling to `<body>` when the focused element inside goes
 away, as tabster's Deloser does. In the example above, complete the focused task. Focus moves to
-another task, not to the top of the page.
+another task. It does not go to the top of the page.
 
 ```gts
 import { restoreFocus } from '@ember-joinery/primitives/focus'

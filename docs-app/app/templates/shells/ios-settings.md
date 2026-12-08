@@ -30,8 +30,8 @@ The shell uses Tailwind utilities for its layout. See
 
 The shell avoids the safe areas of the device (`--jn-safe-top` and the others). These values are 0
 until the page covers the full screen. To make the page cover the full screen, add
-`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, not of the
-shell.
+`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, and the
+shell does not do it.
 
 ## Files
 
@@ -46,7 +46,7 @@ shell.
 `SettingsGroup` takes `@title`, `@note` and `@header={{false}}` (the title is then only the
 name of the group for assistive technology). `SettingsRow` has three forms. With `@onPush` it
 is a link with the value and a chevron. With a block, it is a `<label>` round the control in the
-block. Thus a press on the row operates the control. With neither it shows `@title` and `@value`.
+block. So a press on the row operates the control. With neither it shows `@title` and `@value`.
 
 The page keeps the values and the switches in tracked properties. It keeps the setting whose screen
 shows in `choice`.
@@ -100,8 +100,8 @@ the `asItem` modifier (see [Item](/components/item.md)):
 - A switch gets its name from its row, which is its `<label>`. The values of a setting are a
   radio group with the name of the setting. The arrow keys move between the values.
 - The destructive action opens an alert dialog. Focus starts on Cancel, and Escape cancels.
-- The headers and the notes use `text-muted-foreground` on the background of the page, not on
-  a tint. Thus they keep the contrast that WCAG AA requires.
+- The headers and the notes use `text-muted-foreground` on the background of the page. They are not
+  on a tint. So they keep the contrast that WCAG AA requires.
 - The chevron of a row points the other way where the text runs right to left.
 
 ## Testing

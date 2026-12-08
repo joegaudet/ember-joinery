@@ -40,7 +40,7 @@ The shell uses Tailwind utilities for its layout. See
 The page keeps the current screen, the search text and the selected contact in tracked
 properties. `select` sets the contact and calls the split view's `showColumn`.
 
-The example has `@cookieName={{false}}` on the `SidebarProvider` and on the `SplitView`. Thus the
+The example has `@cookieName={{false}}` on the `SidebarProvider` and on the `SplitView`. So the
 previews in the guide do not share their state. Remove it in an app. The sidebar and the split
 view then keep their state in a cookie.
 
@@ -50,7 +50,7 @@ The list and the detail use the **stack** of the `SplitView`. A view narrower th
 (`@compactBreakpoint`, measured on the view) shows one column at a time. The list is the first
 screen. A contact shows the detail, and the split view's `BackButton` in the page header
 returns to the list. `BackButton` renders only in a compact view, and `SidebarToggle` only in a
-wide view. Thus one template serves the two layouts.
+wide view. So one template serves the two layouts.
 
 The app navigation uses the **drawer** mode. Below 768px the Sidebar is a sheet, and the
 trigger in the header opens it. A link in the sheet shows its screen and closes the sheet. The

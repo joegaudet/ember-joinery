@@ -36,7 +36,7 @@ import { Slider } from '@ember-joinery/primitives/slider'
   to those values. As in ember-primitives, the values are evenly spaced along the track.
   `s.tickValues` yields them, sorted.
 - **Placing.** The range and each thumb place themselves with an inline position, along logical
-  edges (`inset-inline-start`, or `bottom` when vertical). Thus right to left flips them without
+  edges (`inset-inline-start`, or `bottom` when vertical). So right to left flips them without
   a script. Make the root `position: relative` and the range `position: absolute`. The thumbs
   place themselves. As in Radix, a thumb stays inside the track. It touches the start at the min
   and the end at the max.

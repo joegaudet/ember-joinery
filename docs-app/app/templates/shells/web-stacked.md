@@ -60,7 +60,7 @@ menu and the links in the sheet are 44px high.
 
 The shell does not set `data-jn-material`. Set `data-jn-material="glass"` on the root of your
 app (see [Materials](/getting-started/materials.md)). The page scrolls, and the header sticks,
-so the content goes below the glass header. The footer is content, not navigation: it stays
+so the content goes below the glass header. The footer is content. It is not navigation, so it stays
 opaque.
 
 ## With the router

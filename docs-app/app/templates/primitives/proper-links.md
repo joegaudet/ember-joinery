@@ -75,6 +75,6 @@ test('the nav routes', async function () {
 ```
 
 `setupRouting(owner, map, { rootURL })` returns the router service. Call it before `visit()`. In
-a rendering test it also starts the router. Thus `qp` and `link` have a URL to read after you
+a rendering test it also starts the router. So `qp` and `link` have a URL to read after you
 `transitionTo()` one. ember-primitives' `setupRouting` applies `properLinks` itself. Here, the
 separate `setupProperLinks` call does that.

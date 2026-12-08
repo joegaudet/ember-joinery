@@ -74,9 +74,9 @@ Joinery's Button.
 
 ### In a scaled ancestor
 
-Upstream measures the rows on screen (`getBoundingClientRect()`) and scrolls in CSS pixels. Thus
+Upstream measures the rows on screen (`getBoundingClientRect()`) and scrolls in CSS pixels. So
 a scroller inside a `transform: scale()` lands in the wrong place. Joinery's scroller uses the
-viewport's scale to turn each measurement back into CSS pixels. Thus it lands where it would
+viewport's scale to turn each measurement back into CSS pixels. So it lands where it would
 with no scale.
 
 ## API

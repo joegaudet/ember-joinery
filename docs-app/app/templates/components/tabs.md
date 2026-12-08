@@ -97,7 +97,7 @@ between horizontal ones.
 
 <Example @name="tabs-disabled" @title="Disabled" />
 
-Disable a tab with `@disabled={{true}}` (not the `disabled` attribute). Then the tab gets
+Disable a tab with `@disabled={{true}}`. Do not use the `disabled` attribute. Then the tab gets
 `data-disabled`, and the arrow keys skip it.
 
 ## Icons

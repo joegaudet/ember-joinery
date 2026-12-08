@@ -69,7 +69,7 @@ the user's number.
 Phone Input reads a pasted, dropped or autofilled number whole, before the mask sees it. The
 browser fills a `tel` field with the full international number. Phone Input reads a number that
 starts with `+` or `00` in its own country. The picker switches to that country. So a saved
-`+44 7400 123456` stays a number of the United Kingdom, however you set up the input. The mask
+`+44 7400 123456` stays a number of the United Kingdom, however you configure the input. The mask
 shapes any other number, such as a national number, for the country shown.
 
 ## Choosing a country

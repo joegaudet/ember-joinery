@@ -36,7 +36,7 @@ is none, it is an `h1`. `<section>`, `<article>`, `<aside>` and `<nav>` start a 
 search looks inside a `<header>`, `<footer>` or `<main>`, because it usually holds its section's
 heading.
 
-The search passes through a section with no heading of its own. Thus the level does not start
+The search passes through a section with no heading of its own. So the level does not start
 again at `h1`. The heading finds its level once, when it first renders, from the document as it
 is then. The level stops at `h6`.
 

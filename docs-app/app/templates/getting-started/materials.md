@@ -34,7 +34,7 @@ Add the `jn-material` class, and pick the material with `data-material`:
 <header class="jn-material" data-material="bar" data-scroll-edge="hard">…</header>
 ```
 
-Set the material's colour with `--jn-material-color`, not with `background`. The glass rules
+Set the material's colour with `--jn-material-color`. Do not use `background`. The glass rules
 make the element's own background clear, and they use that variable for the fill.
 
 ### Thickness
@@ -138,5 +138,5 @@ Keep each opacity at 60% or more, or check the contrast of your text again.
 - The blur is on the material's `::before`, so the element is not the containing block of its fixed
   descendants. An element that has its own `::before` cannot be a material. Wrap it in an element,
   and make that element the material.
-- A large blurred surface costs GPU time on a phone. Use glass on bars and panes, not on the
-  full page.
+- A large blurred surface costs GPU time on a phone. Use glass on bars and panes. Do not use it on
+  the full page.

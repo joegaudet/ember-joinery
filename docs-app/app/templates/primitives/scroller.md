@@ -61,7 +61,7 @@ scroll ends, smooth ones included, so a test needs no timeouts.
 ## Accessibility
 
 A region that scrolls must be reachable from the keyboard ([axe: Scrollable region must have
-keyboard access](https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable)). Thus
+keyboard access](https://dequeuniversity.com/rules/axe/4.10/scrollable-region-focusable)). So
 the Scroller is in the tab order. Give it an `aria-label` if what it holds needs a name.
 
 ## Testing

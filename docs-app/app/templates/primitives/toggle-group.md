@@ -36,7 +36,7 @@ import { ToggleGroup } from '@ember-joinery/primitives/toggle-group'
 ### In a component
 
 `ToggleGroupState` is the group's behaviour, for a component that renders its own group, as the
-styled one does. Its `itemSpec(options)` is what an item puts on its element. Thus a component
+styled one does. Its `itemSpec(options)` is what an item puts on its element. So a component
 can add its own classes to it in a `part()` of its own:
 
 ```ts

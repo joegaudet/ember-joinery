@@ -3,10 +3,10 @@
 Copy a component's source into your app, so that you can change it.
 
 Most apps install Joinery from npm (see [Installation](/getting-started/installation.md)) and
-get every fix with an update. To change a component's markup or behaviour, not only its look,
-copy it into your app, as shadcn/ui does. `npx ember-joinery add` writes the component's source
-into your app, where you can edit it. Its look still comes from Joinery's CSS, and its harness
-still tests it.
+get every fix with an update. To change more than a component's look, such as its markup or
+behaviour, copy it into your app, as shadcn/ui does. `npx ember-joinery add` writes the component's
+source into your app, where you can edit it. Its look still comes from Joinery's CSS, and its
+harness still tests it.
 
 <div class="callout">
 
@@ -52,7 +52,7 @@ import Button from 'my-app/joinery/components/button.gts'
 </template>
 ```
 
-The copies are TypeScript (`.gts`), as Joinery's source is. Thus, your app needs TypeScript and
+The copies are TypeScript (`.gts`), as Joinery's source is. So, your app needs TypeScript and
 `@babel/plugin-transform-typescript` in its Babel config. The CLI tells you when your
 `package.json` does not list `typescript`. Joinery tests the copies in a Vite (Embroider) app with
 TypeScript. Its own test app is the same kind of app.

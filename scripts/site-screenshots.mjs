@@ -17,7 +17,7 @@
 //
 // It serves docs/ as GitHub Pages does (the guide at /ember-joinery/guide/) and drives
 // playwright-core's Chromium, as `pnpm parity` does. The guide and the card load their fonts
-// (Geist, Inter) from Google Fonts, so it needs the network.
+// (Inter, JetBrains Mono) from Google Fonts, so it needs the network.
 
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'

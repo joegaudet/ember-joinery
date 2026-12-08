@@ -64,9 +64,9 @@ import { Button, toast } from '@ember-joinery/ember'
 
 (The `undefined` keeps the click event out of `toast`'s options.)
 
-Toasts belong to the app, not the page. `toast()` shows them in the app that renders a `<Toaster>`,
-so each test has its own toasts (see [Testing](#testing)). `toastsFor(this)` names the app from
-anything with an owner: `toastsFor(this).success('Saved')`.
+Toasts belong to the app. They do not belong to the page. `toast()` shows them in the app that
+renders a `<Toaster>`, so each test has its own toasts (see [Testing](#testing)). `toastsFor(this)`
+names the app from anything with an owner: `toastsFor(this).success('Saved')`.
 
 A new toast reaches the Toaster a microtask after `toast()`, as sonner's reaches its Toaster a
 tick later. So you can call `toast()` while the page renders, from a constructor or a getter. This
@@ -112,7 +112,7 @@ node (a title, an icon, a custom toast), Joinery takes text or a component.
 | `@position`           | `ToastPosition`                     | `bottom-right`       | Where toasts show, unless a toast says                                                                                      |
 | `@theme`              | `'light'` \| `'dark'` \| `'system'` | the page's           | Dark while `<html>` has the `dark` class, as upstream's follows next-themes                                                 |
 | `@richColors`         | `boolean`                           |                      | Colours toasts by type (success green, error red…)                                                                          |
-| `@expand`             | `boolean`                           |                      | Shows the stack expanded, not only on hover                                                                                 |
+| `@expand`             | `boolean`                           |                      | Always shows the stack expanded, also with no hover                                                                         |
 | `@duration`           | `number` (ms)                       | `4000`               | How long toasts show                                                                                                        |
 | `@visibleToasts`      | `number`                            | `3`                  | How many show at once                                                                                                       |
 | `@gap`                | `number` (px)                       | `14`                 | The space between expanded toasts                                                                                           |
@@ -253,7 +253,7 @@ made before the Toaster renders still goes to that test, never to the next one.
 | ------------------------------------------- | ------------------------------------------------------------------- |
 | `toasts`, `titles`                          | Every toast (a `ToastHarness` each), and their titles, newest first |
 | `toast(id or { index })`                    | One toast: the newest, or by its id or index                        |
-| `count`                                     | How many it shows, not counting any on their way out                |
+| `count`                                     | How many it shows. Toasts on their way out do not count             |
 | `positions`, `lists`                        | The positions in use, and their `<ol>`s                             |
 | `theme`, `label`                            | `light` or `dark`; the region's name                                |
 | `isExpanded`                                | Whether the stack is expanded                                       |

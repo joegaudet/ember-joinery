@@ -49,7 +49,7 @@ import { PowerCalendar } from '@ember-joinery/power-calendar'
 ember-power-calendar calculates its dates through a "date library" that an app registers (its
 moment and luxon packages are two). This add-on registers one, built on the browser's `Date` and
 `Intl`, when the first calendar starts. It does not do this if the app registered one already. So
-there is nothing to set up, and no date package to install. The add-on also exports its date
+there is nothing to configure, and no date package to install. The add-on also exports its date
 library, as `nativeDateLibrary` (and `ensureDateLibrary()`), for an app that registers it itself.
 
 ## Usage

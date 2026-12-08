@@ -26,8 +26,8 @@ The shell uses Tailwind utilities for its layout. See
 
 The shell avoids the safe areas of the device (`--jn-safe-top` and the others). These values are 0
 until the page covers the full screen. To make the page cover the full screen, add
-`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, not of the
-shell.
+`viewport-fit=cover` to the viewport `<meta>` of your app. That is the work of the app, and the
+shell does not do it.
 
 ## Files
 
@@ -41,12 +41,12 @@ shell.
 | `ios-tabs/data.ts`           | The sample data: the tabs, their entries, and the search                |
 
 The page keeps the current section in `section`, and the entry that each section shows in
-`opened`. Thus each tab has its own stack. A tab shows the screen that it had when the user
+`opened`. So each tab has its own stack. A tab shows the screen that it had when the user
 left it. A press on the current tab goes back to its first screen.
 
 The shell sets `--app-shell-footer-height` to `4rem`, the height of a floating tab bar. The
 footer has `@material={{false}}` and `@scrollEdge="none"`, because the capsule of the tab bar is
-the material. The tab bar is not in the element that scrolls. Thus the page gives it the shell's
+the material. The tab bar is not in the element that scrolls. So the page gives it the shell's
 `<main>` as `@scrollElement`. A scroll down then makes the bar small (`@minimizeOnScroll`).
 
 The accessory is over the content and takes no room. The content has `pb-14` for it.
@@ -102,7 +102,7 @@ tab goes to the first screen of that tab.
 - The `<main>` scrolls, so it is in the tab order and the arrow keys scroll it.
 - After a push or a pop, the content starts at its top and focus goes to the `<main>`. The
   control that had focus is not there after the change.
-- The tab bar is a navigation landmark with the name `Tabs`. It is a list of links, not a
+- The tab bar is a navigation landmark with the name `Tabs`. It is a list of links. It is not a
   `tablist`: the current item has `aria-current="page"`.
 - The search item has the name `Search`, and the field of the search screen has the name
   `Search music`.

@@ -33,11 +33,11 @@ import { InputOTP, REGEXP_ONLY_DIGITS } from '@ember-joinery/primitives/input-ot
 ```
 
 - **One input.** The code is in one `<input autocomplete="one-time-code" inputmode="numeric">`
-  over the slots, with no colour of its own. Thus the browser types, deletes, pastes and
+  over the slots, with no colour of its own. So the browser types, deletes, pastes and
   autofills it. A form submits it under its `name`, and a screen reader hears one field. Its
   attributes are yours: `id`, `name`, `disabled`, `required`, `aria-*`, listeners.
 - **The selection.** As input-otp does, it keeps the selection on one character. A caret inside
-  the code selects the character after it, or before it when the caret moves back. Thus what you
+  the code selects the character after it, or before it when the caret moves back. So what you
   type replaces that character. A caret after the last character stays there, so you can add
   one. The slot that it is on is active (`isActive`, and `data-active="true"` on `otp.Slot`).
   Draw a caret in an empty active slot (`hasFakeCaret`).
@@ -106,7 +106,7 @@ index as `data-test-jn-value`.
 Right to left, the slots run from the right. There, it turns the arrow keys round (`ArrowLeft`
 selects the next character), which input-otp leaves to the browser. Its styles go through the
 CSSOM. Its few shared rules, for the selection and autofill colours, go into an adopted style
-sheet. Thus a strict Content Security Policy allows them.
+sheet. So a strict Content Security Policy allows them.
 
 ## Accessibility
 

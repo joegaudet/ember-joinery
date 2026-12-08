@@ -31,7 +31,7 @@ for the same class. The class stays until no helper asks for it.
 ember-primitives' default export, `BodyClass`, is the named `bodyClass` here. There are two
 other differences. First, a class that `<body>` already had (from `index.html`, or your own
 code) stays. It stays even when a helper asked for it too, but ember-primitives takes it off.
-Second, the classes apply when the helper renders, not on the next animation frame.
+Second, the classes apply when the helper renders. They do not wait for the next animation frame.
 
 ## Testing
 

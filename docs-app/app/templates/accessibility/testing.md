@@ -4,12 +4,12 @@ Check in your app's tests what Joinery checks in its own.
 
 `@ember-joinery/test-support`'s harnesses read a component's state through ARIA, as a screen
 reader does. For example, a dialog is open when its trigger says `aria-expanded="true"`. An
-option is chosen when it says `aria-selected`. Thus, a test that uses the harnesses also checks
+option is chosen when it says `aria-selected`. So, a test that uses the harnesses also checks
 the ARIA contract. The test fails when what assistive technology hears stops matching what the
 test drove.
 
 The harnesses also drive the keyboard as a user does, with `tab()`, `pressKey()` and
-`pressEscape()`. Thus, a test can follow a component's keyboard pattern and where focus goes.
+`pressEscape()`. So, a test can follow a component's keyboard pattern and where focus goes.
 
 End each test in an axe audit with
 [ember-a11y-testing](https://github.com/ember-a11y/ember-a11y-testing), as Joinery's own tests

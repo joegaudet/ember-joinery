@@ -32,7 +32,7 @@ import { Checkbox } from '@ember-joinery/ember'
 <Checkbox />
 ```
 
-It renders a `<button role="checkbox">`, as Radix's does. Thus name it with a label. Tie a label
+It renders a `<button role="checkbox">`, as Radix's does. So name it with a label. Tie a label
 to it with `id` and `for`, or put it inside a label. [Label](/components/label.md) is Joinery's.
 
 ```gts
@@ -143,7 +143,7 @@ Inside an element with `dir="rtl"`, the checkbox lays out from right to left (se
 
 It takes attributes on its `<button>`: `id`, `aria-invalid`, `aria-label`, and, in a form,
 `name`, `value` (default `on`) and `form`. In a form, a hidden native checkbox beside it repeats
-them, as Radix's does. Thus the form submits it, checks `@required` and gets its `change`. A form
+them, as Radix's does. So the form submits it, checks `@required` and gets its `change`. A form
 reset puts it back to its first state. It is the primitives' [Checkbox](/primitives/checkbox.md)
 with Joinery's styles.
 

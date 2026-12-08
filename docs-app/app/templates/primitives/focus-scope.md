@@ -28,13 +28,13 @@ import { FocusScope } from '@ember-joinery/primitives/focus-scope'
 - **`@trapped`**: Tab and Shift+Tab stop at the edges. Focus that leaves any other way (a click
   outside, a script) comes back to the last focused element inside. When the focused element
   goes away, focus goes to the scope. While it traps, two invisible focus guards sit at the ends
-  of `<body>`, as Radix's do. Thus a Tab past the end of the page lands on something that the
+  of `<body>`, as Radix's do. So a Tab past the end of the page lands on something that the
   trap can see.
 - **When it goes**, focus returns to the element that had it when the scope appeared: the
   button that opened the dialog. It waits until the element has gone, as Radix does.
 
 Scopes stack. A scope that appears while another is active pauses the older one. The older one
-traps again when the newer one goes. Thus a dialog that opens from a dialog works.
+traps again when the newer one goes. So a dialog that opens from a dialog works.
 
 You can do the same on any element, with a modifier, or from a component's own code:
 

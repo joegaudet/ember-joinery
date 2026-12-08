@@ -55,16 +55,16 @@ The example above uses it.
 ### Directions
 
 `@direction` is `top`, `right`, `bottom` (the default) or `left`. Left and right are the inline
-start and end, as Joinery's styled Drawer places them with `start-0` and `end-0`. Thus, right to
+start and end, as Joinery's styled Drawer places them with `start-0` and `end-0`. So, right to
 left, a `left` drawer is on the right. It drags and slides as a drawer on the right does. To
 match, place yours with logical properties (`inset-inline-start`).
 
 ### Focus
 
-When it opens, focus goes to the content itself (`tabindex="-1"`), not its first field. Thus a
-phone's keyboard does not open over it. `@autoFocus={{true}}` focuses the first focusable
-element instead, as a Dialog does. vaul leaves focus where it was. But then focus would stay on
-an element of Joinery's inert page.
+When it opens, focus goes to the content itself (`tabindex="-1"`). It does not go to its first
+field. So a phone's keyboard does not open over it. `@autoFocus={{true}}` focuses the first
+focusable element instead, as a Dialog does. vaul leaves focus where it was. But then focus would
+stay on an element of Joinery's inert page.
 
 ### ember-primitives' Drawer
 
@@ -114,10 +114,10 @@ only here.
 
 ### Not ported
 
-vaul's `container` has no use here: the content is in the top layer, not a portal. Joinery does
-not port its iOS Safari workarounds either: `disablePreventScroll`, `preventScrollRestoration`,
-and a fixed `<body>` while it is open. The overlay's [scroll lock](/primitives/scroll-lock.md)
-locks the scroll of the page.
+vaul's `container` has no use here: the content is in the top layer. It is not in a portal. Joinery
+does not port its iOS Safari workarounds either: `disablePreventScroll`, `preventScrollRestoration`,
+and a fixed `<body>` while it is open. The overlay's [scroll lock](/primitives/scroll-lock.md) locks
+the scroll of the page.
 
 ## Testing
 

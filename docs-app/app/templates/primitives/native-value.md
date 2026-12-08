@@ -35,7 +35,7 @@ With `value`, the control shows it from the start and whenever it changes. When 
 or chooses, the control calls `onValueChange`, and then shows `value` again. To take the change,
 pass the new value back, or a changed value (a username in lower case). Or leave it to refuse
 the change, and the control undoes the change, as in React. While an input method composes text
-(Japanese, Chinese, Korean…), the control waits until the composition ends. Thus the composition
+(Japanese, Chinese, Korean…), the control waits until the composition ends. So the composition
 is not broken.
 
 ## Uncontrolled
@@ -57,11 +57,11 @@ listener cancels (`event.preventDefault()`) changes nothing.
   option is there. A select with no option for the value keeps the option that it shows, as
   React's does. It does not show an empty value.
 - You can only clear a file input's value, because browsers throw an error on anything else.
-  Thus it gets only an empty `value`. Read its files from a `change` listener.
+  So it gets only an empty `value`. Read its files from a `change` listener.
 
 ## Testing
 
-The harness of the component that uses it reads the element's own value. Thus it works the same,
+The harness of the component that uses it reads the element's own value. So it works the same,
 controlled or not: `InputHarness`, `TextareaHarness` and `NativeSelectHarness` from
 `@ember-joinery/test-support`. Test both ways. Leave the value to the control, and check that it
 changes. Then control it, check the callback, and check that the control undoes a refused

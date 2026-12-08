@@ -42,7 +42,7 @@ These tokens are in your CSS, light on `:root` and dark on `.dark`.
 | Token                                                | What it controls                                       | Used by                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------- |
 | `--background` / `--foreground`                      | The default app background and text color.             | The page shell, page sections, and default text.                             |
-| `--card` / `--card-foreground`                       | Elevated surfaces and the content inside them.         | `Card`, dashboard panels, settings panels.                                   |
+| `--card` / `--card-foreground`                       | Raised surfaces and the content inside them.           | `Card`, dashboard panels, settings panels.                                   |
 | `--popover` / `--popover-foreground`                 | Floating surfaces and the content inside them.         | `Popover`, `DropdownMenu`, `ContextMenu`, and other overlays.                |
 | `--primary` / `--primary-foreground`                 | High-emphasis actions and brand surfaces.              | Default `Button`, selected states, badges, and active accents.               |
 | `--secondary` / `--secondary-foreground`             | Lower-emphasis filled actions and supporting surfaces. | Secondary buttons, secondary badges, and supporting UI.                      |
@@ -84,7 +84,7 @@ code:
 
 ## Radius scale
 
-`--radius` is the base radius token for your theme. A small scale comes from it. Thus, components
+`--radius` is the base radius token for your theme. A small scale comes from it. So, components
 can use consistent corner sizes and still share one base value:
 
 ```css
@@ -100,7 +100,7 @@ can use consistent corner sizes and still share one base value:
 ```
 
 `--radius-lg` is the base value. The smaller radii scale down from it, and the larger radii scale
-up. Thus, a change to `--radius` updates the whole scale. `joinery.css` sets the scale for you (in a
+up. So, a change to `--radius` updates the whole scale. `joinery.css` sets the scale for you (in a
 Tailwind app, `tailwind.css` maps it to `rounded-*`).
 
 ## Adding tokens
@@ -158,7 +158,7 @@ To turn dark mode on, see [Dark mode](/getting-started/dark-mode.md).
 ## Tailwind
 
 Joinery's CSS is compiled, so apps do not need Tailwind. In a Tailwind app, `tailwind.css` maps
-the tokens to Tailwind's theme. Thus, `bg-primary`, `text-muted-foreground` and `rounded-lg`
+the tokens to Tailwind's theme. So, `bg-primary`, `text-muted-foreground` and `rounded-lg`
 follow your theme. It also adds shadcn's `dark:` variant:
 
 ```css
@@ -167,7 +167,7 @@ follow your theme. It also adds shadcn's `dark:` variant:
 @import '@ember-joinery/ember/tailwind.css';
 ```
 
-Joinery's layer is below `components` and `utilities`. Thus, a class on a component overrides
+Joinery's layer is below `components` and `utilities`. So, a class on a component overrides
 its style, as `rounded-full` does on a [Button](/components/button.md).
 
 ## Without Tailwind

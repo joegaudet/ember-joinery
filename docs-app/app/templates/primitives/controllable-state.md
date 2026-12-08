@@ -19,7 +19,7 @@ A state named `open` reads three arguments:
 
 The same is true for `@value`, `@defaultValue` and `@onValueChange`, or `@checked`,
 `@defaultChecked` and `@onCheckedChange`. When you control the state, a change happens only when
-you pass the new value back. Thus you can refuse a change. The callback never fires for a value
+you pass the new value back. So you can refuse a change. The callback never fires for a value
 that did not change.
 
 ## Usage

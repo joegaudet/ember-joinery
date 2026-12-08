@@ -39,7 +39,7 @@ dashboard's Settings link. There, each section is a link of its own.
   hidden (`sr-only`), as upstream's are.
 - The panel scrolls, so it can take focus (`tabindex="0"`), and the keyboard can scroll it.
   Upstream's panel cannot take focus, which fails WCAG 2.2's Keyboard criterion. The dialog
-  focuses the first element in it that takes focus, except a link, as Radix's does. Thus, it
+  focuses the first element in it that takes focus, except a link, as Radix's does. So, it
   opens with focus on the panel. Upstream's dialog opens with focus on its close button.
 
 ## Testing

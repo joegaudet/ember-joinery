@@ -21,7 +21,7 @@ import { Key, KeyCombo } from '@ember-joinery/primitives/keys'
 </template>
 ```
 
-In the string form, `+` joins the keys, and the plus key itself is `++`. Thus `"ctrl++"` is Ctrl
+In the string form, `+` joins the keys, and the plus key itself is `++`. So `"ctrl++"` is Ctrl
 and +. The array form takes each key as you give it.
 
 `isMac()` tells if the page runs on a Mac (or an iPad or iPhone). Use it to handle shortcuts the

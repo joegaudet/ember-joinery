@@ -6,7 +6,7 @@ A full-bleed workspace: a board of columns, with floating controls over it.
 
 The shell is a fullscreen [App Shell](/components/app-shell.md) with a compact header and a board as
 its content. The board is a kanban: columns of [Cards](/components/card.md) that scroll sideways. It
-has no drag and drop. Each card has a "Move to" [Dropdown Menu](/components/dropdown-menu.md). Thus
+has no drag and drop. Each card has a "Move to" [Dropdown Menu](/components/dropdown-menu.md). So
 the keyboard and a pointer move a card in the same way.
 
 A vertical [Toolbar](/components/toolbar.md) floats at the start of the board. A zoom control floats
@@ -44,11 +44,12 @@ column is almost as wide as the screen. The board scrolls sideways with scroll s
 toolbar becomes a horizontal bar above the bottom safe area (`--jn-safe-bottom`). The zoom control
 is above the bar.
 
-The toolbar's arrow keys change with it: left and right, not up and down. The page component reads
-the width of its own window for this (`isPhone`).
+The toolbar's arrow keys change with it: left and right in place of up and down. The page component
+reads the width of its own window for this (`isPhone`).
 
 In this guide's preview frame, the arrow keys do not move along the toolbar. The roving focus
-reads the focus of the page, not of the frame. In an app, which has no frame, the keys work.
+reads the focus of the page. It does not read the focus of the frame. In an app, which has no frame,
+the keys work.
 
 ## Glass
 

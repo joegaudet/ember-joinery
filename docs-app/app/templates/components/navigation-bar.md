@@ -119,7 +119,7 @@ It yields its parts, and takes attributes on its `<header>`.
 | ----------------------------------- | --------------------------------------------------------------- |
 | `--jn-safe-top`                     | The room the bar keeps at the top, above its 2.75rem            |
 | `--jn-safe-left`, `--jn-safe-right` | The room the bar and the large title keep at the sides          |
-| `--jn-material-color`               | The bar's fill. Set this, not `background`                      |
+| `--jn-material-color`               | The bar's fill. Set this. Do not set `background`               |
 | `--jn-navigation-bar-reveal`        | How much of the bar shows over a large title, 0 to 1. Read only |
 
 ## Keyboard interactions

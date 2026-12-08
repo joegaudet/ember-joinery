@@ -62,10 +62,10 @@ move.
 ## Compact
 
 An inspector narrower than `@compactBreakpoint` shows the pane in a sheet, closed at the start. The
-default breakpoint is 768 pixels. The inspector measures its own width, not the width of the window.
-The sheet comes from the bottom, or from the inline end with `@compactSide="right"`. It has the name
-of the pane (`@label`). The sheet keeps an open state of its own: `@open` and `@onOpenChange` are
-for the wide layout.
+default breakpoint is 768 pixels. The inspector measures its own width. It does not measure the
+window. The sheet comes from the bottom, or from the inline end with `@compactSide="right"`. It has
+the name of the pane (`@label`). The sheet keeps an open state of its own: `@open` and
+`@onOpenChange` are for the wide layout.
 
 <Example @name="inspector-compact" @title="Compact" />
 

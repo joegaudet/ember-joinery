@@ -26,7 +26,7 @@ The Hero is a `<div>` with `data-jn-hero`, the attributes, and three rules. `wid
 `height: 100dvh` use the dynamic viewport units, which follow a phone's toolbars as they come
 and go. `position: relative` means that elements inside can be sticky, or absolutely positioned
 along the outside, for example headers and footers. The rules are in `@layer joinery` at no
-specificity. Thus a class of yours resizes it, as the example's classes do to fit the preview.
+specificity. So a class of yours resizes it, as the example's classes do to fit the preview.
 
 A Tailwind utility is in a layer of its own. It wins when `joinery` comes before that layer, as
 in the guide's [Tailwind setup](/getting-started/installation.md#tailwind-apps). See [layout

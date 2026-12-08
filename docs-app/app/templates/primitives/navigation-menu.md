@@ -38,7 +38,7 @@ import { NavigationMenu } from '@ember-joinery/primitives/navigation-menu'
   trigger and its content, the content closes after 150ms. It stays open if the pointer reaches
   the content (or the viewport) first.
 - **Viewport.** With a `Viewport`, every content shows in it. The viewport sets
-  `--radix-navigation-menu-viewport-width` and `-height` to the size of the open content. Thus
+  `--radix-navigation-menu-viewport-width` and `-height` to the size of the open content. So
   it can animate as one content replaces another. Each content's `data-motion` is `from-start`
   or `from-end` when it comes in, and `to-start` or `to-end` when it goes out. The direction
   comes from where its trigger is, by the screen's left and right, also right to left. Without a

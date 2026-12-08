@@ -23,13 +23,13 @@ function make<T extends object>(definition: Newable<T> | (() => T)): T {
 
 ## API
 
-| Export                       | What it does                                                                |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `isString(value)`            | Whether `value` is a string (not a `String` object)                         |
-| `isNonNullableObject(value)` | Whether `value` is an object, not `null` (a function is not one)            |
-| `isElement(value)`           | Whether `value` is a DOM element, from this window or another (an iframe's) |
-| `isNewable(value)`           | Whether `value` is a class, to call with `new`, not a function to call      |
-| `Newable<T>` (type)          | Anything `new` makes a `T` with                                             |
+| Export                       | What it does                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `isString(value)`            | Whether `value` is a primitive string. A `String` object is not one                        |
+| `isNonNullableObject(value)` | Whether `value` is an object and is not `null`. A function is not one                      |
+| `isElement(value)`           | Whether `value` is a DOM element, from this window or another (an iframe's)                |
+| `isNewable(value)`           | Whether `value` is a class to call with `new`. A function to call without `new` is not one |
+| `Newable<T>` (type)          | Anything `new` makes a `T` with                                                            |
 
 ### From ember-primitives
 

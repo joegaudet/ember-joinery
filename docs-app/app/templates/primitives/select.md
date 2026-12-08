@@ -41,7 +41,7 @@ import { Select } from '@ember-joinery/primitives/select'
   `setValue`.
 - **The value.** `s.Value` shows the chosen option's `ItemText` (a copy of its nodes, kept up to
   date) or `@placeholder`. While the select is closed, its options still render off the page, as
-  Radix renders them into a fragment. Thus the value and the trigger's typeahead know them.
+  Radix renders them into a fragment. So the value and the trigger's typeahead know them.
 - **Positions.** `@position="item-aligned"` (the default) places the list over its trigger, as a
   native select's menu opens. The chosen option's text is on the value. The list is as tall as
   fits 10px inside the viewport. `@position="popper"` anchors it with Radix's Popper arguments

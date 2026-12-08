@@ -39,8 +39,8 @@ The shell uses Tailwind utilities for its layout. See
 | `macos-inspector/arrange-panel.gts`    | The Arrange panel of the inspector                            |
 | `macos-inspector/data.ts`              | The sample data: the document, the fonts and the line spacing |
 
-The Inspector is the root, not the frame. Its `Trigger` must be inside the Inspector, and the
-trigger is in the title bar of the frame. The pane thus runs the full height of the window,
+The Inspector is the root. The frame is not. Its `Trigger` must be inside the Inspector, and the
+trigger is in the title bar of the frame. So the pane runs the full height of the window,
 beside the title bar and the status bar.
 
 The `controls` constant at the top of the page sets the `@controls` argument of the title bar. Keep

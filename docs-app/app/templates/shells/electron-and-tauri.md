@@ -48,7 +48,7 @@ Electron reads the CSS property. Tauri does not: it moves the window from an ele
 <TitleBar data-tauri-drag-region as |bar|>…</TitleBar>
 ```
 
-Tauri applies the attribute to that element only, not to its children. The window also needs
+Tauri applies the attribute to that element only. Its children do not get it. The window also needs
 the `core:window:allow-start-dragging` permission.
 
 ## Room for the window controls
@@ -133,8 +133,8 @@ html[data-jn-material='native'] [data-jn-window-frame] {
 <frame.Body class="bg-background">…</frame.Body>
 ```
 
-The text of the sidebar is then on the system's material, not on a colour from the theme.
-Use the theme's main text colour there, not the muted one.
+The text of the sidebar is then on the system's material. It is not on a colour from the
+theme. Use the theme's main text colour there. Do not use the muted one.
 
 ### The window's options
 
@@ -222,10 +222,10 @@ win.webContents.on('will-navigate', (event, url) => {
 win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 ```
 
-Load the built app from a custom protocol, not from a file. An Ember app has absolute asset
-paths (`/assets/…`). Its router uses the History API. A `file://` page supports neither.
-The example registers `app://joinery/`. Its handler serves `dist/`, answers with `index.html`
-for a route, and serves no file outside `dist/`.
+Load the built app from a custom protocol. Do not load it from a file. An Ember app has absolute
+asset paths (`/assets/…`). Its router uses the History API. A `file://` page supports neither. The
+example registers `app://joinery/`. Its handler serves `dist/`, answers with `index.html` for a
+route, and serves no file outside `dist/`.
 
 A Node.js test in the example loads `main.cjs` with a stub in place of Electron. The test checks
 these options.

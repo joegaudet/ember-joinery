@@ -44,7 +44,7 @@ off, both go again.
 
 ## Testing
 
-Harnesses do not look into shadow roots, so `ShadowedHarness` finds what renders there.
+Harnesses do not examine shadow roots, so `ShadowedHarness` finds what renders there.
 `@ember-joinery/test-support` also has ember-primitives' shadow DOM helpers.
 
 ```ts

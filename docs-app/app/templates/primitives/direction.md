@@ -23,11 +23,11 @@ provider is for a part of a page that differs from the rest.
 
 The provider renders a `<div dir>` with `display: contents`, so it adds no box to the layout.
 Inside phrasing content, such as a `<p>` or a `<button>`, a `<div>` is not allowed. There, give
-it `@as="span"`. It sets `display` through the CSSOM, not a `style` attribute. Thus a strict
-Content Security Policy does not block it.
+it `@as="span"`. It sets `display` through the CSSOM. It does not use a `style` attribute. So a
+strict Content Security Policy does not block it.
 
 Components do not need a context to find it. They read the direction from the document where
-they are. Thus it also applies to content in the top layer, such as an open popover. (Radix's
+they are. So it also applies to content in the top layer, such as an open popover. (Radix's
 provider renders no element. This one needs an element to hold `dir`.)
 
 ```ts

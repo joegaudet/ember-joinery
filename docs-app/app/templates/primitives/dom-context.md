@@ -65,7 +65,7 @@ run when the provider goes, so a timer or a subscription stops with it:
 | `@element` | tag name \| `false`        | `div`   | The provider's element (`display: contents`), or none |
 
 With `@element={{false}}`, the provider marks its place with an empty text node, so it adds no
-element. Then siblings that come after it can find it too, not only its descendants.
+element. Then siblings that come after it can find it too, in addition to its descendants.
 
 `Consume` takes `@key` and yields `{ data }`. If there is no provider above, a read of `data`
 throws.

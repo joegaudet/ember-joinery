@@ -42,7 +42,7 @@ while waiting to resolve"`). `original` is what was thrown.
 ### From ember-primitives
 
 It is the same API. Joinery also unwraps the module of an `import()`. It treats a class
-component as the value, not as a function to call. When there is no `<:success>` block, it
+component as the value. It does not call it as a function. When there is no `<:success>` block, it
 renders the component itself.
 
 ## Testing

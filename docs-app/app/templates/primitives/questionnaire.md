@@ -45,7 +45,7 @@ const items = [
   in `@onSubmit`. Before it calls that handler, it checks every item. An invalid item stops the
   submit. The questionnaire then moves to it and focuses its first answer.
 - **The items** are `<fieldset>`s, hidden and inert unless active. `@items` names them in order
-  (with `required`, `disabled` and each item's `choices`, for the shortcuts). Thus progress and
+  (with `required`, `disabled` and each item's `choices`, for the shortcuts). So progress and
   the buttons are right from the first render. Without it, the questionnaire steps through the
   rendered items in document order. A move to an item focuses it. An item's `aria-describedby`
   and `aria-keyshortcuts` keep the ones that you give it, merged with its own.

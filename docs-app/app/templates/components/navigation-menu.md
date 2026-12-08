@@ -100,8 +100,8 @@ import { NavigationMenu, navigationMenuTriggerStyle } from '@ember-joinery/ember
 ```
 
 Upstream merges the two looks with tailwind-merge. Where they conflict, the trigger's look overrides
-the link's. For example, in Nova the padding is the trigger's 10px by 6px, not the link's 8px all
-round. Joinery's styles do the same for an element with both classes.
+the link's. For example, in Nova the padding is the trigger's 10px by 6px. The link's 8px all
+round does not apply. Joinery's styles do the same for an element with both classes.
 
 ## RTL
 
@@ -204,7 +204,7 @@ content. It is `to-start` or `to-end` on the outgoing one.
 
 ## Accessibility
 
-- It is a `<nav>` landmark of links, as Radix's is, not a menu. Its triggers are buttons with
+- It is a `<nav>` landmark of links, as Radix's is. It is not a menu. Its triggers are buttons with
   `aria-expanded` and `aria-controls`. Each trigger names its content.
 - With a viewport, the contents render after the list. An `aria-owns` after the open trigger puts
   its content there for assistive technology. Tab goes from the trigger into the content. From its
@@ -231,16 +231,16 @@ await start.select('Introduction')
 await start.read('isOpen').should.be.false()
 ```
 
-| Member                                  | What it is                                                |
-| --------------------------------------- | --------------------------------------------------------- |
-| `list`, `triggers`, `triggerLabels`     | Its list, its triggers, and their text                    |
-| `listLinkElements`, `listLinks`         | The list's own links (not a content's), and their text    |
-| `trigger(label)`, `listLink(label)`     | The trigger, or the list's link, with that text           |
-| `item(label)`                           | An item (below)                                           |
-| `openItem`, `isOpen`, `open`            | The open item's name, whether one is open, and the item   |
-| `viewport`, `viewportSize`, `indicator` | The viewport, its size, and the indicator, while rendered |
-| `focused`                               | The text of the trigger or link that has focus            |
-| `pressEscape()`, `pressOutside()`       | Escape, or a press outside it                             |
+| Member                                  | What it is                                                           |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `list`, `triggers`, `triggerLabels`     | Its list, its triggers, and their text                               |
+| `listLinkElements`, `listLinks`         | The list's own links, and their text. A content's links do not count |
+| `trigger(label)`, `listLink(label)`     | The trigger, or the list's link, with that text                      |
+| `item(label)`                           | An item (below)                                                      |
+| `openItem`, `isOpen`, `open`            | The open item's name, whether one is open, and the item              |
+| `viewport`, `viewportSize`, `indicator` | The viewport, its size, and the indicator, while rendered            |
+| `focused`                               | The text of the trigger or link that has focus                       |
+| `pressEscape()`, `pressOutside()`       | Escape, or a press outside it                                        |
 
 An item has `trigger`, `value`, `isOpen`, `content`, `label`, `motion`, `links`, `linkElements` and
 `link(label)`. The last one finds a link by its text. For a link with a title and a description, the

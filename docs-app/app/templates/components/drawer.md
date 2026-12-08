@@ -88,8 +88,8 @@ Use `@direction` on the Drawer to set the side of the drawer. Available options 
 <Example @name="drawer-sides" @title="Sides" />
 
 A drawer slides in from its side, and a drag toward that side closes it. For the half second after
-it opens, a top or bottom drawer lets its content scroll, not drag. It also does this whenever the
-content is scrolled, as vaul's does.
+it opens, a top or bottom drawer lets its content scroll. The drawer does not drag. It also does
+this whenever the content is scrolled, as vaul's does.
 
 ## Responsive Dialog
 
@@ -177,7 +177,7 @@ It takes a [Dialog](/components/dialog.md)'s arguments (`@open`, `@defaultOpen`,
 | `@shouldScaleBackground`     | `boolean`                                | `false`    | Scale `[data-vaul-drawer-wrapper]` back while it is open                          |
 | `@setBackgroundColorOnScale` | `boolean`                                | `true`     | Make `<body>` black behind the scaled background                                  |
 | `@noBodyStyles`              | `boolean`                                | `false`    | Leave `<body>`'s styles alone                                                     |
-| `@autoFocus`                 | `boolean`                                | `false`    | Focus its first focusable element when it opens, not the drawer itself            |
+| `@autoFocus`                 | `boolean`                                | `false`    | When it opens, focus its first focusable element in place of the drawer itself    |
 | `@repositionInputs`          | `boolean`                                | `true`     | Keep a focused input in view when a phone's keyboard opens                        |
 | `@fixed`                     | `boolean`                                | `false`    | With `@repositionInputs`, shrink it and do not move it up                         |
 | `@onDrag`                    | `(event, percentageDragged) => void`     |            | Called as it is dragged, with how far toward closed (0 to 1)                      |
@@ -224,7 +224,7 @@ drag is for a pointer only. The drawer's own buttons and `Esc` can do all that a
 As in a [Dialog](/components/dialog.md), the content has the `dialog` role, and its Title names it.
 The page behind it is inert and does not scroll. When it closes, focus goes back to the trigger.
 
-When it opens, focus moves to the drawer itself (it takes `tabindex="-1"`). Thus a phone's keyboard
+When it opens, focus moves to the drawer itself (it takes `tabindex="-1"`). So a phone's keyboard
 does not open for an input in it. Vaul leaves focus on the trigger, behind the inert page. Joinery
 moves focus in, as WAI-ARIA's dialog pattern asks. `@autoFocus={{true}}` moves focus to the first
 focusable element instead. Joinery hides the handle from screen readers, as vaul does.
@@ -263,7 +263,7 @@ await drawer.read('isOpen').should.be.false()
 | `tapHandle()`        | Taps the `Handle`: the next snap point, or closed after the last             |
 
 `drag()` takes `{ duration, steps, from, pointerType }`. It is slow by default (600ms), so the
-distance decides the result, not the speed.
+distance decides the result. The speed does not.
 
 ## Upstream
 

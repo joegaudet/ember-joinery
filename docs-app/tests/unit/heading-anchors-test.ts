@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { linkHeadings } from 'docs-app/heading-anchors'
+import { addCopyButtons, focusableTables, linkHeadings } from 'docs-app/heading-anchors'
 
 function prose(): HTMLElement {
   const element = document.createElement('article')
@@ -43,5 +43,36 @@ module('Unit | linkHeadings', function () {
     assert.false(linkHeadings(element, '#nothing'), 'not there (yet)')
     linkHeadings(element, '')
     assert.strictEqual(element.querySelectorAll('a.heading-anchor').length, 2)
+  })
+})
+
+module('Unit | addCopyButtons', function () {
+  test('gives each code block of the prose a copy button, one time', function (assert) {
+    const element = document.createElement('article')
+    element.innerHTML =
+      '<pre><code>pnpm add x</code></pre><figure class="example"><pre><code>a</code></pre></figure>'
+    addCopyButtons(element)
+    addCopyButtons(element)
+    assert.strictEqual(element.querySelectorAll('button.code-copy').length, 1)
+    assert.dom('pre > button.code-copy', element).hasText('Copy').hasAttribute('type', 'button')
+    assert.dom('.example button', element).doesNotExist('an example has its own copy button')
+  })
+
+  test('leaves the code of the API reference alone', function (assert) {
+    const element = document.createElement('article')
+    element.innerHTML =
+      '<div class="api-reference"><pre class="api-import"><code>a</code></pre></div>'
+    addCopyButtons(element)
+    assert.dom('button', element).doesNotExist()
+  })
+})
+
+module('Unit | focusableTables', function () {
+  test('lets the keyboard reach each table of the prose, which can scroll', function (assert) {
+    const element = document.createElement('article')
+    element.innerHTML = '<table></table><figure class="example"><table></table></figure>'
+    focusableTables(element)
+    assert.dom(':scope > table', element).hasAttribute('tabindex', '0')
+    assert.dom('.example table', element).doesNotHaveAttribute('tabindex', "an example's own")
   })
 })

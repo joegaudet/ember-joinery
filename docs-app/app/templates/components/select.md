@@ -173,10 +173,10 @@ It holds the scroll buttons and the viewport around your options, as upstream's 
 
 ### s.Item, s.Group, s.Label, s.Separator
 
-`s.Item` takes `@value` (not `''`), `@disabled`, `@textValue` (the text for typeahead, when its
-text is not plain) and `@icon` (its check mark). Its block is the option's text. The value shows
-this text when the user chooses the option. `s.Group` is a `role="group"`, named by the `s.Label`
-inside it. Assistive technology skips `s.Separator`.
+`s.Item` takes `@value` (it must not be `''`), `@disabled`, `@textValue` (the text for typeahead,
+when its text is not plain) and `@icon` (its check mark). Its block is the option's text. The value
+shows this text when the user chooses the option. `s.Group` is a `role="group"`, named by the
+`s.Label` inside it. Assistive technology skips `s.Separator`.
 
 ### Data attributes
 

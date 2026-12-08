@@ -45,14 +45,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-    />
-    <!-- Code blocks are dark in both schemes, like an editor, so one theme. -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-      integrity="sha384-wFjoQjtV1y5jVHbt0p35Ui8aV8GVpEZkyF99OXWqP/eNJDU93D3Ugxkoyh6Y2I4A"
-      crossorigin="anonymous"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
     />
     <!-- site.css first: it puts its layer below Joinery's. -->
     <link rel="stylesheet" href="site.css" />
@@ -601,7 +594,7 @@ await dialog.read('isOpen').should.be.true()</code></pre>
         <p>
           Joinery targets WCAG 2.2 AA. Every component has the roles, states, keyboard and focus
           management of its WAI-ARIA pattern. Every test ends in an axe audit. The harnesses read
-          state through ARIA, as a screen reader does. Thus, your own tests also check the ARIA
+          state through ARIA, as a screen reader does. So your own tests also check the ARIA
           contract.
         </p>
         <div class="features two-up">
@@ -645,9 +638,9 @@ await dialog.read('isOpen').should.be.true()</code></pre>
               </h3>
               <p class="jn-card-description" data-slot="card-description">
                 Progress announces its value, and a wide Table scrolls from the keyboard. The menus
-                make the page inert, not <code>aria-hidden</code>. Data Table sorts with
-                <code>aria-sort</code>. A destructive Alert's description has the full red, so it
-                meets 4.5:1 contrast. The other pixels stay shadcn's.
+                make the page <code>inert</code> in place of <code>aria-hidden</code>. Data Table
+                sorts with <code>aria-sort</code>. A destructive Alert's description has the full
+                red, so it meets 4.5:1 contrast. The other pixels stay shadcn's.
               </p>
             </div>
           </article>
@@ -713,7 +706,7 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
 @import '@ember-joinery/ember/tailwind.css';</code></pre>
         <p>
           The heavier components come in packages of their own. Each package wraps the one library
-          that it needs. Thus, an app installs only what it uses:
+          that it needs. So an app installs only what it uses:
         </p>
         <div class="jn-table-container site-table" data-slot="table-container">
           <table class="jn-table" data-slot="table">
@@ -1935,8 +1928,8 @@ import '@ember-joinery/ember/joinery.css'</code></pre>
               <a href="guide/components/carousel.md">Carousel</a>,
               <a href="guide/components/chart.md">Chart</a>,
               <a href="guide/components/code-block.md">Code Block</a>,
-              <a href="guide/components/data-table.md">Data Table</a>, and on Formwright's
-              libraries: <a href="guide/components/file-upload.md">File Upload</a>,
+              <a href="guide/components/data-table.md">Data Table</a>. On Formwright's libraries:
+              <a href="guide/components/file-upload.md">File Upload</a>,
               <a href="guide/components/masked-input.md">Masked Input</a>,
               <a href="guide/components/phone-input.md">Phone Input</a>,
               <a href="guide/components/power-calendar.md">Power Calendar</a> (and its
@@ -1951,7 +1944,7 @@ import '@ember-joinery/ember/joinery.css'</code></pre>
             <h3>Charts, blocks and primitives</h3>
             <p>
               shadcn's <a href="guide/charts/index.md">charts gallery</a> (area, bar, line, pie,
-              radar, radial and tooltips), its login, signup, dashboard and settings
+              radar, radial and tooltips). Its login, signup, dashboard and settings
               <a href="guide/blocks/index.md">blocks</a>, and the
               <a href="guide/primitives/index.md">primitives</a> underneath, from Accordion to
               Zoetrope

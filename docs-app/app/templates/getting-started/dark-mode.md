@@ -3,7 +3,7 @@
 Adding dark mode to your app.
 
 Joinery's dark mode is shadcn's. Each token of the theme has a dark value, set on the `dark`
-class. Thus, `dark` on `<html>` turns the whole page dark. On any other element, the class turns
+class. So, `dark` on `<html>` turns the whole page dark. On any other element, the class turns
 only the part of the page inside that element dark.
 
 shadcn's pages add a theme provider for each framework. Joinery has one for every Ember app:
@@ -16,7 +16,7 @@ the `color-scheme` property, which the browser's own controls and scrollbars fol
 ## Apply the choice when the app boots
 
 The app owns `ColorScheme`, so there is one for each app (and each test). It applies itself the
-first time that code asks for it. Thus, ask for it in the application route. If the defaults do
+first time that code asks for it. So, ask for it in the application route. If the defaults do
 not suit your app, configure it there:
 
 ```ts

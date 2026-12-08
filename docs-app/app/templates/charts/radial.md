@@ -37,7 +37,7 @@ chart's centre (`cx`, `cy`) and the axis's radii. Upstream's `content` function 
 ## Radial Chart - Stacked
 
 Stacked bars share a ring. As in Recharts, a radial chart's angle axis runs to the largest single
-value, not to the largest stack. Thus, the end of the axis cuts the outer bar of a stack.
+value. It does not run to the largest stack. So, the end of the axis cuts the outer bar of a stack.
 
 <Example @name="chart-radial-stacked" @title="Radial Chart - Stacked" />
 

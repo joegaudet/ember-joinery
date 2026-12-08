@@ -242,7 +242,7 @@ Menu, a Popover, a Select or a Tooltip. A Combobox's input can also be a group's
 
 Radix's overlay roots (and Base UI's Combobox) render no element, so upstream's trigger is the
 group's own child. A Joinery overlay's root is an element with `display: contents` around its
-trigger, so it adds no box. `button-group.css` restates the group's rules one root down. Thus the
+trigger, so it adds no box. `button-group.css` restates the group's rules one root down. So the
 trigger joins its neighbours as upstream's does. The same goes for an Input Group's addon that is
 an overlay's trigger (`button-group-nested`).
 

@@ -36,7 +36,7 @@ import { Tabs } from '@ember-joinery/primitives/tabs'
   `"manual"` waits for Enter, Space or a click.
 - **Panels.** A panel's block renders only while its tab is selected (or with `@forceMount`).
   The panel stays, `hidden`. A tab names its panel in `aria-controls` when the panel is there.
-  Thus tabs work with no panels, as upstream's examples show them.
+  So tabs work with no panels, as upstream's examples show them.
 - Each part is a component (`t.List`, `t.Trigger`, `t.Content`, each with `@as`). Or use a
   modifier on an element of your own (`t.list`, `t.trigger`, `t.content`).
 
@@ -82,7 +82,7 @@ keys.
 
 `TabsState` is the tabs' behaviour, for a component that renders its own parts, as the styled
 one does. Its `listModifier()`, `triggerModifier()` and `contentModifier()` take a function that
-adds to each part's spec. Thus a component can put its own classes on them:
+adds to each part's spec. So a component can put its own classes on them:
 
 ```ts
 import { TabsState } from '@ember-joinery/primitives/tabs'

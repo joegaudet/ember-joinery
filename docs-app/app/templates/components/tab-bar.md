@@ -4,8 +4,8 @@ The tab bar of a phone or tablet app, at the bottom of the screen. It has links 
 sections.
 
 shadcn/ui has no Tab Bar. This is Joinery's own, modelled on the tab bar of iOS and iPadOS. It uses
-Joinery's tokens. It is navigation, so it is a `<nav>` of links, not a [Tabs](/components/tabs.md)
-`tablist`.
+Joinery's tokens. It is navigation, so it is a `<nav>` of links. It is not a
+[Tabs](/components/tabs.md) `tablist`.
 
 <Example @name="tab-bar-demo" @title="Tab Bar" />
 

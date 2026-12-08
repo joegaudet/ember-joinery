@@ -148,8 +148,8 @@ Groups consecutive messages from the same sender. It takes `@as` and `@name`, fo
 ### Avatar
 
 The avatar slot, aligned to the bottom of the message. When the message has a `Footer`, the avatar
-moves up. It stays aligned with the message surface, not with the footer. When it is empty, it keeps
-its width, so a message lines up with the next one's avatar.
+moves up. It stays aligned with the message surface. It does not align with the footer. When it is
+empty, it keeps its width, so a message lines up with the next one's avatar.
 
 ### Content
 

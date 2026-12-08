@@ -49,7 +49,7 @@ sidebar. A `TabBar` in the shell's footer holds the four sections. Each tab is a
 levels: the list of the pages of the section, then one page. A `NavigationBar` at the top shows the
 title, the back button of the `NavigationStack` and the user menu.
 
-The page reads the width with `matchMedia` on the window that it renders in. Thus the page also
+The page reads the width with `matchMedia` on the window that it renders in. So the page also
 works in a frame. The rows of the list, the back button and the user menu are 44px high.
 
 The stack uses `@depth` and `@onBack`, and `@edgeSwipe={{false}}`. An app with routes removes

@@ -28,7 +28,7 @@ import { Avatar } from '@ember-joinery/primitives/avatar'
 ```
 
 The avatar yields the state of its image (`status`, and `isLoading`, `isLoaded` and `isError`).
-Thus the block can show its own content while the image loads. For CSS, the root has
+So the block can show its own content while the image loads. For CSS, the root has
 `data-loading` while the image loads, and `data-error` if the image failed.
 
 `ImageLoader` loads one image off the page, as Radix's `useImageLoadingStatus` does. Use it in
@@ -79,7 +79,7 @@ A `span` (or `@as`) with `data-test-jn-part="fallback"`. It shows while the imag
 
 ## Accessibility
 
-Give the image `alt`. Neither the avatar nor the image adds one. Thus a missing `alt` fails your
+Give the image `alt`. Neither the avatar nor the image adds one. So a missing `alt` fails your
 accessibility audit, as it should. The fallback is text, and assistive technology reads it while
 it shows.
 

@@ -92,7 +92,7 @@ for each set of options.
 ## Testing
 
 `settled()` waits for each observed element's first report. A scroll's reports come in the next
-frame. Thus `@ember-joinery/test-support` has `scrollIntoView(target)`, which scrolls to an
+frame. So `@ember-joinery/test-support` has `scrollIntoView(target)`, which scrolls to an
 element (or selector) as a user would and waits for them. For any other change, it has
 `waitForObservers()`:
 

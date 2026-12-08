@@ -55,7 +55,7 @@ your own, the module exports `accepts(file, accept)`, `filesFrom(files, accept, 
 | `Enter` | Opens the file picker (the browser's, for the input) |
 | `Space` | Opens the file picker                                |
 
-Drag and drop has no keyboard equivalent. Thus the file picker is always there as a way to pick
+Drag and drop has no keyboard equivalent. So the file picker is always there as a way to pick
 files. `DocumentFileDrop` takes only drops, so also give the page a `FileDrop` (or a file
 input).
 

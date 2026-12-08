@@ -95,7 +95,7 @@ Upstream's button sets the dialog's `open`. Here, the button calls `setOpen` wit
 
 <Example @name="command-shortcuts" @title="Shortcuts" />
 
-A `c.Shortcut` is text at the end of the item (`⌘P`), not a key binding. Its text is part of
+A `c.Shortcut` is text at the end of the item (`⌘P`). It is not a key binding. Its text is part of
 the item's value, as in cmdk, so the value of Profile is `Profile ⌘P`.
 
 ## Groups

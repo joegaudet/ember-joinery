@@ -47,7 +47,7 @@ and it moves focus to `Main`.
 ## Alt layout
 
 `@layout="alt"` runs the sidebar and the aside the full height of the shell. The header and the
-footer are then beside the sidebar, not over it.
+footer are then beside the sidebar. They are not over it.
 
 <Example @name="app-shell-alt" @title="Alt layout" @block={{true}} />
 
@@ -137,14 +137,14 @@ The shell wraps the app, so its elements have no `data-slot`. Style them by thes
 ## Accessibility
 
 - Each region is a landmark: `<header>`, `<nav>`, `<main>`, `<aside>` and `<footer>`. The
-  sidebar and the aside have names (`@label`). Thus two navigation landmarks on a page are
+  sidebar and the aside have names (`@label`). So two navigation landmarks on a page are
   different to assistive technology.
 - A page has one `<main>`. Render `Main` one time.
 - The skip link satisfies WCAG 2.4.1 (Bypass Blocks). Keep it, unless the app has its own.
 - `Main` has `tabindex="-1"`, so the skip link can move focus to it. It shows no focus ring,
   because it is not a control.
 - In fullscreen mode, `Main` is the region that scrolls. A region that scrolls must be in reach
-  of the keyboard. Thus it has `tabindex="0"` and shows a focus ring. The arrow keys then scroll
+  of the keyboard. So it has `tabindex="0"` and shows a focus ring. The arrow keys then scroll
   it.
 
 ## Testing

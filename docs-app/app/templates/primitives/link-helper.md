@@ -56,8 +56,8 @@ The module also exports, for use in JavaScript:
 
 It is the same helper, from `@ember-joinery/primitives/link-helper` (ember-primitives'
 `helpers/link`). Joinery's `isActive` also handles the app's `rootURL` when query params count.
-With `includeActiveQueryParams=true`, the link's own params must match too, not only the current
-URL's. The module's other exports have new names. Thus their names tell what they are about,
+With `includeActiveQueryParams=true`, the link's own params must also match, in addition to the
+current URL's. The module's other exports have new names. So their names tell what they are about,
 next to everything else that `@ember-joinery/primitives` exports:
 
 | ember-primitives (`helpers/link`) | Joinery           |

@@ -86,8 +86,8 @@ The view does not hide the sidebar on its own when the view becomes too narrow. 
 ## Compact
 
 A view narrower than `@compactBreakpoint` (768 pixels) shows one column at a time, as a stack. The
-view measures its own width for this, not the window's. `@compactColumn`, `@defaultCompactColumn`
-and `@onCompactColumnChange` say which column. The default is `sidebar`.
+view measures its own width for this. It does not measure the window. `@compactColumn`,
+`@defaultCompactColumn` and `@onCompactColumnChange` say which column. The default is `sidebar`.
 
 When the user picks an item, call `view.showColumn`. Put a `BackButton` in the column that shows the
 item. `BackButton` renders only in a narrow view that is past its first column. `SidebarToggle`

@@ -1,3 +1,5 @@
+import { isString } from '@sindresorhus/is'
+
 type Listener = () => void
 
 /** A set of change listeners: `add` returns the function that removes the listener. */
@@ -16,7 +18,7 @@ export class Listeners {
 
 /** A string, or undefined for any other value. */
 export function str(value: unknown): string | undefined {
-  return typeof value === 'string' && value !== '' ? value : undefined
+  return isString(value) && value !== '' ? value : undefined
 }
 
 /**

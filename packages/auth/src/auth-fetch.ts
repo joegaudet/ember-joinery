@@ -1,3 +1,4 @@
+import { isString } from '@sindresorhus/is'
 import type { AuthAdapter } from './adapter.ts'
 
 type Fetch = typeof fetch
@@ -13,7 +14,7 @@ export interface AuthFetchOptions {
 }
 
 const urlOf = (input: RequestInfo | URL): string =>
-  typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  isString(input) ? input : input instanceof URL ? input.href : input.url
 
 /**
  * A `fetch` that sends the session of `adapter`.

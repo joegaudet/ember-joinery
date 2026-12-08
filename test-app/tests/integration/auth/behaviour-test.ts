@@ -160,7 +160,9 @@ module('Integration | auth | cookie adapter (FR-4, FR-8, FR-9)', function (hooks
   test('a wrong password is an AuthError "invalid"', async function (assert) {
     const h = fakeHost()
     h.nextLogin = 'invalid'
-    const error = await studio(h).signInWithPassword('joe', 'nope').catch((e: unknown) => e)
+    const error = await studio(h)
+      .signInWithPassword('joe', 'nope')
+      .catch((e: unknown) => e)
     assert.true(error instanceof AuthError)
     assert.strictEqual((error as AuthError).code, 'invalid')
     assert.false(h.signedIn)
@@ -169,7 +171,9 @@ module('Integration | auth | cookie adapter (FR-4, FR-8, FR-9)', function (hooks
   test('a 429 is "rate-limited" with the seconds of Retry-After', async function (assert) {
     const h = fakeHost()
     h.nextLogin = 'limited'
-    const error = (await studio(h).signInWithPassword('joe', 'x').catch((e: unknown) => e)) as AuthError
+    const error = (await studio(h)
+      .signInWithPassword('joe', 'x')
+      .catch((e: unknown) => e)) as AuthError
     assert.strictEqual(error.code, 'rate-limited')
     assert.strictEqual(error.retryAfter, 900)
   })
@@ -248,15 +252,17 @@ module('Integration | auth | provider fixes (FR-2, FR-7)', function (hooks) {
     const adapter = auth0Adapter(f.sdk)
     await adapter.signIn({ returnTo: '//evil.example' })
     assert.deepEqual(f.signInStarts, [{ returnTo: '/' }])
-    const { returnTo } = await adapter.handleCallback!(new URL('https://app.example/auth/callback?code=c'))
+    const { returnTo } = await adapter.handleCallback!(
+      new URL('https://app.example/auth/callback?code=c'),
+    )
     assert.strictEqual(returnTo, '/studio/posts')
   })
 
   test('Auth0: a provider error is an AuthError with the provider code', async function (assert) {
     const adapter = auth0Adapter(fakeAuth0().sdk)
-    const error = (await adapter
-      .handleCallback!(new URL('https://app.example/auth/callback?error=access_denied'))
-      .catch((e: unknown) => e)) as AuthError
+    const error = (await adapter.handleCallback!(
+      new URL('https://app.example/auth/callback?error=access_denied'),
+    ).catch((e: unknown) => e)) as AuthError
     assert.strictEqual(error.code, 'provider')
     assert.strictEqual(error.providerCode, 'access_denied')
   })
@@ -301,7 +307,11 @@ module('Integration | auth | crossTab (FR-6)', function (hooks) {
   })
 
   test('with no BroadcastChannel it does nothing', function (assert) {
-    const t = crossTab(() => {}, 'x', () => undefined)
+    const t = crossTab(
+      () => {},
+      'x',
+      () => undefined,
+    )
     t.signedOut()
     t.stop()
     assert.ok(true, 'no error')

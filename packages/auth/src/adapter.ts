@@ -1,3 +1,5 @@
+import { isString, isUndefined } from '@sindresorhus/is'
+
 /**
  * The contract that each provider adapter obeys. The session service, `authFetch` and the
  * components know only this contract, so an app changes its provider by a change of one import.
@@ -24,9 +26,7 @@ export interface AuthUser {
  * browser: show no "Sign in" and do not redirect on it.
  */
 export type SessionState =
-  | { status: 'unknown' }
-  | { status: 'signed-out' }
-  | { status: 'signed-in'; user: AuthUser }
+  { status: 'unknown' } | { status: 'signed-out' } | { status: 'signed-in'; user: AuthUser }
 
 /** `bearer`: each API call sends a token. `cookie`: the host keeps an `HttpOnly` cookie. */
 export type Transport = 'bearer' | 'cookie'
@@ -87,7 +87,7 @@ export class AuthError extends Error {
  * cannot send the user to another site.
  */
 export function safeReturnTo(value: unknown): string {
-  if (typeof value !== 'string') return '/'
+  if (!isString(value)) return '/'
   let path = value.trim()
   try {
     path = decodeURIComponent(path)
@@ -102,5 +102,5 @@ export function safeReturnTo(value: unknown): string {
 
 /** True when there is no browser: a server render, where adapters must do nothing. */
 export function isServer(): boolean {
-  return typeof window === 'undefined' || typeof document === 'undefined'
+  return isUndefined(globalThis.window) || isUndefined(globalThis.document)
 }

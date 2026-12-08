@@ -68,7 +68,9 @@ export function auth0Adapter(client: Auth0ClientLike): AuthAdapter {
       try {
         const { appState } = await client.handleRedirectCallback(url.href)
         listeners.emit()
-        return { returnTo: safeReturnTo((appState as { returnTo?: unknown } | undefined)?.returnTo) }
+        return {
+          returnTo: safeReturnTo((appState as { returnTo?: unknown } | undefined)?.returnTo),
+        }
       } catch (error) {
         const e = error as { error?: string; error_description?: string; message?: string }
         throw new AuthError('provider', e.error_description ?? e.message ?? 'Sign-in failed', {

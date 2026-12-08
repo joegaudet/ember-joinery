@@ -30,7 +30,10 @@ export interface UserManagerLike {
  * Zitadel, Google and others. An expired user gets one silent renew. The server checks the
  * token with `@benchdog-ts/identity-oidc`.
  */
-export function oidcAdapter(manager: UserManagerLike, options: { provider?: string } = {}): AuthAdapter {
+export function oidcAdapter(
+  manager: UserManagerLike,
+  options: { provider?: string } = {},
+): AuthAdapter {
   const listeners = new Listeners()
   const renew = async () => {
     try {
@@ -92,7 +95,9 @@ export function oidcAdapter(manager: UserManagerLike, options: { provider?: stri
       }
       try {
         const user = await manager.signinRedirectCallback(url.href)
-        return { returnTo: safeReturnTo((user.state as { returnTo?: unknown } | undefined)?.returnTo) }
+        return {
+          returnTo: safeReturnTo((user.state as { returnTo?: unknown } | undefined)?.returnTo),
+        }
       } catch (e) {
         throw new AuthError('provider', (e as Error).message)
       }

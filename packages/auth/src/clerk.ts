@@ -3,7 +3,8 @@ import { str } from './-private/listeners.ts'
 
 /** The part of a Clerk instance of `@clerk/clerk-js` that the adapter calls. */
 export interface ClerkLike {
-  session: { getToken(options?: { skipCache?: boolean }): Promise<string | null> } | null | undefined
+  session:
+    { getToken(options?: { skipCache?: boolean }): Promise<string | null> } | null | undefined
   user:
     | {
         id: string

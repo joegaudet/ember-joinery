@@ -1,3 +1,5 @@
+import { isUndefined } from '@sindresorhus/is'
+
 /** The default name of the channel that tells the other tabs about a sign-out. */
 export const AUTH_CHANNEL = 'joinery-auth'
 
@@ -17,7 +19,7 @@ export function crossTab(
   onSignedOut: () => void,
   name = AUTH_CHANNEL,
   open: (name: string) => ChannelLike | undefined = n =>
-    typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(n),
+    isUndefined(globalThis.BroadcastChannel) ? undefined : new BroadcastChannel(n),
 ): { signedOut(): void; stop(): void } {
   const channel = open(name)
   const listener = (event: MessageEvent) => {

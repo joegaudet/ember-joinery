@@ -65,7 +65,9 @@ const CASES: Case[] = [
         adapter,
         // An Auth0 sign-in completes in the callback route, which calls handleCallback.
         signInAtProvider: async () => {
-          await adapter.handleCallback?.(new URL('https://app.example/auth/callback?code=c&state=s'))
+          await adapter.handleCallback?.(
+            new URL('https://app.example/auth/callback?code=c&state=s'),
+          )
         },
       }
     },

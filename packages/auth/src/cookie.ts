@@ -1,10 +1,19 @@
-import { AuthError, safeReturnTo, type AuthAdapter, type AuthUser, type SessionState } from './adapter.ts'
+import {
+  AuthError,
+  safeReturnTo,
+  type AuthAdapter,
+  type AuthUser,
+  type SessionState,
+} from './adapter.ts'
 import { REQUESTED_WITH } from './auth-fetch.ts'
 import { Listeners, goToSignIn, str } from './-private/listeners.ts'
 
 /** The browser half of WebAuthn: `@simplewebauthn/browser`, or a module with its shape. */
 export interface WebAuthnLike {
-  startAuthentication(options: { optionsJSON: never; useBrowserAutofill?: boolean }): Promise<unknown>
+  startAuthentication(options: {
+    optionsJSON: never
+    useBrowserAutofill?: boolean
+  }): Promise<unknown>
   startRegistration(options: { optionsJSON: never }): Promise<unknown>
 }
 
@@ -45,7 +54,9 @@ export interface CookieAdapter extends AuthAdapter {
 
 const cancelled = (error: unknown) => {
   const e = error as { name?: string; code?: string }
-  return e.name === 'NotAllowedError' || e.name === 'AbortError' || e.code === 'ERROR_CEREMONY_ABORTED'
+  return (
+    e.name === 'NotAllowedError' || e.name === 'AbortError' || e.code === 'ERROR_CEREMONY_ABORTED'
+  )
 }
 
 /**
@@ -62,7 +73,9 @@ export function cookieAdapter(options: CookieAdapterOptions): CookieAdapter {
     let payload: string | undefined
     if (body !== undefined) {
       headers['content-type'] = form ? 'application/x-www-form-urlencoded' : 'application/json'
-      payload = form ? new URLSearchParams(body as Record<string, string>).toString() : JSON.stringify(body)
+      payload = form
+        ? new URLSearchParams(body as Record<string, string>).toString()
+        : JSON.stringify(body)
     }
     try {
       return await fetchFn(path, { method, headers, body: payload, credentials: 'same-origin' })
@@ -136,7 +149,10 @@ export function cookieAdapter(options: CookieAdapterOptions): CookieAdapter {
         if (cancelled(e)) throw new AuthError('cancelled', 'No passkey was used.')
         throw new AuthError('provider', (e as Error).message)
       }
-      const response = await request('POST', `${base}/verify`, { kind: 'sign-in', response: answer })
+      const response = await request('POST', `${base}/verify`, {
+        kind: 'sign-in',
+        response: answer,
+      })
       if (!response.ok) fail(response)
       listeners.emit()
     },
@@ -150,7 +166,11 @@ export function cookieAdapter(options: CookieAdapterOptions): CookieAdapter {
         if (cancelled(e)) throw new AuthError('cancelled', 'No passkey was added.')
         throw new AuthError('provider', (e as Error).message)
       }
-      const response = await request('POST', `${base}/verify`, { kind: 'add', response: answer, name })
+      const response = await request('POST', `${base}/verify`, {
+        kind: 'add',
+        response: answer,
+        name,
+      })
       if (!response.ok) fail(response)
       return (await response.json()) as Passkey
     },

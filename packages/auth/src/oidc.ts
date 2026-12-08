@@ -1,5 +1,5 @@
 import { AuthError, safeReturnTo, type AuthAdapter, type SessionState } from './adapter.ts'
-import { Listeners, str } from './-private/listeners.ts'
+import { str } from './-private/listeners.ts'
 
 type Listener = () => void
 
@@ -16,6 +16,7 @@ export interface UserManagerLike {
   signinRedirect(args?: { state?: unknown }): Promise<void>
   signinRedirectCallback(url?: string): Promise<OidcUserLike>
   signinSilent(): Promise<OidcUserLike | null>
+  /** On a full-page redirect it removes the user, then never settles. */
   signoutRedirect(): Promise<void>
   events: {
     addUserLoaded(fn: Listener): unknown
@@ -34,7 +35,6 @@ export function oidcAdapter(
   manager: UserManagerLike,
   options: { provider?: string } = {},
 ): AuthAdapter {
-  const listeners = new Listeners()
   const renew = async () => {
     try {
       return (await manager.signinSilent()) !== null
@@ -82,8 +82,16 @@ export function oidcAdapter(
       await manager.signinRedirect({ state: { returnTo: safeReturnTo(opts.returnTo) } })
     },
     async signOut() {
-      await manager.signoutRedirect()
-      listeners.emit()
+      // signoutRedirect never settles when it leaves the page, so wait only until it removes
+      // the user. An error before that comes through the race.
+      const removed = new Promise<void>(resolve => {
+        const done = () => {
+          manager.events.removeUserUnloaded(done)
+          resolve()
+        }
+        manager.events.addUserUnloaded(done)
+      })
+      await Promise.race([removed, manager.signoutRedirect()])
     },
     renew,
     async handleCallback(url) {

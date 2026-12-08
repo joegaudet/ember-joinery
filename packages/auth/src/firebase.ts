@@ -10,6 +10,8 @@ export interface FirebaseAuthLike {
     photoURL: string | null
     getIdToken(forceRefresh?: boolean): Promise<string>
   } | null
+  /** Settles when Firebase has read the stored user. Firebase JS SDK 10.1 or later. */
+  authStateReady(): Promise<void>
   onIdTokenChanged(listener: () => void): () => void
   signOut(): Promise<void>
 }
@@ -27,6 +29,8 @@ export function firebaseAdapter(
     transport: 'bearer',
     provider: 'Firebase',
     async state(): Promise<SessionState> {
+      // `currentUser` is null until Firebase reads the stored user.
+      await auth.authStateReady()
       const u = auth.currentUser
       if (!u) return { status: 'signed-out' }
       return {
@@ -40,6 +44,7 @@ export function firebaseAdapter(
       }
     },
     async token() {
+      await auth.authStateReady()
       return (await auth.currentUser?.getIdToken()) ?? null
     },
     subscribe: listener => auth.onIdTokenChanged(listener),

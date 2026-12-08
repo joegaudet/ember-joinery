@@ -94,10 +94,15 @@ export function safeReturnTo(value: unknown): string {
   } catch {
     return '/'
   }
-  if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return '/'
+  const raw = value.trim()
+  if (!raw.startsWith('/') || !path.startsWith('/') || path.startsWith('//')) return '/'
+  if (path.includes('\\')) return '/'
   // A control character (a tab or a new line can hide a second slash) is not a plain path.
   for (const char of path) if (char.charCodeAt(0) < 0x20) return '/'
-  return value.trim()
+  // Give back what a URL parser reads, so a later decode cannot change the origin.
+  const url = new URL(raw, 'http://local.invalid')
+  if (url.origin !== 'http://local.invalid') return '/'
+  return url.pathname + url.search + url.hash
 }
 
 /** True when there is no browser: a server render, where adapters must do nothing. */

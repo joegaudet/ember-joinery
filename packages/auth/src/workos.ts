@@ -1,4 +1,4 @@
-import { safeReturnTo, type AuthAdapter, type SessionState } from './adapter.ts'
+import { AuthError, safeReturnTo, type AuthAdapter, type SessionState } from './adapter.ts'
 import { Listeners, str } from './-private/listeners.ts'
 
 /** The part of a client of `@workos-inc/authkit-js` (`createClient`) that the adapter calls. */
@@ -68,7 +68,13 @@ export function workosAdapter(client: WorkOSClientLike): AuthAdapter {
         return false
       }
     },
-    async handleCallback() {
+    async handleCallback(url) {
+      const error = url.searchParams.get('error')
+      if (error) {
+        throw new AuthError('provider', url.searchParams.get('error_description') ?? error, {
+          providerCode: error,
+        })
+      }
       const returnTo = safeReturnTo(sessionStorage.getItem(RETURN_KEY))
       sessionStorage.removeItem(RETURN_KEY)
       listeners.emit()

@@ -101,9 +101,12 @@ export function fakeUserManager(): FakeProvider<UserManagerLike> {
       for (const l of [...loaded]) l()
       return user
     },
-    async signoutRedirect() {
+    // As oidc-client-ts: it removes the user, then the page goes to the issuer, so the
+    // promise never settles.
+    signoutRedirect() {
       user = null
       for (const l of [...unloaded]) l()
+      return new Promise<void>(() => {})
     },
     events: {
       addUserLoaded: fn => loaded.add(fn),
@@ -210,12 +213,39 @@ export function fakeSupabase(): FakeProvider<SupabaseLike> {
   }
 }
 
-export function fakeFirebase(): FakeProvider<FirebaseAuthLike> {
+/**
+ * `stored`: a user signed in before this page load. As Firebase does, `currentUser` stays null
+ * until `authStateReady()` settles, after it reads the user from storage.
+ */
+export function fakeFirebase(stored = false): FakeProvider<FirebaseAuthLike> {
   const listeners = new Set<Listener>()
   let token = nextToken()
   let expired = false
+  let restore: Promise<void> | undefined
+  const user = (): NonNullable<FirebaseAuthLike['currentUser']> => ({
+    uid: 'fb-joe',
+    displayName: 'Joe Gaudet',
+    email: 'joe@example.com',
+    photoURL: null,
+    async getIdToken(force) {
+      if (expired || force) {
+        expired = false
+        token = nextToken()
+      }
+      return token
+    },
+  })
   const sdk: FirebaseAuthLike = {
     currentUser: null,
+    authStateReady() {
+      restore ??= new Promise<void>(resolve =>
+        setTimeout(() => {
+          if (stored) sdk.currentUser = user()
+          resolve()
+        }, 10),
+      )
+      return restore
+    },
     onIdTokenChanged(fn) {
       listeners.add(fn)
       return () => listeners.delete(fn)
@@ -229,19 +259,7 @@ export function fakeFirebase(): FakeProvider<FirebaseAuthLike> {
     sdk,
     signInStarts: [],
     async signInAtProvider() {
-      sdk.currentUser = {
-        uid: 'fb-joe',
-        displayName: 'Joe Gaudet',
-        email: 'joe@example.com',
-        photoURL: null,
-        async getIdToken(force) {
-          if (expired || force) {
-            expired = false
-            token = nextToken()
-          }
-          return token
-        },
-      }
+      sdk.currentUser = user()
       for (const l of [...listeners]) l()
     },
     expire: () => (expired = true),
@@ -329,6 +347,8 @@ export interface FakeHost {
   passkeys: { id: string; name: string; createdAt: string; lastUsedAt: string | null }[]
   /** The answer of the next password sign-in: 'ok', 'invalid' or 'limited'. */
   nextLogin: 'ok' | 'invalid' | 'limited'
+  /** The answer of the next sign-out: 'ok', or 'forbidden' (a 403). */
+  nextLogout: 'ok' | 'forbidden'
 }
 
 /** A host that obeys the cookie contract, in memory. Paths are under `/studio`. */
@@ -338,6 +358,7 @@ export function fakeHost(): FakeHost {
     signedIn: false,
     passkeys: [],
     nextLogin: 'ok',
+    nextLogout: 'ok',
     async fetch(input, init = {}) {
       const url = new URL(String(input), 'https://app.example')
       const method = (init.method ?? 'GET').toUpperCase()
@@ -361,6 +382,7 @@ export function fakeHost(): FakeHost {
           host.signedIn = true
           return empty(204)
         case 'POST /studio/logout':
+          if (host.nextLogout === 'forbidden') return empty(403)
           host.signedIn = false
           return empty(204)
         case 'POST /studio/passkeys/options':

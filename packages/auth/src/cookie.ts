@@ -78,7 +78,14 @@ export function cookieAdapter(options: CookieAdapterOptions): CookieAdapter {
         : JSON.stringify(body)
     }
     try {
-      return await fetchFn(path, { method, headers, body: payload, credentials: 'same-origin' })
+      // A redirect could send the password to another origin: the contract answers 2xx.
+      return await fetchFn(path, {
+        method,
+        headers,
+        body: payload,
+        credentials: 'same-origin',
+        redirect: 'error',
+      })
     } catch (e) {
       throw new AuthError('network', (e as Error).message)
     }
@@ -130,7 +137,9 @@ export function cookieAdapter(options: CookieAdapterOptions): CookieAdapter {
       goToSignIn(options.signIn, safeReturnTo(opts.returnTo))
     },
     async signOut() {
-      await request('POST', options.signOut)
+      const response = await request('POST', options.signOut)
+      // A refused sign-out keeps the session on the server, so the UI must not say signed out.
+      if (!response.ok) fail(response)
       listeners.emit()
     },
     async signInWithPassword(username, password, returnTo) {

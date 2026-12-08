@@ -6,12 +6,14 @@ import {
   authFetch,
   cookieAdapter,
   crossTab,
+  firebaseAdapter,
+  workosAdapter,
   oidcAdapter,
   safeReturnTo,
   type AuthAdapter,
   type WebAuthnLike,
 } from '@ember-joinery/auth'
-import { fakeAuth0, fakeHost, fakeUserManager } from './-fakes.ts'
+import { fakeAuth0, fakeFirebase, fakeHost, fakeUserManager, fakeWorkOS } from './-fakes.ts'
 
 const studio = (h = fakeHost(), webauthn?: WebAuthnLike) =>
   cookieAdapter({
@@ -315,5 +317,150 @@ module('Integration | auth | crossTab (FR-6)', function (hooks) {
     t.signedOut()
     t.stop()
     assert.ok(true, 'no error')
+  })
+})
+
+module('Integration | auth | review fixes: adapters', function (hooks) {
+  setupTest(hooks)
+
+  test('Firebase: a stored user is signed in on the first check', async function (assert) {
+    const adapter = firebaseAdapter(fakeFirebase(true).sdk)
+    assert.strictEqual((await adapter.state()).status, 'signed-in')
+  })
+
+  test('Firebase: the token waits for the stored user too', async function (assert) {
+    const adapter = firebaseAdapter(fakeFirebase(true).sdk)
+    assert.ok(await adapter.token())
+  })
+
+  test('OIDC: signOut settles, and the user is gone, before the issuer page loads', async function (assert) {
+    const fake = fakeUserManager()
+    const adapter = oidcAdapter(fake.sdk)
+    await fake.signInAtProvider()
+    const settled = await Promise.race([
+      adapter.signOut().then(() => true),
+      new Promise(resolve => setTimeout(() => resolve(false), 50)),
+    ])
+    assert.true(settled, 'signOut does not wait for the redirect')
+    assert.strictEqual((await adapter.state()).status, 'signed-out')
+  })
+
+  test('cookie: a refused sign-out is an error, so the UI does not say signed out', async function (assert) {
+    const host = fakeHost()
+    host.signedIn = true
+    host.nextLogout = 'forbidden'
+    const adapter = studio(host)
+    try {
+      await adapter.signOut()
+      assert.ok(false, 'signOut must throw')
+    } catch (e) {
+      assert.true(e instanceof AuthError)
+    }
+    assert.true(host.signedIn)
+  })
+
+  test('cookie: the requests do not follow a redirect', async function (assert) {
+    const host = fakeHost()
+    const inits: RequestInit[] = []
+    const adapter = cookieAdapter({
+      me: '/studio/me',
+      signIn: '/studio/login',
+      signOut: '/studio/logout',
+      fetch: async (input, init) => {
+        inits.push(init ?? {})
+        return host.fetch(input, init)
+      },
+    })
+    await adapter.signInWithPassword('joe', 'secret')
+    assert.strictEqual(inits[0]?.redirect, 'error')
+  })
+
+  test('WorkOS: an error on the callback URL is an AuthError with the provider code', async function (assert) {
+    const adapter = workosAdapter(fakeWorkOS().sdk)
+    try {
+      await adapter.handleCallback!(
+        new URL('https://app.example/auth/callback?error=access_denied&error_description=No'),
+      )
+      assert.ok(false, 'handleCallback must throw')
+    } catch (e) {
+      assert.strictEqual((e as AuthError).providerCode, 'access_denied')
+      assert.strictEqual((e as AuthError).message, 'No')
+    }
+  })
+
+  test('safeReturnTo gives a path that starts with one slash', function (assert) {
+    assert.strictEqual(safeReturnTo('%2Fadmin'), '/')
+    assert.strictEqual(safeReturnTo('/studio/posts?tab=1#top'), '/studio/posts?tab=1#top')
+  })
+})
+
+module('Integration | auth | review fixes: authFetch', function (hooks) {
+  setupTest(hooks)
+
+  const bearer = (): AuthAdapter & { signIns: unknown[]; renews: number } => {
+    const a = {
+      signIns: [] as unknown[],
+      renews: 0,
+      transport: 'bearer' as const,
+      provider: 'Test',
+      state: async () => ({ status: 'signed-out' as const }),
+      token: async () => 'secret-token',
+      subscribe: () => () => {},
+      signIn: async (opts?: unknown) => void a.signIns.push(opts),
+      signOut: async () => {},
+      renew: async () => (a.renews++, true),
+    }
+    return a
+  }
+
+  test('the token goes only to the origin of the app, and to the origins you allow', async function (assert) {
+    const seen: [string, string | null][] = []
+    const f = authFetch(bearer(), {
+      origins: ['https://api.example'],
+      fetch: async (input, init) => {
+        seen.push([String(input), new Headers(init?.headers).get('authorization')])
+        return new Response('{}')
+      },
+    })
+    await f('/api/posts')
+    await f('https://api.example/posts')
+    await f('https://cdn.example/image.png')
+    assert.deepEqual(seen, [
+      ['/api/posts', 'Bearer secret-token'],
+      ['https://api.example/posts', 'Bearer secret-token'],
+      ['https://cdn.example/image.png', null],
+    ])
+  })
+
+  test('a 401 from another origin does not renew or start a sign-in', async function (assert) {
+    const adapter = bearer()
+    const f = authFetch(adapter, { fetch: async () => new Response(null, { status: 401 }) })
+    await f('https://cdn.example/x')
+    assert.strictEqual(adapter.renews, 0)
+    assert.deepEqual(adapter.signIns, [])
+  })
+
+  test('a Request with a body can be sent again after a renew', async function (assert) {
+    let calls = 0
+    const bodies: string[] = []
+    const f = authFetch(bearer(), {
+      fetch: async (input, init) => {
+        const request = new Request(input as RequestInfo, init)
+        bodies.push(await request.text())
+        return new Response(null, { status: ++calls === 1 ? 401 : 200 })
+      },
+    })
+    const response = await f(
+      new Request(`${location.origin}/api/posts`, { method: 'POST', body: 'x=1' }),
+    )
+    assert.strictEqual(response.status, 200)
+    assert.deepEqual(bodies, ['x=1', 'x=1'])
+  })
+
+  test('after a second 401, the sign-in gets the current path as the return path', async function (assert) {
+    const adapter = bearer()
+    const f = authFetch(adapter, { fetch: async () => new Response(null, { status: 401 }) })
+    await f('/api/posts')
+    assert.deepEqual(adapter.signIns, [{ returnTo: location.pathname + location.search }])
   })
 })

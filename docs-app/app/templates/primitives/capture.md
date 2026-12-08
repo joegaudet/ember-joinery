@@ -57,7 +57,8 @@ export default class Scanner extends Component {
 | `capabilities`                                     | `{ zoom: { min, max, step } \| undefined, torch: boolean }`  |
 | `facingMode`, `deviceId`, `zoom`, `torch`, `photo` | What it uses and shows now                                   |
 
-The module also exports `failureOf(error)`, `capabilitiesOf(track)` and `canRecord()`.
+The module also exports `failureOf(error)`, `capabilitiesOf(track)`, `canRecord()` and
+`listDevices(mediaDevices, kind?)`. `settled()` waits for `listDevices`.
 
 The host is `{ mediaDevices(), audio?(), recorded?(video) }`. `audio()` asks for the microphone
 too. `recorded(video)` gets each recording.

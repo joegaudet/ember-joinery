@@ -13,3 +13,4 @@ export {
 } from './machine.ts'
 export { photoOf } from './photo.ts'
 export { srcObject } from './src-object.ts'
+export { listDevices } from './devices.ts'

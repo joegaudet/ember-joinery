@@ -23,6 +23,23 @@ export const messages = {
     description: "The breadcrumb's name, lowercase as upstream's.",
   },
   breadcrumbMore: { id: 'joinery.breadcrumb.more', message: 'More' },
+  callControlsLabel: { id: 'joinery.call-controls.label', message: 'Call controls' },
+  callControlsCamera: { id: 'joinery.call-controls.camera', message: 'Camera' },
+  callControlsMicrophone: { id: 'joinery.call-controls.microphone', message: 'Microphone' },
+  callControlsChooseCamera: {
+    id: 'joinery.call-controls.chooseCamera',
+    message: 'Choose a camera',
+  },
+  callControlsChooseMicrophone: {
+    id: 'joinery.call-controls.chooseMicrophone',
+    message: 'Choose a microphone',
+  },
+  callControlsDevice: {
+    id: 'joinery.call-controls.device',
+    message: 'Device {index}',
+    description: 'The name of a device whose label the browser hides, before the user allows it.',
+  },
+  callControlsLeave: { id: 'joinery.call-controls.leave', message: 'Leave' },
   cameraCaptureLabel: {
     id: 'joinery.camera-capture.label',
     message: 'Camera',

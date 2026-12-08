@@ -4,6 +4,7 @@ import '@switchyard-ts/ember'
 import { isNumber, isString, isUndefined } from '@sindresorhus/is'
 import { tracked } from '@glimmer/tracking'
 import { registerDestructor } from '@ember/destroyable'
+import { buildWaiter } from '@ember/test-waiters'
 import { always, invoke, Machine, onEntry, State, transition } from '@switchyard-ts/core'
 import { machine } from '@switchyard-ts/ember'
 
@@ -55,6 +56,9 @@ export interface CaptureHost {
   /** A recording stopped, and this is its video. */
   recorded?(video: Blob): void
 }
+
+/** `settled()` waits from the recorder's stop until its video is reported. */
+const recorderWaiter = buildWaiter('@ember-joinery/primitives:capture-recording')
 
 /** The error names that mean "blocked", as `getUserMedia` rejects with them. */
 const DENIED = new Set(['NotAllowedError', 'SecurityError', 'PermissionDeniedError'])
@@ -253,12 +257,19 @@ export class CaptureMachine extends Machine<CaptureState> {
     recorder.addEventListener('dataavailable', event => {
       if (event.data.size > 0) chunks.push(event.data)
     })
+    let token: unknown
     recorder.addEventListener('stop', () => {
-      this.host.recorded?.(new Blob(chunks, { type: recorder.mimeType || 'video/webm' }))
+      try {
+        this.host.recorded?.(new Blob(chunks, { type: recorder.mimeType || 'video/webm' }))
+      } finally {
+        if (token) recorderWaiter.endAsync(token)
+      }
     })
     recorder.start()
     return () => {
-      if (recorder.state !== 'inactive') recorder.stop()
+      if (recorder.state === 'inactive') return
+      token = recorderWaiter.beginAsync()
+      recorder.stop()
     }
   }
 

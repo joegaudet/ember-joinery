@@ -4,8 +4,18 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { registerDestructor } from '@ember/destroyable'
 import type Owner from '@ember/owner'
-import { Camera, CameraOff, FlashlightOff, Flashlight, RefreshCw, SwitchCamera } from 'lucide'
 import {
+  Camera,
+  CameraOff,
+  Circle,
+  Square,
+  FlashlightOff,
+  Flashlight,
+  RefreshCw,
+  SwitchCamera,
+} from 'lucide'
+import {
+  canRecord,
   captureMachine,
   CaptureState,
   photoOf,
@@ -30,6 +40,13 @@ export interface CameraCaptureSignature {
     /** Called with each photo the user takes: the preview's frame, as a JPEG `Blob`. */
     onCapture?: (photo: Blob) => void
     /**
+     * Called with each recording when it stops: a video `Blob` from `MediaRecorder`. The
+     * "Record" button shows only where the browser has `MediaRecorder`.
+     */
+    onRecord?: (video: Blob) => void
+    /** Whether to ask for the microphone too, so that a recording has sound. Default `false`. */
+    audio?: boolean
+    /**
      * Called with the file the user chooses when the camera is blocked or missing. Without it,
      * the component offers no file.
      */
@@ -43,12 +60,13 @@ export interface CameraCaptureSignature {
 }
 
 /**
- * A device camera: a preview, a photo, another camera, and zoom and a light where the camera
+ * A device camera: a preview, a photo or a recording, another camera, and zoom and a light where the camera
  * has them. Joinery's own (shadcn/ui has no camera). It asks for the camera only when the user
  * presses "Start camera", and stops the camera when it is turned off or removed. When the
  * camera is blocked or missing, it tells the user what to do and offers a file instead.
  *
  *   <CameraCapture @facingMode="environment" @onCapture={{this.save}} @onFile={{this.save}} />
+ *   <CameraCapture @audio={{true}} @onRecord={{this.upload}} />
  *
  * The controls are a WAI-ARIA toolbar: one tab stop, and the arrow keys move between them.
  */
@@ -62,6 +80,8 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
     super(owner, args)
     this.capture = captureMachine(this, {
       mediaDevices: () => (isUndefined(globalThis.navigator) ? undefined : navigator.mediaDevices),
+      audio: () => this.args.audio ?? false,
+      recorded: video => this.args.onRecord?.(video),
     })
     this.capture.facingMode = args.facingMode ?? 'user'
     registerDestructor(this, () => this.forgetPhoto())
@@ -82,6 +102,15 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
   /** The preview runs: live, or recording. */
   get isLive(): boolean {
     return this.capture.state === CaptureState.Live || this.capture.state === CaptureState.Recording
+  }
+
+  get isRecording(): boolean {
+    return this.capture.state === CaptureState.Recording
+  }
+
+  /** Whether this browser can record: it has `MediaRecorder`. */
+  get canRecord(): boolean {
+    return canRecord()
   }
 
   get isCaptured(): boolean {
@@ -140,6 +169,14 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
     this.args.onCapture?.(photo)
   }
 
+  record = (): void => {
+    this.capture.record()
+  }
+
+  stopRecording = (): void => {
+    this.capture.stopRecording()
+  }
+
   retake = (): void => {
     this.forgetPhoto()
     this.capture.retake()
@@ -195,6 +232,14 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
             {{srcObject this.capture.stream}}
           ></video>
         {{/if}}
+        {{#if this.isRecording}}
+          <p
+            class="jn-camera-capture-status"
+            role="status"
+            data-slot="camera-capture-status"
+            data-test-jn-part="recording"
+          ><Icon @icon={{Circle}} class="fill-current" />{{t messages.cameraCaptureRecording}}</p>
+        {{/if}}
         {{#if this.isCaptured}}
           <img
             class="jn-camera-capture-photo"
@@ -243,11 +288,32 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
             <Icon @icon={{Camera}} data-icon="inline-start" />
             {{t messages.cameraCaptureStart}}
           </Button>
+        {{else if this.isRecording}}
+          <Button
+            {{bar.item}}
+            @variant="destructive"
+            data-test-jn-part="stop"
+            {{on "click" this.stopRecording}}
+          >
+            <Icon @icon={{Square}} data-icon="inline-start" />
+            {{t messages.cameraCaptureStopRecording}}
+          </Button>
         {{else if this.isLive}}
           <Button {{bar.item}} data-test-jn-part="take-photo" {{on "click" this.takePhoto}}>
             <Icon @icon={{Camera}} data-icon="inline-start" />
             {{t messages.cameraCaptureTakePhoto}}
           </Button>
+          {{#if this.canRecord}}
+            <Button
+              {{bar.item}}
+              @variant="outline"
+              data-test-jn-part="record"
+              {{on "click" this.record}}
+            >
+              <Icon @icon={{Circle}} data-icon="inline-start" />
+              {{t messages.cameraCaptureRecord}}
+            </Button>
+          {{/if}}
           {{#if this.canSwitch}}
             <Button
               {{bar.item}}

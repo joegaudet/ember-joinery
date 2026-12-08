@@ -35,7 +35,12 @@ module('Integration | components | camera-capture', function (hooks) {
       assert.deepEqual(fake.requests[0]!.video, { facingMode: 'user' })
       assert.strictEqual(camera.state, 'live')
       assert.true(camera.isPreviewing, 'the preview shows the stream')
-      assert.deepEqual(camera.controls, ['Take photo', 'Switch camera', 'Turn off camera'])
+      assert.deepEqual(camera.controls, [
+        'Take photo',
+        'Record',
+        'Switch camera',
+        'Turn off camera',
+      ])
       await a11yAudit()
     })
 
@@ -101,7 +106,7 @@ module('Integration | components | camera-capture', function (hooks) {
       await toolbar.focus()
       assert.strictEqual(toolbar.focusedLabel, 'Take photo')
       await toolbar.press('ArrowRight')
-      assert.strictEqual(toolbar.focusedLabel, 'Switch camera')
+      assert.strictEqual(toolbar.focusedLabel, 'Record')
       await toolbar.press('End')
       assert.strictEqual(toolbar.focusedLabel, 'Turn off camera')
       await toolbar.press('Home')
@@ -122,7 +127,7 @@ module('Integration | components | camera-capture', function (hooks) {
       await camera.start()
       await camera.toolbar.focus()
       await camera.toolbar.press('ArrowLeft')
-      assert.strictEqual(camera.toolbar.focusedLabel, 'Switch camera')
+      assert.strictEqual(camera.toolbar.focusedLabel, 'Record')
     })
   })
 
@@ -135,17 +140,17 @@ module('Integration | components | camera-capture', function (hooks) {
       await render(<template><CameraCapture @name="scan" /></template>)
       const camera = new CameraCaptureHarness('scan')
       await camera.start()
-      assert.deepEqual(camera.controls, ['Take photo', 'Light', 'Turn off camera'])
+      assert.deepEqual(camera.controls, ['Take photo', 'Record', 'Light', 'Turn off camera'])
       const zoom = camera.zoom!
       assert.deepEqual([zoom.min, zoom.max, zoom.value], [1, 4, [1]])
       assert.deepEqual(zoom.labels, ['Zoom'])
       await zoom.focus()
       await zoom.press('ArrowRight')
-      assert.deepEqual(fake.applied.at(-1), { advanced: [{ zoom: 1.5 }] })
+      assert.deepEqual(fake.applied.at(-1) as unknown, { advanced: [{ zoom: 1.5 }] })
 
       await camera.toggleTorch()
       assert.dom(camera.control('torch')).hasAttribute('aria-pressed', 'true')
-      assert.deepEqual(fake.applied.at(-1), { advanced: [{ torch: true }] })
+      assert.deepEqual(fake.applied.at(-1) as unknown, { advanced: [{ torch: true }] })
       await a11yAudit()
     })
   })
@@ -160,6 +165,58 @@ module('Integration | components | camera-capture', function (hooks) {
       assert.strictEqual(camera.zoom, null)
       assert.false(camera.hasControl('torch'))
       assert.false(camera.hasControl('switch'))
+    })
+  })
+
+  module('recording', function (hooks) {
+    const fake = setupFakeCamera(hooks)
+
+    test('it records, and reports the video when it stops', async function (assert) {
+      const videos: Blob[] = []
+      const onRecord = (video: Blob) => videos.push(video)
+      await render(<template><CameraCapture @name="clip" @onRecord={{onRecord}} /></template>)
+      const camera = new CameraCaptureHarness('clip')
+      await camera.start()
+      assert.deepEqual(fake.requests[0]!.audio, false, 'no microphone without @audio')
+      await camera.record()
+      assert.strictEqual(camera.state, 'recording')
+      assert.true(camera.isRecording)
+      assert.deepEqual(camera.controls, ['Stop recording', 'Turn off camera'])
+      assert.dom(camera.part('recording')).hasAttribute('role', 'status').hasText('Recording')
+      await a11yAudit()
+
+      await new Promise(resolve => setTimeout(resolve, 300))
+      await camera.stopRecording()
+      assert.strictEqual(camera.state, 'live')
+      assert.false(camera.isRecording)
+      assert.strictEqual(videos.length, 1, 'settled() waits for the recording')
+      assert.true(videos[0]!.type.startsWith('video/'), videos[0]!.type)
+    })
+
+    test('@audio asks for the microphone too', async function (assert) {
+      await render(<template><CameraCapture @name="clip" @audio={{true}} /></template>)
+      const camera = new CameraCaptureHarness('clip')
+      await camera.start()
+      assert.true(fake.requests[0]!.audio)
+      assert.strictEqual(fake.streams[0]!.getAudioTracks().length, 1)
+    })
+
+    test('without MediaRecorder, there is no Record button', async function (assert) {
+      const original = Object.getOwnPropertyDescriptor(globalThis, 'MediaRecorder')!
+      Object.defineProperty(globalThis, 'MediaRecorder', {
+        configurable: true,
+        writable: true,
+        value: undefined,
+      })
+      try {
+        await render(<template><CameraCapture @name="clip" /></template>)
+        const camera = new CameraCaptureHarness('clip')
+        await camera.start()
+        assert.false(camera.hasControl('record'))
+        assert.deepEqual(camera.controls, ['Take photo', 'Turn off camera'])
+      } finally {
+        Object.defineProperty(globalThis, 'MediaRecorder', original)
+      }
     })
   })
 

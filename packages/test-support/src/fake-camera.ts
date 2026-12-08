@@ -13,7 +13,10 @@ export interface FakeCameraDevice {
 export type FakeCameraFailure = 'NotAllowedError' | 'NotFoundError' | 'OverconstrainedError'
 
 export interface FakeCameraOptions {
-  /** The cameras and microphones it lists. Default one camera, `Fake camera`. */
+  /**
+   * The cameras and microphones it lists. Default one camera, `Fake camera`, and one
+   * microphone, `Fake microphone`.
+   */
   devices?: FakeCameraDevice[]
   /** Makes `getUserMedia` reject with this `DOMException`. */
   fail?: FakeCameraFailure
@@ -43,8 +46,8 @@ export interface FakeCamera {
 /**
  * Gives the browser a camera that the test controls, for each test of the module:
  * `navigator.mediaDevices.getUserMedia` returns a real stream (a canvas's `captureStream()`,
- * so `<video>`, photos and `MediaRecorder` work in headless Chrome), and `enumerateDevices`
- * lists the devices you give. It restores the browser's own after each test.
+ * so `<video>`, photos and `MediaRecorder` work in headless Chrome; with `audio`, it adds a
+ * tone from an `AudioContext`), and `enumerateDevices` lists the devices you give. It restores the browser's own after each test.
  *
  *   const camera = setupFakeCamera(hooks, { devices: [front, back] })
  *   camera.fail = 'NotAllowedError' // the next request is blocked
@@ -64,38 +67,47 @@ export function setupFakeCamera(hooks: TestHooks, options: FakeCameraOptions = {
   }
   let original: PropertyDescriptor | undefined
   let timer: ReturnType<typeof setInterval> | undefined
+  let audioContexts: AudioContext[] = []
 
   hooks.beforeEach(() => {
     state.requests.length = 0
     state.streams.length = 0
     state.applied.length = 0
     state.fail = options.fail
-    state.devices = [...(options.devices ?? [{ deviceId: 'fake-camera', label: 'Fake camera' }])]
+    state.devices = [
+      ...(options.devices ?? [
+        { deviceId: 'fake-camera', label: 'Fake camera' },
+        { deviceId: 'fake-microphone', label: 'Fake microphone', kind: 'audioinput' as const },
+      ]),
+    ]
     original = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices')
 
     const width = options.width ?? 320
     const height = options.height ?? 240
     let frame = 0
     const canvases: HTMLCanvasElement[] = []
+    audioContexts = []
     timer = setInterval(() => {
       frame++
       for (const canvas of canvases) paint(canvas, frame)
     }, 50)
 
+    const devicesOf = (kind: MediaDeviceKind) =>
+      state.devices.filter(device => (device.kind ?? 'videoinput') === kind)
+
     const fake = {
       async getUserMedia(constraints: MediaStreamConstraints = {}): Promise<MediaStream> {
         state.requests.push(constraints)
         if (state.fail) throw new DOMException('Fake camera failure.', state.fail)
-        const cameras = state.devices.filter(
-          device => (device.kind ?? 'videoinput') === 'videoinput',
-        )
-        if (cameras.length === 0) throw new DOMException('No camera.', 'NotFoundError')
-        const video = constraints.video
-        const wanted =
-          isObject(video) && video.deviceId
-            ? String((video.deviceId as ConstrainDOMStringParameters).exact ?? video.deviceId)
-            : undefined
-        const device = cameras.find(camera => camera.deviceId === wanted) ?? cameras[0]!
+        const cameras = devicesOf('videoinput')
+        const microphones = devicesOf('audioinput')
+        if (constraints.video && cameras.length === 0) {
+          throw new DOMException('No camera.', 'NotFoundError')
+        }
+        if (constraints.audio && microphones.length === 0) {
+          throw new DOMException('No microphone.', 'NotFoundError')
+        }
+        const device = pick(cameras, constraints.video)
         const canvas = document.createElement('canvas')
         canvas.width = width
         canvas.height = height
@@ -107,12 +119,29 @@ export function setupFakeCamera(hooks: TestHooks, options: FakeCameraOptions = {
         const settings = track.getSettings.bind(track)
         const extra = options.capabilities ?? {}
         Object.assign(track, {
-          getCapabilities: () => ({ ...(own?.() ?? {}), ...extra, deviceId: device.deviceId }),
-          getSettings: () => ({ ...settings(), deviceId: device.deviceId }),
+          getCapabilities: () => ({ ...(own?.() ?? {}), ...extra, deviceId: device?.deviceId }),
+          getSettings: () => ({ ...settings(), deviceId: device?.deviceId }),
           applyConstraints: async (applied: MediaTrackConstraints) => {
             state.applied.push(applied)
           },
         })
+        // The stream comes from the canvas: with no video asked for, its track goes.
+        if (!constraints.video) stream.removeTrack(track)
+        if (constraints.audio) {
+          const microphone = pick(microphones, constraints.audio)!
+          const audio = new AudioContext()
+          audioContexts.push(audio)
+          const destination = audio.createMediaStreamDestination()
+          const tone = audio.createOscillator()
+          tone.connect(destination)
+          tone.start()
+          const sound = destination.stream.getAudioTracks()[0]!
+          const soundSettings = sound.getSettings.bind(sound)
+          Object.assign(sound, {
+            getSettings: () => ({ ...soundSettings(), deviceId: microphone.deviceId }),
+          })
+          stream.addTrack(sound)
+        }
         state.streams.push(stream)
         return stream
       },
@@ -130,12 +159,25 @@ export function setupFakeCamera(hooks: TestHooks, options: FakeCameraOptions = {
 
   hooks.afterEach(() => {
     if (timer) clearInterval(timer)
+    for (const audio of audioContexts) void audio.close()
     for (const stream of state.streams) for (const track of stream.getTracks()) track.stop()
     if (original) Object.defineProperty(navigator, 'mediaDevices', original)
     else delete (navigator as { mediaDevices?: MediaDevices }).mediaDevices
   })
 
   return state
+}
+
+/** The device that a constraint asks for (`{ deviceId: { exact } }`), or the first one. */
+function pick(
+  devices: FakeCameraDevice[],
+  constraint: boolean | MediaTrackConstraints | undefined,
+): FakeCameraDevice | undefined {
+  const wanted =
+    isObject(constraint) && constraint.deviceId
+      ? String((constraint.deviceId as ConstrainDOMStringParameters).exact ?? constraint.deviceId)
+      : undefined
+  return devices.find(device => device.deviceId === wanted) ?? devices[0]
 }
 
 /** Draws a frame that changes, so the stream has new frames to send. */

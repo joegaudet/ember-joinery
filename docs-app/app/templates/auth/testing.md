@@ -3,17 +3,27 @@
 `@ember-joinery/auth/test-support` has a harness for each component. `@ember-joinery/auth` has
 `memoryAdapter`, an adapter that keeps its session in memory.
 
-```ts
-import { memoryAdapter, session } from '@ember-joinery/auth'
+```gts
+import { module, test } from 'qunit'
+import { setupRenderingTest } from 'my-app/tests/helpers'
+import { render } from '@ember/test-helpers'
+import { a11yAudit } from 'ember-a11y-testing/test-support'
+import { SignInForm, memoryAdapter, session } from '@ember-joinery/auth'
 import { SignInFormHarness } from '@ember-joinery/auth/test-support'
 
-test('a wrong password shows the error', async function () {
-  session(this.owner).configure(memoryAdapter(), { server: false })
-  await render(<template><SignInForm @onSignedIn={{done}} /></template>)
-  const form = new SignInFormHarness()
-  await form.signIn('joe', 'wrong')
-  await form.read('error').should.equal('The user name or password is not correct.')
-  await a11yAudit()
+const done = () => {}
+
+module('Integration | sign-in', function (hooks) {
+  setupRenderingTest(hooks)
+
+  test('a wrong password shows the error', async function () {
+    session(this.owner).configure(memoryAdapter(), { server: false })
+    await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+    const form = new SignInFormHarness()
+    await form.signIn('joe', 'wrong')
+    await form.read('error').should.equal('The user name or password is not correct.')
+    await a11yAudit()
+  })
 })
 ```
 
@@ -39,7 +49,7 @@ acts as a redirect provider.
 | --------------------- | ----------------------------------------------------------- | ----------------------------------------------- |
 | `SignInFormHarness`   | `title`, `error`, `errorDescription`, `isWaitingForPasskey` | `signIn(user, password)`, `signInWithPasskey()` |
 | `UserMenuHarness`     | `userName`, `items`, `isOpen`                               | `open()`, `select(label)`, `signOut()`          |
-| `PasskeyListHarness`  | `names`, `newNames`, `isEmpty`, `wasCancelled`              | `add()`, `remove(name)`                         |
+| `PasskeyListHarness`  | `names`, `newNames`, `isEmpty`, `wasCancelled`, `hasError`  | `add()`, `remove(name)`                         |
 | `AuthCallbackHarness` | `isWorking`, `reason`                                       | `tryAgain()`                                    |
 
 `UserMenuHarness` is a `DropdownMenuHarness`, so it has the keyboard methods of a menu too.

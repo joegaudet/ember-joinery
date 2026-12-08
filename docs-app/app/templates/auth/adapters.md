@@ -18,8 +18,8 @@ interface AuthAdapter {
   subscribe(listener: () => void): () => void
   signIn(options?: { returnTo?: string }): Promise<void>
   signOut(): Promise<void>
-  renew?(): Promise<void>
-  handleCallback?(url: URL): Promise<{ returnTo?: string }>
+  renew?(): Promise<boolean>
+  handleCallback?(url: URL): Promise<{ returnTo: string }>
 }
 ```
 
@@ -61,16 +61,25 @@ import { AuthCallback } from '@ember-joinery/auth'
 <template><AuthCallback /></template>
 ```
 
+If the provider sends an error, the page shows the text of the provider as plain text, with Try
+again. An old or used link gets its own message. Pick what the provider sends back:
+
+<Example @name="auth-callback" @title="Auth Callback" />
+
 ## Requests to your API
 
 `authFetch(adapter)` gives a `fetch` that sends the session. A bearer adapter adds the token. A
 cookie adapter sends the cookie and the header `X-Requested-With: joinery-auth`. On a 401, it
-renews the session one time and sends the request again.
+renews the session one time and sends the request again. After a second 401, it starts the
+sign-in with the current path as the return path.
+
+Only the origin of the app gets the session. Give each other origin of your API in `origins`.
+A request to any other origin goes out as it is, with no token.
 
 ```ts
 import { authFetch, session } from '@ember-joinery/auth'
 
-const fetch = authFetch(session(this).adapter!)
+const fetch = authFetch(session(this).adapter!, { origins: ['https://api.example.com'] })
 const response = await fetch('/api/posts')
 ```
 

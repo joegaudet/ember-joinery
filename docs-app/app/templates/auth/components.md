@@ -17,7 +17,30 @@ with passkeys, a passkey button. A redirect adapter gets one "Continue with" but
 | `@onSignedIn`  | `(returnTo: string) => void` | A transition to `@returnTo` |
 | `@name`        | `string`                     |                             |
 
-Put links, such as "Forgot your password?", in the `footer` block.
+Put links, such as "Forgot your password?", in the `footer` block. After a sign-out in another
+tab, the form says so above the fields.
+
+The guard sends the user to your sign-in route with a `returnTo` query param. Give it to the
+form, so the user goes back to the page they asked for:
+
+```ts
+// app/controllers/login.ts
+import Controller from '@ember/controller'
+
+export default class LoginController extends Controller {
+  queryParams = ['returnTo']
+  returnTo = '/'
+}
+```
+
+```gts
+// app/templates/login.gts
+import { SignInForm } from '@ember-joinery/auth'
+
+<template><SignInForm @returnTo={{@controller.returnTo}} /></template>
+```
+
+The form checks the path. Any value that is not a local path becomes `/`.
 
 ## Sign In Button
 
@@ -28,7 +51,8 @@ and `@size`.
 ## User Menu
 
 `UserMenu` shows the user and a menu with Sign out. Give it `@onPasskeys` to add a Passkeys
-item. Signed out, it is a Sign in button. On the server, it is a skeleton.
+item. The item shows only for a cookie adapter with passkeys. Signed out, it is a Sign in
+button. On the server, it is a skeleton.
 
 <Example @name="auth-user-menu" @title="User Menu" />
 
@@ -42,10 +66,7 @@ nothing when the adapter has no passkeys.
 ## Auth Callback
 
 `AuthCallback` is the page of the callback route. It completes the sign-in, then goes to the
-return path. If the provider sends an error, it shows the text of the provider as plain text,
-with Try again. An old or used link gets its own message.
-
-<Example @name="auth-callback" @title="Auth Callback" />
+return path. See [The callback route](/auth/adapters.md#the-callback-route) for its example.
 
 ## Text
 

@@ -113,6 +113,7 @@ its own `/test-support`:
 | `@ember-joinery/power-calendar` | [Power Calendar](/components/power-calendar.md) and its date pickers | `pnpm add @ember-joinery/power-calendar ember-concurrency`   |
 | `@ember-joinery/maskito`        | [Masked Input](/components/masked-input.md) and Phone Input          | `pnpm add @ember-joinery/maskito`                            |
 | `@ember-joinery/formwright`     | Joinery's inputs as [Formwright](/formwright/index.md) controls      | `pnpm add @ember-joinery/formwright @ember-formwright/ember` |
+| `@ember-joinery/auth`           | [Sign-in](/auth/index.md) with each provider, and its screens        | `pnpm add @ember-joinery/auth`                               |
 | `@ember-joinery/scene`          | [Scene](/components/scene.md), a 3D view on Three.js                 | `pnpm add @ember-joinery/scene three`                        |
 
 Their CSS is in `joinery.css` already, so you import nothing more.

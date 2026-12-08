@@ -1,6 +1,6 @@
 {
   "name": "ember-joinery",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Copy Joinery's components into your Ember app, and update them: shadcn's `add`, for Ember.",
   "keywords": [
     "ember",
@@ -16,7 +16,7 @@
     "url": "git+https://github.com/joegaudet/ember-joinery.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://joegaudet.com/ember-joinery/guide/getting-started/copy.md",
+  "homepage": "https://ember-workbench.dev/joinery/guide/getting-started/copy.md",
   "bugs": "https://github.com/joegaudet/ember-joinery/issues",
   "type": "module",
   "bin": {

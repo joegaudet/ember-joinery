@@ -23,6 +23,7 @@ export const ALPHABETICAL_SECTIONS = [
   'blocks',
   'shells',
   'formwright',
+  'auth',
   'reference',
 ]
 

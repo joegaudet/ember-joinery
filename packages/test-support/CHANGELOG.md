@@ -1,5 +1,64 @@
 # @ember-joinery/test-support
 
+## 2.0.0
+
+### Minor Changes
+
+- 48e66e2: Every Joinery harness is now a Harnessed `ComponentHarness` (from `@harnessed-ts/core`). The
+  class names, methods and return types do not change, so existing tests work as before.
+
+  New on every harness:
+
+  - `read(key, ...args)` gives a getter's value or a method's result as a promise, so a test can
+    use `@harnessed-ts/should`: `await dialog.read('label').should.equal('Edit profile')`.
+  - `textOf()`, `attributeOf()`, `classesOf()`, `tagNameOf()`, `styleOf()`, `boxOf()` and
+    `isFocusedAt()` read the root, an element getter such as `trigger`, or an element that a
+    harness method gives.
+  - `locate()` and `self` give a Harnessed query, so `await dialog.should.be.absent()` works.
+  - `nth()`, `first()`, `last()`, `all()` and `each()` address each instance.
+
+  New export: `DocumentHarness` reads the page's `<html>` and `<body>`, for example the classes
+  that a scroll lock or the color scheme puts there.
+
+  New export: `the(value)` gives a value that a test keeps (a submitted form, a recorded call) a
+  `should`: `await the(submitted).should.eql([...])`.
+
+  Import `@harnessed-ts/should/register` once in `tests/test-helper.ts` to use `should`.
+
+- 23d3bca: Split View and Inspector get a second breakpoint, so an app can have three layouts: one column,
+  two panes and the full layout. Each takes `@expandedBreakpoint`, yields `layout` (`compact`,
+  `medium` or `expanded`) and sets `data-layout`. Each calls `@onLayoutChange` with its first
+  layout, then with each new layout. By default, `@expandedBreakpoint` is `@compactBreakpoint`, so
+  a component has no medium layout and does not change.
+
+  - Split View: a medium view is too narrow for its columns side by side, so the sidebar shows as
+    `@mode` says. `@compactMode="overlay"` keeps the sidebar out of the stack of a compact view:
+    the view shows the detail, and `SidebarToggle` shows the sidebar over it as a menu. Each new
+    layout starts the columns at their default widths. The detail stays in the page, so it keeps
+    its scroll position and its focus.
+  - Split View: a sidebar over the detail now gives its text `--foreground`, the colour of its
+    `--background`. Before, its text had the colour of the page around it.
+  - Inspector: a medium inspector shows the pane in a sheet from the inline end. A compact one
+    shows it from `@compactSide`, as before. The two sheets share one open state.
+
+  `SplitViewHarness` gets `layout` and `compactMode`. `InspectorHarness` gets `layout` and
+  `isSheet`.
+
+### Patch Changes
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 23d3bca: The packages accept Harnessed 0.11 and Switchyard 0.8, and keep the versions that they accepted
+  before:
+
+  - `@ember-joinery/test-support`: `@harnessed-ts/core` and `@harnessed-ts/ember` are
+    `>=0.10.0 <0.12.0` (before, `^0.10.0`).
+  - `@ember-joinery/primitives`, `code-block`, `file-upload` and `power-calendar`:
+    `@switchyard-ts/core` and `@switchyard-ts/ember` are `>=0.3.0 <0.9.0` (before, `^0.3.0`).
+
+  The gate ran with Harnessed 0.11.0 and Switchyard 0.8.0. A range that keeps the old versions
+  lets an app move to the new ones when it is ready. It also lets the app keep one copy of each
+  package.
+
 ## 1.1.0
 
 ### Minor Changes

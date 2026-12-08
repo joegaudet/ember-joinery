@@ -40,6 +40,10 @@
       "root": "5d62db0638d1c151fa32c85029f088632e1b13a814418f4fc1db7e0c32206ae0",
       "cli": "0.5.0",
       "mode": "cdn"
+    },
+    "prd/2026-12-08-auth": {
+      "url": "https://claude.ai/artifact/WsajvrE864KZwhdDFjZe91",
+      "hash": "6eae3a6e28f6b4fb9c85b99b3b3d2aaca1550d23b4451c58cff7dbffe9486c09"
     }
   },
   "up": {

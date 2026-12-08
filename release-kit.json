@@ -1,0 +1,7 @@
+{
+  "repo": "joegaudet/ember-joinery",
+  "npm": {
+    "packages": "packages/*",
+    "legalFiles": ["LICENSE.md", "NOTICE"]
+  }
+}

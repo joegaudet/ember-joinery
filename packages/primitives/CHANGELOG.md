@@ -1,5 +1,57 @@
 # @ember-joinery/primitives
 
+## 2.0.0
+
+### Minor Changes
+
+- 50c23df: New primitive: `PartRegistry` (`@ember-joinery/primitives/part-registry`). A parent keeps the
+  parts that its block declares in it, in the order that they were added. Each part adds itself
+  in its constructor and removes itself when it is destroyed. The parent reads `items` after its
+  block, so the first render has every part. A part in an `{{#if}}` block registers with no
+  backtracking assertion.
+
+  The chart uses this registry. Before, the chart had a private copy of it.
+
+- 50c23df: `RichTextEditor` yields `e.Toolbar` and `e.editor`. The block of `e.Toolbar` gives the tools as
+  parts, in template order: `tb.BlockType`, `tb.Bold`, `tb.Italic`, `tb.Underline`, `tb.Strike`,
+  `tb.Code`, `tb.BulletList`, `tb.OrderedList`, `tb.Blockquote`, `tb.CodeBlock`, `tb.Undo` and
+  `tb.Redo`, with `tb.Group` and `tb.Separator`. A button of the app between two tools joins the
+  tab stop and the arrow keys of the toolbar. `@toolbar` stays for the default toolbar, which now
+  renders the same parts. A group of the default toolbar is now a `group` element with
+  `data-slot="rich-text-editor-group"`, in place of a Toggle Group. Its toggles keep the look of
+  Toggle Group items. The groups now have a gap of one step, so undo and redo are one step apart.
+
+  `RovingFocus` (`@ember-joinery/primitives/roving-focus`) gets `adopt(element)`, which makes an
+  element an item without the `item` modifier, and `isItem(element)`.
+
+### Patch Changes
+
+- 23d3bca: The days of a Calendar no longer read their day when an event comes. Other code can move focus
+  off a day while Ember records what that code reads. An example is the modifier of an inline
+  Formwright 4 field, which focuses its control after each change. Before, the blur listener of
+  the day read the day there. That code then ran again at each render of the calendar. On Ember
+  6.12, the next render asserted "You attempted to update `undefined`, but it had already been
+  used previously in the same computation".
+
+  `CalendarState` gets `dayEvents`, a modifier for the button of each day:
+  `{{this.state.dayEvents day}}`. It calls `clickDay`, `focusDay`, `blurDay` and `keyDay` with
+  the day that the modifier got. The styled and the headless Calendar use it in place of
+  `{{on "click" (fn this.state.clickDay day)}}` and the three other listeners. Markup of your own
+  that uses `CalendarState` can use it too.
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 23d3bca: The packages accept Harnessed 0.11 and Switchyard 0.8, and keep the versions that they accepted
+  before:
+
+  - `@ember-joinery/test-support`: `@harnessed-ts/core` and `@harnessed-ts/ember` are
+    `>=0.10.0 <0.12.0` (before, `^0.10.0`).
+  - `@ember-joinery/primitives`, `code-block`, `file-upload` and `power-calendar`:
+    `@switchyard-ts/core` and `@switchyard-ts/ember` are `>=0.3.0 <0.9.0` (before, `^0.3.0`).
+
+  The gate ran with Harnessed 0.11.0 and Switchyard 0.8.0. A range that keeps the old versions
+  lets an app move to the new ones when it is ready. It also lets the app keep one copy of each
+  package.
+
 ## 1.1.0
 
 ### Patch Changes

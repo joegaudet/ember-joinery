@@ -1,5 +1,63 @@
 # @ember-joinery/formwright
 
+## 2.0.0
+
+### Major Changes
+
+- 23d3bca: `@ember-joinery/formwright` uses Formwright 4: its peers `@ember-formwright/ember` and
+  `@ember-formwright/test-support` are `^4.0.0` (before, `^1.3.0`). Formwright 1 is not supported
+  any more, because Formwright 2 changed the types of a control. The gate ran with Formwright 4.0.1.
+
+  - The package declares each control name of `registerJoineryControls()` for Glint, in
+    Formwright's `FormwrightControls` and `FormwrightChoiceControls`. Glint then checks a field
+    against Joinery's component of that name. For example, `<field.Control @rows={{6}} />` on a
+    `textarea` field is correct.
+  - A path must hold what its control stores, as Formwright 2 says. Type the path of a `number`,
+    `currency`, `select`, `native-select`, `combobox`, `rating`, `date-picker`, or single
+    `toggle-group` field to hold `null` (`seats: number | null`).
+  - Each control takes its own arguments as Formwright 2 types them (`OptionArgs`, `RangeArgs`,
+    `LengthArgs`, `CurrencyArgs`). The `date-picker` control declares `@locale`. The `currency`
+    control no longer passes `@min`, `@max` and `@step` to Formwright's currency control, which
+    never read them.
+  - `isOptionDisabled(key)` of the choice field harnesses (`CheckboxGroupFieldHarness` and the
+    others) is async, as Formwright's `FieldHarness.isOptionDisabled` is now:
+    `await form.tasks.isOptionDisabled('push')`.
+
+  A major change of one Joinery package is a major change of all of them, because the packages
+  version together.
+
+### Minor Changes
+
+- 50c23df: The `radio`, `checkbox-group`, `combobox` and `native-select` controls take a block for the
+  content of each option, as the `select` and `toggle-group` controls do. A radio group or a
+  checkbox group gives the block `option.Title` and `option.Description`, then the option:
+  `<field.Control @variant="card" as |option plan|><option.Title>{{plan.name}}</option.Title>`.
+  A combobox gives the block the option, for each item. A native select gives it the option, for
+  the text of each `<option>`. `@options` stays the data. Without a block, the accessors write
+  each option as before.
+
+  The harnesses read both forms: `optionLabel(key)` and `optionDescription(key)` on
+  `RadioGroupFieldHarness` and `CheckboxGroupFieldHarness`, `itemTexts` on
+  `ComboboxFieldHarness`, and `text` and `optionText(key)` on `NativeSelectFieldHarness`.
+
+### Patch Changes
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [23d3bca]
+- Updated dependencies [23d3bca]
+- Updated dependencies [50c23df]
+- Updated dependencies [26f54c4]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+- Updated dependencies [48e66e2]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+  - @ember-joinery/ember@2.0.0
+  - @ember-joinery/primitives@2.0.0
+  - @ember-joinery/test-support@2.0.0
+
 ## 1.1.0
 
 ### Patch Changes

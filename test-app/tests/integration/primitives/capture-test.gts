@@ -67,6 +67,7 @@ module('Integration | primitives | capture', function (hooks) {
       assert.strictEqual(capture.state, CaptureState.Live)
       assert.strictEqual(capture.photo, null)
       destroy(owner)
+      await settled() // destructors run on the run loop, not at once
       assert.true(fake.allStopped, 'destroying the owner stops the camera')
     })
 

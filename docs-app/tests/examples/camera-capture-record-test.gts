@@ -18,7 +18,10 @@ module('Example | camera-capture-record', function (hooks) {
     assert.true(camera.isRecording)
     await new Promise(resolve => setTimeout(resolve, 200))
     await camera.stopRecording()
-    assert.dom('[role="status"]:not([data-test-jn-part])').hasText('Saved a video (video/webm).')
+    // MP4 where the browser can record it, else WebM.
+    assert
+      .dom('[role="status"]:not([data-test-jn-part])')
+      .hasText(/^Saved a video \(video\/(mp4|webm)\)\.$/)
     await a11yAudit()
   })
 })

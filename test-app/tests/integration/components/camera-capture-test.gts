@@ -1,10 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import { CameraCapture } from '@ember-joinery/ember'
 import { CameraCaptureHarness, setupFakeCamera } from '@ember-joinery/test-support'
+import { pickMimeType } from '@ember-joinery/primitives/capture'
 
 const FRONT = { deviceId: 'front', label: 'Front camera' }
 const BACK = { deviceId: 'back', label: 'Back camera' }
@@ -71,6 +72,54 @@ module('Integration | components | camera-capture', function (hooks) {
       assert.strictEqual(camera.state, 'live')
       assert.false(camera.hasPhoto)
       assert.true(camera.isPreviewing)
+    })
+
+    test('@continuous reports each photo and stays live', async function (assert) {
+      const photos: Blob[] = []
+      const onCapture = (photo: Blob) => photos.push(photo)
+      await render(
+        <template>
+          <CameraCapture @name="field" @continuous={{true}} @onCapture={{onCapture}} />
+        </template>,
+      )
+      const camera = new CameraCaptureHarness('field')
+      await camera.start()
+      await camera.takePhoto()
+      await camera.takePhoto()
+      assert.strictEqual(photos.length, 2)
+      assert.strictEqual(camera.state, 'live')
+      assert.false(camera.hasPhoto)
+      assert.false(camera.hasControl('retake'))
+      assert.true(camera.isPreviewing)
+    })
+
+    test('@onFiles offers "Choose files" while live, and reports them all at once', async function (assert) {
+      const calls: File[][] = []
+      const onFiles = (files: File[]) => calls.push(files)
+      await render(
+        <template>
+          <CameraCapture @name="field" @onFiles={{onFiles}} @accept="image/*,video/*" />
+        </template>,
+      )
+      const camera = new CameraCaptureHarness('field')
+      await camera.start()
+      assert.deepEqual(camera.controls, [
+        'Take photo',
+        'Record',
+        'Choose files',
+        'Switch camera',
+        'Turn off camera',
+      ])
+      assert
+        .dom(camera.part('files'))
+        .hasAttribute('multiple')
+        .hasAttribute('accept', 'image/*,video/*')
+      const a = new File(['a'], 'a.png', { type: 'image/png' })
+      const b = new File(['b'], 'b.png', { type: 'image/png' })
+      await camera.chooseFiles([a, b])
+      assert.deepEqual(calls, [[a, b]])
+      assert.strictEqual(camera.state, 'live')
+      await a11yAudit()
     })
 
     test('it switches to the next camera', async function (assert) {
@@ -182,15 +231,67 @@ module('Integration | components | camera-capture', function (hooks) {
       assert.strictEqual(camera.state, 'recording')
       assert.true(camera.isRecording)
       assert.deepEqual(camera.controls, ['Stop recording', 'Turn off camera'])
-      assert.dom(camera.part('recording')).hasAttribute('role', 'status').hasText('Recording')
+      assert.dom(camera.part('recording')).hasAttribute('role', 'status').hasText('Recording 0:00')
+      assert.strictEqual(camera.elapsed, '0:00')
+      assert.dom(camera.part('elapsed')).hasAttribute('role', 'timer')
       await a11yAudit()
 
-      await new Promise(resolve => setTimeout(resolve, 300))
+      await new Promise(resolve => setTimeout(resolve, 1100))
+      await settled()
+      assert.strictEqual(camera.elapsed, '0:01', 'it counts the seconds')
+      await camera.stopRecording()
+      assert.strictEqual(camera.state, 'live', 'a stopped recording goes back to the preview')
+      assert.false(camera.isRecording)
+      assert.strictEqual(camera.elapsed, null)
+      assert.strictEqual(videos.length, 1, 'settled() waits for the recording')
+      const expected = pickMimeType(
+        ['video/mp4;codecs=avc1,mp4a', 'video/mp4'],
+        MediaRecorder.isTypeSupported?.bind(MediaRecorder),
+      )
+      assert.true(videos[0]!.type.startsWith(expected?.split(';')[0] ?? 'video/'), videos[0]!.type)
+    })
+
+    test('@onVoice records the microphone only, and reports the audio', async function (assert) {
+      const videos: Blob[] = []
+      const voices: Blob[] = []
+      const onRecord = (video: Blob) => videos.push(video)
+      const onVoice = (audio: Blob) => voices.push(audio)
+      await render(
+        <template>
+          <CameraCapture
+            @name="field"
+            @audio={{true}}
+            @onRecord={{onRecord}}
+            @onVoice={{onVoice}}
+          />
+        </template>,
+      )
+      const camera = new CameraCaptureHarness('field')
+      await camera.start()
+      assert.deepEqual(camera.controls, ['Take photo', 'Record', 'Record voice', 'Turn off camera'])
+      await camera.recordVoice()
+      assert.strictEqual(camera.state, 'recording')
+      assert.dom(camera.part('recording')).hasText('Recording voice 0:00')
+      assert.deepEqual(camera.controls, ['Stop recording', 'Turn off camera'])
+      await a11yAudit()
+      await new Promise(resolve => setTimeout(resolve, 200))
       await camera.stopRecording()
       assert.strictEqual(camera.state, 'live')
-      assert.false(camera.isRecording)
-      assert.strictEqual(videos.length, 1, 'settled() waits for the recording')
-      assert.true(videos[0]!.type.startsWith('video/'), videos[0]!.type)
+      assert.strictEqual(videos.length, 0, 'a voice take is not a video')
+      assert.strictEqual(voices.length, 1)
+      const expected = pickMimeType(
+        ['audio/mp4', 'audio/webm'],
+        MediaRecorder.isTypeSupported?.bind(MediaRecorder),
+      )
+      assert.true(voices[0]!.type.startsWith(expected ?? 'audio/'), voices[0]!.type)
+    })
+
+    test('without @audio, there is no "Record voice"', async function (assert) {
+      const onVoice = () => {}
+      await render(<template><CameraCapture @name="field" @onVoice={{onVoice}} /></template>)
+      const camera = new CameraCaptureHarness('field')
+      await camera.start()
+      assert.false(camera.hasControl('record-voice'))
     })
 
     test('@audio asks for the microphone too', async function (assert) {
@@ -209,10 +310,14 @@ module('Integration | components | camera-capture', function (hooks) {
         value: undefined,
       })
       try {
-        await render(<template><CameraCapture @name="clip" /></template>)
+        const onVoice = () => {}
+        await render(
+          <template><CameraCapture @name="clip" @audio={{true}} @onVoice={{onVoice}} /></template>,
+        )
         const camera = new CameraCaptureHarness('clip')
         await camera.start()
         assert.false(camera.hasControl('record'))
+        assert.false(camera.hasControl('record-voice'))
         assert.deepEqual(camera.controls, ['Take photo', 'Turn off camera'])
       } finally {
         Object.defineProperty(globalThis, 'MediaRecorder', original)
@@ -245,6 +350,28 @@ module('Integration | components | camera-capture', function (hooks) {
       fake.fail = undefined
       await camera.tryAgain()
       assert.strictEqual(camera.state, 'live')
+    })
+
+    test('@onFiles offers "Choose files" alongside "Choose a file"', async function (assert) {
+      const one: File[] = []
+      const many: File[][] = []
+      const onFile = (file: File) => one.push(file)
+      const onFiles = (files: File[]) => many.push(files)
+      await render(
+        <template>
+          <CameraCapture @name="avatar" @onFile={{onFile}} @onFiles={{onFiles}} />
+        </template>,
+      )
+      const camera = new CameraCaptureHarness('avatar')
+      await camera.start()
+      assert.deepEqual(camera.controls, ['Try again', 'Choose a file', 'Choose files'])
+      const a = new File(['a'], 'a.png', { type: 'image/png' })
+      const b = new File(['b'], 'b.png', { type: 'image/png' })
+      await camera.chooseFiles([a, b])
+      await camera.chooseFile(a)
+      assert.deepEqual(many, [[a, b]])
+      assert.deepEqual(one, [a])
+      await a11yAudit()
     })
 
     test('without @onFile it offers no file', async function (assert) {

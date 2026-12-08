@@ -41,7 +41,10 @@ export class CameraCaptureHarness extends Harness {
     return this.toolbar.labels
   }
 
-  /** A control by its part: `start`, `take-photo`, `retake`, `switch`, `torch`, `record`, `stop`, `close`, `try-again` or `choose-file`. */
+  /**
+   * A control by its part: `start`, `take-photo`, `retake`, `switch`, `torch`, `record`,
+   * `record-voice`, `stop`, `close`, `try-again`, `choose-file` or `choose-files`.
+   */
   control(name: string): HTMLElement | null {
     return this.toolbar.queryPart(name)
   }
@@ -82,6 +85,11 @@ export class CameraCaptureHarness extends Harness {
     return this.queryPart('recording') !== null
   }
 
+  /** The time since the recording started (`m:ss`), or `null` when it is not recording. */
+  get elapsed(): string | null {
+    return this.queryPart('elapsed')?.textContent?.trim() ?? null
+  }
+
   /** The zoom slider, when the camera can zoom. */
   get zoom(): SliderHarness | null {
     const slider = this.queryPart('zoom')
@@ -106,10 +114,10 @@ export class CameraCaptureHarness extends Harness {
     await this.#waitForRequest()
   }
 
-  /** Presses "Take photo" and waits for the photo. */
+  /** Presses "Take photo" and waits for the photo. With `@continuous`, it stays `live`. */
   async takePhoto(): Promise<void> {
     await this.#press('take-photo')
-    await waitUntil(() => this.state !== 'live', { timeout: 5000 })
+    // `settled()` waits for the photo to be drawn and reported.
     await settled()
   }
 
@@ -134,6 +142,11 @@ export class CameraCaptureHarness extends Harness {
     await this.#press('record')
   }
 
+  /** Presses "Record voice". */
+  async recordVoice(): Promise<void> {
+    await this.#press('record-voice')
+  }
+
   /** Presses "Stop recording". The recording is reported once the recorder stops. */
   async stopRecording(): Promise<void> {
     await this.#press('stop')
@@ -147,6 +160,11 @@ export class CameraCaptureHarness extends Harness {
   /** Chooses a file, as the file dialog that "Choose a file" opens does. */
   async chooseFile(file: File): Promise<void> {
     await triggerEvent(this.part('file'), 'change', { files: [file] })
+  }
+
+  /** Chooses many files at once, as the file dialog that "Choose files" opens does. */
+  async chooseFiles(files: File[]): Promise<void> {
+    await triggerEvent(this.part('files'), 'change', { files })
   }
 
   async #waitForRequest(): Promise<void> {

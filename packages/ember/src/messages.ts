@@ -69,6 +69,11 @@ export const messages = {
     message: 'Stop recording',
   },
   cameraCaptureRecording: { id: 'joinery.camera-capture.recording', message: 'Recording' },
+  cameraCaptureRecordVoice: { id: 'joinery.camera-capture.recordVoice', message: 'Record voice' },
+  cameraCaptureRecordingVoice: {
+    id: 'joinery.camera-capture.recordingVoice',
+    message: 'Recording voice',
+  },
   cameraCaptureSwitch: { id: 'joinery.camera-capture.switch', message: 'Switch camera' },
   cameraCaptureZoom: { id: 'joinery.camera-capture.zoom', message: 'Zoom' },
   cameraCaptureTorch: { id: 'joinery.camera-capture.torch', message: 'Light' },
@@ -91,6 +96,7 @@ export const messages = {
   },
   cameraCaptureTryAgain: { id: 'joinery.camera-capture.tryAgain', message: 'Try again' },
   cameraCaptureChooseFile: { id: 'joinery.camera-capture.chooseFile', message: 'Choose a file' },
+  cameraCaptureChooseFiles: { id: 'joinery.camera-capture.chooseFiles', message: 'Choose files' },
   cameraControlsRoleDescription: {
     id: 'joinery.camera-controls.roleDescription',
     message: '3D view',

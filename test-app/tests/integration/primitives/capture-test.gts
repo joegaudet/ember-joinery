@@ -7,6 +7,7 @@ import {
   capabilitiesOf,
   CaptureState,
   failureOf,
+  pickMimeType,
 } from '@ember-joinery/primitives/capture'
 import { setupFakeCamera } from '@ember-joinery/test-support'
 
@@ -37,6 +38,20 @@ module('Integration | primitives | capture', function (hooks) {
       undefined,
       'a range of one value is no zoom',
     )
+  })
+
+  test('pickMimeType takes the first type the browser supports', function (assert) {
+    const only = (type: string) => (candidate: string) => candidate === type
+    assert.strictEqual(pickMimeType(['audio/mp4', 'audio/webm'], only('audio/webm')), 'audio/webm')
+    assert.strictEqual(
+      pickMimeType(['audio/mp4', 'audio/webm'], () => true),
+      'audio/mp4',
+    )
+    assert.strictEqual(
+      pickMimeType(['video/mp4'], () => false),
+      undefined,
+    )
+    assert.strictEqual(pickMimeType(['video/mp4'], undefined), undefined, 'no isTypeSupported')
   })
 
   module('with a camera', function (hooks) {
@@ -102,6 +117,68 @@ module('Integration | primitives | capture', function (hooks) {
       capture.open()
       await settled()
       assert.strictEqual(capture.state, CaptureState.Live)
+    })
+  })
+
+  module('recording', function (hooks) {
+    setupFakeCamera(hooks)
+
+    test('recordVoice needs an audio track', async function (assert) {
+      const capture = captureMachine({}, host())
+      capture.open()
+      await settled()
+      assert.false(capture.hasAudio)
+      capture.recordVoice()
+      assert.strictEqual(capture.state, CaptureState.Live, 'no microphone, no voice take')
+    })
+
+    test('a voice take records the audio only, and reports it to voiced', async function (assert) {
+      const videos: Blob[] = []
+      const voices: Blob[] = []
+      const capture = captureMachine(
+        {},
+        {
+          ...host(),
+          audio: () => true,
+          recorded: (video: Blob) => videos.push(video),
+          voiced: (audio: Blob) => voices.push(audio),
+        },
+      )
+      capture.open()
+      await settled()
+      assert.true(capture.hasAudio)
+      capture.recordVoice()
+      assert.strictEqual(capture.state, CaptureState.Recording)
+      assert.strictEqual(capture.kind, 'voice')
+      await new Promise(resolve => setTimeout(resolve, 200))
+      capture.stopRecording()
+      await settled()
+      assert.strictEqual(capture.state, CaptureState.Live)
+      assert.strictEqual(videos.length, 0)
+      assert.strictEqual(voices.length, 1)
+      assert.true(voices[0]!.type.startsWith('audio/'), voices[0]!.type)
+
+      capture.record()
+      assert.strictEqual(capture.kind, 'video')
+      capture.stopRecording()
+      await settled()
+      assert.strictEqual(videos.length, 1)
+      assert.strictEqual(voices.length, 1)
+    })
+
+    test('elapsed counts the seconds of a recording, and stops with the owner', async function (assert) {
+      const owner = {}
+      const capture = captureMachine(owner, host())
+      capture.open()
+      await settled()
+      capture.record()
+      assert.strictEqual(capture.elapsed, 0)
+      await new Promise(resolve => setTimeout(resolve, 1100))
+      assert.strictEqual(capture.elapsed, 1)
+      destroy(owner)
+      await settled()
+      await new Promise(resolve => setTimeout(resolve, 1100))
+      assert.strictEqual(capture.elapsed, 1, 'the timer stopped')
     })
   })
 

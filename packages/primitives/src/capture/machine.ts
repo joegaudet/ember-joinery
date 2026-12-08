@@ -14,6 +14,9 @@ export type FacingMode = 'user' | 'environment'
 /** Why the camera did not open: the user or the browser blocked it, or there is none to open. */
 export type CaptureFailure = 'denied' | 'no-device'
 
+/** What a recording takes: the camera's video (with its sound), or the microphone only. */
+export type RecordingKind = 'video' | 'voice'
+
 /** A zoom range that the camera reports, in its own units (often 1 to 10). */
 export interface ZoomRange {
   min: number
@@ -55,6 +58,8 @@ export interface CaptureHost {
   audio?(): boolean
   /** A recording stopped, and this is its video. */
   recorded?(video: Blob): void
+  /** A voice take stopped, and this is its audio. */
+  voiced?(audio: Blob): void
 }
 
 /** `settled()` waits from the recorder's stop until its video is reported. */
@@ -80,6 +85,28 @@ export function capabilitiesOf(track: MediaStreamTrack | undefined): CaptureCapa
         : undefined,
     torch: capabilities['torch'] === true,
   }
+}
+
+/** The types to ask `MediaRecorder` for, in order: MP4 first, as more apps can play it. */
+const MIME_TYPES: Record<RecordingKind, string[]> = {
+  video: ['video/mp4;codecs=avc1,mp4a', 'video/mp4'],
+  voice: ['audio/mp4', 'audio/webm'],
+}
+
+/** The type that `MediaRecorder` uses when it is given none, or a type it does not report. */
+const DEFAULT_TYPES: Record<RecordingKind, string> = { video: 'video/webm', voice: 'audio/webm' }
+
+/**
+ * The first of `candidates` that `isSupported` accepts, or `undefined`. Give it
+ * `MediaRecorder.isTypeSupported`; without one, it accepts none.
+ *
+ *   pickMimeType(['audio/mp4', 'audio/webm'], type => MediaRecorder.isTypeSupported(type))
+ */
+export function pickMimeType(
+  candidates: string[],
+  isSupported: ((type: string) => boolean) | undefined,
+): string | undefined {
+  return isSupported ? candidates.find(type => isSupported(type)) : undefined
 }
 
 /** Whether this browser can record a stream. */
@@ -115,6 +142,10 @@ export class CaptureMachine extends Machine<CaptureState> {
   @tracked torch = false
   /** The photo, in `Captured`. */
   @tracked photo: Blob | null = null
+  /** What the recording takes, in `Recording`: the video, or the voice only. */
+  @tracked kind: RecordingKind = 'video'
+  /** The whole seconds since the recording started, in `Recording`. */
+  @tracked elapsed = 0
   /** Why it failed last, in `Denied` or `NoDevice`. */
   failure: CaptureFailure | undefined = undefined
 
@@ -131,6 +162,11 @@ export class CaptureMachine extends Machine<CaptureState> {
   /** The cameras, without microphones and speakers. */
   get cameras(): MediaDeviceInfo[] {
     return this.devices.filter(device => device.kind === 'videoinput')
+  }
+
+  /** Whether the open stream has sound, for a voice take. */
+  get hasAudio(): boolean {
+    return canRecord() && (this.stream?.getAudioTracks().length ?? 0) > 0
   }
 
   get isNoDevice(): boolean {
@@ -242,17 +278,35 @@ export class CaptureMachine extends Machine<CaptureState> {
   // ----- Recording -----------------------------------------------------------------------------
 
   @transition({ from: CaptureState.Live, to: CaptureState.Recording, guard: () => canRecord() })
-  record() {}
+  record() {
+    this.kind = 'video'
+  }
+
+  /** Records the microphone only. It needs a stream with sound (`audio()`). */
+  @transition({ from: CaptureState.Live, to: CaptureState.Recording, guard: 'hasAudio' })
+  recordVoice() {
+    this.kind = 'voice'
+  }
 
   @transition({ from: CaptureState.Recording, to: CaptureState.Live })
   stopRecording() {}
 
-  /** Records while in `Recording`. Leaving the state stops the recorder, which then reports. */
+  /**
+   * Records while in `Recording`, and counts `elapsed`. Leaving the state stops the recorder,
+   * which then reports to `recorded` (a video) or `voiced` (a voice take).
+   */
   @invoke(CaptureState.Recording)
   recording(): () => void {
     const stream = this.stream
     if (!stream) return () => {}
-    const recorder = new MediaRecorder(stream)
+    // Kept here: the stop event comes later, maybe after the next recording started.
+    const kind = this.kind
+    const mimeType = pickMimeType(
+      MIME_TYPES[kind],
+      MediaRecorder.isTypeSupported?.bind(MediaRecorder),
+    )
+    const source = kind === 'voice' ? new MediaStream(stream.getAudioTracks()) : stream
+    const recorder = new MediaRecorder(source, mimeType ? { mimeType } : undefined)
     const chunks: Blob[] = []
     recorder.addEventListener('dataavailable', event => {
       if (event.data.size > 0) chunks.push(event.data)
@@ -260,13 +314,24 @@ export class CaptureMachine extends Machine<CaptureState> {
     let token: unknown
     recorder.addEventListener('stop', () => {
       try {
-        this.host.recorded?.(new Blob(chunks, { type: recorder.mimeType || 'video/webm' }))
+        const blob = new Blob(chunks, { type: recorder.mimeType || DEFAULT_TYPES[kind] })
+        if (kind === 'voice') this.host.voiced?.(blob)
+        else this.host.recorded?.(blob)
       } finally {
         if (token) recorderWaiter.endAsync(token)
       }
     })
     recorder.start()
+    this.elapsed = 0
+    const started = Date.now()
+    // A plain interval: `settled()` would wait for ever on a run-loop timer that repeats.
+    // It ticks 4 times a second, so a late tick does not show a second twice.
+    const timer = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - started) / 1000)
+      if (elapsed !== this.elapsed) this.elapsed = elapsed
+    }, 250)
     return () => {
+      clearInterval(timer)
       if (recorder.state === 'inactive') return
       token = recorderWaiter.beginAsync()
       recorder.stop()

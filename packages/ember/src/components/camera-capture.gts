@@ -8,6 +8,8 @@ import {
   Camera,
   CameraOff,
   Circle,
+  Files,
+  Mic,
   Square,
   FlashlightOff,
   Flashlight,
@@ -51,7 +53,23 @@ export interface CameraCaptureSignature {
      * the component offers no file.
      */
     onFile?: (file: File) => void
-    /** Which files "Choose a file" takes, as `<input type="file">`'s `accept`. Default `image/*`. */
+    /**
+     * Called with all the files the user chooses at once. With it, "Choose files" shows while
+     * the camera is live, and when it is blocked or missing. The camera stays live.
+     */
+    onFiles?: (files: File[]) => void
+    /**
+     * After "Take photo", call `@onCapture` and stay live: no photo to check, no "Retake". For
+     * many photos in a row. Default `false`.
+     */
+    continuous?: boolean
+    /**
+     * Called with each voice take when it stops: the microphone's audio only, as a `Blob` from
+     * `MediaRecorder` (MP4 where the browser can, else WebM). "Record voice" shows only with
+     * `@audio={{true}}`, a microphone, and `MediaRecorder`.
+     */
+    onVoice?: (audio: Blob) => void
+    /** Which files "Choose a file" and "Choose files" take, as `<input type="file">`'s `accept`. Default `image/*`. */
     accept?: string
     /** Its name, for `CameraCaptureHarness` (`data-test-jn-name`). */
     name?: string
@@ -82,6 +100,7 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
       mediaDevices: () => (isUndefined(globalThis.navigator) ? undefined : navigator.mediaDevices),
       audio: () => this.args.audio ?? false,
       recorded: video => this.args.onRecord?.(video),
+      voiced: audio => this.args.onVoice?.(audio),
     })
     this.capture.facingMode = args.facingMode ?? 'user'
     registerDestructor(this, () => this.forgetPhoto())
@@ -111,6 +130,21 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
   /** Whether this browser can record: it has `MediaRecorder`. */
   get canRecord(): boolean {
     return canRecord()
+  }
+
+  /** Whether "Record voice" shows: `@onVoice`, and a stream with sound. */
+  get canRecordVoice(): boolean {
+    return !isUndefined(this.args.onVoice) && this.capture.hasAudio
+  }
+
+  get isVoice(): boolean {
+    return this.capture.kind === 'voice'
+  }
+
+  /** The time since the recording started, as `m:ss`. */
+  get elapsed(): string {
+    const seconds = this.capture.elapsed
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
   }
 
   get isCaptured(): boolean {
@@ -163,6 +197,10 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
     if (!video || this.capture.state !== CaptureState.Live) return
     const photo = await photoOf(video)
     if (this.capture.state !== CaptureState.Live) return
+    if (this.args.continuous) {
+      this.args.onCapture?.(photo)
+      return
+    }
     this.forgetPhoto()
     this.photoUrl = URL.createObjectURL(photo)
     this.capture.captured(photo)
@@ -171,6 +209,10 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
 
   record = (): void => {
     this.capture.record()
+  }
+
+  recordVoice = (): void => {
+    this.capture.recordVoice()
   }
 
   stopRecording = (): void => {
@@ -191,14 +233,24 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
   }
 
   chooseFile = (event: Event): void => {
-    const root = (event.currentTarget as HTMLElement).closest('.jn-camera-capture')
-    root?.querySelector<HTMLInputElement>('input[type="file"]')?.click()
+    openPicker(event, 'file')
   }
 
   choseFile = (event: Event): void => {
     const input = event.currentTarget as HTMLInputElement
     const file = input.files?.[0]
     if (file) this.args.onFile?.(file)
+    input.value = ''
+  }
+
+  chooseFiles = (event: Event): void => {
+    openPicker(event, 'files')
+  }
+
+  choseFiles = (event: Event): void => {
+    const input = event.currentTarget as HTMLInputElement
+    const files = Array.from(input.files ?? [])
+    if (files.length > 0) this.args.onFiles?.(files)
     input.value = ''
   }
 
@@ -238,7 +290,10 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
             role="status"
             data-slot="camera-capture-status"
             data-test-jn-part="recording"
-          ><Icon @icon={{Circle}} class="fill-current" />{{t messages.cameraCaptureRecording}}</p>
+          ><Icon @icon={{Circle}} class="fill-current" />{{#if this.isVoice}}{{t
+                messages.cameraCaptureRecordingVoice
+              }}{{else}}{{t messages.cameraCaptureRecording}}{{/if}}
+            <span role="timer" data-test-jn-part="elapsed">{{this.elapsed}}</span></p>
         {{/if}}
         {{#if this.isCaptured}}
           <img
@@ -314,6 +369,28 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
               {{t messages.cameraCaptureRecord}}
             </Button>
           {{/if}}
+          {{#if this.canRecordVoice}}
+            <Button
+              {{bar.item}}
+              @variant="outline"
+              data-test-jn-part="record-voice"
+              {{on "click" this.recordVoice}}
+            >
+              <Icon @icon={{Mic}} data-icon="inline-start" />
+              {{t messages.cameraCaptureRecordVoice}}
+            </Button>
+          {{/if}}
+          {{#if @onFiles}}
+            <Button
+              {{bar.item}}
+              @variant="outline"
+              data-test-jn-part="choose-files"
+              {{on "click" this.chooseFiles}}
+            >
+              <Icon @icon={{Files}} data-icon="inline-start" />
+              {{t messages.cameraCaptureChooseFiles}}
+            </Button>
+          {{/if}}
           {{#if this.canSwitch}}
             <Button
               {{bar.item}}
@@ -356,6 +433,14 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
               {{on "click" this.chooseFile}}
             >{{t messages.cameraCaptureChooseFile}}</Button>
           {{/if}}
+          {{#if @onFiles}}
+            <Button
+              {{bar.item}}
+              @variant="outline"
+              data-test-jn-part="choose-files"
+              {{on "click" this.chooseFiles}}
+            >{{t messages.cameraCaptureChooseFiles}}</Button>
+          {{/if}}
         {{/if}}
         {{#if this.capture.stream}}
           <Button
@@ -390,10 +475,30 @@ export default class CameraCapture extends Component<CameraCaptureSignature> {
           hidden
           tabindex="-1"
           aria-hidden="true"
+          data-slot="camera-capture-file"
           data-test-jn-part="file"
           {{on "change" this.choseFile}}
         />
       {{/if}}
+      {{#if @onFiles}}
+        <input
+          type="file"
+          accept={{this.accept}}
+          multiple
+          hidden
+          tabindex="-1"
+          aria-hidden="true"
+          data-slot="camera-capture-files"
+          data-test-jn-part="files"
+          {{on "change" this.choseFiles}}
+        />
+      {{/if}}
     </div>
   </template>
+}
+
+/** Opens the file picker of the hidden `<input>`: the one file, or the many. */
+function openPicker(event: Event, part: 'file' | 'files'): void {
+  const root = (event.currentTarget as HTMLElement).closest('.jn-camera-capture')
+  root?.querySelector<HTMLInputElement>(`input[data-slot="camera-capture-${part}"]`)?.click()
 }

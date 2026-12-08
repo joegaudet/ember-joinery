@@ -45,23 +45,26 @@ export default class Scanner extends Component {
 
 ## API
 
-| Member                                             | What it does                                                 |
-| -------------------------------------------------- | ------------------------------------------------------------ |
-| `open()`                                           | `idle`, `denied` or `no-device` to `requesting`              |
-| `switchCamera(deviceId?)`                          | Opens that camera, the next camera, or the other facing mode |
-| `captured(photo)`, `retake()`                      | `live` to `captured`, and back                               |
-| `record()`, `stopRecording()`                      | `live` to `recording`, and back                              |
-| `closeCamera()`                                    | Stops the camera, and goes to `idle`                         |
-| `setZoom(value)`, `setTorch(on)`                   | Zoom and light, only when the camera reports them            |
-| `stream`, `cameras`, `devices`                     | The open stream, and what `enumerateDevices` lists           |
-| `capabilities`                                     | `{ zoom: { min, max, step } \| undefined, torch: boolean }`  |
-| `facingMode`, `deviceId`, `zoom`, `torch`, `photo` | What it uses and shows now                                   |
+| Member                                             | What it does                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------- |
+| `open()`                                           | `idle`, `denied` or `no-device` to `requesting`               |
+| `switchCamera(deviceId?)`                          | Opens that camera, the next camera, or the other facing mode  |
+| `captured(photo)`, `retake()`                      | `live` to `captured`, and back                                |
+| `record()`, `stopRecording()`                      | `live` to `recording`, and back                               |
+| `recordVoice()`                                    | `live` to `recording`, the microphone only (needs `hasAudio`) |
+| `kind`, `elapsed`                                  | `video` or `voice`, and the seconds since the recording began |
+| `closeCamera()`                                    | Stops the camera, and goes to `idle`                          |
+| `setZoom(value)`, `setTorch(on)`                   | Zoom and light, only when the camera reports them             |
+| `stream`, `cameras`, `devices`                     | The open stream, and what `enumerateDevices` lists            |
+| `capabilities`                                     | `{ zoom: { min, max, step } \| undefined, torch: boolean }`   |
+| `facingMode`, `deviceId`, `zoom`, `torch`, `photo` | What it uses and shows now                                    |
 
-The module also exports `failureOf(error)`, `capabilitiesOf(track)`, `canRecord()` and
-`listDevices(mediaDevices, kind?)`. `settled()` waits for `listDevices`.
+The module also exports `failureOf(error)`, `capabilitiesOf(track)`, `canRecord()`,
+`pickMimeType(candidates, isSupported)` and `listDevices(mediaDevices, kind?)`. `settled()` waits for `listDevices`.
 
-The host is `{ mediaDevices(), audio?(), recorded?(video) }`. `audio()` asks for the microphone
-too. `recorded(video)` gets each recording.
+The host is `{ mediaDevices(), audio?(), recorded?(video), voiced?(audio) }`. `audio()` asks for
+the microphone too. `recorded(video)` gets each recording, and `voiced(audio)` each voice take.
+A recording asks for MP4 first where `MediaRecorder.isTypeSupported` accepts it.
 
 ## Keyboard interactions
 

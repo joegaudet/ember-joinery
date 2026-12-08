@@ -70,7 +70,8 @@ module('Integration | auth | requireSignIn (FR-10, FR-5)', function (hooks) {
   const transitions: unknown[][] = []
   hooks.beforeEach(function () {
     transitions.length = 0
-    this.owner.unregister('service:router')
+    const registry = this.owner as typeof this.owner & { unregister(name: string): void }
+    registry.unregister('service:router')
     const router = {
       currentURL: '/',
       urlFor(name: string, ...models: unknown[]) {

@@ -852,6 +852,15 @@ npx ember-joinery add dialog --overwrite  # take the new version</code></pre>
                   with a country picker that stores E.164.
                 </td>
               </tr>
+              <tr class="jn-table-row" data-slot="table-row">
+                <th class="jn-table-cell" data-slot="table-cell" scope="row">
+                  <code>@ember-joinery/auth</code>
+                </th>
+                <td class="jn-table-cell" data-slot="table-cell">
+                  Sign-in with Auth0, Clerk, Supabase, Firebase, WorkOS, OIDC or a cookie session,
+                  with passkeys. One session, a route guard and the sign-in screens.
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -2384,6 +2393,14 @@ export class EditProfile extends DialogHarness {
             data-variant="outline"
             data-size="default"
             >Formwright</a
+          >
+          <a
+            href="guide/auth/index.md"
+            class="jn-button group/button jn-button-variant-outline jn-button-size-default"
+            data-slot="button"
+            data-variant="outline"
+            data-size="default"
+            >Auth</a
           >
           <a
             href="guide/reference/index.md"

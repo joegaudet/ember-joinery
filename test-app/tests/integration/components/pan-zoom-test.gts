@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { click, render, rerender } from '@ember/test-helpers'
+import { click, focus, render, rerender, triggerKeyEvent } from '@ember/test-helpers'
 import { on } from '@ember/modifier'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -40,7 +40,7 @@ module('Integration | components | pan-zoom', function (hooks) {
     assert.true(plan.instructions.startsWith('Drag or use the wheel'), plan.instructions)
     assert
       .dom(plan.toolbar)
-      .hasAttribute('role', 'group')
+      .hasAttribute('role', 'toolbar')
       .hasAttribute('aria-label', 'View controls')
     assert.dom('output', plan.toolbar).hasAttribute('aria-live', 'polite')
     assert.strictEqual(plan.zoomLevel, 'Zoom 100%')
@@ -97,11 +97,14 @@ module('Integration | components | pan-zoom', function (hooks) {
     assert.deepEqual(plan.state, { x: 0, y: 0, zoom: 1 })
     for (let i = 0; i < 4; i++) await plan.clickButton('zoom-in')
     assert.strictEqual(plan.zoom, 2, 'it stops at maxZoom')
-    assert.dom(plan.button('zoom-in')).isDisabled()
+    assert
+      .dom(plan.button('zoom-in'))
+      .hasAttribute('aria-disabled', 'true')
+      .isNotDisabled('it keeps focus')
     await plan.clickButton('reset')
     for (let i = 0; i < 4; i++) await plan.clickButton('zoom-out')
     assert.strictEqual(plan.zoom, 0.5, 'it stops at minZoom')
-    assert.dom(plan.button('zoom-out')).isDisabled()
+    assert.dom(plan.button('zoom-out')).hasAttribute('aria-disabled', 'true')
     await plan.clickButton('fit')
     assert.strictEqual(plan.zoom, 0.5, 'an 800 × 600 plan fits a 400 × 300 view at 50%')
     await a11yAudit()
@@ -230,5 +233,31 @@ module('Integration | components | pan-zoom', function (hooks) {
     )
     await click('#mine')
     assert.dom('#zoom').hasText('1.25')
+  })
+
+  test('the toolbar is a WAI-ARIA toolbar: one tab stop, arrows move between buttons', async function (assert) {
+    await render(
+      <template>
+        <PanZoom @label="Floor plan" as |pz|>
+          <pz.Content style="width: 400px; height: 300px">
+            <div style={{PLAN}}>Plan</div>
+          </pz.Content>
+          <pz.Toolbar />
+        </PanZoom>
+      </template>,
+    )
+    const plan = new PanZoomHarness()
+    const bar = plan.element.querySelector('[data-test-jn-part="toolbar"]')!
+    assert.dom(bar).hasAttribute('role', 'toolbar')
+    const tabStops = [bar, ...bar.querySelectorAll('button')].filter(
+      el => (el as HTMLElement).tabIndex === 0,
+    )
+    assert.strictEqual(tabStops.length, 1, 'one tab stop')
+    await focus(plan.button('zoom-out'))
+    await triggerKeyEvent(plan.button('zoom-out'), 'keydown', 'ArrowRight')
+    assert.dom(plan.button('zoom-in')).isFocused('ArrowRight moves to the next button')
+    await triggerKeyEvent(plan.button('zoom-in'), 'keydown', 'End')
+    assert.dom(plan.button('reset')).isFocused('End goes to the last')
+    await a11yAudit()
   })
 })

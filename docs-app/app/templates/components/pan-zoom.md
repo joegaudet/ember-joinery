@@ -80,6 +80,9 @@ Focus the view with `Tab`. Then:
 
 The toolbar's buttons do the same actions with one click each. This satisfies
 [WCAG 2.2 SC 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).
+The toolbar is a WAI-ARIA toolbar. It has one tab stop. In it, the left and right arrows move
+between the buttons, and `Home` and `End` go to the first and the last. A button at a limit is
+`aria-disabled`, so it keeps its place and its focus.
 The zoom level is an `<output>` with `aria-live="polite"`, so a screen reader reads each change.
 
 ## API Reference
@@ -103,7 +106,7 @@ It yields:
 | Part or action                      | What it is                                                         |
 | ----------------------------------- | ------------------------------------------------------------------ |
 | `Content`                           | The view. Put the content in its block. Attributes go on the view. |
-| `Toolbar`                           | The buttons and the zoom level. Its block goes after the buttons.  |
+| `Toolbar`                           | The buttons and the zoom level. Its block gets the toolbar's parts |
 | `state`                             | The current state                                                  |
 | `zoomIn`, `zoomOut`, `fit`, `reset` | The toolbar's actions                                              |
 | `pan(dx, dy)`                       | Moves the view: a positive `dx` shows more of the right side       |

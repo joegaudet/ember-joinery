@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
-import { render, rerender } from '@ember/test-helpers'
+import { focus, render, rerender, triggerKeyEvent } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
@@ -106,10 +106,14 @@ module('Integration | components | camera-controls', function (hooks) {
     await camera.clickButton('orbit-up')
     await camera.clickButton('orbit-up')
     assert.strictEqual(camera.state.elevation, 30)
-    assert.dom(camera.button('orbit-up')).isDisabled('it stops at maxElevation')
+    assert
+      .dom(camera.button('orbit-up'))
+      .hasAttribute('aria-disabled', 'true', 'it stops at maxElevation')
     await camera.clickButton('zoom-in')
     assert.strictEqual(camera.state.distance, 8)
-    assert.dom(camera.button('zoom-in')).isDisabled('it stops at minDistance')
+    assert
+      .dom(camera.button('zoom-in'))
+      .hasAttribute('aria-disabled', 'true', 'it stops at minDistance')
     await camera.choosePreset('side')
     assert.deepEqual([camera.state.azimuth, camera.state.elevation], [90, 0])
     await camera.choosePreset('top')
@@ -240,5 +244,29 @@ module('Integration | components | camera-controls', function (hooks) {
       assert.deepEqual(unlocalized(), [])
       await a11yAudit()
     })
+  })
+
+  test('the toolbar is a WAI-ARIA toolbar: one tab stop, arrows move between buttons', async function (assert) {
+    await render(
+      <template>
+        <CameraControls @label="Chair" as |cc|>
+          <cc.View style="height: 300px" />
+          <cc.Toolbar />
+        </CameraControls>
+      </template>,
+    )
+    const camera = new CameraControlsHarness()
+    const bar = camera.element.querySelector('[data-test-jn-part="toolbar"]')!
+    assert.dom(bar).hasAttribute('role', 'toolbar')
+    const tabStops = [bar, ...bar.querySelectorAll('button')].filter(
+      el => (el as HTMLElement).tabIndex === 0,
+    )
+    assert.strictEqual(tabStops.length, 1, 'one tab stop')
+    await focus(camera.button('orbit-left'))
+    await triggerKeyEvent(camera.button('orbit-left'), 'keydown', 'ArrowRight')
+    assert.dom(camera.button('orbit-up')).isFocused('ArrowRight moves to the next button')
+    await triggerKeyEvent(camera.button('orbit-up'), 'keydown', 'End')
+    assert.dom(camera.button('reset')).isFocused('End goes to the last')
+    await a11yAudit()
   })
 })

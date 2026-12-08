@@ -92,6 +92,9 @@ the view with `Tab`. Then:
 
 The toolbar's buttons do the same actions with one click each. This satisfies
 [WCAG 2.2 SC 2.5.7 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html).
+The toolbar is a WAI-ARIA toolbar. It has one tab stop. In it, the left and right arrows move
+between the buttons, and `Home` and `End` go to the first and the last. A button at a limit is
+`aria-disabled`, so it keeps its place and its focus.
 The view has the role `group`, with the role description "3D view". The instructions and the
 state describe it. The state is also an `<output>` with `aria-live="polite"`, for example
 "Azimuth 30°, elevation 20°, distance 5". A screen reader reads each change.
@@ -122,7 +125,7 @@ It yields:
 | Part or action                | What it is                                               |
 | ----------------------------- | -------------------------------------------------------- |
 | `View`                        | The view. Put the renderer in its block.                 |
-| `Toolbar`                     | The buttons. Its block goes after the buttons.           |
+| `Toolbar`                     | The buttons. Its block gets the toolbar's parts.         |
 | `state`                       | The current state, for the renderer                      |
 | `description`                 | The state as text                                        |
 | `orbit(dAzimuth, dElevation)` | Turns the camera                                         |

@@ -34,6 +34,7 @@ import { idFor } from '@ember-joinery/primitives/id'
 import { t, translate } from '@ember-joinery/primitives/i18n'
 import { visuallyHidden } from '@ember-joinery/primitives/visually-hidden'
 import Button from './button.gts'
+import RovingToolbar, { type ToolbarParts } from './toolbar.gts'
 import Icon, { type IconNode } from './icon.gts'
 import { messages } from '../messages.ts'
 
@@ -142,6 +143,11 @@ export default class PanZoom extends Component<PanZoomSignature> {
 
   get step(): number {
     return this.args.step ?? DEFAULT_STEP
+  }
+
+  /** @internal The root's id: the toolbar's parts name it as their owner, for the harness. */
+  get rootId(): string {
+    return idFor(this, 'root')
   }
 
   get descriptionId(): string {
@@ -267,6 +273,7 @@ export default class PanZoom extends Component<PanZoomSignature> {
     <div
       class="jn-pan-zoom"
       data-slot="pan-zoom"
+      id={{this.rootId}}
       data-test-jn="pan-zoom"
       data-test-jn-name={{@name}}
       data-disabled={{if @disabled ""}}
@@ -327,23 +334,40 @@ const Content: TOC<ContentSignature> = <template>
 
 interface ToolButtonSignature {
   Args: {
+    /** The toolbar's roving-focus modifier. */
+    item: ToolbarParts['item']
+    /** The component's root id, so the harness finds the button inside the toolbar. */
+    owner: string
     icon: IconNode
     label: string
     action: () => void
     part: string
+    /** The whole component is disabled: the button is `disabled`. */
     disabled?: boolean
+    /**
+     * The button can't act now (a limit is reached): it is `aria-disabled`, so it keeps focus
+     * and its place in the toolbar's arrow-key order.
+     */
+    unavailable?: boolean
   }
   Element: HTMLButtonElement | HTMLAnchorElement
 }
 
+const unlessUnavailable = (unavailable: boolean | undefined, action: () => void) => () => {
+  if (!unavailable) action()
+}
+
 const ToolButton: TOC<ToolButtonSignature> = <template>
   <Button
+    {{@item}}
     @variant="outline"
     @size="icon-sm"
     type="button"
     disabled={{@disabled}}
+    aria-disabled={{if @unavailable "true"}}
     data-test-jn-part={{@part}}
-    {{on "click" @action}}
+    data-test-jn-owner={{@owner}}
+    {{on "click" (unlessUnavailable @unavailable @action)}}
     ...attributes
   >
     <Icon @icon={{@icon}} />
@@ -356,46 +380,55 @@ interface ToolbarSignature {
     /** @internal Bound by the view. */
     view: PanZoom
   }
-  Blocks: { default: [] }
+  Blocks: { default: [ToolbarParts] }
   Element: HTMLDivElement
 }
 
-const isDisabled = (view: PanZoom, can: boolean): boolean => Boolean(view.args.disabled) || !can
+const not = (value: boolean): boolean => !value
 
 /**
  * The view's buttons: zoom out, the zoom level, zoom in, pan in four directions, fit and
  * reset. Its own block goes after them, for more buttons.
  */
 const Toolbar: TOC<ToolbarSignature> = <template>
-  <div
+  <RovingToolbar
     class="jn-pan-zoom-toolbar"
     data-slot="pan-zoom-toolbar"
     data-test-jn-part="toolbar"
-    role="group"
     aria-label={{t messages.panZoomToolbarLabel}}
     ...attributes
+    as |bar|
   >
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@view.rootId}}
       @icon={{ZoomOut}}
       @label={{t messages.panZoomZoomOut}}
       @action={{@view.zoomOut}}
       @part="zoom-out"
-      @disabled={{isDisabled @view @view.canZoomOut}}
+      @disabled={{@view.args.disabled}}
+      @unavailable={{not @view.canZoomOut}}
     />
     <output
       class="jn-pan-zoom-level"
       data-slot="pan-zoom-level"
       data-test-jn-part="zoom-level"
+      data-test-jn-owner={{@view.rootId}}
       aria-live="polite"
     >{{t messages.panZoomZoomLevel (hash percent=@view.percent)}}</output>
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@view.rootId}}
       @icon={{ZoomIn}}
       @label={{t messages.panZoomZoomIn}}
       @action={{@view.zoomIn}}
       @part="zoom-in"
-      @disabled={{isDisabled @view @view.canZoomIn}}
+      @disabled={{@view.args.disabled}}
+      @unavailable={{not @view.canZoomIn}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@view.rootId}}
       @icon={{ArrowLeft}}
       @label={{t messages.panZoomPanLeft}}
       @action={{@view.panLeft}}
@@ -403,6 +436,8 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@view.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@view.rootId}}
       @icon={{ArrowUp}}
       @label={{t messages.panZoomPanUp}}
       @action={{@view.panUp}}
@@ -410,6 +445,8 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@view.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@view.rootId}}
       @icon={{ArrowDown}}
       @label={{t messages.panZoomPanDown}}
       @action={{@view.panDown}}
@@ -417,6 +454,8 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@view.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@view.rootId}}
       @icon={{ArrowRight}}
       @label={{t messages.panZoomPanRight}}
       @action={{@view.panRight}}
@@ -424,6 +463,8 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@view.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@view.rootId}}
       @icon={{Maximize}}
       @label={{t messages.panZoomFit}}
       @action={{@view.fit}}
@@ -431,12 +472,14 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@view.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@view.rootId}}
       @icon={{RotateCcw}}
       @label={{t messages.panZoomReset}}
       @action={{@view.reset}}
       @part="reset"
       @disabled={{@view.args.disabled}}
     />
-    {{yield}}
-  </div>
+    {{yield bar}}
+  </RovingToolbar>
 </template>

@@ -37,6 +37,7 @@ import { idFor } from '@ember-joinery/primitives/id'
 import { t, translate } from '@ember-joinery/primitives/i18n'
 import { visuallyHidden } from '@ember-joinery/primitives/visually-hidden'
 import Button from './button.gts'
+import RovingToolbar, { type ToolbarParts } from './toolbar.gts'
 import Icon, { type IconNode } from './icon.gts'
 import { messages } from '../messages.ts'
 
@@ -206,6 +207,11 @@ export default class CameraControls extends Component<CameraControlsSignature> {
     return translate(this, messages.cameraControlsRoleDescription)
   }
 
+  /** @internal The root's id: the toolbar's parts name it as their owner, for the harness. */
+  get rootId(): string {
+    return idFor(this, 'root')
+  }
+
   get descriptionId(): string {
     return idFor(this, 'instructions')
   }
@@ -336,6 +342,7 @@ export default class CameraControls extends Component<CameraControlsSignature> {
     <div
       class="jn-camera-controls"
       data-slot="camera-controls"
+      id={{this.rootId}}
       data-test-jn="camera-controls"
       data-test-jn-name={{@name}}
       data-disabled={{if @disabled ""}}
@@ -410,23 +417,40 @@ const View: TOC<ViewSignature> = <template>
 
 interface ToolButtonSignature {
   Args: {
+    /** The toolbar's roving-focus modifier. */
+    item: ToolbarParts['item']
+    /** The component's root id, so the harness finds the button inside the toolbar. */
+    owner: string
     icon: IconNode
     label: string
     action: () => void
     part: string
+    /** The whole component is disabled: the button is `disabled`. */
     disabled?: boolean
+    /**
+     * The button can't act now (a limit is reached): it is `aria-disabled`, so it keeps focus
+     * and its place in the toolbar's arrow-key order.
+     */
+    unavailable?: boolean
   }
   Element: HTMLButtonElement | HTMLAnchorElement
 }
 
+const unlessUnavailable = (unavailable: boolean | undefined, action: () => void) => () => {
+  if (!unavailable) action()
+}
+
 const ToolButton: TOC<ToolButtonSignature> = <template>
   <Button
+    {{@item}}
     @variant="outline"
     @size="icon-sm"
     type="button"
     disabled={{@disabled}}
+    aria-disabled={{if @unavailable "true"}}
     data-test-jn-part={{@part}}
-    {{on "click" @action}}
+    data-test-jn-owner={{@owner}}
+    {{on "click" (unlessUnavailable @unavailable @action)}}
     ...attributes
   >
     <Icon @icon={{@icon}} />
@@ -434,8 +458,7 @@ const ToolButton: TOC<ToolButtonSignature> = <template>
   </Button>
 </template>
 
-const isDisabled = (controls: CameraControls, can: boolean): boolean =>
-  Boolean(controls.args.disabled) || !can
+const not = (value: boolean): boolean => !value
 
 const goTo = (controls: CameraControls, name: string) => () => controls.goTo(name)
 
@@ -444,7 +467,7 @@ interface ToolbarSignature {
     /** @internal Bound by the controls. */
     controls: CameraControls
   }
-  Blocks: { default: [] }
+  Blocks: { default: [ToolbarParts] }
   Element: HTMLDivElement
 }
 
@@ -453,15 +476,17 @@ interface ToolbarSignature {
  * reset. Its own block goes after them, for more buttons.
  */
 const Toolbar: TOC<ToolbarSignature> = <template>
-  <div
+  <RovingToolbar
     class="jn-camera-controls-toolbar"
     data-slot="camera-controls-toolbar"
     data-test-jn-part="toolbar"
-    role="group"
     aria-label={{t messages.cameraControlsToolbarLabel}}
     ...attributes
+    as |bar|
   >
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ArrowLeft}}
       @label={{t messages.cameraControlsOrbitLeft}}
       @action={{@controls.orbitLeft}}
@@ -469,20 +494,28 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@controls.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ArrowUp}}
       @label={{t messages.cameraControlsOrbitUp}}
       @action={{@controls.orbitUp}}
       @part="orbit-up"
-      @disabled={{isDisabled @controls @controls.canOrbitUp}}
+      @disabled={{@controls.args.disabled}}
+      @unavailable={{not @controls.canOrbitUp}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ArrowDown}}
       @label={{t messages.cameraControlsOrbitDown}}
       @action={{@controls.orbitDown}}
       @part="orbit-down"
-      @disabled={{isDisabled @controls @controls.canOrbitDown}}
+      @disabled={{@controls.args.disabled}}
+      @unavailable={{not @controls.canOrbitDown}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ArrowRight}}
       @label={{t messages.cameraControlsOrbitRight}}
       @action={{@controls.orbitRight}}
@@ -491,6 +524,8 @@ const Toolbar: TOC<ToolbarSignature> = <template>
     />
     <span class="jn-camera-controls-separator" aria-hidden="true"></span>
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ChevronLeft}}
       @label={{t messages.cameraControlsPanLeft}}
       @action={{@controls.panLeft}}
@@ -498,6 +533,8 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@controls.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ChevronUp}}
       @label={{t messages.cameraControlsPanUp}}
       @action={{@controls.panUp}}
@@ -505,6 +542,8 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@controls.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ChevronDown}}
       @label={{t messages.cameraControlsPanDown}}
       @action={{@controls.panDown}}
@@ -512,6 +551,8 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       @disabled={{@controls.args.disabled}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ChevronRight}}
       @label={{t messages.cameraControlsPanRight}}
       @action={{@controls.panRight}}
@@ -520,18 +561,24 @@ const Toolbar: TOC<ToolbarSignature> = <template>
     />
     <span class="jn-camera-controls-separator" aria-hidden="true"></span>
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ZoomOut}}
       @label={{t messages.cameraControlsZoomOut}}
       @action={{@controls.zoomOut}}
       @part="zoom-out"
-      @disabled={{isDisabled @controls @controls.canZoomOut}}
+      @disabled={{@controls.args.disabled}}
+      @unavailable={{not @controls.canZoomOut}}
     />
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{ZoomIn}}
       @label={{t messages.cameraControlsZoomIn}}
       @action={{@controls.zoomIn}}
       @part="zoom-in"
-      @disabled={{isDisabled @controls @controls.canZoomIn}}
+      @disabled={{@controls.args.disabled}}
+      @unavailable={{not @controls.canZoomIn}}
     />
     {{#if @controls.presets.length}}
       <span class="jn-camera-controls-separator" aria-hidden="true"></span>
@@ -546,8 +593,10 @@ const Toolbar: TOC<ToolbarSignature> = <template>
             @variant="outline"
             @size="sm"
             type="button"
+            {{bar.item}}
             disabled={{@controls.args.disabled}}
             data-test-jn-part="preset"
+            data-test-jn-owner={{@controls.rootId}}
             data-test-jn-value={{preset.name}}
             {{on "click" (goTo @controls preset.name)}}
           >{{preset.label}}</Button>
@@ -555,12 +604,14 @@ const Toolbar: TOC<ToolbarSignature> = <template>
       </div>
     {{/if}}
     <ToolButton
+      @item={{bar.item}}
+      @owner={{@controls.rootId}}
       @icon={{RotateCcw}}
       @label={{t messages.cameraControlsReset}}
       @action={{@controls.reset}}
       @part="reset"
       @disabled={{@controls.args.disabled}}
     />
-    {{yield}}
-  </div>
+    {{yield bar}}
+  </RovingToolbar>
 </template>

@@ -22,13 +22,15 @@ export default class Status extends Component {
 `systemRail(parent)` follows the screen until `parent` is destroyed. Reading `matches` is
 reactive, so the template changes when the user turns the phone.
 
-WebKit gives no device check and no `env()` value for the rail. So the check is the size of the
-screen, `SYSTEM_RAIL_QUERY`: portrait, 440 to 520px wide, and at most 720px high. No other phone
-is this wide and this short in portrait. In landscape, `matches` is `false`.
+WebKit gives no device check and no value for the rail. But Safari gives the rail as the safe
+area at the right: 84px, and 0 at the left, in portrait and in landscape. Other iPhones have no
+side insets in portrait, and the same inset at each side in landscape. So `isRailInset(left,
+right)` is true for a large inset at the right only. CSS gives the safe areas only through
+`env()`, so a hidden probe element reads them, again after each `resize`.
 
 ## API
 
-| Export                      | What it is                                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `systemRail(parent, view?)` | `{ matches }`, followed until `parent` is destroyed. `view` is the window to ask; without one, `matches` is `false` |
-| `SYSTEM_RAIL_QUERY`         | The media query                                                                                                     |
+| Export                      | What it is                                                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `systemRail(parent, view?)` | `{ matches }`, followed until `parent` is destroyed. `view` is the window to read; without one, `matches` is `false` |
+| `isRailInset(left, right)`  | Whether these safe-area insets, in pixels, are a rail at the right                                                   |

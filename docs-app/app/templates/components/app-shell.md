@@ -71,8 +71,8 @@ sidebar starts below the header. In the alt layout, it runs the full height.
 ## Toolbar
 
 The iPhone Duo outer screen has a system rail at the right, and Safari lets the page draw under
-it. On that screen, the shell renders a rail of its own there: `Toolbar`, an `<aside>` named
-`Toolbar`. It is in portrait only. On every other screen, nothing changes.
+it, in portrait and in landscape. On that screen, the shell renders a rail of its own there:
+`Toolbar`, an `<aside>` named `Toolbar`. On every other screen, nothing changes.
 
 - Put the app's own controls, such as the sidebar trigger, in `<shell.Toolbar>`. Hide them in
   their usual place with `shell.hasToolbar`.
@@ -103,8 +103,9 @@ always, `off` never. The example forces it with `on`, and its switch sets `off`.
 [WindowFrame](/components/window-frame.md) with `@fill`, [SplitView](/components/split-view.md)
 and [Inspector](/components/inspector.md) have the same `Toolbar`. When shells are nested, the app still has one rail. The outermost
 shell that asks for a rail renders it. The `Toolbar` blocks and the items of every shell inside
-it go to that rail, and `hasToolbar` is the same in each. The rail's width is `--shell-toolbar-width` (84px). The room at its
-top for the system controls is `--shell-toolbar-inset-top` (7.5rem).
+it go to that rail, and `hasToolbar` is the same in each. The rail's width is `--shell-toolbar-width`: the safe area at the right, at least 4.5rem. The
+room at its top for the system controls is `--shell-toolbar-inset-top`: 13.5rem in portrait and
+10.5rem in landscape.
 
 ## Safe areas
 
@@ -218,7 +219,7 @@ await shell.read('mainHasFocus').should.be.true()
 | `skipToMain()`    | Follows the skip link                                                                       |
 
 To test the rail, `setupSystemRail(hooks)` emulates the iPhone Duo outer screen, so
-`@toolbar="auto"` renders it. Its `set(false)` turns the phone to landscape.
+`@toolbar="auto"` renders it. Its `set(false)` takes the rail away.
 
 ```ts
 import { setupSystemRail } from '@ember-joinery/test-support'

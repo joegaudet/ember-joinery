@@ -1,55 +1,54 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { waitUntil } from '@ember/test-helpers'
+import { settled } from '@ember/test-helpers'
 import { destroy } from '@ember/destroyable'
-import { SYSTEM_RAIL_QUERY, systemRail } from '@ember-joinery/primitives/system-rail'
+import { isRailInset, systemRail } from '@ember-joinery/primitives/system-rail'
 
-/** A frame of this size: its window answers media queries for that viewport. */
-async function screen(width: number, height: number): Promise<HTMLIFrameElement> {
-  const frame = document.createElement('iframe')
-  frame.style.cssText = `width: ${width}px; height: ${height}px; border: 0`
-  document.querySelector('#ember-testing')!.append(frame)
-  await waitUntil(() => frame.contentWindow?.document.readyState === 'complete')
-  return frame
+/** Gives every rail probe the safe area at the right that Safari gives on the Duo. */
+function emulateRail(): HTMLStyleElement {
+  const style = document.createElement('style')
+  style.textContent = '[data-jn-system-rail-probe] { padding-right: 84px !important; }'
+  document.head.append(style)
+  window.dispatchEvent(new Event('resize'))
+  return style
 }
-
-const view = (frame: HTMLIFrameElement) => frame.contentWindow as Window
 
 module('Integration | primitives | system-rail', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('the query matches only the Duo outer screen in portrait', async function (assert) {
-    const sizes: Array<[number, number, boolean, string]> = [
-      [466, 680, true, 'the Duo outer screen, portrait'],
-      [390, 844, false, 'an iPhone'],
-      [430, 932, false, 'a large iPhone'],
-      [680, 466, false, 'the Duo outer screen, landscape'],
-      [1024, 768, false, 'a desktop window'],
-    ]
-    for (const [width, height, expected, name] of sizes) {
-      const frame = await screen(width, height)
-      assert.strictEqual(view(frame).matchMedia(SYSTEM_RAIL_QUERY).matches, expected, name)
-      frame.remove()
-    }
+  test('the Duo puts its rail in the safe area at the right only', function (assert) {
+    assert.true(isRailInset(0, 84), 'the Duo outer screen, portrait and landscape')
+    assert.false(isRailInset(0, 0), 'an iPhone in portrait, a desktop')
+    assert.false(isRailInset(47, 47), 'an iPhone in landscape')
+    assert.false(isRailInset(59, 59), 'an iPhone with the Dynamic Island in landscape')
+    assert.false(isRailInset(0, 12), 'a small inset')
+    assert.false(isRailInset(84, 0), 'an inset at the left: the rail column is at the right')
   })
 
-  test('it tells whether the screen has a system rail, and follows a change', async function (assert) {
-    const frame = await screen(466, 680)
+  test('it reads the safe areas, and follows a change', async function (assert) {
     const owner = {}
-    const rail = systemRail(owner, view(frame))
-    assert.true(rail.matches, 'the Duo outer screen has a rail')
+    const rail = systemRail(owner)
+    assert.false(rail.matches, 'the test browser has no safe areas')
+    assert
+      .dom('[data-jn-system-rail-probe]', document.body)
+      .exists({ count: 1 }, 'a hidden probe reads them')
+    assert.dom('[data-jn-system-rail-probe]', document.body).hasAttribute('aria-hidden', 'true')
 
-    frame.style.width = '680px'
-    frame.style.height = '466px'
-    await waitUntil(() => !rail.matches)
-    assert.false(rail.matches, 'it turns to landscape: no rail')
+    const style = emulateRail()
+    assert.true(rail.matches, 'the safe area of the Duo: a rail')
+
+    style.remove()
+    window.dispatchEvent(new Event('resize'))
+    assert.false(rail.matches, 'no safe area: no rail')
 
     destroy(owner)
-    frame.style.width = '466px'
-    frame.style.height = '680px'
-    await waitUntil(() => view(frame).matchMedia(SYSTEM_RAIL_QUERY).matches)
-    assert.false(rail.matches, 'after its owner is destroyed, it stops listening')
-    frame.remove()
+    await settled()
+    assert
+      .dom('[data-jn-system-rail-probe]', document.body)
+      .doesNotExist('the probe goes with its owner')
+    const again = emulateRail()
+    assert.false(rail.matches, 'and it stops listening')
+    again.remove()
   })
 
   test('it has no rail where there is no window', function (assert) {

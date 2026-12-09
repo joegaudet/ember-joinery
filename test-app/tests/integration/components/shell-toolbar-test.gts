@@ -1,7 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
 import { render, rerender, settled } from '@ember/test-helpers'
-import { SYSTEM_RAIL_QUERY } from '@ember-joinery/primitives/system-rail'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
@@ -18,7 +17,6 @@ import {
   ShellToolbarHarness,
   SplitViewHarness,
   WindowFrameHarness,
-  EMULATED_SYSTEM_RAIL_QUERY,
   setupSystemRail,
 } from '@ember-joinery/test-support'
 
@@ -72,7 +70,7 @@ module('Integration | components | shell-toolbar', function (hooks) {
     assert.ok(Math.abs(box(rail.element).right - box(shell.element).right) < 1, 'at the right')
     assert.ok(box(rail.element).top <= box(shell.header).top + 1, 'from the top')
     assert.ok(box(shell.main).right <= box(rail.element).left + 1, 'the content stops at it')
-    assert.strictEqual(style(rail.element).width, '84px')
+    assert.strictEqual(style(rail.element).width, '72px', 'the safe area, at least 4.5rem')
     assert.ok(before(shell.main, rail.element), 'the toolbar comes after the content')
     await a11yAudit()
   })
@@ -310,11 +308,7 @@ module('Integration | components | shell-toolbar | on the Duo', function (hooks)
   setupRenderingTest(hooks)
   const rail = setupSystemRail(hooks)
 
-  test('its query is the primitive one', function (assert) {
-    assert.strictEqual(EMULATED_SYSTEM_RAIL_QUERY, SYSTEM_RAIL_QUERY)
-  })
-
-  test('auto renders the rail on the Duo outer screen, and follows a turn', async function (assert) {
+  test('auto renders the rail on the Duo outer screen, and follows a change', async function (assert) {
     await render(
       <template>
         <AppShell @name="app" as |shell|>
@@ -327,12 +321,12 @@ module('Integration | components | shell-toolbar | on the Duo', function (hooks)
 
     rail.set(false)
     await settled()
-    assert.false(shell.hasShellToolbar, 'landscape: no rail')
+    assert.false(shell.hasShellToolbar, 'no rail')
     assert.dom(shell.main).includesText('New post')
 
     rail.set(true)
     await settled()
-    assert.true(shell.hasShellToolbar, 'portrait again')
+    assert.true(shell.hasShellToolbar, 'the rail again')
   })
 
   test('a split view defaults to off, and a window frame needs @fill', async function (assert) {

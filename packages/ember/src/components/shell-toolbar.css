@@ -4,12 +4,13 @@
  * right, the full height of the root. It is on the right in a right-to-left page too, because
  * the rail is a part of the device, as the safe areas are.
  *
- * `--shell-toolbar-width` is its width, and `--shell-toolbar-inset-top` the room it keeps for
- * the system controls at its top.
+ * `--shell-toolbar-width` is its width: the safe area at the right, which is the rail (84px on
+ * the Duo). `--shell-toolbar-inset-top` is the room it keeps for the system controls at its top:
+ * about 200px in portrait and 150px in landscape, measured on the device.
  */
 :where([data-jn-shell-toolbar]) {
-  --shell-toolbar-width: 84px;
-  --shell-toolbar-inset-top: 7.5rem;
+  --shell-toolbar-width: max(env(safe-area-inset-right, 0px), 4.5rem);
+  --shell-toolbar-inset-top: 13.5rem;
   grid-area: toolbar;
   box-sizing: border-box;
   flex: none;
@@ -18,6 +19,22 @@
   min-height: 0;
   border-left: 1px solid var(--border);
   background-color: var(--background);
+}
+
+@media (orientation: landscape) {
+  :where([data-jn-shell-toolbar]) {
+    --shell-toolbar-inset-top: 10.5rem;
+  }
+}
+
+/* The rail takes the safe area at the right, so the other regions need no room for it. */
+:where(
+  [data-jn-app-shell]:has(> [data-jn-shell-toolbar]),
+  [data-jn-window-frame]:has(> [data-jn-shell-toolbar]),
+  [data-jn-split-view]:has(> [data-jn-shell-toolbar]),
+  [data-jn-inspector]:has(> [data-jn-shell-toolbar])
+) {
+  --jn-safe-right: 0px;
 }
 
 /* The controls stay in view while a long page scrolls beside them. */

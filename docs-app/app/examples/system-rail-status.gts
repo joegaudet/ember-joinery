@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { systemRail } from '@ember-joinery/primitives/system-rail'
 
-/** Tells whether this screen has a system rail. Turn an iPhone Duo's outer screen to see it change. */
+/** Tells whether this screen has a system rail. Open it on the iPhone Duo outer screen to see one. */
 export default class SystemRailStatus extends Component {
   rail = systemRail(this)
 

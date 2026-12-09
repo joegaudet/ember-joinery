@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -14,6 +14,7 @@ import {
   WindowFrameHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import MacosSettingsSidebar from 'docs-app/examples/macos-settings-sidebar'
 import { Example } from 'docs-app/components/example'
@@ -246,5 +247,24 @@ module('Example | macos-settings-sidebar', function (hooks) {
     // no glass without the attribute
     await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | macos-settings-sidebar | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the window has an empty rail: the history and the search stay in place', async function (assert) {
+    await render(<template><MacosSettingsSidebar /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar, 'the window renders the rail')
+    assert.strictEqual(app.shellToolbar.controls.length, 0)
+    assert.strictEqual(app.shellToolbar.items.length, 0)
+    assert.dom('[data-history="back"]', app.bar.element).exists('the history stays')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
   })
 })

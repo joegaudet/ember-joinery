@@ -5,6 +5,7 @@ import {
   focus,
   getRootElement,
   render,
+  settled,
   triggerKeyEvent,
   waitUntil,
 } from '@ember/test-helpers'
@@ -20,6 +21,7 @@ import {
   ToggleHarness,
   ToolbarHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebMail from 'docs-app/examples/web-mail'
@@ -125,6 +127,16 @@ class Shell extends AppShellHarness {
     return this.split.detail.querySelector<HTMLElement>('[role="status"]')!
   }
 }
+
+/** The accessible name of each element: its `aria-label`, else its text. */
+const railNames = (elements: Iterable<Element>) =>
+  [...elements].map(
+    element =>
+      element.getAttribute('aria-label') || (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+  )
+
+/** The names of the buttons in `region`. */
+const buttonNames = (region: Element) => railNames(region.querySelectorAll('button'))
 
 module('Example | web-mail', function (hooks) {
   setupRenderingTest(hooks)
@@ -286,5 +298,27 @@ module('Example | web-mail', function (hooks) {
     // no glass without the attribute
     await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-mail | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the mailboxes toggle and Compose go to the rail, and come back without it', async function (assert) {
+    await render(<template><WebMail /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(railNames(app.shellToolbar.controls), ['Toggle the mailboxes'])
+    assert.deepEqual(railNames(app.shellToolbar.items), ['Compose'])
+    assert.notOk(buttonNames(app.header).includes('Compose'), 'not in the header')
+    assert.notOk(buttonNames(app.split.element).includes('Toggle the mailboxes'), 'not in the list')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.ok(buttonNames(app.header).includes('Compose'), 'back in the header')
+    assert.ok(buttonNames(app.split.element).includes('Toggle the mailboxes'), 'back in the list')
   })
 })

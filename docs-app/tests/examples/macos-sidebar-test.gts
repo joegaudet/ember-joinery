@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -12,6 +12,7 @@ import {
   WindowFrameHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import MacosSidebar from 'docs-app/examples/macos-sidebar'
 import { Example } from 'docs-app/components/example'
@@ -227,5 +228,34 @@ module('Example | macos-sidebar', function (hooks) {
     // no glass without the attribute
     await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+/** The names of a rail's elements: their `aria-label`, or their text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+module('Example | macos-sidebar | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the sidebar toggle and the note actions go to the rail, and back without it', async function (assert) {
+    await render(<template><MacosSidebar /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar, 'the window renders the rail')
+    assert.strictEqual(app.shellToolbar.controls.length, 1, 'the sidebar toggle')
+    assert.dom('[data-jn-split-view-toggle]', app.shellToolbar.element).exists()
+    assert.deepEqual(names(app.shellToolbar.items), ['New note', 'Share'])
+    assert.dom('[aria-label="New note"]', app.bar.element).doesNotExist()
+    assert.dom('[aria-label="Share"]', app.bar.element).doesNotExist()
+    assert.strictEqual(app.view.sidebarToggle, null, 'the toggle is not in the split view')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.true(app.toggleIsInBar, 'the toggle is back in the title bar')
+    assert.dom('[aria-label="New note"]', app.bar.trailing!).exists()
+    assert.dom('[aria-label="Share"]', app.bar.trailing!).exists()
   })
 })

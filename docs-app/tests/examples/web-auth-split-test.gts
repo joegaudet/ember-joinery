@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -8,6 +8,7 @@ import {
   ButtonHarness,
   DocumentHarness,
   InputHarness,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebAuthSplit from 'docs-app/examples/web-auth-split'
@@ -158,5 +159,25 @@ module('Example | web-auth-split', function (hooks) {
     await shell.read('materials').should.have.length(0)
     await shell.styleOf('brand', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-auth-split | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the page has no controls or actions for the rail, and the rail does no harm', async function (assert) {
+    await render(<template><WebAuthSplit /></template>)
+    const app = new AuthSplit()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(app.shellToolbar.controls, [], 'no controls in the rail')
+    assert.deepEqual(app.shellToolbar.items, [], 'no items in the rail')
+    assert.dom(app.main).includesText('Sign in', 'the form stays in place')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.dom(app.main).includesText('Sign in')
   })
 })

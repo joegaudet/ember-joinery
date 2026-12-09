@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -14,9 +14,14 @@ import {
   ToolbarHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import IosToolbar from 'docs-app/examples/ios-toolbar'
 import { Example } from 'docs-app/components/example'
+
+/** The name of each element: its `aria-label`, else its text. */
+const names = (elements: HTMLElement[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
 
 /** The shell, as a page object: the frame, its stack, its bar and the toolbar at the bottom. */
 class Shell extends AppShellHarness {
@@ -222,5 +227,45 @@ module('Example | ios-toolbar', function (hooks) {
     // no glass without the attribute
     await new Shell().styleOf('footer', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | ios-toolbar | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the actions go to the rail, and the filter and the search stay at the bottom', async function (assert) {
+    await render(<template><IosToolbar /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(names(app.shellToolbar.items), ['Select', 'New message'])
+    assert.false(names(app.bar.findAll(ButtonHarness).map(b => b.element)).includes('Select'))
+    assert.deepEqual(app.tools.labels, ['Unread only', 'Search mail'])
+
+    await app.row('Ines Okafor').click()
+    assert.deepEqual(names(app.shellToolbar.items), [
+      'Archive',
+      'Delete',
+      'Move to a folder',
+      'Reply',
+      'Forward',
+    ])
+    // the bottom row has nothing left, so it goes
+    assert.dom('[data-test-jn="toolbar"]', app.element).doesNotExist()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.deepEqual(app.tools.labels, [
+      'Archive',
+      'Delete',
+      'Move to a folder',
+      'Reply',
+      'Forward',
+    ])
+    await app.stack.back()
+    assert.deepEqual(app.tools.labels, ['Unread only', 'New message', 'Search mail'])
+    assert.true(names(app.bar.findAll(ButtonHarness).map(b => b.element)).includes('Select'))
   })
 })

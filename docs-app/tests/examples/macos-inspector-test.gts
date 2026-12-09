@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -14,6 +14,7 @@ import {
   WindowFrameHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import MacosInspector from 'docs-app/examples/macos-inspector'
 import { Example } from 'docs-app/components/example'
@@ -222,5 +223,32 @@ module('Example | macos-inspector', function (hooks) {
     // no glass without the attribute
     await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | macos-inspector | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the inspector trigger goes to the rail of the window, and back without it', async function (assert) {
+    await render(
+      <template>
+        <div style="width: 1100px"><MacosInspector /></div>
+      </template>,
+    )
+    const app = new Shell()
+    assert.true(app.frame.hasShellToolbar, 'the window renders the rail')
+    assert.false(app.hasShellToolbar, 'the inspector does not')
+    assert.true(app.frame.shellToolbar.element.contains(app.trigger), 'the trigger is in the rail')
+    assert.strictEqual(app.frame.shellToolbar.controls.length, 1)
+    assert.false(app.toggleInBar, 'and not in the title bar')
+    // the format tools are not main actions: they stay in the title bar
+    assert.true(app.toolbarInBar)
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.frame.hasShellToolbar)
+    assert.true(app.toggleInBar, 'back in the title bar')
   })
 })

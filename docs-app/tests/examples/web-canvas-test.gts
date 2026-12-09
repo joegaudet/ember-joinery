@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -11,10 +11,18 @@ import {
   DropdownMenuHarness,
   ToolbarHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebCanvas from 'docs-app/examples/web-canvas'
 import { Example } from 'docs-app/components/example'
+
+/** The `aria-label` of each element, or its text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+/** The names of the buttons in an element. */
+const buttons = (within: Element) => names([...within.querySelectorAll('button')])
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
 
@@ -217,5 +225,25 @@ module('Example | web-canvas', function (hooks) {
     // opaque
     await shell.tools.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-canvas | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the Share action goes to the rail, and comes back without it', async function (assert) {
+    await render(<template><WebCanvas /></template>)
+    const app = new Canvas()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(app.shellToolbar.controls, [], 'the app has no controls for the rail')
+    assert.deepEqual(names(app.shellToolbar.items), ['Share'], 'the main action is in the rail')
+    assert.deepEqual(buttons(app.header), [], 'and not in the header')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.deepEqual(buttons(app.header), ['Share'], 'the main action is back in the header')
   })
 })

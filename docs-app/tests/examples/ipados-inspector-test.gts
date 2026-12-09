@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -10,6 +10,7 @@ import {
   NavigationBarHarness,
   ToggleGroupHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import IpadosInspector from 'docs-app/examples/ipados-inspector'
@@ -204,6 +205,30 @@ module('Example | ipados-inspector', function (hooks) {
     await inspector.bar.styleOf('element', 'content', '::before').should.equal('none')
     // opaque
     await inspector.styleOf('pane', 'content', '::before').should.equal('none')
+    await a11yAudit()
+  })
+})
+
+module('Example | ipados-inspector | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the inspector trigger is in the rail, and in the bar without it', async function () {
+    await render(<template><IpadosInspector /></template>)
+    const inspector = new Storyboard('storyboard')
+    await inspector.read('hasShellToolbar').should.be.true()
+    await the(inspector.shellToolbar.controls.length).should.equal(1)
+    await the(inspector.shellToolbar.controls[0]!.contains(inspector.trigger)).should.be.true()
+    // the bar has no trailing part
+    await inspector.bar.read('trailing').should.be.null()
+    await inspector.toggle()
+    await inspector.read('isOpen').should.be.false()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    await inspector.read('hasShellToolbar').should.be.false()
+    await the(inspector.bar.trailing!.contains(inspector.trigger)).should.be.true()
     await a11yAudit()
   })
 })

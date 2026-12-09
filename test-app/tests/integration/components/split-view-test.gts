@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'test-app/tests/helpers'
 import { unlocalized } from 'test-app/tests/helpers/pseudo'
 import { click, render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
-import { fn } from '@ember/helper'
+import { array, fn } from '@ember/helper'
 import { on } from '@ember/modifier'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
@@ -125,6 +125,25 @@ module('Integration | components | split-view', function (hooks) {
       .hasAttribute('aria-controls', view.sidebar.id)
       .hasText('Toggle Sidebar')
     assert.strictEqual(view.backButton, null)
+    await a11yAudit()
+  })
+
+  test('a column of text only scrolls with the keyboard', async function (assert) {
+    await render(
+      <template>
+        <div style="width: 800px; height: 200px">
+          <SplitView @name="text" @cookieName={{false}} as |view|>
+            <view.Sidebar @label="Plants"><p>Ferns</p></view.Sidebar>
+            <view.Detail @label="Plant">
+              {{#each (array 1 2 3 4 5 6 7 8 9 10 11 12) as |n|}}<p>Row {{n}}</p>{{/each}}
+            </view.Detail>
+          </SplitView>
+        </div>
+      </template>,
+    )
+    for (const scroller of document.querySelectorAll('[data-jn-split-view-scroller]')) {
+      assert.dom(scroller).hasAttribute('tabindex', '0', 'each column is in the tab order')
+    }
     await a11yAudit()
   })
 

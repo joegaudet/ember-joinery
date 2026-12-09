@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -14,6 +14,7 @@ import {
   TabBarHarness,
   TooltipHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebRail from 'docs-app/examples/web-rail'
@@ -109,6 +110,16 @@ class Shell extends AppShellHarness {
     return this.footer.contains(this.tabs.element)
   }
 }
+
+/** The accessible name of each element: its `aria-label`, else its text. */
+const railNames = (elements: Iterable<Element>) =>
+  [...elements].map(
+    element =>
+      element.getAttribute('aria-label') || (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+  )
+
+/** The names of the buttons in `region`. */
+const buttonNames = (region: Element) => railNames(region.querySelectorAll('button'))
 
 module('Example | web-rail', function (hooks) {
   setupRenderingTest(hooks)
@@ -225,5 +236,25 @@ module('Example | web-rail', function (hooks) {
     // no glass without the attribute
     await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-rail | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the header action goes to the rail, and comes back without it', async function (assert) {
+    await render(<template><WebRail /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(app.shellToolbar.controls, [], 'no controls: the app has no trigger')
+    assert.deepEqual(railNames(app.shellToolbar.items), ['New message'])
+    assert.notOk(buttonNames(app.header).includes('New message'), 'not in the header')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.ok(buttonNames(app.header).includes('New message'), 'back in the header')
   })
 })

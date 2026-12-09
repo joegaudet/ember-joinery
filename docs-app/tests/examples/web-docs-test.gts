@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -12,10 +12,18 @@ import {
   SelectHarness,
   SheetHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebDocs from 'docs-app/examples/web-docs'
 import { Example } from 'docs-app/components/example'
+
+/** The `aria-label` of each element, or its text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+/** The names of the buttons in an element. */
+const buttons = (within: Element) => names([...within.querySelectorAll('button')])
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
 
@@ -242,5 +250,25 @@ module('Example | web-docs', function (hooks) {
     // opaque
     await shell.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-docs | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the menu button goes to the rail, and comes back without it', async function (assert) {
+    await render(<template><WebDocs /></template>)
+    const app = new Docs()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(names(app.shellToolbar.controls), ['Open the navigation'])
+    assert.deepEqual(app.shellToolbar.items, [], 'the docs have no main actions')
+    assert.notOk(buttons(app.header).includes('Open the navigation'), 'not in the header')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.ok(buttons(app.header).includes('Open the navigation'), 'back in the header')
   })
 })

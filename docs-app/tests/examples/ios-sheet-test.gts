@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, waitUntil, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -13,6 +13,7 @@ import {
   SheetHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import IosSheet from 'docs-app/examples/ios-sheet'
 import { Example } from 'docs-app/components/example'
@@ -305,5 +306,28 @@ module('Example | ios-sheet', function (hooks) {
     // and the sheet is opaque
     await opaque.sheet.styleOf('content', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | ios-sheet | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('Add a place goes to the rail, and back to the bar with no rail', async function (assert) {
+    await render(<template><IosSheet /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.dom('[aria-label="Add a place"]', app.shellToolbar.element).exists('in the rail')
+    assert.dom('[aria-label="Add a place"]', app.bar.element).doesNotExist()
+    // the button in the rail still opens the cover
+    await app.cover.open()
+    assert.true(app.cover.isOpen, 'the cover opens')
+    await app.cover.close()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.dom('[aria-label="Add a place"]', app.bar.element).exists()
   })
 })

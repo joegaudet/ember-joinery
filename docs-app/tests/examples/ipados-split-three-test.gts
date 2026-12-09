@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -10,6 +10,7 @@ import {
   SplitViewHarness,
   ToggleGroupHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import IpadosSplitThree from 'docs-app/examples/ipados-split-three'
@@ -287,6 +288,42 @@ module('Example | ipados-split-three', function (hooks) {
     // opaque
     await view.styleOf('sidebar', 'content', '::before').should.equal('none')
     await view.detailBar.styleOf('element', 'content', '::before').should.equal('none')
+    await a11yAudit()
+  })
+})
+
+module('Example | ipados-split-three | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the sidebar toggle is in the rail, and in the list bar without it', async function () {
+    // 1100 pixels is too narrow for three columns, so the view has a sidebar toggle.
+    await render(
+      <template>
+        <div style="width: 1100px"><IpadosSplitThree /></div>
+      </template>,
+    )
+    const view = new Helpdesk()
+    await waitUntil(() => view.width === 1100)
+    await view.read('hasShellToolbar').should.be.true()
+    await the(view.shellToolbar.controls.length).should.equal(1)
+    await the(view.shellToolbar.controls[0]!.contains(view.sidebarToggle)).should.be.true()
+    await the(view.listBar.leading!.contains(view.sidebarToggle)).should.be.false()
+    // the "Columns" control stays in the bar
+    await the(view.detailBar.trailing!.contains(view.modes.element)).should.be.true()
+    // the toggle in the rail works
+    await view.modes.toggle('overlay')
+    await view.pressBackdrop()
+    await view.read('visibility').should.equal('double-column')
+    await view.toggleSidebar()
+    await view.read('sidebarLayout').should.equal('overlaid')
+    await view.pressBackdrop()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    await view.read('hasShellToolbar').should.be.false()
+    await the(view.listBar.leading!.contains(view.sidebarToggle)).should.be.true()
     await a11yAudit()
   })
 })

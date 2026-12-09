@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -8,6 +8,7 @@ import {
   NavigationBarHarness,
   SplitViewHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import IpadosSplitTwo from 'docs-app/examples/ipados-split-two'
@@ -205,6 +206,39 @@ module('Example | ipados-split-two', function (hooks) {
     }
     view.dropGlass()
     await view.detailBar.styleOf('element', 'content', '::before').should.equal('none')
+    await a11yAudit()
+  })
+})
+
+const labelOf = (element: Element) => element.getAttribute('aria-label')
+
+module('Example | ipados-split-two | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the sidebar toggle and "Add plant" are in the rail, and in the bar without it', async function () {
+    await render(<template><IpadosSplitTwo /></template>)
+    const view = new Greenhouse()
+    await view.read('hasShellToolbar').should.be.true()
+    await the(view.shellToolbar.controls.length).should.equal(1)
+    await the(view.shellToolbar.controls[0]!.contains(view.sidebarToggle)).should.be.true()
+    await the(view.shellToolbar.items.map(labelOf)).should.eql(['Add plant'])
+    await the(view.detailBar.leading!.contains(view.sidebarToggle)).should.be.false()
+    await the(view.detailBar.element.querySelector('[aria-label="Add plant"]')).should.be.null()
+    // the toggle in the rail works
+    await view.toggleSidebar()
+    await view.read('visibility').should.equal('detail-only')
+    await view.toggleSidebar()
+    await view.read('visibility').should.equal('all')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    await view.read('hasShellToolbar').should.be.false()
+    await the(view.detailBar.leading!.contains(view.sidebarToggle)).should.be.true()
+    await the(
+      view.detailBar.trailing!.querySelector('[aria-label="Add plant"]'),
+    ).should.not.be.null()
     await a11yAudit()
   })
 })

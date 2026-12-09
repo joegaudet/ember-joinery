@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -12,6 +12,7 @@ import {
   SidebarHarness,
   SplitViewHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebListDetail from 'docs-app/examples/web-list-detail'
@@ -86,6 +87,16 @@ class Shell extends SidebarHarness {
     return this.element.querySelectorAll('h1').length
   }
 }
+
+/** The accessible name of each element: its `aria-label`, else its text. */
+const railNames = (elements: Iterable<Element>) =>
+  [...elements].map(
+    element =>
+      element.getAttribute('aria-label') || (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+  )
+
+/** The names of the buttons in `region`. */
+const buttonNames = (region: Element) => railNames(region.querySelectorAll('button'))
 
 module('Example | web-list-detail', function (hooks) {
   setupRenderingTest(hooks)
@@ -213,5 +224,32 @@ module('Example | web-list-detail', function (hooks) {
     // no glass without the attribute
     await new Shell().frame.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-list-detail | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the two toggles and Add contact go to the rail, and come back without it', async function (assert) {
+    await render(<template><WebListDetail /></template>)
+    const app = new Shell()
+    assert.true(app.frame.hasShellToolbar)
+    assert.deepEqual(railNames(app.frame.shellToolbar.controls), [
+      'Toggle Sidebar',
+      'Toggle the list',
+    ])
+    assert.deepEqual(railNames(app.frame.shellToolbar.items), ['Add contact'])
+    assert.notOk(buttonNames(app.frame.header).includes('Toggle Sidebar'), 'not in the header')
+    assert.notOk(buttonNames(app.frame.header).includes('Add contact'), 'not in the header')
+    assert.notOk(buttonNames(app.split.element).includes('Toggle the list'), 'not in the detail')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.frame.hasShellToolbar)
+    assert.ok(buttonNames(app.frame.header).includes('Toggle Sidebar'), 'back in the header')
+    assert.ok(buttonNames(app.frame.header).includes('Add contact'), 'back in the header')
+    assert.ok(buttonNames(app.split.element).includes('Toggle the list'), 'back in the detail')
   })
 })

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -14,10 +14,18 @@ import {
   SidebarHarness,
   TableHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebHeaderSidebar from 'docs-app/examples/web-header-sidebar'
 import { Example } from 'docs-app/components/example'
+
+/** The `aria-label` of each element, or its text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+/** The names of the buttons in an element. */
+const buttons = (within: Element) => names([...within.querySelectorAll('button')])
 
 /** The guide's example: its width switcher, and the frame that shows the example at 375px. */
 class ExampleFrame extends DocumentHarness {
@@ -206,5 +214,27 @@ module('Example | web-header-sidebar', function (hooks) {
     // no glass without the attribute
     await new Shell().frame.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-header-sidebar | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the sidebar trigger and New invoice go to the rail, and come back without it', async function (assert) {
+    await render(<template><WebHeaderSidebar /></template>)
+    const app = new Shell()
+    assert.true(app.frame.hasShellToolbar)
+    assert.deepEqual(names(app.frame.shellToolbar.controls), ['Toggle Sidebar'])
+    assert.deepEqual(names(app.frame.shellToolbar.items), ['New invoice'])
+    assert.notOk(buttons(app.frame.header).includes('Toggle Sidebar'), 'not in the header')
+    assert.deepEqual(buttons(app.page.header), [], 'not in the page header')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.frame.hasShellToolbar)
+    assert.ok(buttons(app.frame.header).includes('Toggle Sidebar'), 'back in the header')
+    assert.deepEqual(buttons(app.page.header), ['New invoice'], 'back in the page header')
   })
 })

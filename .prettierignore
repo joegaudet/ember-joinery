@@ -7,6 +7,8 @@ coverage/
 # The skillsaw pages (the plans) and the files that the skillsaw CLI writes. The CLI checks the
 # bytes. docs/site/docs/ is the copy that pages.yml makes for the site.
 docs/prd/
+docs/adr/
+docs/one-pagers/
 docs/design/
 docs/index.html
 docs/tree.json

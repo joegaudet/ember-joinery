@@ -196,7 +196,7 @@ const Leading: TOC<SplitViewLeadingSignature> = <template>
           data-floating
           ...attributes
           {{@view.floating}}
-        ><div data-jn-split-view-scroller>{{yield}}</div></As>
+        ><div tabindex="0" data-jn-split-view-scroller>{{yield}}</div></As>
       {{else}}
         <As
           @as={{if @as @as "section"}}
@@ -213,7 +213,7 @@ const Leading: TOC<SplitViewLeadingSignature> = <template>
             maxSize=(or @maxWidth widths.max)
             groupResizeBehavior="preserve-pixel-size"
           }}
-        ><div data-jn-split-view-scroller>{{yield}}</div></As>
+        ><div tabindex="0" data-jn-split-view-scroller>{{yield}}</div></As>
         <div
           aria-label={{t (resizeLabel @column)}}
           data-jn-split-view-separator
@@ -257,7 +257,7 @@ const Detail: TOC<SplitViewDetailSignature> = <template>
     data-jn-split-view-column="detail"
     ...attributes
     {{@view.group.panel id=(@view.columnId "detail")}}
-  ><div data-jn-split-view-scroller>{{yield}}</div></As>
+  ><div tabindex="0" data-jn-split-view-scroller>{{yield}}</div></As>
 </template>
 
 export interface SplitViewButtonSignature {

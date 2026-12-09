@@ -1,5 +1,7 @@
 import { click } from '@ember/test-helpers'
 import { Harness } from './harness.ts'
+import { hasShellToolbar, shellToolbarOf } from './-private/shell-toolbar.ts'
+import type { ShellToolbarHarness } from './shell-toolbar.ts'
 
 function text(element: Element | null): string {
   return (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
@@ -20,6 +22,16 @@ function text(element: Element | null): string {
  */
 export class AppShellHarness extends Harness {
   static override component = 'app-shell'
+
+  /** Whether it renders the shell toolbar, the rail at the right (see `@toolbar`). */
+  get hasShellToolbar(): boolean {
+    return hasShellToolbar(this)
+  }
+
+  /** The shell toolbar. Throws when it renders none. */
+  get shellToolbar(): ShellToolbarHarness {
+    return shellToolbarOf(this)
+  }
 
   #query(region: string): HTMLElement | null {
     return this.element.querySelector<HTMLElement>(`:scope > [data-jn-app-shell-${region}]`)

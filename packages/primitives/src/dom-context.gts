@@ -114,6 +114,18 @@ function findProvider(start: Node, key: unknown): (() => unknown) | undefined {
   return undefined
 }
 
+/**
+ * The data of the nearest `<Provide>` above `node` for `key`, as `<Consume>` reads it, or
+ * `undefined` when there is none. For a component that renders `node` itself (a marker text
+ * node) and must work with no provider too. Read it after `node` is in the DOM.
+ */
+export function provided<Key extends object | string>(
+  node: Node,
+  key: Key,
+): DataForKey<Key> | undefined {
+  return findProvider(node, key)?.() as DataForKey<Key> | undefined
+}
+
 /** What `<Consume @key={{Key}}>` gives: the instance for a class or function, else the value. */
 export type DataForKey<Key> = Key extends string
   ? unknown

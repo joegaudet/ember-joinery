@@ -307,6 +307,11 @@ export const messages = {
     description: 'Announced when a pull to refresh ends.',
   },
   sheetClose: { id: 'joinery.sheet.close', message: 'Close' },
+  shellToolbarLabel: {
+    id: 'joinery.shell-toolbar.label',
+    message: 'Toolbar',
+    description: "The name of a shell's toolbar landmark, the rail at the screen's edge.",
+  },
   sidebarMobileTitle: { id: 'joinery.sidebar.mobileTitle', message: 'Sidebar' },
   sidebarMobileDescription: {
     id: 'joinery.sidebar.mobileDescription',

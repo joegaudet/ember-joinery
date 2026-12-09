@@ -16,12 +16,13 @@
   position: relative;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* The last column is the shell toolbar's: 0 wide when there is none. */
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'header header header'
-    'sidebar main aside'
-    'footer footer footer';
+    'header header header toolbar'
+    'sidebar main aside toolbar'
+    'footer footer footer toolbar';
   width: 100%;
   min-width: 0;
   min-height: 100vh;
@@ -33,9 +34,9 @@
 
 :where([data-jn-app-shell][data-layout='alt']) {
   grid-template-areas:
-    'sidebar header aside'
-    'sidebar main aside'
-    'sidebar footer aside';
+    'sidebar header aside toolbar'
+    'sidebar main aside toolbar'
+    'sidebar footer aside toolbar';
 }
 
 :where([data-jn-app-shell]:has(> [data-jn-app-shell-header])) {
@@ -173,6 +174,15 @@
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/*
+ * Fullscreen, the page under the shell has the shell's background and does not bounce: Safari
+ * fills the system rail and the overscroll area with the page's background.
+ */
+:where(html:has([data-jn-app-shell][data-fullscreen])) {
+  background-color: var(--background);
   overscroll-behavior: none;
 }
 

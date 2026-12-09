@@ -1,0 +1,67 @@
+/*
+ * Joinery's own: shadcn/ui has no shell toolbar. The rail of a shell root (AppShell,
+ * WindowFrame, SplitView, Inspector) on a screen with a system rail: a column at the physical
+ * right, the full height of the root. It is on the right in a right-to-left page too, because
+ * the rail is a part of the device, as the safe areas are.
+ *
+ * `--shell-toolbar-width` is its width, and `--shell-toolbar-inset-top` the room it keeps for
+ * the system controls at its top.
+ */
+:where([data-jn-shell-toolbar]) {
+  --shell-toolbar-width: 84px;
+  --shell-toolbar-inset-top: 7.5rem;
+  grid-area: toolbar;
+  box-sizing: border-box;
+  flex: none;
+  align-self: stretch;
+  width: var(--shell-toolbar-width);
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background-color: var(--background);
+}
+
+/* The controls stay in view while a long page scrolls beside them. */
+:where([data-jn-shell-toolbar-inner]) {
+  position: sticky;
+  inset-block-start: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding-block: var(--shell-toolbar-inset-top) calc(0.75rem + var(--jn-safe-bottom));
+}
+
+:where([data-jn-shell-toolbar-lead], [data-jn-shell-toolbar-items]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* A line between the app's controls and the page's, when there are both. */
+:where([data-jn-shell-toolbar-lead]:not(:empty) + [data-jn-shell-toolbar-items]:not(:empty)) {
+  padding-block-start: 0.625rem;
+  border-block-start: 1px solid var(--border);
+}
+
+/* Each item: the icon over its label, 60px wide. */
+:where([data-jn-shell-toolbar-items] [data-slot='button']) {
+  flex-direction: column;
+  gap: 0.1875rem;
+  width: 60px;
+  height: auto;
+  padding: 0.5rem 0.25rem;
+  font-size: 0.625rem;
+  line-height: 1.15;
+  white-space: normal;
+  text-align: center;
+}
+
+/* A button group turns vertical, and stays joined. */
+:where([data-jn-shell-toolbar] [data-slot='button-group']) {
+  flex-direction: column;
+}

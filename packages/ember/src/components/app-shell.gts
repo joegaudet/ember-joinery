@@ -6,7 +6,14 @@ import type { WithBoundArgs } from '@glint/template'
 import { As, type TagName } from '@ember-joinery/primitives/as'
 import { idFor } from '@ember-joinery/primitives/id'
 import { t } from '@ember-joinery/primitives/i18n'
+import { Provide } from '@ember-joinery/primitives/dom-context'
 import { messages } from '../messages.ts'
+import {
+  ShellToolbarHost,
+  ShellToolbarRail,
+  ShellToolbarRegion,
+  type ShellToolbarMode,
+} from './shell-toolbar.gts'
 
 /**
  * Where the sidebar and the aside start: `default` puts the header across the top, over both;
@@ -130,6 +137,13 @@ export interface AppShellParts {
   Aside: typeof Aside
   /** The bar across the bottom: a `<footer>`, sticky, and a material. A phone's tab bar goes here. */
   Footer: typeof Footer
+  /**
+   * The rail at the right, on a screen with a system rail (see `@toolbar`): its block goes at
+   * the top of the rail, over the page's `<ShellToolbarItems>`. It renders nothing elsewhere.
+   */
+  Toolbar: WithBoundArgs<typeof ShellToolbarRegion, 'host'>
+  /** Whether the app has a rail, so a control in `Toolbar` can hide in its usual place. */
+  hasToolbar: boolean
   /** The id of `Main`, for a link of your own to it. */
   mainId: string
 }
@@ -149,6 +163,11 @@ export interface AppShellSignature {
     skipLinkLabel?: string
     /** Its name, for `AppShellHarness` (`data-test-jn-name`). */
     name?: string
+    /**
+     * When it renders the rail at the right: `auto` (default) on a screen with a system rail
+     * (the iPhone Duo outer screen, in portrait), `on` always, `off` never.
+     */
+    toolbar?: ShellToolbarMode
   }
   Blocks: { default: [AppShellParts] }
   Element: HTMLDivElement
@@ -172,6 +191,8 @@ export interface AppShellSignature {
  * `--app-shell-footer-height` (3.5rem each) set the bars' heights.
  */
 export default class AppShell extends Component<AppShellSignature> {
+  toolbar = new ShellToolbarHost(this, () => this.args.toolbar ?? 'auto')
+
   get mainId(): string {
     return idFor(this, 'main')
   }
@@ -202,16 +223,22 @@ export default class AppShell extends Component<AppShellSignature> {
             (t messages.appShellSkipToMain)
           }}</a>
       {{/unless}}
-      {{yield
-        (hash
-          Header=Header
-          Sidebar=Sidebar
-          Main=(component Main mainId=this.mainId scrolls=@fullscreen)
-          Aside=Aside
-          Footer=Footer
-          mainId=this.mainId
-        )
-      }}
+      {{this.toolbar.marker}}
+      <Provide @data={{this.toolbar}} @key={{ShellToolbarHost}} @element={{false}}>
+        {{yield
+          (hash
+            Header=Header
+            Sidebar=Sidebar
+            Main=(component Main mainId=this.mainId scrolls=@fullscreen)
+            Aside=Aside
+            Footer=Footer
+            Toolbar=(component ShellToolbarRegion host=this.toolbar)
+            hasToolbar=this.toolbar.hasToolbar
+            mainId=this.mainId
+          )
+        }}
+      </Provide>
+      {{#if this.toolbar.renders}}<ShellToolbarRail @host={{this.toolbar}} />{{/if}}
     </div>
   </template>
 }

@@ -151,3 +151,9 @@
     }
   }
 }
+
+/* With the shell toolbar, the columns take the room beside it. */
+:where([data-jn-split-view]:has(> [data-jn-shell-toolbar]) > [data-jn-split-view-group]) {
+  flex: 1 1 0%;
+  width: auto;
+}

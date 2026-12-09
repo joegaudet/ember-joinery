@@ -107,6 +107,18 @@ it go to that rail, and `hasToolbar` is the same in each. The rail's width is `-
 room at its top for the system controls is `--shell-toolbar-inset-top`: 13.5rem in portrait and
 10.5rem in landscape.
 
+Know these limits of the rail:
+
+- A shell that asks for no rail cannot see the rail of a shell inside it. For example, an
+  `Inspector` that is off holds a `WindowFrame` with `@fill`. Put the inspector's trigger in the
+  window's `Toolbar`, not in the inspector's.
+- `ShellToolbarItems` does not know when its region is hidden. Items in a hidden column of a
+  compact `SplitView`, or in a region that CSS hides, still show in the rail. Keep those actions
+  in place.
+- The `Toolbar` region renders nothing without a rail. A control that needs a modifier from a
+  block, such as a Sheet's `trigger`, must be written twice: once in `Toolbar`, and once in its
+  usual place under `{{#unless shell.hasToolbar}}`.
+
 ## Safe areas
 
 The bars stay out of the device's safe areas: the notch and the home indicator. They use the

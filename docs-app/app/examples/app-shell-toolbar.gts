@@ -27,28 +27,31 @@ export default class AppShellToolbar extends Component {
       <Switch @checked={{this.rail}} @onCheckedChange={{this.setRail}} />
       Rail
     </label>
-    <SidebarProvider @cookieName={{false}} as |s|>
-      <AppShell @toolbar={{if this.rail "on" "off"}} as |shell|>
-        <shell.Header class="gap-2 px-3">
-          {{#unless shell.hasToolbar}}<s.Trigger />{{/unless}}
-          <span class="text-sm font-semibold">World Coffee Tour</span>
-        </shell.Header>
-        <shell.Toolbar><s.Trigger /></shell.Toolbar>
-        <shell.Main class="p-4 text-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h1 class="m-0 text-xl font-semibold">Posts</h1>
-            <ShellToolbarItems>
-              <Button @size="sm"><Icon @icon={{Plus}} />New post</Button>
-              <Button @size="sm" @variant="outline"><Icon @icon={{RefreshCw}} />Refresh</Button>
-            </ShellToolbarItems>
-          </div>
-          <ul class="mt-3 grid list-none gap-2 p-0">
-            {{#each POSTS as |post|}}
-              <li class="rounded-md border p-3">{{post}}</li>
-            {{/each}}
-          </ul>
-        </shell.Main>
-      </AppShell>
-    </SidebarProvider>
+    {{! The wrapper clips the skip link, which waits above the shell until it has focus. }}
+    <div class="overflow-hidden">
+      <SidebarProvider @cookieName={{false}} as |s|>
+        <AppShell @toolbar={{if this.rail "on" "off"}} as |shell|>
+          <shell.Header class="gap-2 px-3">
+            {{#unless shell.hasToolbar}}<s.Trigger />{{/unless}}
+            <span class="text-sm font-semibold">World Coffee Tour</span>
+          </shell.Header>
+          <shell.Toolbar><s.Trigger /></shell.Toolbar>
+          <shell.Main class="p-4 text-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h1 class="m-0 text-xl font-semibold">Posts</h1>
+              <div class="flex gap-2"><ShellToolbarItems>
+                  <Button @size="sm"><Icon @icon={{Plus}} />New post</Button>
+                  <Button @size="sm" @variant="outline"><Icon @icon={{RefreshCw}} />Refresh</Button>
+                </ShellToolbarItems></div>
+            </div>
+            <ul class="mt-3 grid list-none gap-2 p-0">
+              {{#each POSTS as |post|}}
+                <li class="rounded-md border p-3">{{post}}</li>
+              {{/each}}
+            </ul>
+          </shell.Main>
+        </AppShell>
+      </SidebarProvider>
+    </div>
   </template>
 }

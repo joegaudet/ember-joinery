@@ -107,6 +107,9 @@ it go to that rail, and `hasToolbar` is the same in each. The rail's width is `-
 room at its top for the system controls is `--shell-toolbar-inset-top`: 13.5rem in portrait and
 10.5rem in landscape.
 
+The rail is at the physical right in a right-to-left page too, because the device's rail is
+there. A shell without a rail keeps its grid as it is, and a server-side render has no rail.
+
 Know these limits of the rail:
 
 - A shell that asks for no rail cannot see the rail of a shell inside it. For example, an
@@ -118,6 +121,8 @@ Know these limits of the rail:
 - Do not move one button out of a WAI-ARIA [Toolbar](/components/toolbar.md) into the rail. Its
   `item` modifier takes it out of the Tab order, and the arrow keys work only in the toolbar.
   Move the whole `Toolbar`, or render the button again without `item`.
+- When the rail comes or goes, the `Toolbar` blocks and the items render again in their new
+  place. State inside them, such as an open popover, does not stay.
 - The `Toolbar` region renders nothing without a rail. A control that needs a modifier from a
   block, such as a Sheet's `trigger`, must be written twice: once in `Toolbar`, and once in its
   usual place under `{{#unless shell.hasToolbar}}`.

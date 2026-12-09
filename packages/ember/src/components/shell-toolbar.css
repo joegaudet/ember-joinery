@@ -2,7 +2,9 @@
  * Joinery's own: shadcn/ui has no shell toolbar. The rail of a shell root (AppShell,
  * WindowFrame, SplitView, Inspector) on a screen with a system rail: a column at the physical
  * right, the full height of the root. It is on the right in a right-to-left page too, because
- * the rail is a part of the device, as the safe areas are.
+ * the rail is a part of the device, as the safe areas are. In a grid root it is an implicit
+ * column after the last line (before the first line, right to left), so a root without a rail
+ * keeps its grid as it is.
  *
  * `--shell-toolbar-width` is its width: the safe area at the right, which is the rail (84px on
  * the Duo). `--shell-toolbar-inset-top` is the room it keeps for the system controls at its top:
@@ -11,7 +13,8 @@
 :where([data-jn-shell-toolbar]) {
   --shell-toolbar-width: max(env(safe-area-inset-right, 0px), 4.5rem);
   --shell-toolbar-inset-top: 13.5rem;
-  grid-area: toolbar;
+  grid-row: 1 / -1;
+  grid-column: -1 / span 1;
   box-sizing: border-box;
   flex: none;
   align-self: stretch;
@@ -19,6 +22,12 @@
   min-height: 0;
   border-left: 1px solid var(--border);
   background-color: var(--background);
+}
+
+/* Right to left, the inline start is the right: before the first grid line, and the first flex item. */
+:where([data-jn-shell-toolbar]:dir(rtl)) {
+  grid-column: span 1 / 1;
+  order: -1;
 }
 
 @media (orientation: landscape) {
@@ -34,6 +43,7 @@
   [data-jn-split-view]:has(> [data-jn-shell-toolbar]),
   [data-jn-inspector]:has(> [data-jn-shell-toolbar])
 ) {
+  --shell-toolbar-width: max(env(safe-area-inset-right, 0px), 4.5rem);
   --jn-safe-right: 0px;
 }
 

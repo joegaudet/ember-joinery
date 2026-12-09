@@ -20,13 +20,12 @@
   position: relative;
   box-sizing: border-box;
   display: grid;
-  /* The last column is the shell toolbar's: 0 wide when there is none. */
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'title-bar title-bar toolbar'
-    'sidebar body toolbar'
-    'status-bar status-bar toolbar';
+    'title-bar title-bar'
+    'sidebar body'
+    'status-bar status-bar';
   width: var(--window-frame-width);
   max-width: 100%;
   height: 100%;
@@ -43,9 +42,9 @@
 
 :where([data-jn-window-frame][data-full-height-sidebar]) {
   grid-template-areas:
-    'sidebar title-bar toolbar'
-    'sidebar body toolbar'
-    'sidebar status-bar toolbar';
+    'sidebar title-bar'
+    'sidebar body'
+    'sidebar status-bar';
 }
 
 :where([data-jn-window-frame][data-inactive]) {

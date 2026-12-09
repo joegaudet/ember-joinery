@@ -107,7 +107,6 @@ export default class MacosThreePane extends Component {
           @size="icon-sm"
           aria-label="Toggle sidebar"
           aria-expanded={{if (isAll this.visibility) "true" "false"}}
-          class="max-md:hidden"
           {{on "click" this.toggleSidebar}}
         >
           <Icon @icon={{PanelLeft}} class="jn-rtl-flip" />

@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import type { TOC } from '@ember/component/template-only'
 import { provided } from '@ember-joinery/primitives/dom-context'
 import { t } from '@ember-joinery/primitives/i18n'
+import { isUndefined } from '@sindresorhus/is'
 import { systemRail, type SystemRail } from '@ember-joinery/primitives/system-rail'
 import { messages } from '../messages.ts'
 
@@ -11,7 +12,11 @@ import { messages } from '../messages.ts'
  */
 export type ShellToolbarMode = 'auto' | 'on' | 'off'
 
-function part(name: string): HTMLDivElement {
+/** Whether there is a DOM: a server-side render has no `document`, and so no rail. */
+const hasDocument = () => !isUndefined(globalThis.document)
+
+function part(name: string): HTMLDivElement | undefined {
+  if (!hasDocument()) return undefined
   const element = document.createElement('div')
   element.setAttribute(`data-jn-shell-toolbar-${name}`, '')
   return element
@@ -25,33 +30,37 @@ function part(name: string): HTMLDivElement {
  */
 export class ShellToolbarHost {
   /** Where the root is, to find a host above it. The root renders it first. */
-  readonly marker = document.createTextNode('')
+  readonly marker = hasDocument() ? document.createTextNode('') : undefined
   /** What the app's `Toolbar` block renders into: the top of the rail. */
   readonly lead = part('lead')
   /** What `<ShellToolbarItems>` render into: under the app's controls. */
   readonly items = part('items')
 
+  readonly #parent: object
   readonly #mode: () => ShellToolbarMode | 'never'
-  readonly #rail: SystemRail
+  #rail?: SystemRail
 
   /**
    * @param parent the root, which the system rail query lives as long as
    * @param mode the root's mode; `never` for a root that is not the app's frame
    */
   constructor(parent: object, mode: () => ShellToolbarMode | 'never') {
+    this.#parent = parent
     this.#mode = mode
-    this.#rail = systemRail(parent)
   }
 
   /** The host of a root around this one, if any. */
   get outer(): ShellToolbarHost | undefined {
-    return provided(this.marker, ShellToolbarHost)
+    return this.marker && provided(this.marker, ShellToolbarHost)
   }
 
   /** Whether this root asks for a rail: `on`, or `auto` on a screen with a system rail. */
   get asks(): boolean {
     const mode = this.#mode()
-    return mode === 'on' || (mode === 'auto' && this.#rail.matches)
+    if (mode !== 'auto') return mode === 'on'
+    // Only a root in `auto` reads the safe areas, from its first read on.
+    this.#rail ??= systemRail(this.#parent)
+    return this.#rail.matches
   }
 
   /** The host that renders the app's rail: the outermost one that asks for it, if any. */
@@ -134,10 +143,10 @@ export interface ShellToolbarItemsSignature {
  * in place.
  */
 export class ShellToolbarItems extends Component<ShellToolbarItemsSignature> {
-  readonly marker = document.createTextNode('')
+  readonly marker = hasDocument() ? document.createTextNode('') : undefined
 
   get target(): HTMLElement | null {
-    return provided(this.marker, ShellToolbarHost)?.target ?? null
+    return (this.marker && provided(this.marker, ShellToolbarHost)?.target) ?? null
   }
 
   <template>

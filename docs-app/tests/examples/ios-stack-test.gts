@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -12,9 +12,14 @@ import {
   NavigationStackHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import IosStack from 'docs-app/examples/ios-stack'
 import { Example } from 'docs-app/components/example'
+
+/** The name of each element: its `aria-label`, else its text. */
+const names = (elements: HTMLElement[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
 
 /** The shell, as a page object: the frame, its stack, its bar and the rows of the screen. */
 class Shell extends AppShellHarness {
@@ -199,5 +204,30 @@ module('Example | ios-stack', function (hooks) {
     // no glass without the attribute
     await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | ios-stack | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the actions of each screen go to the rail, and back to the bar with no rail', async function (assert) {
+    await render(<template><IosStack /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(names(app.shellToolbar.items), ['Add a trail'])
+    assert.dom('[aria-label="Add a trail"]', app.bar.element).doesNotExist()
+
+    await app.row('Cedar Hollow Loop').click()
+    assert.deepEqual(names(app.shellToolbar.items), ['Share trail', 'Save trail'])
+    assert.dom('[aria-label="Share trail"]', app.bar.element).doesNotExist()
+    assert.dom('[aria-label="Save trail"]', app.bar.element).doesNotExist()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.dom('[aria-label="Save trail"]', app.bar.element).exists()
+    assert.dom('[aria-label="Share trail"]', app.bar.element).exists()
   })
 })

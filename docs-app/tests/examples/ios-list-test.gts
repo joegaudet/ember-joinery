@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -15,9 +15,14 @@ import {
   PullToRefreshHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import IosList from 'docs-app/examples/ios-list'
 import { Example } from 'docs-app/components/example'
+
+/** The name of each element: its `aria-label`, else its text. */
+const names = (elements: HTMLElement[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
 
 /** A row of the list: its More menu, and the menu of a right click or a long press. */
 class Row extends ItemHarness {
@@ -237,5 +242,26 @@ module('Example | ios-list', function (hooks) {
     // no glass without the attribute
     await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | ios-list | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('Refresh goes to the rail, and back to the bar with no rail', async function (assert) {
+    await render(<template><IosList /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(names(app.shellToolbar.items), ['Refresh'])
+    assert.dom('[aria-label="Refresh"]', app.bar.element).doesNotExist()
+    // Clear stays in the bar
+    assert.dom(app.action('Clear').element).exists()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.dom('[aria-label="Refresh"]', app.bar.element).exists()
   })
 })

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, waitUntil, settled } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -14,6 +14,7 @@ import {
   TabBarHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import IosTabs from 'docs-app/examples/ios-tabs'
 import { Example } from 'docs-app/components/example'
@@ -251,5 +252,24 @@ module('Example | ios-tabs', function (hooks) {
     // no glass without the attribute
     await bar('content').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | ios-tabs | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the rail shows, and the tab bar stays at the bottom', async function (assert) {
+    await render(<template><IosTabs /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(app.shellToolbar.controls, [])
+    assert.deepEqual(app.shellToolbar.items, [])
+    assert.dom('[data-test-jn="tab-bar"]', app.footer).exists()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
   })
 })

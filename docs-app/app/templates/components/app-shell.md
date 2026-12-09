@@ -115,6 +115,9 @@ Know these limits of the rail:
 - `ShellToolbarItems` does not know when its region is hidden. Items in a hidden column of a
   compact `SplitView`, or in a region that CSS hides, still show in the rail. Keep those actions
   in place.
+- Do not move one button out of a WAI-ARIA [Toolbar](/components/toolbar.md) into the rail. Its
+  `item` modifier takes it out of the Tab order, and the arrow keys work only in the toolbar.
+  Move the whole `Toolbar`, or render the button again without `item`.
 - The `Toolbar` region renders nothing without a rail. A control that needs a modifier from a
   block, such as a Sheet's `trigger`, must be written twice: once in `Toolbar`, and once in its
   usual place under `{{#unless shell.hasToolbar}}`.

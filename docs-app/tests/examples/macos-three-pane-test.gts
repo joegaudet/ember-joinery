@@ -5,6 +5,7 @@ import {
   focus,
   getRootElement,
   render,
+  settled,
   triggerKeyEvent,
   waitUntil,
 } from '@ember/test-helpers'
@@ -20,6 +21,7 @@ import {
   WindowFrameHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import MacosThreePane from 'docs-app/examples/macos-three-pane'
 import { Example } from 'docs-app/components/example'
@@ -313,5 +315,34 @@ module('Example | macos-three-pane', function (hooks) {
     // no glass without the attribute
     await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+/** The names of a rail's elements: their `aria-label`, or their text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+module('Example | macos-three-pane | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the sidebar button and the message toolbar go to the rail, and back without it', async function (assert) {
+    await render(<template><MacosThreePane /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar, 'the window renders the rail')
+    assert.deepEqual(names(app.shellToolbar.controls), ['Toggle sidebar'])
+    assert.deepEqual(names(app.shellToolbar.items), ['Message'], 'the toolbar, whole')
+    assert.true(app.shellToolbar.element.contains(app.toolbar.element))
+    assert.dom(app.toolbar.element).hasAttribute('aria-orientation', 'vertical')
+    assert.dom('[aria-label="Toggle sidebar"]', app.bar.element).doesNotExist()
+    assert.dom('[aria-label="Reply"]', app.bar.element).doesNotExist()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.dom('[aria-label="Toggle sidebar"]', app.bar.leading!).exists('back in the title bar')
+    assert.true(app.bar.center!.contains(app.toolbar.element), 'the toolbar is back')
+    assert.dom(app.toolbar.element).hasAttribute('aria-orientation', 'horizontal')
   })
 })

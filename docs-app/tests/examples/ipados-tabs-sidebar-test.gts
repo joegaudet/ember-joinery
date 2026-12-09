@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -12,6 +12,7 @@ import {
   SidebarHarness,
   TabBarHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import IpadosTabsSidebar from 'docs-app/examples/ipados-tabs-sidebar'
@@ -262,6 +263,34 @@ module('Example | ipados-tabs-sidebar', function (hooks) {
     shell.dropGlass()
     // opaque
     await shell.styleOf('sidebar', 'content', '::before').should.equal('none')
+    await a11yAudit()
+  })
+})
+
+module('Example | ipados-tabs-sidebar | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the sidebar button is in the rail, and beside the tabs without it', async function () {
+    await render(<template><IpadosTabsSidebar /></template>)
+    const shell = new Larder()
+    await shell.read('hasShellToolbar').should.be.true()
+    await the(shell.shellToolbar.controls.length).should.equal(1)
+    await the(shell.shellToolbar.controls[0]!.contains(shell.showSidebar.element)).should.be.true()
+    await the(shell.header.contains(shell.showSidebar.element)).should.be.false()
+    // the tabs stay in the header
+    await the(shell.header.contains(shell.tabs.element)).should.be.true()
+    await a11yAudit()
+    await shell.showSidebar.click()
+    await the(shell.has('sidebar')).should.be.true()
+    // the rail has no sidebar button now: the sidebar has its own button back
+    await the(shell.shellToolbar.controls.length).should.equal(0)
+    await shell.showTabBar.click()
+
+    rail.set(false)
+    await settled()
+    await shell.read('hasShellToolbar').should.be.false()
+    await the(shell.header.contains(shell.showSidebar.element)).should.be.true()
     await a11yAudit()
   })
 })

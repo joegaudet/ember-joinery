@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -13,6 +13,7 @@ import {
   WindowFrameHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import MacosDocument from 'docs-app/examples/macos-document'
 import { Example } from 'docs-app/components/example'
@@ -181,5 +182,29 @@ module('Example | macos-document', function (hooks) {
     await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
     await new Shell().status.styleOf('element', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+/** The names of a rail's elements: their `aria-label`, or their text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+module('Example | macos-document | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('Save goes to the rail, and back to the title bar without it', async function (assert) {
+    await render(<template><MacosDocument /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar, 'the window renders the rail')
+    assert.deepEqual(names(app.shellToolbar.items), ['Save'])
+    assert.dom(app.bar.trailing).doesNotContainText('Save')
+    assert.dom('[aria-label="Save"]', app.bar.element).doesNotExist()
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.dom('[aria-label="Save"]', app.bar.trailing!).exists('back in the title bar')
   })
 })

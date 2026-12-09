@@ -11,6 +11,7 @@ import {
   WindowFrameHarness,
   child,
   the,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 import MacosSettingsTabs from 'docs-app/examples/macos-settings-tabs'
 import { Example } from 'docs-app/components/example'
@@ -190,6 +191,19 @@ module('Example | macos-settings-tabs', function (hooks) {
     await render(<template><MacosSettingsTabs /></template>)
     // no glass without the attribute
     await new Shell().bar.styleOf('element', 'content', '::before').should.equal('none')
+    await a11yAudit()
+  })
+})
+
+module('Example | macos-settings-tabs | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  setupSystemRail(hooks)
+
+  test('the window does not fill the screen, so it has no rail', async function (assert) {
+    await render(<template><MacosSettingsTabs /></template>)
+    const app = new Shell()
+    assert.false(app.frame.hasShellToolbar)
+    assert.strictEqual(app.triggerTexts.length, 4, 'the tabs stay in the title bar')
     await a11yAudit()
   })
 })

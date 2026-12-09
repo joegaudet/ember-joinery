@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { click, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -14,6 +14,7 @@ import {
   TabBarHarness,
   TableHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebMixed from 'docs-app/examples/web-mixed'
@@ -91,6 +92,16 @@ class Shell extends AppShellHarness {
     return links.find(link => text(link) === label)!
   }
 }
+
+/** The accessible name of each element: its `aria-label`, else its text. */
+const railNames = (elements: Iterable<Element>) =>
+  [...elements].map(
+    element =>
+      element.getAttribute('aria-label') || (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+  )
+
+/** The names of the buttons in `region`. */
+const buttonNames = (region: Element) => railNames(region.querySelectorAll('button'))
 
 module('Example | web-mixed', function (hooks) {
   setupRenderingTest(hooks)
@@ -202,5 +213,25 @@ module('Example | web-mixed', function (hooks) {
     // no glass without the attribute
     await new Shell().styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-mixed | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the page action goes to the rail, and comes back without it', async function (assert) {
+    await render(<template><WebMixed /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(app.shellToolbar.controls, [], 'no controls: the app has no trigger')
+    assert.deepEqual(railNames(app.shellToolbar.items), ['New project'])
+    assert.notOk(buttonNames(app.main).includes('New project'), 'not in the page')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.ok(buttonNames(app.main).includes('New project'), 'back in the page')
   })
 })

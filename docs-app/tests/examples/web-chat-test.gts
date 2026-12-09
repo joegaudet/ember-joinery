@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -15,10 +15,18 @@ import {
   NavigationStackHarness,
   TabBarHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebChat from 'docs-app/examples/web-chat'
 import { Example } from 'docs-app/components/example'
+
+/** The `aria-label` of each element, or its text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+/** The names of the buttons in an element. */
+const buttons = (within: Element) => names([...within.querySelectorAll('button')])
 
 /** The guide's example block: its width switcher, and the frame that it renders in. */
 class ExampleBlock extends Harness {
@@ -255,5 +263,25 @@ module('Example | web-chat', function (hooks) {
     // no glass without the attribute
     await new Shell().styleOf('conversationBar', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-chat | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the inspector trigger goes to the rail, and comes back without it', async function (assert) {
+    await render(<template><WebChat /></template>)
+    const app = new Shell()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(names(app.shellToolbar.controls), ['Toggle the details'])
+    assert.deepEqual(app.shellToolbar.items, [], 'the conversation has no main actions')
+    assert.deepEqual(buttons(app.conversationBar), [], 'the bar has no trigger')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.deepEqual(buttons(app.conversationBar), ['Toggle the details'], 'back in the bar')
   })
 })

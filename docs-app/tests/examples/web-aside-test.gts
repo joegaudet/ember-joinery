@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -14,10 +14,18 @@ import {
   SidebarHarness,
   TableHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebAside from 'docs-app/examples/web-aside'
 import { Example } from 'docs-app/components/example'
+
+/** The `aria-label` of each element, or its text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+/** The names of the buttons in an element. */
+const buttons = (within: Element) => names([...within.querySelectorAll('button')])
 
 /** The guide's example frame, with its width switcher. */
 class Frame extends Harness {
@@ -230,5 +238,32 @@ module('Example | web-aside', function (hooks) {
     // no glass without the attribute
     await new Shell().page.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-aside | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the triggers and the main action go to the rail, and come back without it', async function (assert) {
+    await render(<template><WebAside /></template>)
+    const app = new Shell()
+    assert.true(app.frame.hasShellToolbar)
+    const toolbar = app.frame.shellToolbar
+    assert.deepEqual(
+      names(toolbar.controls).sort(),
+      ['Toggle Sidebar', 'Toggle the details'],
+      'the sidebar and inspector triggers are in the rail',
+    )
+    assert.deepEqual(names(toolbar.items), ['New order'], 'the main action is in the rail')
+    assert.deepEqual(buttons(app.page.header), [], 'and not in the page header')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.frame.hasShellToolbar)
+    await app.read('triggerInHeader').should.be.true()
+    await app.read('inspectorTriggerInHeader').should.be.true()
+    assert.dom(app.page.actions).includesText('New order', 'the main action is back in place')
   })
 })

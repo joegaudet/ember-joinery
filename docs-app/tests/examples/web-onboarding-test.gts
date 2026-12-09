@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -11,6 +11,7 @@ import {
   ProgressHarness,
   RadioGroupHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebOnboarding from 'docs-app/examples/web-onboarding'
@@ -89,6 +90,16 @@ class Onboarding extends AppShellHarness {
     return new ButtonHarness({ name, within: this.main })
   }
 }
+
+/** The accessible name of each element: its `aria-label`, else its text. */
+const railNames = (elements: Iterable<Element>) =>
+  [...elements].map(
+    element =>
+      element.getAttribute('aria-label') || (element.textContent ?? '').replace(/\s+/g, ' ').trim(),
+  )
+
+/** The names of the buttons in `region`. */
+const buttonNames = (region: Element) => railNames(region.querySelectorAll('button'))
 
 module('Example | web-onboarding', function (hooks) {
   setupRenderingTest(hooks)
@@ -206,5 +217,25 @@ module('Example | web-onboarding', function (hooks) {
     // opaque
     await flow.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-onboarding | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('the page has no controls or actions for the rail, and the rail does no harm', async function (assert) {
+    await render(<template><WebOnboarding /></template>)
+    const app = new Onboarding()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(app.shellToolbar.controls, [], 'no controls in the rail')
+    assert.deepEqual(app.shellToolbar.items, [], 'no items in the rail')
+    assert.ok(buttonNames(app.main).includes('Continue'), 'the form keeps its buttons')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.ok(buttonNames(app.main).includes('Continue'))
   })
 })

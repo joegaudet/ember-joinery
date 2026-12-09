@@ -1,6 +1,6 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { click, getRootElement, render, settled, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
 import {
@@ -13,10 +13,18 @@ import {
   ItemHarness,
   PageHarness,
   child,
+  setupSystemRail,
   the,
 } from '@ember-joinery/test-support'
 import WebHelpCenter from 'docs-app/examples/web-help-center'
 import { Example } from 'docs-app/components/example'
+
+/** The `aria-label` of each element, or its text. */
+const names = (elements: Element[]) =>
+  elements.map(element => element.getAttribute('aria-label') ?? element.textContent!.trim())
+
+/** The names of the buttons in an element. */
+const buttons = (within: Element) => names([...within.querySelectorAll('button')])
 
 const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
 
@@ -231,5 +239,25 @@ module('Example | web-help-center', function (hooks) {
     // opaque
     await shell.styleOf('header', 'content', '::before').should.equal('none')
     await a11yAudit()
+  })
+})
+
+module('Example | web-help-center | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('Contact support goes to the rail, and comes back without it', async function (assert) {
+    await render(<template><WebHelpCenter /></template>)
+    const app = new HelpCenter()
+    assert.true(app.hasShellToolbar)
+    assert.deepEqual(app.shellToolbar.controls, [], 'the app has no controls for the rail')
+    assert.deepEqual(names(app.shellToolbar.items), ['Contact support'])
+    assert.deepEqual(buttons(app.header), [], 'not in the header')
+    await a11yAudit()
+
+    rail.set(false)
+    await settled()
+    assert.false(app.hasShellToolbar)
+    assert.deepEqual(buttons(app.header), ['Contact support'], 'back in the header')
   })
 })

@@ -361,7 +361,7 @@ export interface SplitViewParts {
   back: () => void
   /**
    * The rail at the right, with `@toolbar` (see it): its block goes at the top of the rail,
-   * over the page's `<ShellToolbarItems>`. It renders nothing when the view renders no rail.
+   * over the page's `<ShellToolbarItems>`. It renders nothing when the app has no rail.
    */
   Toolbar: WithBoundArgs<typeof ShellToolbarRegion, 'host'>
   /** Whether the app has a rail (this one's or a shell's around it), for a control in `Toolbar`. */

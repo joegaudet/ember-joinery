@@ -101,9 +101,9 @@ always, `off` never. The example forces it with `on`, and its switch sets `off`.
 <Example @name="app-shell-toolbar" @title="Toolbar" @block={{true}} />
 
 [WindowFrame](/components/window-frame.md) with `@fill`, [SplitView](/components/split-view.md)
-and [Inspector](/components/inspector.md) have the same `Toolbar`. When shells are nested, only
-the outermost renders a rail. The inner shell's `hasToolbar` is then the outer one's, and its
-items go to the outer rail. The rail's width is `--shell-toolbar-width` (84px). The room at its
+and [Inspector](/components/inspector.md) have the same `Toolbar`. When shells are nested, the app still has one rail. The outermost
+shell that asks for a rail renders it. The `Toolbar` blocks and the items of every shell inside
+it go to that rail, and `hasToolbar` is the same in each. The rail's width is `--shell-toolbar-width` (84px). The room at its
 top for the system controls is `--shell-toolbar-inset-top` (7.5rem).
 
 ## Safe areas

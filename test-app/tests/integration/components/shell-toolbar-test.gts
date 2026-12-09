@@ -254,7 +254,40 @@ module('Integration | components | shell-toolbar', function (hooks) {
     assert.false(mail.hasShellToolbar, 'the inner view renders none')
     assert.dom(mail.detail).includesText('inner sees a toolbar', "its hasToolbar is the outer's")
     assert.deepEqual(texts(new AppShellHarness('app').shellToolbar.items), ['Compose'])
-    assert.dom(document.body).doesNotIncludeText('Inner', 'the inner Toolbar renders nothing')
+    assert.deepEqual(
+      texts(new AppShellHarness('app').shellToolbar.controls),
+      ['Inner'],
+      "the inner Toolbar's block goes to the same rail",
+    )
+  })
+
+  test('an outer root that asks for no rail lets an inner root have it', async function (assert) {
+    await render(
+      <template>
+        <div style="height: 400px">
+          <Inspector @name="outer" @cookieName={{false}} as |inspector|>
+            <inspector.Content>
+              <WindowFrame
+                @name="window"
+                @fill={{true}}
+                @toolbar="on"
+                aria-label="Report"
+                as |frame|
+              >
+                <frame.Toolbar><inspector.Trigger /></frame.Toolbar>
+                <frame.Body>
+                  <ShellToolbarItems><Button>Share</Button></ShellToolbarItems>
+                </frame.Body>
+              </WindowFrame>
+            </inspector.Content>
+          </Inspector>
+        </div>
+      </template>,
+    )
+    assert.false(new InspectorHarness('outer').hasShellToolbar, 'the inspector is off')
+    const window = new WindowFrameHarness('window')
+    assert.deepEqual(texts(window.shellToolbar.items), ['Share'], 'the window has the rail')
+    assert.strictEqual(window.shellToolbar.controls.length, 1, 'with the inspector trigger')
   })
 
   test("the rail harness finds the rail by itself, with the app's controls first", async function (assert) {

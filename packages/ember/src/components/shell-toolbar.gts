@@ -20,8 +20,8 @@ function part(name: string): HTMLDivElement {
 /**
  * The toolbar of one shell root (`AppShell`, `WindowFrame`, `SplitView`, `Inspector`). The root
  * makes one, renders `marker` before the `<Provide>` of it, and renders `<ShellToolbarRail>` as
- * its last child. Only the outermost root renders a rail: a root that finds a host above it
- * gives that host's answers.
+ * its last child. The app has one rail at most: the outermost root that asks for one renders
+ * it, and the `Toolbar` blocks and items of every root inside it go to that rail.
  */
 export class ShellToolbarHost {
   /** Where the root is, to find a host above it. The root renders it first. */
@@ -48,28 +48,35 @@ export class ShellToolbarHost {
     return provided(this.marker, ShellToolbarHost)
   }
 
-  /** Whether this root renders the rail. */
-  get renders(): boolean {
-    if (this.outer) return false
+  /** Whether this root asks for a rail: `on`, or `auto` on a screen with a system rail. */
+  get asks(): boolean {
     const mode = this.#mode()
     return mode === 'on' || (mode === 'auto' && this.#rail.matches)
   }
 
-  /** Whether the app has a rail: this root's, or the outer root's. */
+  /** The host that renders the app's rail: the outermost one that asks for it, if any. */
+  get owner(): ShellToolbarHost | undefined {
+    return this.outer?.owner ?? (this.asks ? this : undefined)
+  }
+
+  /** Whether this root renders the rail. */
+  get renders(): boolean {
+    return this.owner === this
+  }
+
+  /** Whether the app has a rail: this root's, or one of a root around it. */
   get hasToolbar(): boolean {
-    return this.outer?.hasToolbar ?? this.renders
+    return this.owner !== undefined
   }
 
   /** Where items go: the rail's items, or `null` to render in place. */
   get target(): HTMLElement | null {
-    const outer = this.outer
-    if (outer) return outer.target
-    return this.renders ? this.items : null
+    return this.owner?.items ?? null
   }
 
-  /** Where the app's `Toolbar` block goes, or `null` when this root renders no rail. */
+  /** Where a `Toolbar` block goes: the top of the rail, or `null` when there is no rail. */
   get leadTarget(): HTMLElement | null {
-    return this.renders ? this.lead : null
+    return this.owner?.lead ?? null
   }
 }
 
@@ -98,8 +105,8 @@ export interface ShellToolbarRegionSignature {
 }
 
 /**
- * A root's `Toolbar` region: its block goes to the top of the rail, and renders nothing when
- * this root renders no rail. Put a control here and hide it in its usual place with the root's
+ * A root's `Toolbar` region: its block goes to the top of the app's rail, and renders nothing
+ * when the app has no rail. Put a control here and hide it in its usual place with the root's
  * `hasToolbar`.
  */
 export const ShellToolbarRegion: TOC<ShellToolbarRegionSignature> = <template>

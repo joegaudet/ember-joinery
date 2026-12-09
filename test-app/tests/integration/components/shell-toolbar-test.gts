@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'test-app/tests/helpers'
-import { render, rerender } from '@ember/test-helpers'
+import { render, rerender, settled } from '@ember/test-helpers'
+import { SYSTEM_RAIL_QUERY } from '@ember-joinery/primitives/system-rail'
 import { tracked } from '@glimmer/tracking'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import {
@@ -17,6 +18,8 @@ import {
   ShellToolbarHarness,
   SplitViewHarness,
   WindowFrameHarness,
+  EMULATED_SYSTEM_RAIL_QUERY,
+  setupSystemRail,
 } from '@ember-joinery/test-support'
 
 type Mode = 'auto' | 'on' | 'off'
@@ -267,5 +270,48 @@ module('Integration | components | shell-toolbar', function (hooks) {
     assert.strictEqual(rail.label, 'Toolbar')
     assert.deepEqual(texts(rail.items), ['Go'])
     assert.deepEqual(texts(rail.controls), ['≡'])
+  })
+})
+
+module('Integration | components | shell-toolbar | on the Duo', function (hooks) {
+  setupRenderingTest(hooks)
+  const rail = setupSystemRail(hooks)
+
+  test('its query is the primitive one', function (assert) {
+    assert.strictEqual(EMULATED_SYSTEM_RAIL_QUERY, SYSTEM_RAIL_QUERY)
+  })
+
+  test('auto renders the rail on the Duo outer screen, and follows a turn', async function (assert) {
+    await render(
+      <template>
+        <AppShell @name="app" as |shell|>
+          <shell.Main><ShellToolbarItems><Button>New post</Button></ShellToolbarItems></shell.Main>
+        </AppShell>
+      </template>,
+    )
+    const shell = new AppShellHarness('app')
+    assert.deepEqual(texts(shell.shellToolbar.items), ['New post'])
+
+    rail.set(false)
+    await settled()
+    assert.false(shell.hasShellToolbar, 'landscape: no rail')
+    assert.dom(shell.main).includesText('New post')
+
+    rail.set(true)
+    await settled()
+    assert.true(shell.hasShellToolbar, 'portrait again')
+  })
+
+  test('a split view defaults to off, and a window frame needs @fill', async function (assert) {
+    await render(
+      <template>
+        <div style="height: 300px">
+          <SplitView @name="off" @cookieName={{false}}><div /></SplitView>
+          <WindowFrame @name="window" aria-label="Report"><div /></WindowFrame>
+        </div>
+      </template>,
+    )
+    assert.false(new SplitViewHarness('off').hasShellToolbar)
+    assert.false(new WindowFrameHarness('window').hasShellToolbar)
   })
 })

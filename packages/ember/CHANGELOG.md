@@ -1,5 +1,71 @@
 # @ember-joinery/ember
 
+## 2.1.0
+
+### Minor Changes
+
+- bd67b62: New: `CallControls`, the controls of a video call. Its camera and microphone toggles
+  (`aria-pressed`) set `track.enabled` on the tracks of `@stream`. Its menus list the devices
+  from `enumerateDevices`, and report a choice to `@onDeviceChange`. "Leave" calls `@onLeave`.
+  It does no networking. Its buttons are a WAI-ARIA toolbar.
+
+  `CameraCapture` records video: "Record" and "Stop recording" give `@onRecord` a `Blob` from
+  `MediaRecorder`. The button shows only where the browser has `MediaRecorder`. `@audio` asks
+  for the microphone too.
+
+  New in `@ember-joinery/primitives/capture`: `listDevices(mediaDevices, kind?)`. `settled()` now
+  waits for a recording to be reported.
+
+  New in `@ember-joinery/test-support`: `CallControlsHarness`. `CameraCaptureHarness` gets
+  `record()`, `stopRecording()` and `isRecording`. `setupFakeCamera` lists a fake microphone too,
+  and gives an audio track when `getUserMedia` asks for `audio`.
+
+- bd67b62: New: `CameraCapture`, a device camera with a preview and a photo. It asks for the camera only
+  when the user presses "Start camera". It switches between cameras, and shows zoom and a light
+  only when the camera reports them. When the camera is blocked or missing, it tells the user what
+  to do, and offers "Choose a file" (`@onFile`). Its controls are a WAI-ARIA toolbar.
+
+  New in `@ember-joinery/primitives/capture`: `CaptureMachine` (`captureMachine(owner, host)`), a
+  Switchyard chart with the states `idle`, `requesting`, `live`, `recording`, `captured`,
+  `denied` and `no-device`; `photoOf(video)`; and the `srcObject` modifier.
+
+  New in `@ember-joinery/test-support`: `CameraCaptureHarness`, and `setupFakeCamera(hooks,
+options)`, which gives headless Chrome a camera from a canvas's `captureStream()`.
+
+- bd67b62: Add `CameraControls`, the controls of a 3D camera that orbits a target: drag, wheel, pinch,
+  keys, toolbar buttons and preset views, with the state as text for screen readers and no 3D
+  dependency. Add its `CameraControlsHarness`.
+
+  The toolbar of `CameraControls` is a WAI-ARIA toolbar: one tab stop, and the arrow keys move between
+  the buttons. A button at a limit is `aria-disabled`, so it keeps its focus.
+
+- bd67b62: Add `ImageEditor`, which crops (free or to a ratio), rotates, flips, draws, adds arrows and text,
+  and changes brightness and contrast, with undo and redo. Save gives the edited image as a
+  `Blob`. Each drag has a way with single clicks: number fields, arrow keys, and "Add" buttons.
+  Add `ImageEditorHarness`. Add the `@ember-joinery/primitives/image-edit` primitive: the edits as
+  plain data (`ImageEdit` and its functions), an undo history (`EditHistory`), and
+  `renderImageEdit()`, which encodes an edit as a `Blob`.
+- bd67b62: Add `PanZoom`, a view that pans and zooms its content by drag, wheel, pinch, keys and toolbar
+  buttons, and its `PanZoomHarness`. Add the `@ember-joinery/primitives/gesture` primitive: the
+  `GestureMachine` (a Switchyard chart), the `gesture` modifier, and the `Camera2D` and `Camera3D`
+  types with their clamp helpers.
+
+  The toolbar of `PanZoom` is a WAI-ARIA toolbar: one tab stop, and the arrow keys move between
+  the buttons. A button at a limit is `aria-disabled`, so it keeps its focus.
+
+- bd67b62: Add `@ember-joinery/scene`, an opt-in add-on: `<Scene>` draws a Three.js scene with a
+  `PerspectiveCamera` that follows the `Camera3D` state of `CameraControls`. With no WebGL, it
+  shows a translated fallback, and the controls stay. It exports `applyCamera`, `fitCamera` and
+  `hasWebGL`, and `SceneHarness` from `/test-support`. `three` is a peer dependency.
+
+### Patch Changes
+
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+  - @ember-joinery/primitives@2.1.0
+
 ## 2.0.0
 
 ### Minor Changes

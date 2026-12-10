@@ -1,5 +1,20 @@
 # @ember-joinery/auth
 
+## 2.1.0
+
+### Patch Changes
+
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [f59c90e]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+  - @ember-joinery/ember@2.1.0
+  - @ember-joinery/primitives@2.1.0
+  - @ember-joinery/test-support@2.1.0
+
 ## 2.0.0
 
 ### Minor Changes

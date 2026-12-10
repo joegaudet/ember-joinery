@@ -30,6 +30,7 @@ const API_PACKAGES = [
   '@ember-joinery/maskito',
   '@ember-joinery/formwright',
   '@ember-joinery/auth',
+  '@ember-joinery/scene',
 ]
 
 export default defineConfig({

@@ -83,5 +83,6 @@ module('Example | formwright-list', function (hooks) {
       items.item(0).element.querySelector<HTMLButtonElement>('[data-test-fw-list-remove]')!
         .disabled,
     ).should.be.true()
+    await a11yAudit()
   })
 })

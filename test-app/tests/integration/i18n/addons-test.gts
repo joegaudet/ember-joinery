@@ -53,6 +53,10 @@ const INTL = [
   /^United States$/,
   /^\.txt$/,
 ]
+const VARIANTS = [
+  { name: 'a', label: '⟦a⟧', code: '⟦x⟧', note: '⟦note⟧' },
+  { name: 'b', label: '⟦b⟧', code: '⟦y⟧' },
+]
 
 const page = () => new AddonsPageHarness()
 const file = (name: string) => new File(['x'], name, { type: 'text/plain' })
@@ -80,6 +84,7 @@ module('Integration | i18n | add-ons', function (hooks) {
             <b.Header><b.Actions><b.CopyButton @value="⟦x⟧" /></b.Actions></b.Header>
             <b.Content @code="1" />
           </CodeBlock>
+          <CodeBlock @variants={{VARIANTS}} />
           <PhoneInput aria-label="⟦phone⟧" />
           <label>⟦mobile⟧ <PhoneInput /></label>
           <PowerCalendar @defaultValue={{MARCH_4}} />

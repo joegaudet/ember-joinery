@@ -1,6 +1,6 @@
 {
   "name": "@ember-joinery/file-upload",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "File uploads in shadcn/ui's look for Ember: a drop zone, a file list and an upload queue with progress, on ember-file-upload.",
   "keywords": [
     "ember-addon",
@@ -18,7 +18,7 @@
     "url": "git+https://github.com/joegaudet/ember-joinery.git",
     "directory": "packages/file-upload"
   },
-  "homepage": "https://joegaudet.com/ember-joinery/",
+  "homepage": "https://ember-workbench.dev/joinery/",
   "bugs": "https://github.com/joegaudet/ember-joinery/issues",
   "exports": {
     ".": {

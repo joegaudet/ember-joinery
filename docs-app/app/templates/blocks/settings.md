@@ -30,7 +30,7 @@ It also uses Tailwind's utilities for its layout, as upstream's does. See
 | `sidebar-13/settings-dialog.gts` | `SettingsDialog`: a [Dialog](/components/dialog.md) around a `SidebarProvider` |
 
 The panel holds upstream's placeholders, ten muted boxes, for your settings. The
-[live demo](https://joegaudet.com/ember-joinery/demo/#/settings) opens the same dialog from the
+[live demo](https://ember-workbench.dev/joinery/demo/#/settings) opens the same dialog from the
 dashboard's Settings link. There, each section is a link of its own.
 
 ## Accessibility

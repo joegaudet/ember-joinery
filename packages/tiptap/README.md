@@ -1,7 +1,7 @@
 # @ember-joinery/tiptap
 
 A rich-text editor in shadcn/ui's look for Ember, an opt-in add-on to
-[Joinery](https://joegaudet.com/ember-joinery/): a document with a formatting toolbar (a text
+[Joinery](https://ember-workbench.dev/joinery/): a document with a formatting toolbar (a text
 style menu, toggles for the marks and blocks, undo and redo, each with a tooltip), stored as
 HTML or JSON, on [Tiptap](https://tiptap.dev) 3 and its StarterKit.
 
@@ -69,5 +69,5 @@ The HTML is whatever Tiptap's schema allows, but it is still user input: sanitiz
 server before rendering it anywhere else.
 
 Full documentation: the Rich Text Editor page of the guide at
-**https://joegaudet.com/ember-joinery/guide/**. Built on [Tiptap](https://github.com/ueberdosis/tiptap)
+**https://ember-workbench.dev/joinery/guide/**. Built on [Tiptap](https://github.com/ueberdosis/tiptap)
 (MIT); design from [shadcn/ui](https://ui.shadcn.com/) (MIT).

@@ -1,0 +1,27 @@
+# @ember-joinery/auth
+
+## 2.0.0
+
+### Minor Changes
+
+- 03cb2a9: New add-on: `@ember-joinery/auth`. It signs users in to an Ember app with Auth0, OIDC, Clerk,
+  Supabase, Firebase, WorkOS, ember-simple-auth, or a cookie session with passkeys. It has a
+  session, a route guard, `authFetch`, and the screens `SignInForm`, `SignInButton`, `UserMenu`,
+  `PasskeyList` and `AuthCallback`. Its harnesses are in `@ember-joinery/auth/test-support`.
+
+### Patch Changes
+
+- Updated dependencies [23d3bca]
+- Updated dependencies [23d3bca]
+- Updated dependencies [50c23df]
+- Updated dependencies [26f54c4]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+- Updated dependencies [48e66e2]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+  - @ember-joinery/ember@2.0.0
+  - @ember-joinery/primitives@2.0.0
+  - @ember-joinery/test-support@2.0.0

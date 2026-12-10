@@ -1,5 +1,37 @@
 # @ember-joinery/code-block
 
+## 2.0.0
+
+### Patch Changes
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 23d3bca: The packages accept Harnessed 0.11 and Switchyard 0.8, and keep the versions that they accepted
+  before:
+
+  - `@ember-joinery/test-support`: `@harnessed-ts/core` and `@harnessed-ts/ember` are
+    `>=0.10.0 <0.12.0` (before, `^0.10.0`).
+  - `@ember-joinery/primitives`, `code-block`, `file-upload` and `power-calendar`:
+    `@switchyard-ts/core` and `@switchyard-ts/ember` are `>=0.3.0 <0.9.0` (before, `^0.3.0`).
+
+  The gate ran with Harnessed 0.11.0 and Switchyard 0.8.0. A range that keeps the old versions
+  lets an app move to the new ones when it is ready. It also lets the app keep one copy of each
+  package.
+
+- Updated dependencies [23d3bca]
+- Updated dependencies [23d3bca]
+- Updated dependencies [50c23df]
+- Updated dependencies [26f54c4]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+- Updated dependencies [48e66e2]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+  - @ember-joinery/ember@2.0.0
+  - @ember-joinery/primitives@2.0.0
+  - @ember-joinery/test-support@2.0.0
+
 ## 1.1.0
 
 ### Patch Changes

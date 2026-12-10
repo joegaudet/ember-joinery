@@ -14,6 +14,16 @@ import { FileUpload } from '@ember-joinery/file-upload'
 import { FileUploadHarness } from '@ember-joinery/file-upload/test-support'
 import { PhoneInput } from '@ember-joinery/maskito'
 import {
+  AuthCallback,
+  AuthError,
+  PasskeyList,
+  SignInForm,
+  UserMenu,
+  memoryAdapter,
+  session,
+} from '@ember-joinery/auth'
+import { SignInFormHarness, UserMenuHarness } from '@ember-joinery/auth/test-support'
+import {
   DatePicker,
   DateRangePicker,
   PowerCalendar,
@@ -143,6 +153,35 @@ module('Integration | i18n | add-ons', function (hooks) {
       } finally {
         Object.defineProperty(Navigator.prototype, 'platform', platform)
       }
+    })
+
+    test('the sign-in screens, in each state', async function () {
+      const user = { id: 'joe', name: '⟦Joe⟧', method: 'passkey' as const }
+      const passkeyList = [{ id: 'pk1', name: '⟦Key⟧', createdAt: '2026-12-08', lastUsedAt: null }]
+      const cookie = memoryAdapter({ passkeyList })
+      const s = session(this.owner).configure(cookie, { server: false })
+      s.signedOutElsewhere = true
+      await render(<template><SignInForm /></template>)
+      await new SignInFormHarness().signIn('joe', 'wrong')
+      await the(unlocalized()).should.eql([])
+
+      cookie.signInAs(user)
+      await s.ready
+      await render(
+        <template>
+          <UserMenu />
+          <PasskeyList />
+        </template>,
+      )
+      await new UserMenuHarness().open()
+      await the(unlocalized()).should.eql([])
+
+      const redirect = memoryAdapter({ transport: 'bearer', provider: '⟦Okta⟧' })
+      redirect.callbackError = new AuthError('provider', '⟦denied⟧', { providerCode: '⟦x⟧' })
+      session(this.owner).configure(redirect, { server: false })
+      await render(<template><AuthCallback /></template>)
+      await the(unlocalized()).should.eql([])
+      await a11yAudit()
     })
 
     test('an explicit argument beats the translator', async function () {

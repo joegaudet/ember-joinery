@@ -1,7 +1,7 @@
 # ember-pwa
 
 Joinery's phone shell as an installable PWA, in a Vite (Embroider) Ember app with Tailwind CSS
-v4. The guide's [PWA](https://joegaudet.com/ember-joinery/guide/shells/pwa.md) page explains
+v4. The guide's [PWA](https://ember-workbench.dev/joinery/guide/shells/pwa.md) page explains
 each part.
 
 - `index.html` has `viewport-fit=cover`, the manifest link, the theme colours and

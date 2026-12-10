@@ -1,5 +1,40 @@
 # @ember-joinery/maskito
 
+## 2.1.0
+
+### Patch Changes
+
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [f59c90e]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+  - @ember-joinery/ember@2.1.0
+  - @ember-joinery/primitives@2.1.0
+  - @ember-joinery/test-support@2.1.0
+
+## 2.0.0
+
+### Patch Changes
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [23d3bca]
+- Updated dependencies [23d3bca]
+- Updated dependencies [50c23df]
+- Updated dependencies [26f54c4]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+- Updated dependencies [48e66e2]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+- Updated dependencies [23d3bca]
+  - @ember-joinery/ember@2.0.0
+  - @ember-joinery/primitives@2.0.0
+  - @ember-joinery/test-support@2.0.0
+
 ## 1.1.0
 
 ### Patch Changes

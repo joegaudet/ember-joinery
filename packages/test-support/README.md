@@ -1,6 +1,6 @@
 # @ember-joinery/test-support
 
-A test harness for every [Joinery](https://joegaudet.com/ember-joinery/) primitive and
+A test harness for every [Joinery](https://ember-workbench.dev/joinery/) primitive and
 component. Harnesses find components by their `data-test-jn-*` attributes, read state through
 ARIA, and drive them the way a user does, with `@ember/test-helpers` (QUnit or Vitest).
 
@@ -8,7 +8,7 @@ ARIA, and drive them the way a user does, with `@ember/test-helpers` (QUnit or V
 npm install --save-dev @ember-joinery/test-support @harnessed-ts/should
 ```
 
-Every harness is a [Harnessed](https://joegaudet.com/harnessed/guide/) `ComponentHarness`. Import
+Every harness is a [Harnessed](https://ember-workbench.dev/harnessed/guide/) `ComponentHarness`. Import
 `@harnessed-ts/should/register` once in `tests/test-helper.ts`, then assert with `should`:
 
 ```ts
@@ -18,7 +18,7 @@ await dialog.should.be.absent()
 await the(submitted).should.eql([['name', 'Ada']]) // a value the test keeps itself
 ```
 
-Full documentation: the Testing page of the guide at **https://joegaudet.com/ember-joinery/guide/**.
+Full documentation: the Testing page of the guide at **https://ember-workbench.dev/joinery/guide/**.
 
 ## Harnesses
 

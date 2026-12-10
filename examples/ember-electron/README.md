@@ -2,7 +2,7 @@
 
 Joinery's desktop shell in an Electron window, in a Vite (Embroider) Ember app with Tailwind
 CSS v4. The guide's
-[Electron and Tauri](https://joegaudet.com/ember-joinery/guide/shells/electron-and-tauri.md)
+[Electron and Tauri](https://ember-workbench.dev/joinery/guide/shells/electron-and-tauri.md)
 page explains each part.
 
 The shell is a `WindowFrame @fill` with a full-height sidebar, a `TitleBar`, a `SplitView`, an

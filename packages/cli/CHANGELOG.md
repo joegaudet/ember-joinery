@@ -1,5 +1,15 @@
 # ember-joinery
 
+## 2.1.0
+
+No changes in this release.
+
+## 2.0.0
+
+### Patch Changes
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+
 ## 1.1.0
 
 No changes in this release.

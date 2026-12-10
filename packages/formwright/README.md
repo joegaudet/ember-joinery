@@ -1,7 +1,7 @@
 # @ember-joinery/formwright
 
-[Joinery](https://joegaudet.com/ember-joinery/) for
-[Formwright](https://joegaudet.com/ember-formwright/): Joinery's inputs as Formwright
+[Joinery](https://ember-workbench.dev/joinery/) for
+[Formwright](https://ember-workbench.dev/ember-formwright/): Joinery's inputs as Formwright
 controls, a field layout in shadcn/ui's Field anatomy, and harnesses built on Formwright's own.
 shadcn/ui builds its forms with react-hook-form; this is that, in Ember.
 
@@ -87,5 +87,5 @@ class EditProfile extends DialogHarness {
 ```
 
 Full documentation: the Formwright section of the guide at
-**https://joegaudet.com/ember-joinery/guide/**. Design ported from
+**https://ember-workbench.dev/joinery/guide/**. Design ported from
 [shadcn/ui](https://ui.shadcn.com/) (MIT).

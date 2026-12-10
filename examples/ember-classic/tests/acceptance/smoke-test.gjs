@@ -6,6 +6,7 @@ import * as ember from '@ember-joinery/ember'
 import * as testSupport from '@ember-joinery/test-support'
 import {
   ButtonHarness,
+  CameraControlsHarness,
   IconHarness,
   KeyComboHarness,
   isInTopLayer,
@@ -14,6 +15,7 @@ import {
   the,
 } from '@ember-joinery/test-support'
 import { CarouselHarness } from '@ember-joinery/carousel/test-support'
+import { SceneHarness } from '@ember-joinery/scene/test-support'
 import { DataTableHarness } from '@ember-joinery/data-table/test-support'
 import { CodeBlockHarness, setupClipboard } from '@ember-joinery/code-block/test-support'
 import { FileUploadHarness } from '@ember-joinery/file-upload/test-support'
@@ -151,6 +153,19 @@ module('Acceptance | smoke', function (hooks) {
     await carousel.press('ArrowRight')
     await carousel.read('slidesInView').should.eql([2])
     await carousel.read('canScrollNext').should.be.false()
+    await a11yAudit()
+  })
+
+  test('a Joinery Scene, on Three.js, follows its CameraControls here', async function () {
+    await visit('/')
+    const camera = new CameraControlsHarness('model')
+    const scene = new SceneHarness('model')
+    // it draws, or it says it cannot
+    await the(scene.isAvailable || scene.hasFallback).should.be.true()
+    await camera.press('ArrowRight')
+    await the(camera.state.azimuth).should.equal(45)
+    await camera.choosePreset('top')
+    await the(camera.state.elevation).should.equal(90)
     await a11yAudit()
   })
 

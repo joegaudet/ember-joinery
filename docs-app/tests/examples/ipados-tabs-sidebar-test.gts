@@ -1,87 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import {
-  AppShellHarness,
-  ButtonHarness,
-  DocumentHarness,
-  NavigationStackHarness,
-  PageHarness,
-  SidebarHarness,
-  TabBarHarness,
-  child,
-  the,
-} from '@ember-joinery/test-support'
+import { NavigationStackHarness, the } from '@ember-joinery/test-support'
 import IpadosTabsSidebar from 'docs-app/examples/ipados-tabs-sidebar'
-import { Example } from 'docs-app/components/example'
-
-/** The recipe app, as a page object: its navigation (tabs or a sidebar) and its screen. */
-class Larder extends AppShellHarness {
-  @child(TabBarHarness) declare tabs: TabBarHarness
-  @child(SidebarHarness) declare nav: SidebarHarness
-  @child(PageHarness) declare page: PageHarness
-  @child(ButtonHarness, 'show-sidebar') declare showSidebar: ButtonHarness
-  @child(ButtonHarness, 'show-tab-bar') declare showTabBar: ButtonHarness
-
-  get links(): HTMLAnchorElement[] {
-    return [...this.main.querySelectorAll<HTMLAnchorElement>('a[data-recipe]')]
-  }
-
-  /** The name of each recipe in the list, in order. */
-  get recipes(): string[] {
-    return this.links.map(link => link.dataset['recipe']!)
-  }
-
-  async open(name: string): Promise<void> {
-    await click(this.links.find(link => link.dataset['recipe'] === name)!)
-  }
-
-  /** Whether the content is taller than its box, so that it scrolls. */
-  get mainScrolls(): boolean {
-    return this.main.scrollHeight > this.main.clientHeight
-  }
-
-  /** The element around the sidebar button, which is the material. */
-  get sidebarButtonWrapper(): HTMLElement {
-    return this.showSidebar.element.parentElement!
-  }
-
-  /** The height of an element on the page. */
-  heightOf(element: Element): number {
-    return element.getBoundingClientRect().height
-  }
-
-  /** Takes away the request for glass of the element around the example. */
-  dropGlass(): void {
-    this.element.parentElement!.closest('[data-jn-material]')!.removeAttribute('data-jn-material')
-  }
-}
-
-/** The guide's example frame: its width switcher, and the page in its 375px frame. */
-class GuideFrame extends DocumentHarness {
-  get phone(): HTMLIFrameElement | null {
-    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
-  }
-
-  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
-  async phoneBody(ready: string): Promise<HTMLElement> {
-    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
-    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
-    return this.phone!.contentDocument!.body
-  }
-}
-
-/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
-async function phoneFrame(name: string): Promise<HTMLElement> {
-  await render(
-    <template>
-      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
-    </template>,
-  )
-  return new GuideFrame().phoneBody('[data-jn-app-shell-footer]')
-}
+import { Larder, phoneFrame } from 'docs-app/tests/helpers/harnesses/examples/ipados-tabs-sidebar'
 
 module('Example | ipados-tabs-sidebar', function (hooks) {
   setupRenderingTest(hooks)

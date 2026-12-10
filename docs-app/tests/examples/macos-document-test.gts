@@ -1,86 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import {
-  ButtonHarness,
-  DocumentHarness,
-  SelectHarness,
-  StatusBarHarness,
-  TextareaHarness,
-  TitleBarHarness,
-  WindowFrameHarness,
-  child,
-  the,
-} from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 import MacosDocument from 'docs-app/examples/macos-document'
-import { Example } from 'docs-app/components/example'
-
-/** The shell, as a page object: the window is its root. */
-class Shell extends WindowFrameHarness {
-  @child(TitleBarHarness) declare bar: TitleBarHarness
-  @child(StatusBarHarness) declare status: StatusBarHarness
-  @child(TextareaHarness) declare editor: TextareaHarness
-  @child(SelectHarness) declare encoding: SelectHarness
-
-  /** The action at the end of the title bar. */
-  get save(): ButtonHarness {
-    return new ButtonHarness({ within: this.bar.trailing! })
-  }
-
-  /** The number of `main` landmarks in the window. */
-  get mainLandmarks(): number {
-    return this.element.querySelectorAll('main').length
-  }
-
-  /** The number of `h1` headings in the window. */
-  get topHeadings(): number {
-    return this.element.querySelectorAll('h1').length
-  }
-
-  /** The editor's width, and the body's width inside its borders, as layout gives them. */
-  get editorWidth(): number {
-    return this.editor.element.offsetWidth
-  }
-
-  get bodyWidth(): number {
-    return this.body.clientWidth
-  }
-
-  /** The heights of the save button and of the encoding trigger, on the page. */
-  get saveHeight(): number {
-    return this.save.element.getBoundingClientRect().height
-  }
-
-  get encodingHeight(): number {
-    return this.encoding.trigger.getBoundingClientRect().height
-  }
-}
-
-/** The guide's example frame: its width switcher, and the page in its 375px frame. */
-class GuideFrame extends DocumentHarness {
-  get phone(): HTMLIFrameElement | null {
-    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
-  }
-
-  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
-  async phoneBody(ready: string): Promise<HTMLElement> {
-    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
-    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
-    return this.phone!.contentDocument!.body
-  }
-}
-
-/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
-async function phoneFrame(name: string): Promise<HTMLElement> {
-  await render(
-    <template>
-      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
-    </template>,
-  )
-  return new GuideFrame().phoneBody('[data-jn-window-frame]')
-}
+import { Shell, phoneFrame } from 'docs-app/tests/helpers/harnesses/examples/macos-document'
 
 module('Example | macos-document', function (hooks) {
   setupRenderingTest(hooks)

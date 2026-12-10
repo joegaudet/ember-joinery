@@ -1,82 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import {
-  AppShellHarness,
-  ButtonHarness,
-  DocumentHarness,
-  ItemHarness,
-  NavigationBarHarness,
-  NavigationStackHarness,
-  child,
-  the,
-} from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 import IosStack from 'docs-app/examples/ios-stack'
-import { Example } from 'docs-app/components/example'
-
-/** The shell, as a page object: the frame, its stack, its bar and the rows of the screen. */
-class Shell extends AppShellHarness {
-  @child(NavigationStackHarness) declare stack: NavigationStackHarness
-  @child(NavigationBarHarness) declare bar: NavigationBarHarness
-
-  get rows(): ItemHarness[] {
-    return this.findAll(ItemHarness)
-  }
-
-  /** A row, by its title. */
-  row(title: string): ItemHarness {
-    return this.rows.find(row => row.title === title)!
-  }
-
-  /** The names of the buttons in the bar, the back button first. */
-  get actions(): string[] {
-    return this.barButtons.map(button => button.label)
-  }
-
-  /** The buttons in the bar, the back button first. */
-  get barButtons(): ButtonHarness[] {
-    return this.bar.findAll(ButtonHarness)
-  }
-  /** The number of `main` landmarks in the shell. */
-  get mainLandmarks(): number {
-    return this.element.querySelectorAll('main').length
-  }
-
-  /** The number of `h1` headings in the shell. */
-  get topHeadings(): number {
-    return this.element.querySelectorAll('h1').length
-  }
-}
-
-/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
-class ExampleFrame extends DocumentHarness {
-  get phoneWidth(): HTMLElement | null {
-    return getRootElement().querySelector('[data-test-example-width="375"]')
-  }
-
-  get phone(): HTMLIFrameElement | null {
-    return getRootElement().querySelector('iframe[width="375"]')
-  }
-
-  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
-  async phoneBody(selector: string): Promise<HTMLElement> {
-    await click(this.phoneWidth!)
-    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
-    return this.phone!.contentDocument!.body
-  }
-}
-
-/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
-async function phoneFrame(name: string): Promise<HTMLElement> {
-  await render(
-    <template>
-      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{760}} />
-    </template>,
-  )
-  return new ExampleFrame().phoneBody('[data-test-jn="item"]')
-}
+import { Shell, phoneFrame } from 'docs-app/tests/helpers/harnesses/examples/ios-stack'
 
 module('Example | ios-stack', function (hooks) {
   setupRenderingTest(hooks)

@@ -1,95 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, render, waitUntil } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import {
-  AppShellHarness,
-  ButtonHarness,
-  DocumentHarness,
-  InputHarness,
-  the,
-} from '@ember-joinery/test-support'
+import { the } from '@ember-joinery/test-support'
 import WebAuthSplit from 'docs-app/examples/web-auth-split'
-import { Example } from 'docs-app/components/example'
-
-const text = (element: Element | null) => (element?.textContent ?? '').replace(/\s+/g, ' ').trim()
-/** The guide's example frame: its width switcher, and the page in its 375px frame. */
-class GuideFrame extends DocumentHarness {
-  get phone(): HTMLIFrameElement | null {
-    return this.element.querySelector<HTMLIFrameElement>('iframe[width="375"]')
-  }
-
-  /** Shows the example at 375px, and gives the frame's body once `ready` renders in it. */
-  async phoneBody(ready: string): Promise<HTMLElement> {
-    await click(this.element.querySelector<HTMLElement>('[data-test-example-width="375"]')!)
-    await waitUntil(() => this.phone?.contentDocument?.querySelector(ready))
-    return this.phone!.contentDocument!.body
-  }
-}
-
-/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
-async function phoneFrame(name: string): Promise<HTMLElement> {
-  await render(
-    <template>
-      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
-    </template>,
-  )
-  return new GuideFrame().phoneBody('[data-jn-app-shell-main] h1')
-}
-
-/** The shell, as a page object: the brand panel and the sign-in form. */
-class AuthSplit extends AppShellHarness {
-  /** The brand panel: the shell's sidebar region, as an `<aside>`. */
-  get brand(): HTMLElement {
-    return this.sidebar
-  }
-
-  /** The quote in the brand panel. */
-  get quote(): HTMLElement | null {
-    return this.brand.querySelector('blockquote')
-  }
-
-  /** The title of the form: the shell's one `<h1>`. */
-  get heading(): HTMLElement | null {
-    return this.main.querySelector('h1')
-  }
-
-  /** Whether the shell has a `<nav>`. */
-  get hasNavigation(): boolean {
-    return this.element.querySelector('nav') !== null
-  }
-
-  /** The link to the sign-up page. */
-  get signUp(): HTMLElement | null {
-    return this.main.querySelector('[data-auth-sign-up]')
-  }
-
-  /** The elements in the shell that are materials. */
-  get materials(): HTMLElement[] {
-    return [...this.element.querySelectorAll<HTMLElement>('.jn-material')]
-  }
-
-  get email(): InputHarness {
-    return new InputHarness({ within: this.main, index: 0 })
-  }
-
-  get password(): InputHarness {
-    return new InputHarness({ within: this.main, index: 1 })
-  }
-
-  get submit(): ButtonHarness {
-    return new ButtonHarness({ name: 'sign-in', within: this.main })
-  }
-
-  get sso(): ButtonHarness {
-    return new ButtonHarness({ name: 'sso', within: this.main })
-  }
-
-  get status(): string {
-    return text(this.main.querySelector('[role="status"]'))
-  }
-}
+import { phoneFrame, AuthSplit } from 'docs-app/tests/helpers/harnesses/examples/web-auth-split'
 
 module('Example | web-auth-split', function (hooks) {
   setupRenderingTest(hooks)

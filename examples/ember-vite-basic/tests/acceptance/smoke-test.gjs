@@ -4,8 +4,9 @@ import { setupApplicationTest } from 'ember-qunit'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import * as ember from '@ember-joinery/ember'
 import * as testSupport from '@ember-joinery/test-support'
-import { ButtonHarness, IconHarness } from '@ember-joinery/test-support'
+import { ButtonHarness, CameraControlsHarness, IconHarness } from '@ember-joinery/test-support'
 import { CarouselHarness } from '@ember-joinery/carousel/test-support'
+import { SceneHarness } from '@ember-joinery/scene/test-support'
 import { DataTableHarness } from '@ember-joinery/data-table/test-support'
 import { CodeBlockHarness, setupClipboard } from '@ember-joinery/code-block/test-support'
 import { FileUploadHarness } from '@ember-joinery/file-upload/test-support'
@@ -110,6 +111,18 @@ module('Acceptance | smoke', function (hooks) {
     await carousel.press('ArrowRight')
     assert.deepEqual(carousel.slidesInView, [2])
     assert.false(carousel.canScrollNext)
+    await a11yAudit()
+  })
+
+  test('a Joinery Scene, on Three.js, follows its CameraControls here', async function (assert) {
+    await visit('/')
+    const camera = new CameraControlsHarness('model')
+    const scene = new SceneHarness('model')
+    assert.true(scene.isAvailable || scene.hasFallback, 'it draws, or it says it cannot')
+    await camera.press('ArrowRight')
+    assert.strictEqual(camera.state.azimuth, 45)
+    await camera.choosePreset('top')
+    assert.strictEqual(camera.state.elevation, 90)
     await a11yAudit()
   })
 

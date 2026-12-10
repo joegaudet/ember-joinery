@@ -25,6 +25,7 @@ overrides:
   '@ember-joinery/maskito': 'workspace:*'
   '@ember-joinery/power-calendar': 'workspace:*'
   '@ember-joinery/primitives': 'workspace:*'
+  '@ember-joinery/scene': 'workspace:*'
   '@ember-joinery/test-support': 'workspace:*'
   '@ember-joinery/tiptap': 'workspace:*'
   # Kolay pins an older @glint/template; one copy keeps template types compatible.

@@ -59,7 +59,7 @@ The plans are skillsaw pages: one HTML file for each, and the HTML is the source
 plan is `docs/prd/2026-11-11-joinery-plan/index.html`, and the plan of the copy CLI
 (`npx ember-joinery add`) is `docs/prd/2026-11-20-copy-components-cli/index.html`.
 `docs/index.html` is the knowledge base of these pages. They are on the site at
-https://joegaudet.com/ember-joinery/docs/index.html. Do not write a new plan or ADR in Markdown.
+https://ember-workbench.dev/joinery/docs/index.html. Do not write a new plan or ADR in Markdown.
 
 - A new plan: `npx @skillsaw/cli prd new <slug> --title "<Title>" --owner "<Owner>"`. A new
   decision: `npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" --prd docs/prd/<dir>`.

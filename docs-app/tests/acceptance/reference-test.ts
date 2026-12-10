@@ -80,6 +80,20 @@ module('Acceptance | API reference', function (hooks) {
     await a11yAudit()
   })
 
+  test('the scene add-on: its component, its camera mapping and its harness', async function (assert) {
+    await visit('/reference/scene.md')
+    await waitFor('[data-test-api-module]', { timeout: 20000 })
+    assert.deepEqual(
+      findAll('[data-test-api-module]').map(module => module.getAttribute('data-test-api-module')),
+      ['camera', 'components/scene', 'messages', 'test-support', 'webgl'],
+    )
+    await open('test-support', `${exportOf('SceneHarness')} .typedoc__declaration`)
+    assert
+      .dom(`${moduleOf('test-support')} pre.api-import`)
+      .hasText("import { SceneHarness } from '@ember-joinery/scene/test-support'")
+    await a11yAudit()
+  })
+
   test("an open module's import line is highlighted as TypeScript", async function (assert) {
     await visit('/reference/carousel.md')
     await waitFor('[data-test-api-module]', { timeout: 20000 })

@@ -1,5 +1,103 @@
 # @ember-joinery/primitives
 
+## 2.1.0
+
+### Minor Changes
+
+- bd67b62: New: `CallControls`, the controls of a video call. Its camera and microphone toggles
+  (`aria-pressed`) set `track.enabled` on the tracks of `@stream`. Its menus list the devices
+  from `enumerateDevices`, and report a choice to `@onDeviceChange`. "Leave" calls `@onLeave`.
+  It does no networking. Its buttons are a WAI-ARIA toolbar.
+
+  `CameraCapture` records video: "Record" and "Stop recording" give `@onRecord` a `Blob` from
+  `MediaRecorder`. The button shows only where the browser has `MediaRecorder`. `@audio` asks
+  for the microphone too.
+
+  New in `@ember-joinery/primitives/capture`: `listDevices(mediaDevices, kind?)`. `settled()` now
+  waits for a recording to be reported.
+
+  New in `@ember-joinery/test-support`: `CallControlsHarness`. `CameraCaptureHarness` gets
+  `record()`, `stopRecording()` and `isRecording`. `setupFakeCamera` lists a fake microphone too,
+  and gives an audio track when `getUserMedia` asks for `audio`.
+
+- bd67b62: New: `CameraCapture`, a device camera with a preview and a photo. It asks for the camera only
+  when the user presses "Start camera". It switches between cameras, and shows zoom and a light
+  only when the camera reports them. When the camera is blocked or missing, it tells the user what
+  to do, and offers "Choose a file" (`@onFile`). Its controls are a WAI-ARIA toolbar.
+
+  New in `@ember-joinery/primitives/capture`: `CaptureMachine` (`captureMachine(owner, host)`), a
+  Switchyard chart with the states `idle`, `requesting`, `live`, `recording`, `captured`,
+  `denied` and `no-device`; `photoOf(video)`; and the `srcObject` modifier.
+
+  New in `@ember-joinery/test-support`: `CameraCaptureHarness`, and `setupFakeCamera(hooks,
+options)`, which gives headless Chrome a camera from a canvas's `captureStream()`.
+
+- bd67b62: Add `ImageEditor`, which crops (free or to a ratio), rotates, flips, draws, adds arrows and text,
+  and changes brightness and contrast, with undo and redo. Save gives the edited image as a
+  `Blob`. Each drag has a way with single clicks: number fields, arrow keys, and "Add" buttons.
+  Add `ImageEditorHarness`. Add the `@ember-joinery/primitives/image-edit` primitive: the edits as
+  plain data (`ImageEdit` and its functions), an undo history (`EditHistory`), and
+  `renderImageEdit()`, which encodes an edit as a `Blob`.
+- bd67b62: Add `PanZoom`, a view that pans and zooms its content by drag, wheel, pinch, keys and toolbar
+  buttons, and its `PanZoomHarness`. Add the `@ember-joinery/primitives/gesture` primitive: the
+  `GestureMachine` (a Switchyard chart), the `gesture` modifier, and the `Camera2D` and `Camera3D`
+  types with their clamp helpers.
+
+  The toolbar of `PanZoom` is a WAI-ARIA toolbar: one tab stop, and the arrow keys move between
+  the buttons. A button at a limit is `aria-disabled`, so it keeps its focus.
+
+## 2.0.0
+
+### Minor Changes
+
+- 50c23df: New primitive: `PartRegistry` (`@ember-joinery/primitives/part-registry`). A parent keeps the
+  parts that its block declares in it, in the order that they were added. Each part adds itself
+  in its constructor and removes itself when it is destroyed. The parent reads `items` after its
+  block, so the first render has every part. A part in an `{{#if}}` block registers with no
+  backtracking assertion.
+
+  The chart uses this registry. Before, the chart had a private copy of it.
+
+- 50c23df: `RichTextEditor` yields `e.Toolbar` and `e.editor`. The block of `e.Toolbar` gives the tools as
+  parts, in template order: `tb.BlockType`, `tb.Bold`, `tb.Italic`, `tb.Underline`, `tb.Strike`,
+  `tb.Code`, `tb.BulletList`, `tb.OrderedList`, `tb.Blockquote`, `tb.CodeBlock`, `tb.Undo` and
+  `tb.Redo`, with `tb.Group` and `tb.Separator`. A button of the app between two tools joins the
+  tab stop and the arrow keys of the toolbar. `@toolbar` stays for the default toolbar, which now
+  renders the same parts. A group of the default toolbar is now a `group` element with
+  `data-slot="rich-text-editor-group"`, in place of a Toggle Group. Its toggles keep the look of
+  Toggle Group items. The groups now have a gap of one step, so undo and redo are one step apart.
+
+  `RovingFocus` (`@ember-joinery/primitives/roving-focus`) gets `adopt(element)`, which makes an
+  element an item without the `item` modifier, and `isItem(element)`.
+
+### Patch Changes
+
+- 23d3bca: The days of a Calendar no longer read their day when an event comes. Other code can move focus
+  off a day while Ember records what that code reads. An example is the modifier of an inline
+  Formwright 4 field, which focuses its control after each change. Before, the blur listener of
+  the day read the day there. That code then ran again at each render of the calendar. On Ember
+  6.12, the next render asserted "You attempted to update `undefined`, but it had already been
+  used previously in the same computation".
+
+  `CalendarState` gets `dayEvents`, a modifier for the button of each day:
+  `{{this.state.dayEvents day}}`. It calls `clickDay`, `focusDay`, `blurDay` and `keyDay` with
+  the day that the modifier got. The styled and the headless Calendar use it in place of
+  `{{on "click" (fn this.state.clickDay day)}}` and the three other listeners. Markup of your own
+  that uses `CalendarState` can use it too.
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 23d3bca: The packages accept Harnessed 0.11 and Switchyard 0.8, and keep the versions that they accepted
+  before:
+
+  - `@ember-joinery/test-support`: `@harnessed-ts/core` and `@harnessed-ts/ember` are
+    `>=0.10.0 <0.12.0` (before, `^0.10.0`).
+  - `@ember-joinery/primitives`, `code-block`, `file-upload` and `power-calendar`:
+    `@switchyard-ts/core` and `@switchyard-ts/ember` are `>=0.3.0 <0.9.0` (before, `^0.3.0`).
+
+  The gate ran with Harnessed 0.11.0 and Switchyard 0.8.0. A range that keeps the old versions
+  lets an app move to the new ones when it is ready. It also lets the app keep one copy of each
+  package.
+
 ## 1.1.0
 
 ### Patch Changes

@@ -1,5 +1,123 @@
 # @ember-joinery/test-support
 
+## 2.1.0
+
+### Minor Changes
+
+- bd67b62: New: `CallControls`, the controls of a video call. Its camera and microphone toggles
+  (`aria-pressed`) set `track.enabled` on the tracks of `@stream`. Its menus list the devices
+  from `enumerateDevices`, and report a choice to `@onDeviceChange`. "Leave" calls `@onLeave`.
+  It does no networking. Its buttons are a WAI-ARIA toolbar.
+
+  `CameraCapture` records video: "Record" and "Stop recording" give `@onRecord` a `Blob` from
+  `MediaRecorder`. The button shows only where the browser has `MediaRecorder`. `@audio` asks
+  for the microphone too.
+
+  New in `@ember-joinery/primitives/capture`: `listDevices(mediaDevices, kind?)`. `settled()` now
+  waits for a recording to be reported.
+
+  New in `@ember-joinery/test-support`: `CallControlsHarness`. `CameraCaptureHarness` gets
+  `record()`, `stopRecording()` and `isRecording`. `setupFakeCamera` lists a fake microphone too,
+  and gives an audio track when `getUserMedia` asks for `audio`.
+
+- bd67b62: New: `CameraCapture`, a device camera with a preview and a photo. It asks for the camera only
+  when the user presses "Start camera". It switches between cameras, and shows zoom and a light
+  only when the camera reports them. When the camera is blocked or missing, it tells the user what
+  to do, and offers "Choose a file" (`@onFile`). Its controls are a WAI-ARIA toolbar.
+
+  New in `@ember-joinery/primitives/capture`: `CaptureMachine` (`captureMachine(owner, host)`), a
+  Switchyard chart with the states `idle`, `requesting`, `live`, `recording`, `captured`,
+  `denied` and `no-device`; `photoOf(video)`; and the `srcObject` modifier.
+
+  New in `@ember-joinery/test-support`: `CameraCaptureHarness`, and `setupFakeCamera(hooks,
+options)`, which gives headless Chrome a camera from a canvas's `captureStream()`.
+
+- bd67b62: Add `CameraControls`, the controls of a 3D camera that orbits a target: drag, wheel, pinch,
+  keys, toolbar buttons and preset views, with the state as text for screen readers and no 3D
+  dependency. Add its `CameraControlsHarness`.
+
+  The toolbar of `CameraControls` is a WAI-ARIA toolbar: one tab stop, and the arrow keys move between
+  the buttons. A button at a limit is `aria-disabled`, so it keeps its focus.
+
+- bd67b62: Add `ImageEditor`, which crops (free or to a ratio), rotates, flips, draws, adds arrows and text,
+  and changes brightness and contrast, with undo and redo. Save gives the edited image as a
+  `Blob`. Each drag has a way with single clicks: number fields, arrow keys, and "Add" buttons.
+  Add `ImageEditorHarness`. Add the `@ember-joinery/primitives/image-edit` primitive: the edits as
+  plain data (`ImageEdit` and its functions), an undo history (`EditHistory`), and
+  `renderImageEdit()`, which encodes an edit as a `Blob`.
+- bd67b62: Add `PanZoom`, a view that pans and zooms its content by drag, wheel, pinch, keys and toolbar
+  buttons, and its `PanZoomHarness`. Add the `@ember-joinery/primitives/gesture` primitive: the
+  `GestureMachine` (a Switchyard chart), the `gesture` modifier, and the `Camera2D` and `Camera3D`
+  types with their clamp helpers.
+
+  The toolbar of `PanZoom` is a WAI-ARIA toolbar: one tab stop, and the arrow keys move between
+  the buttons. A button at a limit is `aria-disabled`, so it keeps its focus.
+
+### Patch Changes
+
+- f59c90e: `DrawerHarness.swipe()` sends its pointer events with no wait between them. The drawer measures a
+  flick with the wall clock, so on a slow machine the old waits could make a swipe too slow to close
+  it. `drag()` with `duration: 0` now also sends every event at once.
+
+## 2.0.0
+
+### Minor Changes
+
+- 48e66e2: Every Joinery harness is now a Harnessed `ComponentHarness` (from `@harnessed-ts/core`). The
+  class names, methods and return types do not change, so existing tests work as before.
+
+  New on every harness:
+
+  - `read(key, ...args)` gives a getter's value or a method's result as a promise, so a test can
+    use `@harnessed-ts/should`: `await dialog.read('label').should.equal('Edit profile')`.
+  - `textOf()`, `attributeOf()`, `classesOf()`, `tagNameOf()`, `styleOf()`, `boxOf()` and
+    `isFocusedAt()` read the root, an element getter such as `trigger`, or an element that a
+    harness method gives.
+  - `locate()` and `self` give a Harnessed query, so `await dialog.should.be.absent()` works.
+  - `nth()`, `first()`, `last()`, `all()` and `each()` address each instance.
+
+  New export: `DocumentHarness` reads the page's `<html>` and `<body>`, for example the classes
+  that a scroll lock or the color scheme puts there.
+
+  New export: `the(value)` gives a value that a test keeps (a submitted form, a recorded call) a
+  `should`: `await the(submitted).should.eql([...])`.
+
+  Import `@harnessed-ts/should/register` once in `tests/test-helper.ts` to use `should`.
+
+- 23d3bca: Split View and Inspector get a second breakpoint, so an app can have three layouts: one column,
+  two panes and the full layout. Each takes `@expandedBreakpoint`, yields `layout` (`compact`,
+  `medium` or `expanded`) and sets `data-layout`. Each calls `@onLayoutChange` with its first
+  layout, then with each new layout. By default, `@expandedBreakpoint` is `@compactBreakpoint`, so
+  a component has no medium layout and does not change.
+
+  - Split View: a medium view is too narrow for its columns side by side, so the sidebar shows as
+    `@mode` says. `@compactMode="overlay"` keeps the sidebar out of the stack of a compact view:
+    the view shows the detail, and `SidebarToggle` shows the sidebar over it as a menu. Each new
+    layout starts the columns at their default widths. The detail stays in the page, so it keeps
+    its scroll position and its focus.
+  - Split View: a sidebar over the detail now gives its text `--foreground`, the colour of its
+    `--background`. Before, its text had the colour of the page around it.
+  - Inspector: a medium inspector shows the pane in a sheet from the inline end. A compact one
+    shows it from `@compactSide`, as before. The two sheets share one open state.
+
+  `SplitViewHarness` gets `layout` and `compactMode`. `InspectorHarness` gets `layout` and
+  `isSheet`.
+
+### Patch Changes
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- 23d3bca: The packages accept Harnessed 0.11 and Switchyard 0.8, and keep the versions that they accepted
+  before:
+
+  - `@ember-joinery/test-support`: `@harnessed-ts/core` and `@harnessed-ts/ember` are
+    `>=0.10.0 <0.12.0` (before, `^0.10.0`).
+  - `@ember-joinery/primitives`, `code-block`, `file-upload` and `power-calendar`:
+    `@switchyard-ts/core` and `@switchyard-ts/ember` are `>=0.3.0 <0.9.0` (before, `^0.3.0`).
+
+  The gate ran with Harnessed 0.11.0 and Switchyard 0.8.0. A range that keeps the old versions
+  lets an app move to the new ones when it is ready. It also lets the app keep one copy of each
+  package.
+
 ## 1.1.0
 
 ### Minor Changes

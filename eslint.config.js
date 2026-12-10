@@ -25,6 +25,7 @@ export default tseslint.config(
       '**/*.cjs',
       // The shared Ember Workbench footer: the kit and its component, written by its script.
       'scripts/workbench-footer/**',
+      'scripts/release-kit/**',
       'docs-app/app/components/workbench-footer.gts',
     ],
   },

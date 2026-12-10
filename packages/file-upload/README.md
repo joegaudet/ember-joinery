@@ -1,7 +1,7 @@
 # @ember-joinery/file-upload
 
 File uploads in shadcn/ui's look for Ember, an opt-in add-on to
-[Joinery](https://joegaudet.com/ember-joinery/): a drop zone, the list of chosen files (with
+[Joinery](https://ember-workbench.dev/joinery/): a drop zone, the list of chosen files (with
 previews, sizes and remove buttons) and an upload queue with a progress bar for each file, on
 [ember-file-upload](https://ember-file-upload.pages.dev) 10.
 
@@ -59,6 +59,6 @@ await attachments.remove('cv.pdf')
 ```
 
 Full documentation: the File Upload page of the guide at
-**https://joegaudet.com/ember-joinery/guide/**. Built on
+**https://ember-workbench.dev/joinery/guide/**. Built on
 [ember-file-upload](https://github.com/adopted-ember-addons/ember-file-upload) (MIT); design
 from [shadcn/ui](https://ui.shadcn.com/) (MIT).

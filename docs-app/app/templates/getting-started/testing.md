@@ -56,7 +56,7 @@ named "more" is a "menu"; this harness drives "disclosure"`.
 
 ## Assertions with `should`
 
-Every Joinery harness is a [Harnessed](https://joegaudet.com/harnessed/guide/) `ComponentHarness`
+Every Joinery harness is a [Harnessed](https://ember-workbench.dev/harnessed/guide/) `ComponentHarness`
 from `@harnessed-ts/core`, so a test asserts with `@harnessed-ts/should`. Await every assertion:
 
 ```ts
@@ -130,7 +130,6 @@ Extend `Harness`. Name the component that it drives in `static component` (its `
 value). Read state through ARIA. Drive the component as a user does:
 
 ```ts
-import { click } from '@ember/test-helpers'
 import { Harness } from '@ember-joinery/test-support'
 
 export class DisclosureHarness extends Harness {
@@ -145,7 +144,7 @@ export class DisclosureHarness extends Harness {
   }
 
   async toggle(): Promise<void> {
-    await click(this.trigger)
+    await this.locate('trigger').click()
   }
 }
 ```
@@ -228,7 +227,7 @@ group of radio buttons has one stop. It skips hidden, inert and disabled element
 next test. `ToasterHarness` reads the toasts:
 
 ```ts
-import { ToasterHarness, setupToaster } from '@ember-joinery/test-support'
+import { ButtonHarness, ToasterHarness, setupToaster } from '@ember-joinery/test-support'
 
 module('saving', function (hooks) {
   setupRenderingTest(hooks)
@@ -236,7 +235,7 @@ module('saving', function (hooks) {
 
   test('it says so', async function () {
     await render(<template><SaveButton /><Toaster /></template>)
-    await click('[data-test-save]')
+    await new ButtonHarness().click()
     await new ToasterHarness().toast().read('title').should.equal('Saved')
   })
 })
@@ -301,8 +300,10 @@ import an add-on:
 | `@ember-joinery/power-calendar` | `PowerCalendarHarness`, `DatePickerHarness`                                                |
 | `@ember-joinery/maskito`        | `MaskedInputHarness`, `PhoneInputHarness`                                                  |
 | `@ember-joinery/formwright`     | A field harness for each control, on [Formwright's `FieldHarness`](/formwright/testing.md) |
+| `@ember-joinery/auth`           | `SignInFormHarness`, `UserMenuHarness`, `PasskeyListHarness`, `AuthCallbackHarness`        |
+| `@ember-joinery/scene`          | `SceneHarness`                                                                             |
 
 ## Beyond Ember's test runner
 
 Joinery's harnesses run under `@ember/test-helpers`. To drive the same pages from Playwright,
-Cypress or jsdom with one harness class, see [harnessed](https://joegaudet.com/harnessed/).
+Cypress or jsdom with one harness class, see [harnessed](https://ember-workbench.dev/harnessed/).

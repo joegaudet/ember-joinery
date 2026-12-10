@@ -1,5 +1,173 @@
 # @ember-joinery/ember
 
+## 2.1.0
+
+### Minor Changes
+
+- bd67b62: New: `CallControls`, the controls of a video call. Its camera and microphone toggles
+  (`aria-pressed`) set `track.enabled` on the tracks of `@stream`. Its menus list the devices
+  from `enumerateDevices`, and report a choice to `@onDeviceChange`. "Leave" calls `@onLeave`.
+  It does no networking. Its buttons are a WAI-ARIA toolbar.
+
+  `CameraCapture` records video: "Record" and "Stop recording" give `@onRecord` a `Blob` from
+  `MediaRecorder`. The button shows only where the browser has `MediaRecorder`. `@audio` asks
+  for the microphone too.
+
+  New in `@ember-joinery/primitives/capture`: `listDevices(mediaDevices, kind?)`. `settled()` now
+  waits for a recording to be reported.
+
+  New in `@ember-joinery/test-support`: `CallControlsHarness`. `CameraCaptureHarness` gets
+  `record()`, `stopRecording()` and `isRecording`. `setupFakeCamera` lists a fake microphone too,
+  and gives an audio track when `getUserMedia` asks for `audio`.
+
+- bd67b62: New: `CameraCapture`, a device camera with a preview and a photo. It asks for the camera only
+  when the user presses "Start camera". It switches between cameras, and shows zoom and a light
+  only when the camera reports them. When the camera is blocked or missing, it tells the user what
+  to do, and offers "Choose a file" (`@onFile`). Its controls are a WAI-ARIA toolbar.
+
+  New in `@ember-joinery/primitives/capture`: `CaptureMachine` (`captureMachine(owner, host)`), a
+  Switchyard chart with the states `idle`, `requesting`, `live`, `recording`, `captured`,
+  `denied` and `no-device`; `photoOf(video)`; and the `srcObject` modifier.
+
+  New in `@ember-joinery/test-support`: `CameraCaptureHarness`, and `setupFakeCamera(hooks,
+options)`, which gives headless Chrome a camera from a canvas's `captureStream()`.
+
+- bd67b62: Add `CameraControls`, the controls of a 3D camera that orbits a target: drag, wheel, pinch,
+  keys, toolbar buttons and preset views, with the state as text for screen readers and no 3D
+  dependency. Add its `CameraControlsHarness`.
+
+  The toolbar of `CameraControls` is a WAI-ARIA toolbar: one tab stop, and the arrow keys move between
+  the buttons. A button at a limit is `aria-disabled`, so it keeps its focus.
+
+- bd67b62: Add `ImageEditor`, which crops (free or to a ratio), rotates, flips, draws, adds arrows and text,
+  and changes brightness and contrast, with undo and redo. Save gives the edited image as a
+  `Blob`. Each drag has a way with single clicks: number fields, arrow keys, and "Add" buttons.
+  Add `ImageEditorHarness`. Add the `@ember-joinery/primitives/image-edit` primitive: the edits as
+  plain data (`ImageEdit` and its functions), an undo history (`EditHistory`), and
+  `renderImageEdit()`, which encodes an edit as a `Blob`.
+- bd67b62: Add `PanZoom`, a view that pans and zooms its content by drag, wheel, pinch, keys and toolbar
+  buttons, and its `PanZoomHarness`. Add the `@ember-joinery/primitives/gesture` primitive: the
+  `GestureMachine` (a Switchyard chart), the `gesture` modifier, and the `Camera2D` and `Camera3D`
+  types with their clamp helpers.
+
+  The toolbar of `PanZoom` is a WAI-ARIA toolbar: one tab stop, and the arrow keys move between
+  the buttons. A button at a limit is `aria-disabled`, so it keeps its focus.
+
+- bd67b62: Add `@ember-joinery/scene`, an opt-in add-on: `<Scene>` draws a Three.js scene with a
+  `PerspectiveCamera` that follows the `Camera3D` state of `CameraControls`. With no WebGL, it
+  shows a translated fallback, and the controls stay. It exports `applyCamera`, `fitCamera` and
+  `hasWebGL`, and `SceneHarness` from `/test-support`. `three` is a peer dependency.
+
+### Patch Changes
+
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+- Updated dependencies [bd67b62]
+  - @ember-joinery/primitives@2.1.0
+
+## 2.0.0
+
+### Minor Changes
+
+- 50c23df: Add the template form of the data table. Give the rows as `@data`, and declare the columns in
+  the block with `<t.Column>` and `<t.SelectionColumn>`. The data table makes its TanStack table
+  from the declarations, and renders it with Joinery's Table. A `<:cell>` or `<:header>` block
+  gives the content of a column, and a `@sortable` column keeps its sort button and `aria-sort`.
+  `@format`, `@align`, `@size`, `@filter`, `@hideable`, `@initialState`, `@state`,
+  `@onStateChange`, `@getRowId` and `@features` configure the table, and `defaultFeatures` is the
+  feature set of upstream's demo. The `<:toolbar>`, `<:footer>`, `<:empty>` and `<:bodyEnd>`
+  blocks hold the parts around the table. `@table` with `createTable()` stays the upstream shape.
+  `@ember-joinery/ember` adds the styles of the parts that the data table renders.
+
+  `DataTableHarness` gets `scrollToEnd()`. It scrolls the last row into view, and again while more
+  rows come in, so a test can drive a sentinel in `<:bodyEnd>` that loads the next page.
+
+- 50c23df: The `radio`, `checkbox-group`, `combobox` and `native-select` controls take a block for the
+  content of each option, as the `select` and `toggle-group` controls do. A radio group or a
+  checkbox group gives the block `option.Title` and `option.Description`, then the option:
+  `<field.Control @variant="card" as |option plan|><option.Title>{{plan.name}}</option.Title>`.
+  A combobox gives the block the option, for each item. A native select gives it the option, for
+  the text of each `<option>`. `@options` stays the data. Without a block, the accessors write
+  each option as before.
+
+  The harnesses read both forms: `optionLabel(key)` and `optionDescription(key)` on
+  `RadioGroupFieldHarness` and `CheckboxGroupFieldHarness`, `itemTexts` on
+  `ComboboxFieldHarness`, and `text` and `optionText(key)` on `NativeSelectFieldHarness`.
+
+- 50c23df: The items of a `Questionnaire` register themselves. Without `@items`, the questionnaire reads
+  each `q.Item` (its name, `@required` and `@disabled`) and each `i.Choice` (its value and
+  `@disabled`) from its block, in template order. Progress, the actions and the shortcuts are
+  right from the first render, as with `@items`. `@items` stays, and it is the source when you give
+  it. In a server render, give `@items`: the items cannot declare themselves without a `document`.
+- 50c23df: `RichTextEditor` yields `e.Toolbar` and `e.editor`. The block of `e.Toolbar` gives the tools as
+  parts, in template order: `tb.BlockType`, `tb.Bold`, `tb.Italic`, `tb.Underline`, `tb.Strike`,
+  `tb.Code`, `tb.BulletList`, `tb.OrderedList`, `tb.Blockquote`, `tb.CodeBlock`, `tb.Undo` and
+  `tb.Redo`, with `tb.Group` and `tb.Separator`. A button of the app between two tools joins the
+  tab stop and the arrow keys of the toolbar. `@toolbar` stays for the default toolbar, which now
+  renders the same parts. A group of the default toolbar is now a `group` element with
+  `data-slot="rich-text-editor-group"`, in place of a Toggle Group. Its toggles keep the look of
+  Toggle Group items. The groups now have a gap of one step, so undo and redo are one step apart.
+
+  `RovingFocus` (`@ember-joinery/primitives/roving-focus`) gets `adopt(element)`, which makes an
+  element an item without the `item` modifier, and `isItem(element)`.
+
+- 23d3bca: Split View and Inspector get a second breakpoint, so an app can have three layouts: one column,
+  two panes and the full layout. Each takes `@expandedBreakpoint`, yields `layout` (`compact`,
+  `medium` or `expanded`) and sets `data-layout`. Each calls `@onLayoutChange` with its first
+  layout, then with each new layout. By default, `@expandedBreakpoint` is `@compactBreakpoint`, so
+  a component has no medium layout and does not change.
+
+  - Split View: a medium view is too narrow for its columns side by side, so the sidebar shows as
+    `@mode` says. `@compactMode="overlay"` keeps the sidebar out of the stack of a compact view:
+    the view shows the detail, and `SidebarToggle` shows the sidebar over it as a menu. Each new
+    layout starts the columns at their default widths. The detail stays in the page, so it keeps
+    its scroll position and its focus.
+  - Split View: a sidebar over the detail now gives its text `--foreground`, the colour of its
+    `--background`. Before, its text had the colour of the page around it.
+  - Inspector: a medium inspector shows the pane in a sheet from the inline end. A compact one
+    shows it from `@compactSide`, as before. The two sheets share one open state.
+
+  `SplitViewHarness` gets `layout` and `compactMode`. `InspectorHarness` gets `layout` and
+  `isSheet`.
+
+### Patch Changes
+
+- 23d3bca: A destructive Alert's description now has the full `--destructive` colour, in every style and
+  base colour. Before, it had upstream's 90% of `--destructive`, which is 4.49:1 on `--card` in
+  the light themes. That is less than the 4.5:1 that WCAG AA asks of small text. The full colour
+  is 4.76:1 in the light themes, and 5.86:1 to 6.2:1 in the dark themes.
+
+  This is a deviation from shadcn/ui. To get upstream's colour back, set it in your own CSS. It
+  does not meet WCAG AA.
+
+  ```css
+  [data-slot='alert'][data-variant='destructive'] > [data-slot='alert-description'] {
+    color: color-mix(in oklab, var(--destructive) 90%, transparent);
+  }
+  ```
+
+- 23d3bca: The days of a Calendar no longer read their day when an event comes. Other code can move focus
+  off a day while Ember records what that code reads. An example is the modifier of an inline
+  Formwright 4 field, which focuses its control after each change. Before, the blur listener of
+  the day read the day there. That code then ran again at each render of the calendar. On Ember
+  6.12, the next render asserted "You attempted to update `undefined`, but it had already been
+  used previously in the same computation".
+
+  `CalendarState` gets `dayEvents`, a modifier for the button of each day:
+  `{{this.state.dayEvents day}}`. It calls `clickDay`, `focusDay`, `blurDay` and `keyDay` with
+  the day that the modifier got. The styled and the headless Calendar use it in place of
+  `{{on "click" (fn this.state.clickDay day)}}` and the three other listeners. Markup of your own
+  that uses `CalendarState` can use it too.
+
+- 26f54c4: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [23d3bca]
+- Updated dependencies [26f54c4]
+- Updated dependencies [23d3bca]
+- Updated dependencies [50c23df]
+- Updated dependencies [50c23df]
+  - @ember-joinery/primitives@2.0.0
+
 ## 1.1.0
 
 ### Minor Changes

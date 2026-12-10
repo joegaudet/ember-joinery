@@ -11,7 +11,7 @@ import WorkbenchFooter from '../components/workbench-footer.gts'
 import GuidePalette from '../guide-palette.gts'
 
 const LOGO = `${import.meta.env.BASE_URL}logo.svg`
-const SITE = 'https://joegaudet.com/ember-joinery/'
+const SITE = 'https://ember-workbench.dev/joinery/'
 
 /** On phones the contents start collapsed, so the page isn't pushed below the fold. */
 const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)').matches

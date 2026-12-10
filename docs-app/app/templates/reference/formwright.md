@@ -1,6 +1,6 @@
 # @ember-joinery/formwright
 
-Joinery for [Formwright](https://joegaudet.com/ember-formwright/): Joinery's inputs as Formwright controls, and a field layout with shadcn/ui's Field anatomy. Its harnesses, built on Formwright's own, are in `@ember-joinery/formwright/test-support`.
+Joinery for [Formwright](https://ember-workbench.dev/ember-formwright/): Joinery's inputs as Formwright controls, and a field layout with shadcn/ui's Field anatomy. Its harnesses, built on Formwright's own, are in `@ember-joinery/formwright/test-support`.
 
 ```bash
 pnpm add @ember-joinery/formwright @ember-joinery/ember @ember-formwright/ember

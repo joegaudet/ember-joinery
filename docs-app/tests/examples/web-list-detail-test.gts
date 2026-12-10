@@ -1,91 +1,11 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'docs-app/tests/helpers'
-import { click, getRootElement, render, waitUntil } from '@ember/test-helpers'
+import { render, waitUntil } from '@ember/test-helpers'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { DirectionProvider } from '@ember-joinery/primitives/direction'
-import {
-  AppShellHarness,
-  DocumentHarness,
-  EmptyHarness,
-  InputHarness,
-  PageHarness,
-  SidebarHarness,
-  SplitViewHarness,
-  child,
-  the,
-} from '@ember-joinery/test-support'
+import { EmptyHarness, the } from '@ember-joinery/test-support'
 import WebListDetail from 'docs-app/examples/web-list-detail'
-import { Example } from 'docs-app/components/example'
-
-/** The guide's example: its width switcher, and the frame that shows the example at 375px. */
-class ExampleFrame extends DocumentHarness {
-  get phoneWidth(): HTMLElement | null {
-    return getRootElement().querySelector('[data-test-example-width="375"]')
-  }
-
-  get phone(): HTMLIFrameElement | null {
-    return getRootElement().querySelector('iframe[width="375"]')
-  }
-
-  /** Switches to 375px, and gives the frame's body once `selector` is in it. */
-  async phoneBody(selector: string): Promise<HTMLElement> {
-    await click(this.phoneWidth!)
-    await waitUntil(() => this.phone?.contentDocument?.querySelector(selector))
-    return this.phone!.contentDocument!.body
-  }
-}
-
-/** The example in the guide's frame at 375px, as its width switcher shows it: the frame's body. */
-async function phoneFrame(name: string): Promise<HTMLElement> {
-  await render(
-    <template>
-      <Example @name={{name}} @title={{name}} @block={{true}} @blockHeight={{800}} />
-    </template>,
-  )
-  return new ExampleFrame().phoneBody('[data-jn-split-view]')
-}
-
-/** The shell, as a page object: the sidebar's provider is its root, and the frame is in it. */
-class Shell extends SidebarHarness {
-  @child(AppShellHarness) declare frame: AppShellHarness
-  @child(SplitViewHarness, 'contacts') declare split: SplitViewHarness
-  @child(PageHarness) declare page: PageHarness
-  @child(InputHarness, 'search') declare search: InputHarness
-
-  /** The title of the screen: the shell's one `<h1>`. */
-  get title(): string {
-    return this.frame.header.querySelector('h1')!.textContent!.trim()
-  }
-
-  /** The links of the list column, one for each contact. */
-  get rows(): HTMLElement[] {
-    return [...this.split.sidebar.querySelectorAll<HTMLElement>('ul a')]
-  }
-
-  /** The name of each contact in the list. */
-  get rowNames(): string[] {
-    return this.rows.map(row => row.querySelector('[data-name]')!.textContent!.trim())
-  }
-
-  row(contact: string): HTMLElement {
-    return this.rows[this.rowNames.indexOf(contact)]!
-  }
-
-  /** The height of the split view's back button now, or 0 without one. */
-  get backButtonHeight(): number {
-    return this.split.backButton?.getBoundingClientRect().height ?? 0
-  }
-
-  /** The number of `<main>` landmarks in the shell. */
-  get mainCount(): number {
-    return this.element.querySelectorAll('main').length
-  }
-
-  /** The number of `<h1>` headings in the shell. */
-  get h1Count(): number {
-    return this.element.querySelectorAll('h1').length
-  }
-}
+import { phoneFrame, Shell } from 'docs-app/tests/helpers/harnesses/examples/web-list-detail'
 
 module('Example | web-list-detail', function (hooks) {
   setupRenderingTest(hooks)
@@ -114,7 +34,7 @@ module('Example | web-list-detail', function (hooks) {
     // the first contact, to start
     await app.page.read('title').should.equal('Adele Fontaine')
 
-    await click(app.row('Dmitri Volkov'))
+    await app.locate(app.row('Dmitri Volkov')).click()
     // the detail follows the list
     await app.page.read('title').should.equal('Dmitri Volkov')
     await app.page.read('description').should.equal('IT Director, Baltic Freight')
@@ -155,7 +75,7 @@ module('Example | web-list-detail', function (hooks) {
     // a 44px target
     await the((await app.boxOf(app.row('Carmen Ortega'))).height >= 44).should.be.true()
 
-    await click(app.row('Carmen Ortega'))
+    await app.locate(app.row('Carmen Ortega')).click()
     // a row shows the detail
     await app.split.read('compactColumn').should.equal('detail')
     await app.page.read('title').should.equal('Carmen Ortega')

@@ -25,6 +25,7 @@ overrides:
   '@ember-joinery/maskito': 'workspace:*'
   '@ember-joinery/power-calendar': 'workspace:*'
   '@ember-joinery/primitives': 'workspace:*'
+  '@ember-joinery/scene': 'workspace:*'
   '@ember-joinery/test-support': 'workspace:*'
   '@ember-joinery/tiptap': 'workspace:*'
   # @scribe-ts/test-support 1.0.0 asks for Harnessed ^0.10.0. Its source accepts ^0.11.0 too, so

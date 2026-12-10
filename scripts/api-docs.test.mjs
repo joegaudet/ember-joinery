@@ -18,7 +18,7 @@ test('the file Kolay writes for a package is the one the plugin refines', () => 
   assert.equal(apiDocsFile('@ember-joinery/ember'), 'docs/@ember-joinery__ember.json')
   const packages = ['@ember-joinery/ember']
   assert.ok(isApiDocsPath('docs/@ember-joinery__ember.json', packages))
-  assert.ok(isApiDocsPath('/ember-joinery/guide/docs/@ember-joinery__ember.json', packages))
+  assert.ok(isApiDocsPath('/joinery/guide/docs/@ember-joinery__ember.json', packages))
   assert.ok(!isApiDocsPath('docs/@ember-joinery__chart.json', packages))
   assert.ok(!isApiDocsPath('getting-started/introduction.md', packages))
 })

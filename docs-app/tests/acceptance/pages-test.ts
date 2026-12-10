@@ -126,7 +126,7 @@ module('Acceptance | guide pages', function (hooks) {
     const page = new GuidePageHarness()
     await waitUntil(() => page.title, { timeout: 15000 })
     // the sections, in the plan’s order
-    await the(page.sidebarSections.slice(0, 10)).should.eql([
+    await the(page.sidebarSections.slice(0, 11)).should.eql([
       'Getting Started',
       'Accessibility',
       'Internationalization',
@@ -136,6 +136,7 @@ module('Acceptance | guide pages', function (hooks) {
       'Blocks',
       'Shells',
       'Formwright',
+      'Auth',
       'Reference',
     ])
     await page.textOf('activeSidebarLink').should.equal('Introduction')

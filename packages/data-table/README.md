@@ -1,7 +1,7 @@
 # @ember-joinery/data-table
 
 shadcn/ui's [Data Table](https://ui.shadcn.com/docs/components/radix/data-table) for Ember, an
-opt-in add-on to [Joinery](https://joegaudet.com/ember-joinery/): sorting, filtering,
+opt-in add-on to [Joinery](https://ember-workbench.dev/joinery/): sorting, filtering,
 pagination, row selection and column visibility, on [TanStack Table](https://tanstack.com/table)
 v9's framework-agnostic core, `@tanstack/table-core`.
 
@@ -62,6 +62,6 @@ rows, the columns and their sort, the selection, the filter and the pages, and w
 user does.
 
 Full documentation: the Data Table page of the guide at
-**https://joegaudet.com/ember-joinery/guide/**. Design and examples ported from
+**https://ember-workbench.dev/joinery/guide/**. Design and examples ported from
 [shadcn/ui](https://ui.shadcn.com/) (MIT), on [TanStack Table](https://tanstack.com/table)
 (MIT).

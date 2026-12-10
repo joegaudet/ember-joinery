@@ -1,6 +1,6 @@
 {
   "name": "@ember-joinery/power-calendar",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "description": "Calendars and date pickers in shadcn/ui's look for Ember, on ember-power-calendar: a day, a range or several days, inline or in a popover from a button or an input.",
   "keywords": [
     "ember-addon",
@@ -18,7 +18,7 @@
     "url": "git+https://github.com/joegaudet/ember-joinery.git",
     "directory": "packages/power-calendar"
   },
-  "homepage": "https://joegaudet.com/ember-joinery/",
+  "homepage": "https://ember-workbench.dev/joinery/",
   "bugs": "https://github.com/joegaudet/ember-joinery/issues",
   "exports": {
     ".": {

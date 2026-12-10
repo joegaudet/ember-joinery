@@ -71,6 +71,24 @@ module('Acceptance | API reference', function (hooks) {
     await a11yAudit()
   })
 
+  test('the scene add-on: its component, its camera mapping and its harness', async function () {
+    await visit('/reference/scene.md')
+    const page = new ReferenceHarness()
+    await page.waitForModules()
+    await the(page.moduleIds).should.eql([
+      'camera',
+      'components/scene',
+      'messages',
+      'test-support',
+      'webgl',
+    ])
+    await page.open('test-support', 'SceneHarness', 'declaration')
+    await page
+      .textOf(page.importLineOf('test-support'))
+      .should.equal("import { SceneHarness } from '@ember-joinery/scene/test-support'")
+    await a11yAudit()
+  })
+
   test("an open module's import line is highlighted as TypeScript", async function () {
     await visit('/reference/carousel.md')
     const page = new ReferenceHarness()

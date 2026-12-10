@@ -7,6 +7,25 @@ import { Builder } from 'docs-app/tests/helpers/harnesses/integration/theme-buil
 import { ThemeBuilder } from 'docs-app/components/theme-builder'
 
 /**
+ * The builder shows every component's demo, so its audit splits the rules as the guide pages'
+ * audit does (see `PAGE_RULES` in tests/acceptance/pages-test.ts). `heading-order` and
+ * `landmark-unique` judge the page as a whole, and a demo's headings and landmarks are its
+ * component's: the Navigation Stack demo's bar title is an `<h1>`. So these two rules run over
+ * the builder's own content, with the demos' previews left out. Every other rule runs on all
+ * of it, the previews too.
+ */
+const PAGE_RULES = ['heading-order', 'landmark-unique']
+async function auditBuilder() {
+  await a11yAudit({
+    rules: Object.fromEntries(PAGE_RULES.map(rule => [rule, { enabled: false as const }])),
+  })
+  await a11yAudit(
+    { include: [['#ember-testing-container']], exclude: [['.example-preview']] },
+    { runOnly: PAGE_RULES },
+  )
+}
+
+/**
  * Renders the builder, and scrolls to the Button page's demo, as a reader would: each demo
  * renders as it nears the viewport.
  */
@@ -48,7 +67,7 @@ module('Integration | <ThemeBuilder>', function (hooks) {
 
     await builder.radius.select('1')
     await builder.read('tokenOn', 'button-demo', '--radius').should.equal('1rem')
-    await a11yAudit()
+    await auditBuilder()
   })
 
   test('edit a token: every demo takes it, and the CSS has it', async function () {
@@ -82,7 +101,7 @@ module('Integration | <ThemeBuilder>', function (hooks) {
     // nothing left to reset
     await builder.reset.read('isDisabled').should.be.true()
     await builder.read('css').should.not.include('29.234')
-    await a11yAudit()
+    await auditBuilder()
   })
 
   test('dark mode: the dark tokens, edited apart from the light ones', async function () {
@@ -105,7 +124,7 @@ module('Integration | <ThemeBuilder>', function (hooks) {
     await builder.dark.click()
     // light is as it was
     await builder.token('--background').read('value').should.equal(lightBackground)
-    await a11yAudit()
+    await auditBuilder()
   })
 
   test('Copy CSS puts the theme on the clipboard', async function () {
@@ -123,7 +142,7 @@ module('Integration | <ThemeBuilder>', function (hooks) {
       await the(copied[0]).should.equal(builder.css)
       await the(copied[0]).should.include('--ring: oklch(0.7 0.15 150);')
       await builder.copy.read('text').should.equal('Copied')
-      await a11yAudit()
+      await auditBuilder()
     } finally {
       delete (navigator as { clipboard?: unknown }).clipboard
     }

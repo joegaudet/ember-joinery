@@ -977,11 +977,14 @@
     background: var(--g-surface);
   }
 
+  /* An h2 (see theme-builder.gts), styled as the small card title that it is. */
   .guide-prose .tb-demo-title {
     margin: 0;
     padding: 0.5rem 0.85rem;
+    border-top: 0;
     border-bottom: 1px solid var(--g-border);
     font-size: 0.85rem;
+    letter-spacing: normal;
   }
 
   .tb-demo-stage.example-preview {

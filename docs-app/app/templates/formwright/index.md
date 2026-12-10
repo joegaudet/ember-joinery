@@ -2,7 +2,7 @@
 
 shadcn's forms use a form library: React Hook Form, TanStack Form or Formisch. The
 [Field](/components/field.md) component sets out each field. Joinery's forms use
-[Formwright](https://joegaudet.com/ember-formwright/), through `@ember-joinery/formwright`.
+[Formwright](https://ember-workbench.dev/ember-formwright/), through `@ember-joinery/formwright`.
 Joinery's inputs are Formwright controls, and a field layout sets out each field in shadcn's
 Field anatomy. Joinery's harnesses build on Formwright's own harnesses.
 

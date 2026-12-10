@@ -1,6 +1,6 @@
 {
   "name": "@ember-joinery/ember",
-  "version": "1.1.0",
+  "version": "2.1.0",
   "description": "shadcn/ui for Ember: accessible, themeable components, each with a test harness.",
   "keywords": [
     "ember-addon",
@@ -17,7 +17,7 @@
     "url": "git+https://github.com/joegaudet/ember-joinery.git",
     "directory": "packages/ember"
   },
-  "homepage": "https://joegaudet.com/ember-joinery/",
+  "homepage": "https://ember-workbench.dev/joinery/",
   "bugs": "https://github.com/joegaudet/ember-joinery/issues",
   "exports": {
     ".": {

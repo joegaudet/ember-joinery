@@ -11,13 +11,15 @@ setupJoineryForms()
 class LineItem {
   @tracked description = ''
   @tracked quantity: number | null = 1
+
+  constructor(description = '', quantity = 1) {
+    this.description = description
+    this.quantity = quantity
+  }
 }
 
-const item = (description: string, quantity: number) =>
-  Object.assign(new LineItem(), { description, quantity })
-
 class Invoice {
-  @tracked items = [item('Design', 1), item('Build', 3)]
+  @tracked items = [new LineItem('Design'), new LineItem('Build', 3)]
 }
 
 const model = new Invoice()

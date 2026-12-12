@@ -9,10 +9,15 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 2,
+      "min": null,
       "reqs": [
         "NFR-1",
         "FR-3"
       ],
+      "state": null,
+      "team": "Components",
       "title": "Part registry in primitives"
     },
     "prd/2026-12-04-template-configuration#WI-10": {
@@ -22,10 +27,15 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-11",
         "NFR-3"
       ],
+      "state": null,
+      "team": "Formwright bridge",
       "title": "Option blocks of four choice controls"
     },
     "prd/2026-12-04-template-configuration#WI-11": {
@@ -40,10 +50,15 @@
         "WI-10"
       ],
       "issue": null,
+      "max": null,
+      "median": 8,
+      "min": null,
       "reqs": [
         "FR-12",
         "NFR-2"
       ],
+      "state": null,
+      "team": "Docs",
       "title": "Guide, site, llms.txt, READMEs and parity map"
     },
     "prd/2026-12-04-template-configuration#WI-2": {
@@ -58,11 +73,16 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-3",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Data table",
       "title": "Data table declarations"
     },
     "prd/2026-12-04-template-configuration#WI-3": {
@@ -76,10 +96,15 @@
         "WI-2"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-2",
         "NFR-3"
       ],
+      "state": null,
+      "team": "Data table",
       "title": "Cell and header blocks"
     },
     "prd/2026-12-04-template-configuration#WI-4": {
@@ -89,10 +114,15 @@
         "WI-2"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-4",
         "FR-7"
       ],
+      "state": null,
+      "team": "Data table",
       "title": "Table options, features and the selection column"
     },
     "prd/2026-12-04-template-configuration#WI-5": {
@@ -103,9 +133,14 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-5"
       ],
+      "state": null,
+      "team": "Data table",
       "title": "The blocks around the table"
     },
     "prd/2026-12-04-template-configuration#WI-6": {
@@ -118,11 +153,16 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-6",
         "NFR-4",
         "NFR-5"
       ],
+      "state": null,
+      "team": "Data table",
       "title": "Equivalence suite, types and size"
     },
     "prd/2026-12-04-template-configuration#WI-7": {
@@ -137,11 +177,16 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-8",
         "NFR-1",
         "NFR-2"
       ],
+      "state": null,
+      "team": "Chart",
       "title": "Chart series in the template"
     },
     "prd/2026-12-04-template-configuration#WI-8": {
@@ -154,10 +199,15 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-9",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Components",
       "title": "Questionnaire items register"
     },
     "prd/2026-12-04-template-configuration#WI-9": {
@@ -165,10 +215,15 @@
       "decisions": [],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-10",
         "NFR-3"
       ],
+      "state": null,
+      "team": "Components",
       "title": "Rich text toolbar parts"
     },
     "prd/2026-12-08-auth#WI-1": {
@@ -179,6 +234,9 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-3",
@@ -186,7 +244,30 @@
         "FR-6",
         "NFR-2"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Add packages/auth with the contract, authFetch, SSR rule and cross-tab sync"
+    },
+    "prd/2026-12-08-auth#WI-10": {
+      "adrs": [],
+      "decisions": [],
+      "depends": [
+        "WI-5"
+      ],
+      "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
+      "reqs": [
+        "FR-11",
+        "FR-12",
+        "FR-13",
+        "FR-14",
+        "NFR-1"
+      ],
+      "state": null,
+      "team": "Joinery",
+      "title": "Face ID and Touch ID: passkey autofill, the WebAuthn check, confirm and upgrade"
     },
     "prd/2026-12-08-auth#WI-2": {
       "adrs": [],
@@ -195,9 +276,14 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-2"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Port the six Benchdog bridges as adapters, and fix the Auth0 and OIDC gaps"
     },
     "prd/2026-12-08-auth#WI-3": {
@@ -210,11 +296,16 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-2",
         "FR-4",
         "FR-9"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Add the workos and cookie adapters, with passkeys"
     },
     "prd/2026-12-08-auth#WI-4": {
@@ -224,12 +315,17 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-5",
         "FR-7",
         "FR-10",
         "NFR-3"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Session service, requireSignIn and the callback route"
     },
     "prd/2026-12-08-auth#WI-5": {
@@ -243,11 +339,16 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-8",
         "FR-9",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "SignInForm and SignInButton"
     },
     "prd/2026-12-08-auth#WI-6": {
@@ -260,12 +361,17 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-6",
         "FR-9",
         "FR-10",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "UserMenu and PasskeyList"
     },
     "prd/2026-12-08-auth#WI-7": {
@@ -280,10 +386,15 @@
         "WI-6"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-2"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Guide section, examples and reference"
     },
     "prd/2026-12-08-auth#WI-8": {
@@ -297,11 +408,16 @@
         "WI-9"
       ],
       "issue": null,
+      "max": null,
+      "median": 2,
+      "min": null,
       "reqs": [
         "FR-4",
         "FR-8",
         "FR-9"
       ],
+      "state": null,
+      "team": "World Coffee Tour",
       "title": "The studio uses @ember-joinery/auth"
     },
     "prd/2026-12-08-auth#WI-9": {
@@ -314,9 +430,14 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 2,
+      "min": null,
       "reqs": [
         "FR-1"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Site, stories, README and the release"
     },
     "prd/2026-12-08-camera-controls#WI-1": {
@@ -329,6 +450,9 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 8,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-2",
@@ -337,6 +461,8 @@
         "NFR-1",
         "NFR-4"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "PanZoom and the gesture and camera-state primitive"
     },
     "prd/2026-12-08-camera-controls#WI-2": {
@@ -351,12 +477,17 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-3",
         "FR-9",
         "FR-10",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "CameraControls for 3D"
     },
     "prd/2026-12-08-camera-controls#WI-3": {
@@ -371,12 +502,17 @@
         "WI-2"
       ],
       "issue": null,
+      "max": null,
+      "median": 8,
+      "min": null,
       "reqs": [
         "FR-4",
         "FR-9",
         "NFR-2",
         "NFR-3"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Scene add-on on Three.js"
     },
     "prd/2026-12-08-camera-controls#WI-4": {
@@ -389,6 +525,9 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 8,
+      "min": null,
       "reqs": [
         "FR-5",
         "FR-9",
@@ -396,6 +535,8 @@
         "NFR-1",
         "NFR-3"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "CameraCapture: preview and photo"
     },
     "prd/2026-12-08-camera-controls#WI-5": {
@@ -410,6 +551,9 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-6",
         "FR-7",
@@ -417,6 +561,8 @@
         "FR-10",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Video recording and CallControls"
     },
     "prd/2026-12-08-camera-controls#WI-6": {
@@ -432,12 +578,17 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 13,
+      "min": null,
       "reqs": [
         "FR-8",
         "FR-9",
         "FR-10",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "ImageEditor"
     },
     "prd/2026-12-08-camera-controls#WI-7": {
@@ -449,9 +600,14 @@
         "WI-5"
       ],
       "issue": null,
+      "max": null,
+      "median": 1,
+      "min": null,
       "reqs": [
         "FR-9"
       ],
+      "state": null,
+      "team": "Joinery",
       "title": "Ember Workbench hub page: list the camera parts"
     }
   },
@@ -514,5 +670,5 @@
     }
   },
   "tracker": null,
-  "version": 1
+  "version": 2
 }

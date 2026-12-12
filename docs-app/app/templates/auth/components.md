@@ -20,6 +20,11 @@ with passkeys, a passkey button. A redirect adapter gets one "Continue with" but
 Put links, such as "Forgot your password?", in the `footer` block. After a sign-out in another
 tab, the form says so above the fields.
 
+Where the browser can, the user name field offers the passkeys of the site. The user picks one,
+and Face ID or Touch ID signs them in. The form shows no passkey button where the browser cannot
+use passkeys. With `upgrade: true` on the adapter, a password sign-in also asks the password
+manager for a passkey. See [Face ID and Touch ID](/auth/cookie-sessions.md#face-id-and-touch-id).
+
 The guard sends the user to your sign-in route with a `returnTo` query param. Give it to the
 form, so the user goes back to the page they asked for:
 

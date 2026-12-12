@@ -28,6 +28,9 @@ beforeModel(transition) {
 - **Adapters**: `auth0Adapter`, `oidcAdapter`, `clerkAdapter`, `supabaseAdapter`,
   `firebaseAdapter`, `workosAdapter`, `simpleAuthAdapter`, and `cookieAdapter` for a session in
   an `HttpOnly` cookie, with passkeys.
+- **Face ID and Touch ID**: the sign-in form offers the passkeys in the user name field.
+  `confirmWithPasskey()` asks for a passkey before a sensitive action. With `upgrade: true`, a
+  password sign-in asks the password manager for a passkey.
 - **Session**: `session(this)` has the state (`unknown`, `signed-out` or `signed-in`) and the
   user. A sign-out in one tab signs out the other tabs. On the server, the state stays
   `unknown`.

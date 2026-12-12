@@ -1,5 +1,7 @@
 import Component from '@glimmer/component'
+import type Owner from '@ember/owner'
 import { tracked } from '@glimmer/tracking'
+import { registerDestructor } from '@ember/destroyable'
 import { hash } from '@ember/helper'
 import { on } from '@ember/modifier'
 import { waitForPromise } from '@ember/test-waiters'
@@ -19,7 +21,7 @@ import Spinner from '@ember-joinery/ember/components/spinner'
 import { idFor } from '@ember-joinery/primitives/id'
 import { t, translate } from '@ember-joinery/primitives/i18n'
 import { AuthError, safeReturnTo } from '../adapter.ts'
-import type { CookieAdapter } from '../cookie.ts'
+import type { CookieAdapter, PasskeySupport } from '../cookie.ts'
 import { messages } from '../messages.ts'
 import { session } from '../session.ts'
 import SignInButton from './sign-in-button.gts'
@@ -56,11 +58,29 @@ export interface SignInFormSignature {
  *   <SignInForm @returnTo={{this.returnTo}} @title="Sign in to the studio" />
  *
  * Errors show in an alert with the `alert` role. A closed passkey prompt is not an error.
+ *
+ * Where the browser can, the user name field offers the passkeys of the site (passkey
+ * autofill), so the user signs in with Face ID or Touch ID from the field. With
+ * `passkeys.upgrade` on the adapter, a password sign-in also asks the password manager for a
+ * passkey, with no prompt.
  */
 export default class SignInForm extends Component<SignInFormSignature> {
   @tracked phase: Phase = 'idle'
   @tracked error: AuthError | undefined
+  /** True when `error` came from a passkey, not from the password. */
+  @tracked passkeyError = false
   @tracked username = ''
+
+  /** What the browser can do with passkeys, once the adapter has said. */
+  #support: PasskeySupport | undefined
+  /** Stops the passkey autofill that waits for the user. */
+  #autofill: AbortController | undefined
+
+  constructor(owner: Owner, args: SignInFormSignature['Args']) {
+    super(owner, args)
+    registerDestructor(this, () => this.#autofill?.abort())
+    void this.#checkSupport()
+  }
 
   get session() {
     return session(this)
@@ -110,7 +130,7 @@ export default class SignInForm extends Component<SignInFormSignature> {
       case 'cancelled':
         return undefined
       case 'invalid':
-        return translate(this, messages.invalid)
+        return translate(this, this.passkeyError ? messages.passkeyRefused : messages.invalid)
       case 'rate-limited':
         return translate(this, messages.rateLimited)
       default:
@@ -140,14 +160,66 @@ export default class SignInForm extends Component<SignInFormSignature> {
     this.error = undefined
     try {
       await waitForPromise(work(adapter))
-      await this.session.refresh()
-      if (this.args.onSignedIn) this.args.onSignedIn(this.returnTo)
-      else this.session.router.transitionTo(this.returnTo)
+      await this.#signedIn()
     } catch (e) {
+      this.passkeyError = phase === 'passkey'
       this.error = e instanceof AuthError ? e : new AuthError('network', String(e))
     } finally {
       if (!this.isDestroying) this.phase = 'idle'
     }
+  }
+
+  #signedIn = async () => {
+    await this.session.refresh()
+    if (this.args.onSignedIn) this.args.onSignedIn(this.returnTo)
+    else this.session.router.transitionTo(this.returnTo)
+  }
+
+  /** Asks the adapter what the browser can do, then starts the autofill where it can. */
+  #checkSupport = async () => {
+    const adapter = this.cookie
+    if (!adapter?.passkeys || this.session.isServer) return
+    try {
+      this.#support = await waitForPromise(adapter.passkeySupport())
+    } catch {
+      return
+    }
+    void this.#listen()
+  }
+
+  /**
+   * Offers the passkeys in the user name field, and signs in when the user picks one. It waits
+   * with no test waiter: the user may never pick one. A prompt of the passkey button stops it,
+   * and the form starts it again when that prompt ends with no sign-in.
+   */
+  #listen = async () => {
+    const adapter = this.cookie
+    if (!adapter || !this.#support?.autofill || this.#autofill || this.isDestroying) return
+    const controller = new AbortController()
+    this.#autofill = controller
+    let again = false
+    try {
+      await adapter.signInWithPasskey({ autofill: true, signal: controller.signal })
+      await waitForPromise(this.#signedIn())
+    } catch (e) {
+      // Before the user picks a passkey, an error is not theirs to see: the button stays. After,
+      // the host refused the passkey: say so, and offer the passkeys again.
+      if (e instanceof AuthError && e.code === 'invalid' && !this.isDestroying) {
+        this.passkeyError = true
+        this.error = e
+        again = true
+      }
+    } finally {
+      if (this.#autofill === controller) this.#autofill = undefined
+    }
+    if (again) void this.#listen()
+  }
+
+  /** After a password sign-in, asks the password manager for a passkey, with no prompt. */
+  #upgrade = (adapter: CookieAdapter) => {
+    if (!this.#support?.upgrade) return
+    // The user has signed in: a passkey that the browser does not add is no error of theirs.
+    waitForPromise(adapter.addPasskey(undefined, { automatic: true })).catch(() => {})
   }
 
   submit = (event: SubmitEvent) => {
@@ -163,10 +235,15 @@ export default class SignInForm extends Component<SignInFormSignature> {
         // The password never stays in the field after a try.
         if (passwordInput instanceof HTMLInputElement) passwordInput.value = ''
       }
+      this.#upgrade(adapter)
     })
   }
 
-  usePasskey = () => void this.#run('passkey', adapter => adapter.signInWithPasskey())
+  usePasskey = async () => {
+    await this.#run('passkey', adapter => adapter.signInWithPasskey())
+    // The prompt stopped the autofill. With no sign-in, the field offers the passkeys again.
+    if (!this.session.isSignedIn) void this.#listen()
+  }
 
   <template>
     <div data-test-jn="sign-in-form" data-test-jn-name={{@name}} ...attributes>

@@ -349,6 +349,8 @@ export interface FakeHost {
   nextLogin: 'ok' | 'invalid' | 'limited'
   /** The answer of the next sign-out: 'ok', or 'forbidden' (a 403). */
   nextLogout: 'ok' | 'forbidden'
+  /** How many times a signed-in user confirmed with a passkey. */
+  confirmed: number
 }
 
 /** A host that obeys the cookie contract, in memory. Paths are under `/studio`. */
@@ -359,6 +361,7 @@ export function fakeHost(): FakeHost {
     passkeys: [],
     nextLogin: 'ok',
     nextLogout: 'ok',
+    confirmed: 0,
     async fetch(input, init = {}) {
       const url = new URL(String(input), 'https://app.example')
       const method = (init.method ?? 'GET').toUpperCase()
@@ -393,6 +396,11 @@ export function fakeHost(): FakeHost {
             host.signedIn = true
             return empty(204)
           }
+          if (kind === 'confirm') {
+            if (!host.signedIn) return empty(401)
+            host.confirmed++
+            return empty(204)
+          }
           const row = {
             id: `pk${host.passkeys.length + 1}`,
             name: 'iCloud Keychain',
@@ -415,4 +423,33 @@ export function fakeHost(): FakeHost {
     },
   }
   return host
+}
+
+/**
+ * Puts `value` on the global object as `name` for one test, as a browser with or without that
+ * API has it. The function it returns puts the browser's own back.
+ */
+export function stubGlobal(name: string, value: unknown): () => void {
+  const own = Object.getOwnPropertyDescriptor(globalThis, name)
+  Object.defineProperty(globalThis, name, { value, configurable: true, writable: true })
+  return () => {
+    if (own) Object.defineProperty(globalThis, name, own)
+    else Reflect.deleteProperty(globalThis, name)
+  }
+}
+
+/** A `PublicKeyCredential` with the feature checks of a browser that has them all. */
+export function fakeCredential(answers: {
+  autofill?: boolean | Error
+  capabilities?: Record<string, boolean>
+}): unknown {
+  return class {
+    static async isConditionalMediationAvailable() {
+      if (answers.autofill instanceof Error) throw answers.autofill
+      return answers.autofill ?? false
+    }
+    static async getClientCapabilities() {
+      return answers.capabilities ?? {}
+    }
+  }
 }

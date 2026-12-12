@@ -32,16 +32,36 @@ module('Integration | sign-in', function (hooks) {
 `memoryAdapter(options)` acts as a cookie adapter with passkeys. With `transport: 'bearer'`, it
 acts as a redirect provider.
 
-| Option or member | Use                                                     |
-| ---------------- | ------------------------------------------------------- |
-| `user`           | Start signed in as this user, for example `DEMO_USER`.  |
-| `password`       | The password that signs in. Default `secret`.           |
-| `passkeyList`    | The passkeys at the start.                              |
-| `signInAs(user)` | Sign in, as the provider does.                          |
-| `nextPasskey`    | `ok`, `cancel`, or `wait` until `endPasskeyPrompt()`.   |
-| `rateLimitFor`   | The `Retry-After` seconds of the next password sign-in. |
-| `callbackError`  | The error of the next callback.                         |
-| `signIns`        | The return paths that `signIn` got.                     |
+| Option or member        | Use                                                                    |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `user`                  | Start signed in as this user, for example `DEMO_USER`.                 |
+| `password`              | The password that signs in. Default `secret`.                          |
+| `passkeyList`           | The passkeys at the start.                                             |
+| `autofill`              | The browser offers the passkeys in the user name field.                |
+| `upgrade`               | The password manager can add a passkey with no prompt.                 |
+| `signInAs(user)`        | Sign in, as the provider does.                                         |
+| `nextPasskey`           | `ok`, `cancel`, `wait` until `endPasskeyPrompt()`, or `refuse` (host). |
+| `autofillWaiting`       | True while the user name field offers the passkeys.                    |
+| `pickAutofillPasskey()` | The user picks the passkey that the field offers.                      |
+| `confirmations`         | How many times `confirmWithPasskey()` succeeded.                       |
+| `rateLimitFor`          | The `Retry-After` seconds of the next password sign-in.                |
+| `callbackError`         | The error of the next callback.                                        |
+| `signIns`               | The return paths that `signIn` got.                                    |
+
+A test of passkey autofill picks the passkey through the adapter, as the browser list is not in
+the page:
+
+```gts
+test('a passkey from the user name field signs in', async function (assert) {
+  const adapter = memoryAdapter({ autofill: true })
+  session(this.owner).configure(adapter, { server: false })
+  await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+  adapter.pickAutofillPasskey()
+  await settled()
+  assert.true(session(this.owner).isSignedIn)
+  await a11yAudit()
+})
+```
 
 ## The harnesses
 

@@ -13,15 +13,25 @@ import {
   type AuthAdapter,
   type WebAuthnLike,
 } from '@ember-joinery/auth'
-import { fakeAuth0, fakeFirebase, fakeHost, fakeUserManager, fakeWorkOS } from './-fakes.ts'
+import {
+  fakeAuth0,
+  fakeCredential,
+  fakeFirebase,
+  fakeHost,
+  fakeUserManager,
+  fakeWorkOS,
+  stubGlobal,
+} from './-fakes.ts'
 
-const studio = (h = fakeHost(), webauthn?: WebAuthnLike) =>
+const studio = (h = fakeHost(), webauthn?: WebAuthnLike, upgrade?: boolean) =>
   cookieAdapter({
     me: '/studio/me',
     signIn: '/studio/login',
     signOut: '/studio/logout',
     fetch: h.fetch,
-    passkeys: webauthn ? { base: '/studio/passkeys', webauthn: async () => webauthn } : undefined,
+    passkeys: webauthn
+      ? { base: '/studio/passkeys', webauthn: async () => webauthn, upgrade }
+      : undefined,
   })
 
 const okWebAuthn: WebAuthnLike = {
@@ -464,3 +474,182 @@ module('Integration | auth | review fixes: authFetch', function (hooks) {
     assert.deepEqual(adapter.signIns, [{ returnTo: location.pathname + location.search }])
   })
 })
+
+module(
+  'Integration | auth | cookie adapter: Face ID and Touch ID (FR-11 to FR-14)',
+  function (hooks) {
+    setupTest(hooks)
+
+    let restore: (() => void)[] = []
+    hooks.afterEach(function () {
+      for (const undo of restore.reverse()) undo()
+      restore = []
+    })
+    const browser = (name: string, value: unknown) => restore.push(stubGlobal(name, value))
+
+    const bodies = (h: ReturnType<typeof fakeHost>, path: string) =>
+      h.requests
+        .filter(r => r.path === path)
+        .map(r => JSON.parse(r.body) as Record<string, unknown>)
+
+    test('passkeys are off where the browser has no WebAuthn, or the page is not secure (FR-12)', function (assert) {
+      const adapter = studio(fakeHost(), okWebAuthn)
+      assert.true(adapter.passkeys, 'this browser, on localhost')
+      browser('PublicKeyCredential', undefined)
+      assert.false(adapter.passkeys, 'no PublicKeyCredential')
+      restore.pop()?.()
+      browser('isSecureContext', false)
+      assert.false(adapter.passkeys, 'plain HTTP')
+    })
+
+    test('passkeySupport asks the browser, and only for what is on (FR-11, FR-14)', async function (assert) {
+      browser(
+        'PublicKeyCredential',
+        fakeCredential({ autofill: true, capabilities: { conditionalCreate: true } }),
+      )
+      assert.deepEqual(await studio(fakeHost(), okWebAuthn).passkeySupport(), {
+        autofill: true,
+        upgrade: false,
+      })
+      assert.deepEqual(await studio(fakeHost(), okWebAuthn, true).passkeySupport(), {
+        autofill: true,
+        upgrade: true,
+      })
+      assert.deepEqual(await studio().passkeySupport(), { autofill: false, upgrade: false })
+    })
+
+    test('a failed feature check is "no", not an error (FR-11)', async function (assert) {
+      browser('PublicKeyCredential', fakeCredential({ autofill: new Error('blocked') }))
+      assert.deepEqual(await studio(fakeHost(), okWebAuthn, true).passkeySupport(), {
+        autofill: false,
+        upgrade: false,
+      })
+    })
+
+    test('an autofill sign-in asks the browser for autofill, then verifies (FR-11)', async function (assert) {
+      const h = fakeHost()
+      const asked: unknown[] = []
+      const adapter = studio(h, {
+        ...okWebAuthn,
+        startAuthentication: async o => (asked.push(o.useBrowserAutofill), { id: 'cred' }),
+      })
+      await adapter.signInWithPasskey({ autofill: true })
+      assert.deepEqual(asked, [true])
+      assert.true(h.signedIn)
+    })
+
+    test('a stopped autofill ends the ceremony, is "cancelled", and sends no verify (FR-11)', async function (assert) {
+      const h = fakeHost()
+      let reject: (e: Error) => void = () => {}
+      let started: () => void = () => {}
+      const open = new Promise<void>(resolve => (started = resolve))
+      let cancels = 0
+      const adapter = studio(h, {
+        ...okWebAuthn,
+        startAuthentication: () =>
+          new Promise((_, no) => {
+            reject = no
+            started()
+          }),
+        WebAuthnAbortService: {
+          cancelCeremony() {
+            cancels++
+            reject(Object.assign(new Error('Manually cancelling'), { name: 'AbortError' }))
+          },
+        },
+      })
+      const controller = new AbortController()
+      const signIn = adapter.signInWithPasskey({ autofill: true, signal: controller.signal })
+      await open
+      controller.abort()
+      const error = (await signIn.catch((e: unknown) => e)) as AuthError
+      assert.strictEqual(error.code, 'cancelled')
+      assert.strictEqual(cancels, 1)
+      assert.false(h.requests.some(r => r.path.endsWith('/verify')))
+    })
+
+    test('a signal that stopped before the prompt starts no ceremony (FR-11)', async function (assert) {
+      let started = 0
+      const adapter = studio(fakeHost(), {
+        ...okWebAuthn,
+        startAuthentication: async () => (started++, {}),
+      })
+      const controller = new AbortController()
+      controller.abort()
+      const error = (await adapter
+        .signInWithPasskey({ autofill: true, signal: controller.signal })
+        .catch((e: unknown) => e)) as AuthError
+      assert.strictEqual(error.code, 'cancelled')
+      assert.strictEqual(started, 0)
+    })
+
+    test('a passkey that the host refuses is "invalid" (FR-9)', async function (assert) {
+      const h = fakeHost()
+      h.fetch = async (input, init) =>
+        String(input).endsWith('/verify')
+          ? new Response(null, { status: 401 })
+          : fakeHost().fetch(input, init)
+      const error = (await studio(h, okWebAuthn)
+        .signInWithPasskey()
+        .catch((e: unknown) => e)) as AuthError
+      assert.strictEqual(error.code, 'invalid')
+    })
+
+    test('an automatic add asks the password manager, and tells the host (FR-14)', async function (assert) {
+      const h = fakeHost()
+      h.signedIn = true
+      const asked: unknown[] = []
+      const adapter = studio(h, {
+        ...okWebAuthn,
+        startRegistration: async o => (asked.push(o.useAutoRegister), { id: 'cred' }),
+      })
+      await adapter.addPasskey(undefined, { automatic: true })
+      await adapter.addPasskey('Laptop')
+      assert.deepEqual(asked, [true, undefined])
+      assert.deepEqual(bodies(h, '/studio/passkeys/options'), [
+        { kind: 'add', automatic: true },
+        { kind: 'add' },
+      ])
+      assert.deepEqual(
+        bodies(h, '/studio/passkeys/verify').map(b => [b.kind, b.automatic, b.name]),
+        [
+          ['add', true, undefined],
+          ['add', undefined, 'Laptop'],
+        ],
+      )
+    })
+
+    test('confirmWithPasskey asks for a "confirm" challenge, and the host keeps it (FR-13)', async function (assert) {
+      const h = fakeHost()
+      h.signedIn = true
+      await studio(h, okWebAuthn).confirmWithPasskey()
+      assert.deepEqual(bodies(h, '/studio/passkeys/options'), [{ kind: 'confirm' }])
+      assert.deepEqual(
+        bodies(h, '/studio/passkeys/verify').map(b => b.kind),
+        ['confirm'],
+      )
+      assert.strictEqual(h.confirmed, 1)
+    })
+
+    test('confirmWithPasskey: a closed prompt is "cancelled", a refused passkey "invalid" (FR-13)', async function (assert) {
+      const closed = fakeHost()
+      closed.signedIn = true
+      const cancelled = (await studio(closed, {
+        ...okWebAuthn,
+        startAuthentication: async () => {
+          throw Object.assign(new Error('not allowed'), { name: 'NotAllowedError' })
+        },
+      })
+        .confirmWithPasskey()
+        .catch((e: unknown) => e)) as AuthError
+      assert.strictEqual(cancelled.code, 'cancelled')
+      assert.strictEqual(closed.confirmed, 0)
+
+      const signedOut = fakeHost()
+      const refused = (await studio(signedOut, okWebAuthn)
+        .confirmWithPasskey()
+        .catch((e: unknown) => e)) as AuthError
+      assert.strictEqual(refused.code, 'invalid')
+    })
+  },
+)

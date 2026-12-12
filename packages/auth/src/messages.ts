@@ -38,6 +38,10 @@ export const messages = {
     id: 'joinery.auth.invalid',
     message: 'The user name or password is not correct.',
   },
+  passkeyRefused: {
+    id: 'joinery.auth.passkeyRefused',
+    message: 'This site does not know that passkey. Use another passkey or your password.',
+  },
   rateLimited: { id: 'joinery.auth.rateLimited', message: 'Too many tries.' },
   rateLimitedWait: {
     id: 'joinery.auth.rateLimitedWait',

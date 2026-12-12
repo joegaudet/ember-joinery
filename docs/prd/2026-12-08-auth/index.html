@@ -424,7 +424,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Status</dt><dd data-meta="status" data-status="building"><span class="tag">Building</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-08</time></dd></div>
-    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-08</time></dd></div>
+    <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-12</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
     <div><dt>Related</dt><dd data-meta="related">None</dd></div>
   </dl>
@@ -432,7 +432,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 
 <section id="summary">
   <h2>Summary</h2>
-  <p>Each Ember app of the Workbench signs users in its own way. Benchdog has session bridges for six auth libraries, but they are hidden in <code>@benchdog-ts/ember/authz</code>, need a token that JavaScript can read, and have no screens. This PRD adds <code>@ember-joinery/auth</code> with one <code>AuthAdapter</code> contract, eight provider adapters and a cookie mode with passkeys. It also adds a rule for server rendering and five components: sign-in form, sign-in button, user menu, passkey list and callback route. It has 10 functional and 3 non-functional requirements in 8 work items. The most risk is in the cookie and passkey path, because a mistake there lets a person sign in who must not.</p>
+  <p>Each Ember app of the Workbench signs users in its own way. Benchdog has session bridges for six auth libraries, but they are hidden in <code>@benchdog-ts/ember/authz</code>, need a token that JavaScript can read, and have no screens. This PRD adds <code>@ember-joinery/auth</code> with one <code>AuthAdapter</code> contract, eight provider adapters and a cookie mode with passkeys. It also adds a rule for server rendering and five components: sign-in form, sign-in button, user menu, passkey list and callback route. FR-11 to FR-14 add the Face ID and Touch ID flows of passkeys: autofill in the user name field, a check that the browser can use WebAuthn, a passkey confirm before a sensitive action, and a passkey after a password sign-in. It has 14 functional and 3 non-functional requirements in 10 work items. The most risk is in the cookie and passkey path, because a mistake there lets a person sign in who must not.</p>
 </section>
 
 <section id="glossary">
@@ -503,6 +503,8 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <li>A developer replaces <code>auth0Adapter</code> with <code>oidcAdapter</code> for an Okta tenant. The routes and the user menu work with no other change.</li>
     <li>The owner signs out in one tab. The other open studio tab shows "You signed out in another tab" and stops its API calls.</li>
     <li>Error case: the owner types a wrong password 5 times. The form shows "Too many tries" and offers the passkey.</li>
+    <li>The owner opens the sign-in page on a phone and taps the user name field. The keyboard offers the studio passkey. Face ID signs them in, with no button and no password.</li>
+    <li>The owner deletes a published post. The studio asks for Touch ID first, so a stolen session cannot delete posts.</li>
   </ul>
   <figure class="uml" id="fig-use-cases" data-title="Use cases">
     <script type="text/x-mermaid">
@@ -858,6 +860,39 @@ ul.assumptions li::marker{color:var(--accent-strong)}
       <li><b>Given</b> a signed-in user<br><b>When</b> they choose Sign out in the user menu<br><b>Then</b> the adapter signs out and the header shows Sign in<br></li>
     </ul>
   </article>
+  <article class="req" id="FR-11">
+    <h3><span class="req-id">FR-11</span>Passkey autofill</h3>
+    <p>Where the browser has WebAuthn conditional mediation, <code>SignInForm</code> offers the passkeys of the site in the user name field. A picked passkey signs the user in. The passkey button stops the autofill, and a prompt that ends with no sign-in starts it again. The form stops the autofill when it goes away.</p>
+    <ul class="ac">
+      <li><b>Given</b> a browser with passkey autofill and the cookie adapter with passkeys<br><b>When</b> the form renders<br><b>Then</b> the adapter calls <code>signInWithPasskey({ autofill: true, signal })</code><br><b>And</b> the form shows no waiting status<br></li>
+      <li><b>Given</b> the autofill waits<br><b>When</b> the user picks a passkey and the host accepts it<br><b>Then</b> the form signs in and goes to the return path<br></li>
+      <li><b>Given</b> the autofill waits<br><b>When</b> the host refuses the passkey<br><b>Then</b> the form shows "This site does not know that passkey. Use another passkey or your password." in a <code>role="alert"</code><br><b>And</b> the field offers the passkeys again<br></li>
+      <li><b>Given</b> an autofill that fails before the user picks a passkey<br><b>When</b> the form gets the error<br><b>Then</b> it shows no error, and the passkey button stays<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-12">
+    <h3><span class="req-id">FR-12</span>Passkeys only where WebAuthn works</h3>
+    <p><code>adapter.passkeys</code> is true only when passkeys are set and the browser can use them: it has <code>PublicKeyCredential</code> and the page is in a secure context. On the server it is true, so both renders agree where WebAuthn works.</p>
+    <ul class="ac">
+      <li><b>Given</b> a page on plain HTTP, or a browser with no WebAuthn<br><b>When</b> the sign-in form renders<br><b>Then</b> it has no passkey button and <code>autocomplete="username"</code><br><b>And</b> the passkey list and the Passkeys menu item do not render<br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-13">
+    <h3><span class="req-id">FR-13</span>Confirm with a passkey</h3>
+    <p><code>adapter.confirmWithPasskey()</code> asks the signed-in user for their passkey before a sensitive action. It sends <code>kind: 'confirm'</code>. The host keeps the time of a good answer in the session, and the endpoint of the action checks it.</p>
+    <ul class="ac">
+      <li><b>Given</b> a signed-in user with a passkey<br><b>When</b> the app calls <code>confirmWithPasskey()</code> and the user accepts the prompt<br><b>Then</b> the host gets <code>{"kind": "confirm"}</code> at <code>options</code> and <code>verify</code><br><b>And</b> the promise settles with no error<br></li>
+      <li><b>Given</b> the confirm prompt<br><b>When</b> the user closes it, or the host refuses the passkey<br><b>Then</b> the promise rejects with an <code>AuthError</code> <code>cancelled</code>, or <code>invalid</code><br></li>
+    </ul>
+  </article>
+  <article class="req" id="FR-14">
+    <h3><span class="req-id">FR-14</span>A passkey after a password sign-in</h3>
+    <p>With <code>passkeys.upgrade</code> set, and where the browser has WebAuthn conditional create, <code>SignInForm</code> asks the password manager for a passkey after a password sign-in. The adapter sends <code>automatic: true</code>, because the host must relax user verification for this add only.</p>
+    <ul class="ac">
+      <li><b>Given</b> <code>upgrade: true</code> and a browser with conditional create<br><b>When</b> a password sign-in succeeds<br><b>Then</b> the adapter calls <code>addPasskey(undefined, { automatic: true })</code> with no prompt<br><b>And</b> the sign-in does not wait for it, and shows no error when it fails<br></li>
+      <li><b>Given</b> no <code>upgrade</code>, or a wrong password<br><b>When</b> the form submits<br><b>Then</b> no passkey is added<br></li>
+    </ul>
+  </article>
   <article class="req" id="NFR-1">
     <h3><span class="req-id">NFR-1</span>Accessible components</h3>
     <p>Each component ends its tests with an axe audit and tests its WAI-ARIA keyboard pattern, as the Joinery definition of done says.</p>
@@ -904,7 +939,7 @@ const adapter = auth0Adapter(await createAuth0Client({ … }))</code></pre></div
     </details>
     <details class="endpoint" id="api-2" data-change="added" data-kind="function" data-reqs="FR-4 FR-9">
       <summary><code class="signature">cookieAdapter({ me, signIn, signOut, passkeys? }): AuthAdapter</code><span class="purpose">The adapter for a host session cookie</span></summary>
-      <div class="semantics"><p>The URLs are paths on the same origin. With <code>passkeys</code>, the adapter also has <code>signInWithPasskey()</code> and <code>addPasskey(name?)</code>.</p></div>
+      <div class="semantics"><p>The URLs are paths on the same origin. With <code>passkeys</code>, the adapter also has <code>signInWithPasskey(options?)</code>, <code>addPasskey(name?, options?)</code>, <code>confirmWithPasskey()</code> and <code>passkeySupport()</code>. <code>passkeys.upgrade</code> turns on FR-14.</p></div>
       <div class="exchange">
         <div><div class="overline">Call</div><pre class="request"><code>cookieAdapter({ me: '/studio/me', signIn: '/studio/login',
   signOut: '/studio/logout', passkeys: { base: '/studio/passkeys' } })</code></pre></div>
@@ -920,6 +955,16 @@ const adapter = auth0Adapter(await createAuth0Client({ … }))</code></pre></div
 await adapter.listPasskeys()</code></pre></div>
         <div><div class="overline">Return</div><pre class="response"><code>undefined, then the state is signed-in
 [{ id, name, createdAt, lastUsedAt }]</code></pre></div>
+      </div>
+    </details>
+    <details class="endpoint" id="api-2c" data-change="added" data-kind="function" data-reqs="FR-11 FR-12 FR-13 FR-14">
+      <summary><code class="signature">adapter.passkeySupport(), adapter.confirmWithPasskey()</code><span class="purpose">Cookie adapter: Face ID and Touch ID</span></summary>
+      <div class="semantics"><p><code>passkeySupport()</code> asks the browser for conditional mediation and conditional create, with no import of <code>@simplewebauthn/browser</code>. <code>signInWithPasskey({ autofill, signal })</code> waits in the user name field until the user picks a passkey, or the signal stops it. <code>confirmWithPasskey()</code> runs a <code>confirm</code> ceremony.</p></div>
+      <div class="exchange">
+        <div><div class="overline">Call</div><pre class="request"><code>await adapter.passkeySupport()
+await adapter.confirmWithPasskey()</code></pre></div>
+        <div><div class="overline">Return</div><pre class="response"><code>{ autofill: true, upgrade: false }
+undefined, or an AuthError cancelled or invalid</code></pre></div>
       </div>
     </details>
     <details class="endpoint" id="api-3" data-change="added" data-kind="function" data-reqs="FR-3">
@@ -972,9 +1017,9 @@ X-Requested-With: joinery-auth</code></pre></div>
 Set-Cookie: studio=; Max-Age=0</code></pre></div>
       </div>
     </details>
-    <details class="endpoint" id="api-8" data-change="added" data-reqs="FR-9">
+    <details class="endpoint" id="api-8" data-change="added" data-reqs="FR-9 FR-13 FR-14">
       <summary><span class="method">POST</span><code class="route">/passkeys/options</code><span class="purpose">Host: a WebAuthn challenge</span></summary>
-      <div class="semantics"><p>Body <code>{"kind": "sign-in"}</code> or <code>{"kind": "add"}</code>. <code>add</code> needs a session. The challenge is good for one use.</p></div>
+      <div class="semantics"><p>Body <code>{"kind": "sign-in"}</code>, <code>{"kind": "add"}</code> or <code>{"kind": "confirm"}</code>. An automatic add (FR-14) has <code>"automatic": true</code>. <code>add</code> and <code>confirm</code> need a session. The challenge is good for one use. The options set the user verification of each kind (guide: "Face ID and Touch ID").</p></div>
       <div class="exchange">
         <div><div class="overline">Request</div><pre class="request"><code>POST /studio/passkeys/options
 {"kind": "sign-in"}</code></pre></div>
@@ -982,9 +1027,9 @@ Set-Cookie: studio=; Max-Age=0</code></pre></div>
 {"challenge": "…", "rpId": "worldcoffeetour.com", …}</code></pre></div>
       </div>
     </details>
-    <details class="endpoint" id="api-9" data-change="added" data-reqs="FR-9">
+    <details class="endpoint" id="api-9" data-change="added" data-reqs="FR-9 FR-13 FR-14">
       <summary><span class="method">POST</span><code class="route">/passkeys/verify</code><span class="purpose">Host: check the passkey answer</span></summary>
-      <div class="semantics"><p>For <code>sign-in</code>: 204 and <code>Set-Cookie</code>, or 401. For <code>add</code>: 201 with the new passkey row.</p></div>
+      <div class="semantics"><p>For <code>sign-in</code>: 204 and <code>Set-Cookie</code>, or 401. For <code>add</code>: 201 with the new passkey row; with <code>"automatic": true</code>, only in the first five minutes after a password sign-in. For <code>confirm</code>: 204, and the host keeps the time in the session, or 401 for a passkey of another user.</p></div>
       <div class="exchange">
         <div><div class="overline">Request</div><pre class="request"><code>POST /studio/passkeys/verify
 {"kind": "sign-in", "response": {…}}</code></pre></div>
@@ -1010,8 +1055,8 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
             +POST logout()
           }
           class HostPasskeys {
-            +POST options(kind) Challenge
-            +POST verify(kind, response)
+            +POST options(kind, automatic) Challenge
+            +POST verify(kind, response, automatic)
             +GET list() Passkey[]
             +DELETE remove(id)
           }
@@ -1045,8 +1090,11 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
             +handleCallback(url)
           }
           class CookieAdapter {
-            +signInWithPasskey()
-            +addPasskey(name)
+            +passkeys
+            +passkeySupport() PasskeySupport
+            +signInWithPasskey(autofill, signal)
+            +addPasskey(name, automatic)
+            +confirmWithPasskey()
           }
           class SessionService {
             +state
@@ -1081,7 +1129,7 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
       </script>
       <script type="application/json" class="uml-details">
         {"AuthAdapter": {"title": "AuthAdapter", "summary": "The contract.", "body": "Plain TypeScript. Each provider adapter obeys it and is also a Benchdog SessionBridge.", "why": "Apps and components must not know the provider.", "reqs": ["FR-1"]},
-         "CookieAdapter": {"title": "CookieAdapter", "summary": "Cookie transport.", "body": "Reads /me. Has the passkey methods when passkeys are set.", "why": "Hosts with their own session have no token for a bearer adapter.", "reqs": ["FR-4", "FR-9"]},
+         "CookieAdapter": {"title": "CookieAdapter", "summary": "Cookie transport.", "body": "Reads /me. Has the passkey methods when passkeys are set and the browser has WebAuthn.", "why": "Hosts with their own session have no token for a bearer adapter.", "reqs": ["FR-4", "FR-9", "FR-11", "FR-12", "FR-13", "FR-14"]},
          "SessionService": {"title": "session service", "summary": "The Ember service.", "body": "Tracked state and user. Subscribes to the adapter and to the BroadcastChannel.", "why": "Templates must render again when the session changes.", "reqs": ["FR-5", "FR-6", "FR-10"]},
          "SignInForm": {"title": "SignInForm", "summary": "The sign-in screen.", "body": "Port of login-03 with Joinery Card, Field, Input and Button.", "why": "Each app writes this form today.", "reqs": ["FR-8"]},
          "SignInButton": {"title": "SignInButton", "summary": "Starts a sign-in.", "body": "Calls session.signIn with the return path.", "why": "A redirect provider needs only a button.", "reqs": ["FR-10"]},
@@ -1174,6 +1222,10 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
     <h3><span class="work-id">WI-8</span>The studio uses @ember-joinery/auth</h3>
     <p>Replace the studio sign-in page with <code>SignInForm</code> and <code>cookieAdapter</code>. The server half does not change. The sign-in tests must pass with no change.</p>
   </article>
+  <article class="work" id="WI-10" data-depends="WI-5" data-reqs="FR-11 FR-12 FR-13 FR-14 NFR-1" data-estimate="3" data-team="Joinery" data-issue="">
+    <h3><span class="work-id">WI-10</span>Face ID and Touch ID: passkey autofill, the WebAuthn check, confirm and upgrade</h3>
+    <p>The cookie and memory adapters, <code>SignInForm</code>, tests with axe, the guide section "Face ID and Touch ID" with the host settings for each <code>kind</code> and native shells, the example <code>auth-confirm-with-passkey</code>, and a changeset.</p>
+  </article>
 </section>
 
 <section id="future-work">
@@ -1261,6 +1313,7 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
       <tr><td>A fake SDK in the contract suite differs from the real SDK</td><td>Medium</td><td>Medium</td><td>Build each fake from the SDK type, and test the studio (WI-8) and one Auth0 sandbox by hand before 0.1.0.</td></tr>
       <tr><td>A wrong flash of "Sign in" or a redirect during a server render</td><td>Medium</td><td>Medium</td><td>FR-5: <code>unknown</code> state and a skeleton; a Veneer render test.</td></tr>
       <tr><td>Passkey prompts differ between browsers and password managers</td><td>High</td><td>Low</td><td>A passkey button and the password form both stay on the screen.</td></tr>
+      <tr><td>A host accepts an automatic add (FR-14) with no user verification at any time, so a stolen session adds a passkey</td><td>Low</td><td>High</td><td>FR-14 is off by default. The guide tells the host to accept it only in the first five minutes after a password sign-in.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1271,7 +1324,9 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
     <li>Is sign-in by email link necessary? FW-1 answers it. Joe Gaudet, before WI-3 starts.</li>
     <li>Does the studio ship its own sign-in page first (the CMS step 1 plan) and move in WI-8, or wait for 0.1.0? Joe Gaudet, before the status is Approved.</li>
     <li>Is 4 KB the right size limit for NFR-2? No source gave a number. Joe Gaudet, before the status is Approved.</li>
-    <li>Six parts are not built yet. They are the <code>auth:*</code> events, the NFR-2 size test, the FR-2 sub-path entry points and their bundle test, and the passkey autofill call. The RTL tests and the NFR-3 storage test are also missing. Are they in 0.1.0, or later? Joe Gaudet, before the release.</li>
+    <li>These parts are not built yet: the <code>auth:*</code> events, the NFR-2 size test, and the FR-2 sub-path entry points and their bundle test. The RTL tests and the NFR-3 storage test are also missing. The passkey autofill call is built (FR-11). Are the others in 0.1.0, or later? Joe Gaudet, before the release.</li>
+    <li>FR-14 is off by default (<code>passkeys.upgrade</code>). Does the studio turn it on, after its host accepts an automatic add? Joe Gaudet, before WI-8.</li>
+    <li>The guide gives a window of five minutes for <code>confirm</code> and for an automatic add. Is that right for the studio? Joe Gaudet, before WI-8.</li>
     <li>"Try again" on the callback page signs in again with the return path <code>/</code>. The return path is in the provider's state, and an error loses it. FR-7 asks for the same path. Joe Gaudet, before the release.</li>
     <li>A cross-tab sign-out changes the state of the other tabs. It does not sign out the adapter of each tab, so a bearer adapter with a token cache in the tab can still send it. Joe Gaudet, before the release.</li>
     <li>The callback page shows the error text of the URL, before a check of the state (OIDC). Glimmer escapes it, but an attacker can put words on the page. Show fixed text when no sign-in is open? Joe Gaudet, before the release.</li>
@@ -1306,7 +1361,7 @@ Set-Cookie: studio=…; HttpOnly; Secure; SameSite=Lax</code></pre></div>
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>First draft, with 9 screens from 4 mock-ups.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Status Building. Added the guide, site and stories plan, WI-9, the version 1.2.0 (fixed group), and API cards for the password sign-in and the passkey list.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>WI-1 to WI-7 and WI-9 built on <code>feat/joe/auth</code>, with no PR yet. The test adapter is <code>memoryAdapter</code> in the main package, because the guide's app code cannot import test-support. The site has an install row and a guide link, as the other add-ons have.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Fixes from a code review and a security review. <code>authFetch</code> sends the token only to allowed origins. The guard return path has no location prefix. Firebase waits for the stored user, and OIDC sign-out settles. <code>session.signIn</code> uses <code>signInRoute</code>. The guide lists the server duties of a cookie host. The open items are in Open questions.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>First draft, with 9 screens from 4 mock-ups.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Status Building. Added the guide, site and stories plan, WI-9, the version 1.2.0 (fixed group), and API cards for the password sign-in and the passkey list.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>WI-1 to WI-7 and WI-9 built on <code>feat/joe/auth</code>, with no PR yet. The test adapter is <code>memoryAdapter</code> in the main package, because the guide's app code cannot import test-support. The site has an install row and a guide link, as the other add-ons have.</td></tr><tr><td class="num">2026-12-08</td><td>Joe Gaudet (agent)</td><td>Fixes from a code review and a security review. <code>authFetch</code> sends the token only to allowed origins. The guard return path has no location prefix. Firebase waits for the stored user, and OIDC sign-out settles. <code>session.signIn</code> uses <code>signInRoute</code>. The guide lists the server duties of a cookie host. The open items are in Open questions.</td></tr><tr><td class="num">2026-12-12</td><td>Joe Gaudet (agent)</td><td>Added FR-11 to FR-14 and WI-10 for the Face ID and Touch ID flows: passkey autofill, passkeys only where WebAuthn works, a confirm before a sensitive action, and a passkey after a password sign-in. The host contract has the kind <code>confirm</code> and the flag <code>automatic</code>; the server half stays in the host (DEC-3). Joe agreed ("execute plan"). Built in the same change.</td></tr></tbody>
   </table></div>
 </section>
 

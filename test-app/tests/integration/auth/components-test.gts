@@ -4,10 +4,12 @@ import { click, render, settled, triggerKeyEvent, waitUntil } from '@ember/test-
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import type Transition from '@ember/routing/transition'
 import type { SessionState } from '@ember-joinery/auth'
+import { tracked } from '@glimmer/tracking'
 import {
   AuthError,
   AuthCallback,
   DEMO_USER,
+  cookieAdapter,
   memoryAdapter,
   type MemoryAdapter,
   PasskeyList,
@@ -22,6 +24,7 @@ import {
   SignInFormHarness,
   UserMenuHarness,
 } from '@ember-joinery/auth/test-support'
+import { fakeHost, stubGlobal } from './-fakes.ts'
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0)).then(() => settled())
 
@@ -324,6 +327,180 @@ module('Integration | auth | SignInForm (FR-8, FR-9, NFR-1)', function (hooks) {
     await a11yAudit()
   })
 })
+
+module(
+  'Integration | auth | SignInForm with Face ID and Touch ID (FR-11, FR-12, FR-14)',
+  function (hooks) {
+    setupRenderingTest(hooks)
+
+    let signedInTo: string[]
+    const done = (path: string) => void signedInTo.push(path)
+    hooks.beforeEach(function () {
+      signedInTo = []
+    })
+
+    test('the user name field offers the passkeys, and a picked one signs in (FR-11)', async function (assert) {
+      const adapter = memoryAdapter({ autofill: true })
+      session(this.owner).configure(adapter, { server: false })
+      await render(
+        <template><SignInForm @returnTo="/studio/posts" @onSignedIn={{done}} /></template>,
+      )
+      const form = new SignInFormHarness()
+      assert.true(adapter.autofillWaiting, 'the browser offers the passkeys in the field')
+      assert.strictEqual(form.usernameInput.autocomplete, 'username webauthn')
+      assert.false(form.isWaitingForPasskey, 'an autofill shows no waiting status')
+      adapter.pickAutofillPasskey()
+      await settled()
+      assert.deepEqual(signedInTo, ['/studio/posts'])
+      assert.strictEqual(session(this.owner).user?.method, 'passkey')
+      await a11yAudit()
+    })
+
+    test('the passkey button stops the autofill, and a closed prompt starts it again (FR-11)', async function (assert) {
+      const adapter = memoryAdapter({ autofill: true })
+      session(this.owner).configure(adapter, { server: false })
+      await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+      const form = new SignInFormHarness()
+      adapter.nextPasskey = 'wait'
+      const clicked = click('[data-test-jn-part="passkey"]')
+      await waitUntil(() => form.isWaitingForPasskey)
+      assert.false(adapter.autofillWaiting, 'one ceremony at a time')
+      adapter.nextPasskey = 'cancel'
+      adapter.endPasskeyPrompt()
+      await clicked
+      await waitUntil(() => adapter.autofillWaiting)
+      assert.strictEqual(form.error, '')
+      assert.deepEqual(signedInTo, [])
+      await a11yAudit()
+    })
+
+    test('a passkey that the host refuses says so, and the field offers the passkeys again (FR-11)', async function (assert) {
+      const adapter = memoryAdapter({ autofill: true })
+      session(this.owner).configure(adapter, { server: false })
+      await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+      const form = new SignInFormHarness()
+      adapter.nextPasskey = 'refuse'
+      adapter.pickAutofillPasskey()
+      await waitUntil(() => form.error !== '')
+      assert.strictEqual(
+        form.error,
+        'This site does not know that passkey. Use another passkey or your password.',
+      )
+      assert.dom('[data-test-jn-part="sign-in-error"]').hasAttribute('role', 'alert')
+      await waitUntil(() => adapter.autofillWaiting)
+      assert.deepEqual(signedInTo, [])
+      await a11yAudit()
+    })
+
+    test('the passkey button gets the same message for a refused passkey (FR-9)', async function (assert) {
+      const adapter = memoryAdapter()
+      session(this.owner).configure(adapter, { server: false })
+      await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+      const form = new SignInFormHarness()
+      adapter.nextPasskey = 'refuse'
+      await form.signInWithPasskey()
+      assert.strictEqual(
+        form.error,
+        'This site does not know that passkey. Use another passkey or your password.',
+      )
+      adapter.nextPasskey = 'ok'
+      await form.signIn('joe', 'nope')
+      assert.strictEqual(form.error, 'The user name or password is not correct.')
+      await a11yAudit()
+    })
+
+    test('the form stops the autofill when it goes away (FR-11)', async function (assert) {
+      const adapter = memoryAdapter({ autofill: true })
+      session(this.owner).configure(adapter, { server: false })
+      class State {
+        @tracked show = true
+      }
+      const state = new State()
+      await render(
+        <template>{{#if state.show}}<SignInForm @onSignedIn={{done}} />{{/if}}</template>,
+      )
+      assert.true(adapter.autofillWaiting)
+      state.show = false
+      await settled()
+      assert.false(adapter.autofillWaiting)
+      await a11yAudit()
+    })
+
+    test('with no autofill in the browser, or on the server, nothing waits (FR-11, FR-5)', async function (assert) {
+      const plain = memoryAdapter()
+      session(this.owner).configure(plain, { server: false })
+      await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+      assert.false(plain.autofillWaiting)
+      const server = memoryAdapter({ autofill: true })
+      session(this.owner).configure(server, { server: true })
+      await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+      assert.false(server.autofillWaiting)
+      await a11yAudit()
+    })
+
+    test('after a password sign-in, the password manager adds a passkey with no prompt (FR-14)', async function (assert) {
+      const adapter = memoryAdapter({ upgrade: true })
+      adapter.nextPasskey = 'cancel' // an automatic add shows no prompt to cancel
+      session(this.owner).configure(adapter, { server: false })
+      await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+      await new SignInFormHarness().signIn('joe', 'secret')
+      assert.deepEqual(signedInTo, ['/'])
+      assert.deepEqual(
+        (await adapter.listPasskeys()).map(p => p.name),
+        ['iCloud Keychain'],
+      )
+      await a11yAudit()
+    })
+
+    test('with no upgrade, or after a wrong password, no passkey is added (FR-14)', async function (assert) {
+      const off = memoryAdapter()
+      session(this.owner).configure(off, { server: false })
+      await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+      await new SignInFormHarness().signIn('joe', 'secret')
+      assert.deepEqual(await off.listPasskeys(), [])
+
+      const wrong = memoryAdapter({ upgrade: true })
+      session(this.owner).configure(wrong, { server: false })
+      await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+      await new SignInFormHarness().signIn('joe', 'nope')
+      assert.deepEqual(await wrong.listPasskeys(), [])
+      await a11yAudit()
+    })
+
+    test('in a browser with no WebAuthn, the form has no passkey button (FR-12)', async function (assert) {
+      const restore = stubGlobal('PublicKeyCredential', undefined)
+      try {
+        const h = fakeHost()
+        session(this.owner).configure(
+          cookieAdapter({
+            me: '/studio/me',
+            signIn: '/studio/login',
+            signOut: '/studio/logout',
+            fetch: h.fetch,
+            passkeys: {
+              base: '/studio/passkeys',
+              webauthn: () => Promise.reject(new Error('unused')),
+            },
+          }),
+          { server: false },
+        )
+        await render(<template><SignInForm @onSignedIn={{done}} /></template>)
+        const form = new SignInFormHarness()
+        assert.false(form.hasPasskeyButton)
+        assert.true(form.hasPasswordFields)
+        assert.strictEqual(form.usernameInput.autocomplete, 'username')
+        assert.strictEqual(
+          form.description,
+          'Enter your user name and password.',
+          'the text does not offer a passkey',
+        )
+        await a11yAudit()
+      } finally {
+        restore()
+      }
+    })
+  },
+)
 
 module('Integration | auth | UserMenu (FR-10, FR-5, NFR-1)', function (hooks) {
   setupRenderingTest(hooks)
